@@ -160,15 +160,19 @@ public final class EncBeams {
                     n.setFireTick(-1);
                     return n;
                 });
-                Vec3 d = r.to().subtract(r.from());
+                Vec3 d0 = r.to().subtract(r.from());
+                if (d0.length() < 0.05) continue;
+                // a bola de energia nasce na frente das maos, nao em cima de quem atira (senao ela esconde o lutador)
+                Vec3 from = r.from().add(d0.normalize().scale(Math.min(d0.length() * 0.3, 0.5 + 0.9 * r.size())));
+                Vec3 d = r.to().subtract(from);
                 double len = d.length();
                 if (len < 0.05) continue;
                 float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
                 float pitch = (float) (-Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
-                w.setPos(r.from());
-                w.xo = r.from().x;
-                w.yo = r.from().y;
-                w.zo = r.from().z;
+                w.setPos(from);
+                w.xo = from.x;
+                w.yo = from.y;
+                w.zo = from.z;
                 w.setYRot(yaw);
                 w.setXRot(pitch);
                 w.yRotO = yaw;
@@ -179,7 +183,7 @@ public final class EncBeams {
                 w.setColors(r.core(), r.border(), r.outline());
                 w.setFiring(true);
                 w.setBeamLength((float) len);
-                mc.getEntityRenderDispatcher().render(w, r.from().x - cam.x, r.from().y - cam.y, r.from().z - cam.z,
+                mc.getEntityRenderDispatcher().render(w, from.x - cam.x, from.y - cam.y, from.z - cam.z,
                         yaw, partial, pose, buffers, LightTexture.FULL_BRIGHT);
             }
             for (Ball b : BALLS) {
