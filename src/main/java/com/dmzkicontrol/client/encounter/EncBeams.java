@@ -155,6 +155,9 @@ public final class EncBeams {
                     KiWaveEntity n = new KiWaveEntity(MainEntities.KI_WAVE.get(), mc.level);
                     n.setKiRenderType(1);
                     n.setCastWave(1);
+                    // o DMZ apaga o feixe quando a vida dele acaba: aqui ele dura a cena inteira
+                    n.setMaxLife(1_000_000);
+                    n.setFireTick(-1);
                     return n;
                 });
                 Vec3 d = r.to().subtract(r.from());
@@ -180,7 +183,11 @@ public final class EncBeams {
                         yaw, partial, pose, buffers, LightTexture.FULL_BRIGHT);
             }
             for (Ball b : BALLS) {
-                KiBlastEntity e = BALL_PUPPETS.computeIfAbsent(b.key(), k -> new KiBlastEntity(MainEntities.KI_BLAST.get(), mc.level));
+                KiBlastEntity e = BALL_PUPPETS.computeIfAbsent(b.key(), k -> {
+                    KiBlastEntity n = new KiBlastEntity(MainEntities.KI_BLAST.get(), mc.level);
+                    n.setMaxLife(1_000_000);
+                    return n;
+                });
                 e.setKiRenderType(b.type());
                 e.setSize(b.size());
                 e.setColors(b.core(), b.border(), b.outline());
@@ -208,6 +215,7 @@ public final class EncBeams {
                 float pitch = (float) (-Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
                 Vec3 at = q.pos();
                 if (e instanceof com.dragonminez.common.init.entities.ki.AbstractKiProjectile kp) {
+                    if (kp.getMaxLife() < 1_000_000) kp.setMaxLife(1_000_000);
                     kp.setSize(q.size());
                     kp.setColors(q.col()[0], q.col()[1], q.col()[2]);
                 }
