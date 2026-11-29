@@ -535,6 +535,7 @@ public final class EncounterDirector {
             run.phase = run.script.phases.get(next);
             run.bossTarget = new Vec3(0, run.phase.lift, 0);
             KiControlMod.LOGGER.info("[Lutas] {} segue para a fase {} (encadeada).", run.script.id, next + 1);
+            bossAnim(run, "reset");
             beginBeat(run, 0, 0);
             return;
         }
@@ -725,6 +726,10 @@ public final class EncounterDirector {
         try {
             switch (anim) {
                 case "attack" -> b.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+                case "reset" -> {
+                    // levanta do chao: sai de "nocauteado" e volta a pose normal
+                    if (b instanceof software.bernie.geckolib.animatable.GeoEntity geo) geo.stopTriggeredAnimation("hurt_controller", null);
+                }
                 case "charge_on", "charge_off" -> {
                     if (b instanceof com.dragonminez.common.init.entities.sagas.DBSagasEntity s) s.setKiCharge(anim.equals("charge_on"));
                 }
