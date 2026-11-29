@@ -36,7 +36,33 @@ public final class EncScripts {
         }
     }
 
+    private static final String FLY_DASH = "dbz_fly_dash_loop";
+
+    /**
+     * Voando contra o inimigo o jogador vai inclinado, punho armado (como o Goku indo no Vegeta), nunca em pe:
+     * troca o voo "deitado" do DMZ por essa pose e deixa ela como descanso nas arrancadas, para o boneco nao
+     * voltar a ficar em pe depois de cada desvio.
+     */
+    private static void flyDash(EncScript s) {
+        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) flyDash(b);
+    }
+
+    private static void flyDash(Beat b) {
+        if (b == null) return;
+        boolean fly = "enc.dmzkicontrol.cap.rush".equals(b.caption);
+        for (EncScript.Ev e : b.evs) {
+            if ("base.fly_fast".equals(e.pose)) {
+                e.pose = FLY_DASH;
+                fly = true;
+            }
+        }
+        if (fly && b.idle == null) b.idle = "dmzkicontrol.cs." + FLY_DASH;
+        flyDash(b.win);
+        flyDash(b.lose);
+    }
+
     private static void add(EncScript s) {
+        flyDash(s);
         s.widenClashes(18);
         s.slow(tempo());
         BY_ID.put(s.id, s);
@@ -431,28 +457,31 @@ public final class EncScripts {
 
         // ---------- 2: o arremesso, a janela de transformacao e o duelo de velocidade (encadeada)
         p = s.phase(0f, null).distance(6).lift(1.0).chained();
-        b = p.beat(Kind.CINE, 104);
+        b = p.beat(Kind.CINE, 122);
+        // some, aparece do lado, pega pela perna, gira duas voltas e meia e arremessa
         b.shot(0, 0, "group", 0, 2.0, 5, "group", 0, 1.3, 0, 1.0f)
                 .shot(8, 0, "p0", 2.6, 1.6, 3.0, "p0", 0, 1.3, 0, 0.8f, -5f)
-                .shot(38, 0, "mid", 9, 3, 2, "group", 0, 2, 1, 1.05f)
-                .shot(70, 0, "boss", 0.4, 0.9, 1.2, "group", 0, 1.4, 0, 1.1f, 6f);
+                .shot(18, 6, "boss", 0, 4.2, 7.5, "boss", 0, 1.4, 0, 1.1f)
+                .shot(38, 10, "boss", 5.5, 1.2, 4.0, "boss", 0, 1.8, 0, 1.0f, 6f)
+                .shot(54, 0, "mid", 9, 3, 2, "group", 0, 2, 1, 1.05f)
+                .shot(88, 0, "boss", 0.4, 0.9, 1.2, "group", 0, 1.4, 0, 1.1f, 6f);
         b.ev(4, BOSS).fx("afterimage", 12).snd(ZANZOKEN).moveTo(0, 0, 0, 1.6, 1f);
-        b.ev(14, 0).pose("skp.grabbed", 40).impact(1).snd(d("block3"));
         b.ev(12, BOSS).boss("attack");
-        b.ev(38, BOSS).boss("attack");
-        b.ev(20, BOSS).moveTo(0, 0, 3, 4.5, 0.2f);
-        b.ev(20, 0).move(MoveKind.OFFSET, 0, 3, 3, 0.2f);
+        b.ev(14, 0).pose("dbz_swung_loop", 40).impact(1).shake(1.5f).snd(d("block3"));
+        b.ev(16, 0).swing(1.3, 2.5, 30).fx("speedlines", 30);
+        b.ev(30, 0).snd(d("tp_short"), 0.8f, 0.7f);
+        b.ev(44, BOSS).boss("attack").shake(2f);
         // com 2 ou mais: arremessa um no outro; o resto toma a onda de choque
-        b.ev(40, 0).pose("base.flyback", 30).moveTo(1, 0, 0, 0, 0.5f).snd(d("knockback_character")).n(2, 4);
-        b.ev(46, 1).impact(3).shake(3.5f).fx("impact_star", 10).size(1.4f).snd(d("critic_punch1")).n(2, 4);
-        b.ev(47, 0).move(MoveKind.OFFSET, 0.8, 0.6, 7, 0.32f).hurt(0.07f).n(2, 4);
-        b.ev(47, 1).move(MoveKind.OFFSET, -0.8, 0.6, 7, 0.32f).pose("base.flyback", 26).hurt(0.07f).n(2, 4);
-        b.ev(47, OTHERS).fx("shockwave", 16).move(MoveKind.OFFSET, 0, 0.5, 6, 0.3f).pose("base.flyback", 22).hurt(0.04f).n(3, 4);
+        b.ev(46, 0).pose("base.flyback", 30).moveTo(1, 0, 0, 0, 0.5f).snd(d("knockback_character")).n(2, 4);
+        b.ev(52, 1).impact(3).shake(3.5f).fx("impact_star", 10).size(1.4f).snd(d("critic_punch1")).n(2, 4);
+        b.ev(53, 0).move(MoveKind.OFFSET, 0.8, 0.6, 7, 0.32f).hurt(0.07f).n(2, 4);
+        b.ev(53, 1).move(MoveKind.OFFSET, -0.8, 0.6, 7, 0.32f).pose("base.flyback", 26).hurt(0.07f).n(2, 4);
+        b.ev(53, OTHERS).fx("shockwave", 16).move(MoveKind.OFFSET, 0, 0.5, 6, 0.3f).pose("base.flyback", 22).hurt(0.04f).n(3, 4);
         // sozinho: arremessado no chao
-        b.ev(40, 0).pose("base.flyback", 40).move(MoveKind.OFFSET, 0, -4, 6, 0.45f).snd(d("knockback_character")).n(1, 1);
-        b.ev(46, 0).impact(3).shake(4f).fx("crater", 30).hurt(0.08f).snd(d("ki_explosion_impact")).n(1, 1);
-        b.ev(60, BOSS).move(MoveKind.ABS, 0, 1.0, 0, 0.3f);
-        b.ev(80, ALL).pose("base.ki_charge", 24);
+        b.ev(46, 0).pose("base.flyback", 40).move(MoveKind.OFFSET, 0, -4, 6, 0.45f).snd(d("knockback_character")).n(1, 1);
+        b.ev(52, 0).impact(3).shake(4f).fx("crater", 30).hurt(0.08f).snd(d("ki_explosion_impact")).n(1, 1);
+        b.ev(66, BOSS).move(MoveKind.ABS, 0, 1.0, 0, 0.3f);
+        b.ev(98, ALL).pose("base.ki_charge", 24);
 
         Beat w = p.beat(Kind.CHARGE, 200).caption("enc.dmzkicontrol.cap.transform");
         w.shot(0, 0, "group", 3.4, 1.0, 3.4, "group", 0, 1.3, 0, 0.85f)

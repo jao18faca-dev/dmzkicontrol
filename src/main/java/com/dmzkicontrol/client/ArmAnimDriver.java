@@ -91,7 +91,15 @@ public final class ArmAnimDriver {
         if (KiBowRenderer.isCharging(p)) return BOW_CAST;
         // dentro de uma luta, entre um golpe e outro fica na guarda (antes voltava de estalo para a pose do DMZ
         // e dava um "tranco" no boneco entre os golpes)
-        if (inEncounter(p)) return ENC_IDLE;
+        if (inEncounter(p)) {
+            // descanso da batida (voando contra o inimigo = inclinado com o punho armado), senao a guarda
+            try {
+                String idle = com.dmzkicontrol.client.encounter.EncClient.state().beat().idle;
+                if (idle != null) return idle;
+            } catch (Throwable ignored) {
+            }
+            return ENC_IDLE;
+        }
         return null;
     }
 
@@ -153,7 +161,6 @@ public final class ArmAnimDriver {
                 }
                 int ser = currentSerial(p);
                 // nas lutas tudo roda mais devagar (mesmo fator do roteiro): o golpe acompanha o tempo da cena
-                state.getController().setAnimationSpeed(encPose(p) ? 1.0 / beatTempo() : 1.0);
                 boolean dmzAnim = !want.startsWith("dmzkicontrol.");
                 // golpes "dbz_" (feitos no Blockbench) entram como golpe; a guarda e a defesa ficam paradas
                 boolean dbz = want.startsWith("dmzkicontrol.cs.dbz_");
@@ -161,10 +168,17 @@ public final class ArmAnimDriver {
                 boolean looping = DMZ_LOOPS.contains(want) || want.equals("dmzkicontrol.cs.dbz_guard") || (dbz && want.endsWith("_loop"))
                         || (want.startsWith("dmzkicontrol.cs.") && !dbz && !ONE_SHOT.contains(want));
                 boolean strike = ONE_SHOT.contains(want) || dbzStrike || (dmzAnim && !looping);
+                // nas lutas: pose de cena acompanha o ritmo lento do roteiro; golpe e desvio entram quase no
+                // tempo normal (lentos demais pareciam atrasados em relacao ao impacto)
+                if (encPose(p)) {
+                    double tempo = beatTempo();
+                    boolean snap = want.contains("dodge") || want.contains("recoil") || want.contains("deflect");
+                    state.getController().setAnimationSpeed(snap ? 1.0 : strike ? 1.0 / Math.sqrt(tempo) : 1.0 / tempo);
+                } else state.getController().setAnimationSpeed(1.0);
                 if (!want.equals(last[0]) || (strike && ser != lastSerial[0])) {
                     lastSerial[0] = ser;
                     // golpe entra rapido; pose de cena entra mesclando devagar (mais fluido)
-                    state.getController().transitionLength(strike ? 2 : looping ? 6 : 3);
+                    state.getController().transitionLength(strike ? 3 : looping ? 7 : 5);
                     RawAnimation raw = looping ? RawAnimation.begin().thenLoop(want)
                             : strike ? RawAnimation.begin().thenPlayAndHold(want)
                             : want.contains("_fire") ? RawAnimation.begin().thenPlay(want) : RawAnimation.begin().thenPlayAndHold(want);

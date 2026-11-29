@@ -37,6 +37,10 @@ public final class EncFx {
         final Vec3 srcSnap, dstSnap;
         final double start;
         final int dur;
+        /** Tempo de voo de um projetil ate o alvo (o resto do efeito e ele passando direto). */
+        final int travel;
+        /** Ponto onde o projetil trava a mira (pouco antes de chegar): quem desvia sai da frente e ele passa. */
+        Vec3 aim;
         final float size;
         final long seed;
 
@@ -47,7 +51,9 @@ public final class EncFx {
             this.srcSnap = src == null ? null : src.position();
             this.dstSnap = dst == null ? null : dst.position();
             this.start = start;
-            this.dur = Math.max(1, dur);
+            this.travel = Math.max(1, dur);
+            // a rajada continua voando depois do ponto de chegada (passa por quem desviou)
+            this.dur = kind.equals("kiblast") ? this.travel + 10 : this.travel;
             this.size = size;
             this.seed = (long) (start * 31) ^ (this.src * 7919L) ^ (this.dst * 104729L);
         }
@@ -70,6 +76,24 @@ public final class EncFx {
     }
 
     // ------------------------------------------------------------------ posicoes
+
+    /**
+     * Caminho de uma rajada: segue o alvo ate 70% do voo e entao trava a mira. Quem desvia na hora sai da
+     * frente e a rajada passa reto por onde ele estava (antes ela perseguia o jogador e explodia nele mesmo
+     * depois do desvio).
+     */
+    private static Vec3[] blastPath(Fx f, Vec3 srcChest, double age, float partial) {
+        Vec3 live = chest(f.dst, f.dstSnap, partial);
+        double kk = age / f.travel;
+        if (f.aim == null && (kk >= 0.7 || live == null)) f.aim = live;
+        Vec3 to = f.aim != null ? f.aim : live;
+        if (to == null) return null;
+        Vec3 from = srcChest.add(forward(f.src).scale(0.8));
+        Vec3 dir = to.subtract(from);
+        if (dir.lengthSqr() < 1e-6) dir = forward(f.src);
+        Vec3 p = kk <= 1 ? from.lerp(to, kk) : to.add(dir.normalize().scale((kk - 1) * dir.length()));
+        return new Vec3[]{p, dir};
+    }
 
     private static Entity ent(int id) {
         Minecraft mc = Minecraft.getInstance();
@@ -335,12 +359,9 @@ public final class EncFx {
                 }
                 case "finger_glow" -> glow(r, c.add(forward(f.src).scale(0.6)), 0.12 + 0.05 * Math.sin(now * 2), new float[]{1f, 0.4f, 0.9f}, fade);
                 case "kiblast" -> {
-                    Vec3 to = chest(f.dst, f.dstSnap, partial);
-                    if (to == null) continue;
-                    Vec3 from = c.add(forward(f.src).scale(0.8));
-                    double k = age / f.dur;
-                    Vec3 dir = to.subtract(from);
-                    Vec3 p = k <= 1 ? from.lerp(to, k) : to.add(dir.normalize().scale((k - 1) * 18));
+                    Vec3[] bp = blastPath(f, c, age, partial);
+                    if (bp == null) continue;
+                    Vec3 p = bp[0], dir = bp[1];
                     float a = (float) Math.min(1, (f.dur * 1.4 - age) / 3.0);
                     float[] kc = f.src == s.bossId ? bossColor(s) : new float[]{1f, 0.85f, 0.3f};
                     glow(r, p, 0.45 * sz, kc, a);
@@ -762,12 +783,11 @@ public final class EncFx {
                     }
                 }
                 case "kiblast" -> {
-                    Vec3 c = chest(f.src, f.srcSnap, partial), to = chest(f.dst, f.dstSnap, partial);
-                    if (c == null || to == null) continue;
-                    Vec3 from = c.add(forward(f.src).scale(0.8));
-                    double kk = age / f.dur;
-                    Vec3 dir = to.subtract(from);
-                    Vec3 p = kk <= 1 ? from.lerp(to, kk) : to.add(dir.normalize().scale((kk - 1) * 18));
+                    Vec3 c = chest(f.src, f.srcSnap, partial);
+                    if (c == null) continue;
+                    Vec3[] bp = blastPath(f, c, age, partial);
+                    if (bp == null) continue;
+                    Vec3 p = bp[0], dir = bp[1];
                     EncBeams.proj("kb" + f.seed, EncBeams.BLAST, p, dir, 0.55f * f.size, f.src == s.bossId ? bossBeam(s) : EncBeams.YELLOW, 0, (int) age);
                 }
                 case "ki_rain" -> {

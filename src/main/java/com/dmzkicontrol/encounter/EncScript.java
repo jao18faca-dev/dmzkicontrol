@@ -46,7 +46,9 @@ public final class EncScript {
         /** Corpo a corpo: em arco na frente do chefe, colado nele (todos na mesma distancia, o soco alcanca). */
         CLOSE,
         /** Avanco do golpe: x blocos na direcao do chefe (volta com CLOSE). */
-        LUNGE
+        LUNGE,
+        /** Girado pelo chefe (pego pela perna): voltas em torno dele. x = raio, y = voltas, z = duracao em ticks. */
+        SWING
     }
 
     public final String id;
@@ -99,6 +101,8 @@ public final class EncScript {
         /** Quanto esta batida foi desacelerada (as animacoes dos golpes tocam na mesma medida). */
         public double tempo = 1.0;
         public String caption;
+        /** Pose de descanso do jogador nesta batida (entre os golpes). null = guarda. */
+        public String idle;
         public final List<Shot> shots = new ArrayList<>();
         public final List<Ev> evs = new ArrayList<>();
         public final List<Cue> cues = new ArrayList<>();
@@ -231,6 +235,8 @@ public final class EncScript {
 
         public Ev move(MoveKind kind, double x, double y, double z, float speed) { this.move = new Move(kind, x, y, z, speed, 0); return this; }
 
+        /** O chefe segura pela perna e gira: {@code turns} voltas de raio {@code radius} em {@code ticks}, acelerando. */
+        public Ev swing(double radius, double turns, int ticks) { this.move = new Move(MoveKind.SWING, radius, turns, ticks, 1f, 0); return this; }
         public Ev moveTo(int role, double x, double y, double z, float speed) { this.move = new Move(MoveKind.TO_ROLE, x, y, z, speed, role); return this; }
 
         public Ev dmg(float pct) { this.dmg = pct; return this; }
@@ -249,6 +255,7 @@ public final class EncScript {
         /** Mesmo movimento, mais lento por {@code k}: a fracao por tick vira 1-(1-s)^(1/k); passo fixo divide. */
         Move slow(double k) {
             float sp = speed;
+            if (kind == MoveKind.SWING) return new Move(kind, x, y, Math.round(z * k), speed, ref);
             if (sp < 0) sp = (float) (sp / k);
             else if (sp > 0 && sp < 1) sp = (float) (1 - Math.pow(1 - sp, 1 / k));
             return new Move(kind, x, y, z, sp, ref);

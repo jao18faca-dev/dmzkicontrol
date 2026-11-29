@@ -73,6 +73,10 @@ public final class EncClient {
         Vec3 anchor;
         float speed = 0.25f;
         int hopSide = 1;
+        /** Giro pela perna: inicio (tick), duracao, voltas, raio e angulo inicial. */
+        long swingStart = -1;
+        int swingDur;
+        double swingTurns, swingR, swingAng0;
 
         public int n() {
             return players.length;
@@ -397,7 +401,7 @@ public final class EncClient {
             if (S.variant == 0 && beat.kind == Kind.PROMPT) {
                 for (Cue c : beat.cues) {
                     if (!c.involves(S.myRole, S.n()) || S.mine.containsKey(c.index)) continue;
-                    if (demo && t >= c.t) answer(c, EncounterDirector.RES_PERFECT, 0f, now);
+                    if (demo && t >= c.t - 2) answer(c, EncounterDirector.RES_PERFECT, -2f, now);
                     else if (t > c.t + window(c)) answer(c, EncounterDirector.RES_MISS, t - c.t, now);
                 }
             }
@@ -570,6 +574,15 @@ public final class EncClient {
                 Vec3 d = new Vec3(bl.x - a.x, 0, bl.z - a.z);
                 if (d.lengthSqr() > 1e-4) a = a.add(d.normalize().scale(m.x()));
             }
+            case SWING -> {
+                Entity b = S.boss();
+                Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, a.y, 0);
+                S.swingStart = mc.level == null ? -1 : mc.level.getGameTime();
+                S.swingDur = Math.max(4, (int) m.z());
+                S.swingTurns = m.y();
+                S.swingR = m.x() * bossScale(b);
+                S.swingAng0 = Math.atan2(a.x - bl.x, a.z - bl.z);
+            }
             case CLOSE -> {
                 Entity b = S.boss();
                 Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
@@ -585,6 +598,23 @@ public final class EncClient {
 
     private static void moveLocal(LocalPlayer lp) {
         if (S.anchor == null) return;
+        if (S.swingStart >= 0) {
+            // pego pela perna: roda em volta do chefe, cada vez mais rapido, na altura da mao dele
+            long now = lp.level().getGameTime();
+            double u = Mth.clamp((now - S.swingStart) / (double) S.swingDur, 0, 1);
+            Entity b = S.boss();
+            Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
+            double hand = b != null ? b.getBbHeight() * 0.55 : 1.2;
+            double ang = S.swingAng0 + Math.PI * 2 * S.swingTurns * (u * u);
+            Vec3 at = new Vec3(bl.x + Math.sin(ang) * S.swingR, bl.y + hand, bl.z + Math.cos(ang) * S.swingR);
+            S.anchor = at;
+            Vec3 w = S.world(at.x, at.y, at.z);
+            lp.setDeltaMovement(w.subtract(lp.position()));
+            lp.fallDistance = 0;
+            faceBoss(lp);
+            if (u >= 1) S.swingStart = -1;
+            return;
+        }
         Vec3 want = S.world(S.anchor.x, S.anchor.y, S.anchor.z);
         Vec3 d = want.subtract(lp.position());
         Vec3 v;

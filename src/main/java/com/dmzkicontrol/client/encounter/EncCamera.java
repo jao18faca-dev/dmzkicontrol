@@ -24,6 +24,10 @@ public final class EncCamera {
     private static boolean reflectionFailed;
     private static float lastFov = 1f;
     private static Vec3 lastEye, lastAt;
+    private static Vec3 carryEye, carryAt;
+    private static float carryFov = 1f;
+    private static int beatKey = Integer.MIN_VALUE;
+    private static EncClient.State carryState;
 
     private EncCamera() {}
 
@@ -121,14 +125,38 @@ public final class EncCamera {
         Shot cur = beat.shots.get(i);
         Vec3 eye = eye(s, cur, partial), at = look(s, cur, partial);
         float fov = cur.fov(), roll = cur.roll();
-        if (i > 0 && cur.blend() > 0) {
-            double u = Mth.clamp((t - cur.t()) / cur.blend(), 0, 1);
-            u = u * u * (3 - 2 * u);
+        // sem corte seco: toda troca de enquadramento desliza (no minimo meio segundo), com aceleracao suave
+        double blend = Math.max(cur.blend(), 10);
+        if (i > 0) {
+            double u = Mth.clamp((t - cur.t()) / blend, 0, 1);
+            u = u * u * u * (u * (u * 6 - 15) + 10);
             Shot prev = beat.shots.get(i - 1);
             eye = eye(s, prev, partial).lerp(eye, u);
             at = look(s, prev, partial).lerp(at, u);
             fov = Mth.lerp((float) u, prev.fov(), fov);
             roll = Mth.lerp((float) u, prev.roll(), roll);
+        }
+        // troca de batida tambem desliza a partir de onde a camera estava (antes cortava seco)
+        int key = s.phaseIdx * 10000 + s.beatIdx * 10 + s.variant;
+        if (s != carryState) {
+            // cena nova: comeca do primeiro enquadramento, sem herdar a camera da luta anterior
+            carryState = s;
+            beatKey = key;
+            carryEye = null;
+            lastEye = null;
+        }
+        if (key != beatKey) {
+            beatKey = key;
+            carryEye = lastEye;
+            carryAt = lastAt;
+            carryFov = lastFov;
+        }
+        if (carryEye != null && t < 10) {
+            double u = Mth.clamp(t / 10.0, 0, 1);
+            u = u * u * u * (u * (u * 6 - 15) + 10);
+            eye = carryEye.lerp(eye, u);
+            at = carryAt.lerp(at, u);
+            fov = Mth.lerp((float) u, carryFov, fov);
         }
         // nunca dentro do corpo de ninguem (cabeca do Cell, braco do jogador)
         eye = outOfBodies(s, eye, at, partial);

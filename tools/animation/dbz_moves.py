@@ -254,13 +254,39 @@ MOVES["dbz_spirit_throw"] = (0.7, [
              right_leg=dict(r=[-24, 0, 5]), left_leg=dict(r=[22, 0, -5])), "hold"),
 ])
 
+# Voando para cima do inimigo (Goku indo contra o Vegeta): corpo inclinado para a frente, punho direito armado
+# na frente do peito, o esquerdo puxado para tras, pernas arrastando atras. Loop de 0,6 s com o corpo balancando.
+def fly_dash():
+    keys = []
+    for i, t in enumerate([0, 0.3, 0.6]):
+        k = 1 if i == 1 else 0
+        keys.append((t, P(root=dict(r=[38 + k * 2, 0, 0], p=[0, -0.5 - k * 0.3, 0]), head=dict(r=[-36 - k * 2, 0, 0]),
+                          waist=dict(r=[4, -16, 0]),
+                          right_arm=dict(r=[-112 + k * 3, 8, 12]), left_arm=dict(r=[38 - k * 4, -6, -16]),
+                          right_leg=dict(r=[24 + k * 3, 0, 4]), left_leg=dict(r=[8 - k * 3, 0, -5])), "io"))
+    return keys
+MOVES["dbz_fly_dash_loop"] = (0.6, fly_dash())
+
+# Pego pela perna e girado (Cell arremessando): deitado de costas, pes na mao do chefe, cabeca para fora,
+# bracos jogados para tras pelo giro, a perna solta abrindo. Loop de 0,3 s tremendo.
+def swung():
+    keys = []
+    for i, t in enumerate([0, 0.15, 0.3]):
+        k = 1 if i == 1 else 0
+        keys.append((t, P(root=dict(r=[-86 - k * 4, 0, 0], p=[0, 0, 0]), head=dict(r=[-10 + k * 8, 0, 0]),
+                          right_arm=dict(r=[168 - k * 14, 4, 18]), left_arm=dict(r=[162 + k * 10, -4, -22]),
+                          right_leg=dict(r=[0, 0, 2]), left_leg=dict(r=[26 + k * 10, 0, -14])), "io"))
+    return keys
+MOVES["dbz_swung_loop"] = (0.3, swung())
+
 # Defesa com um dedo (Beerus parando o golpe) - usado pelos jogadores so como "empurrado para tras"
 
 def export():
     anims = {}
     for name, (length, keys) in MOVES.items():
         loopish = name in ("dbz_guard", "dbz_cross_block") or name.endswith("_loop")
-        a = build(keys, length, stepped=not loopish)
+        # liso em todos os quadros (o 'em dois' do anime ficava travado e com cara de amador no Minecraft)
+        a = build(keys, length, stepped=False)
         if name in ("dbz_guard",) or name.endswith("_loop"): a["loop"] = True
         if name in ("dbz_cross_block", "dbz_spirit_throw"): a["loop"] = "hold_on_last_frame"
         anims["dmzkicontrol.cs." + name] = a
