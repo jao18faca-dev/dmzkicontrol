@@ -61,8 +61,29 @@ public final class EncScripts {
         flyDash(b.lose);
     }
 
+    /**
+     * No anime o golpe para no contato: o punho fica enterrado meio segundo, a tela treme, so depois volta.
+     * Aqui o golpe ficava pouco no contato e voltava logo para a guarda (parecia seco). Garante uns 0,65 s.
+     */
+    private static void holdStrikes(EncScript s) {
+        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) holdStrikes(b);
+    }
+
+    private static void holdStrikes(Beat b) {
+        if (b == null) return;
+        java.util.List<EncScript.Ev> all = new java.util.ArrayList<>(b.evs);
+        for (Cue c : b.cues) for (java.util.List<EncScript.Ev> l : java.util.List.of(c.hit, c.miss, c.sync, c.partial)) all.addAll(l);
+        for (EncScript.Ev e : all) {
+            if (e.pose == null || !e.pose.startsWith("dbz_") || e.pose.endsWith("_loop") || e.pose.endsWith("_guard")) continue;
+            if (e.poseTicks > 0 && e.poseTicks < 13) e.poseTicks = 13;
+        }
+        holdStrikes(b.win);
+        holdStrikes(b.lose);
+    }
+
     private static void add(EncScript s) {
         flyDash(s);
+        holdStrikes(s);
         s.widenClashes(18);
         s.slow(tempo());
         BY_ID.put(s.id, s);

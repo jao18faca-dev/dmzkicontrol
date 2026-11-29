@@ -260,10 +260,10 @@ def fly_dash():
     keys = []
     for i, t in enumerate([0, 0.3, 0.6]):
         k = 1 if i == 1 else 0
-        keys.append((t, P(root=dict(r=[38 + k * 2, 0, 0], p=[0, -0.5 - k * 0.3, 0]), head=dict(r=[-36 - k * 2, 0, 0]),
+        keys.append((t, P(root=dict(r=[48 + k * 2, 0, 0], p=[0, -0.5 - k * 0.3, 0]), head=dict(r=[-44 - k * 2, 0, 0]),
                           waist=dict(r=[4, -16, 0]),
-                          right_arm=dict(r=[-112 + k * 3, 8, 12]), left_arm=dict(r=[38 - k * 4, -6, -16]),
-                          right_leg=dict(r=[24 + k * 3, 0, 4]), left_leg=dict(r=[8 - k * 3, 0, -5])), "io"))
+                          right_arm=dict(r=[-122 + k * 3, 8, 12]), left_arm=dict(r=[30 - k * 4, -6, -16]),
+                          right_leg=dict(r=[22 + k * 3, 0, 4]), left_leg=dict(r=[6 - k * 3, 0, -5])), "io"))
     return keys
 MOVES["dbz_fly_dash_loop"] = (0.6, fly_dash())
 
