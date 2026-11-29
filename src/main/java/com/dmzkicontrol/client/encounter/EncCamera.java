@@ -181,8 +181,8 @@ public final class EncCamera {
             for (Entity e : bodies) {
                 Vec3 p = e.getPosition(partial);
                 boolean boss = e == s.boss();
-                double rad = boss ? Math.max(e.getBbWidth() * 0.5 + 0.95, e.getBbHeight() * 0.42) : e.getBbWidth() * 0.5 + 0.6;
-                double top = p.y + e.getBbHeight() + (boss ? 0.7 : 0.45);
+                double rad = boss ? Math.max(e.getBbWidth() * 0.5 + 0.95, e.getBbHeight() * 0.42) : e.getBbWidth() * 0.5 + 0.95;
+                double top = p.y + e.getBbHeight() + (boss ? 0.7 : 0.6);
                 if (eye.y < p.y - 0.2 || eye.y > top) continue;
                 double dx = eye.x - p.x, dz = eye.z - p.z;
                 double d = Math.sqrt(dx * dx + dz * dz);
@@ -209,19 +209,26 @@ public final class EncCamera {
      * (corpo deitado, golpe largo), ele some so naquele quadro em vez de tapar a tela por dentro.
      */
     public static void onRenderLiving(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+        if (hide(event.getEntity())) event.setCanceled(true);
+    }
+
+    /** Mesma regra para quem e desenhado pelo GeckoLib (lutadores do DMZ, robos e bichos de outros mods). */
+    public static void onGeoRender(software.bernie.geckolib.event.GeoRenderEvent.Entity.Pre event) {
+        if (hide(event.getEntity())) event.setCanceled(true);
+    }
+
+    private static boolean hide(Entity e) {
         EncClient.State s = EncClient.state();
-        if (s == null || !s.participant()) return;
-        net.minecraft.world.entity.LivingEntity e = event.getEntity();
+        if (s == null || !s.participant() || e == null) return false;
         boolean fighter = e.getId() == s.bossId;
         for (int id : s.players) if (id == e.getId()) fighter = true;
         if (!fighter) {
-            if (e instanceof net.minecraft.world.entity.player.Player) return;
-            if (s.origin == null || e.position().distanceToSqr(s.origin) < 64 * 64) event.setCanceled(true);
-            return;
+            if (!(e instanceof net.minecraft.world.entity.LivingEntity) || e instanceof net.minecraft.world.entity.player.Player) return false;
+            return s.origin == null || e.position().distanceToSqr(s.origin) < 64 * 64;
         }
+        if (e.getId() == s.bossId) return false;
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        net.minecraft.world.phys.AABB box = e.getBoundingBox().inflate(0.15, 0.05, 0.15);
-        if (e.getId() != s.bossId && box.contains(cam)) event.setCanceled(true);
+        return e.getBoundingBox().inflate(0.15, 0.05, 0.15).contains(cam);
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {

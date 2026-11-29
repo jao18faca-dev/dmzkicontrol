@@ -403,7 +403,11 @@ public final class EncClient {
             }
             if (demo && S.variant == 0) {
                 // cabo de guerra apertado ate o fim: perde terreno nas investidas e vira no final
-                if (beat.kind == Kind.MASH && (t % 3 != 0 || t > beat.len * 0.7)) mashBuffer++;
+                if (beat.kind == Kind.MASH) {
+                    // segura o cabo de guerra perto do meio e so vira no fim (assim o video mostra a disputa toda)
+                    double u = Mth.clamp(t / (double) beat.len, 0, 1);
+                    if (S.progress < 0.38 + 0.7 * u * u * u) mashBuffer++;
+                }
                 if (beat.kind == Kind.CHARGE) chargeBuffer++;
             }
             if (t % 2 == 0 && mashBuffer > 0 && beat.kind == Kind.MASH) {

@@ -128,7 +128,8 @@ public final class EncHud implements IGuiOverlay {
             default -> Component.translatable("enc.dmzkicontrol.miss");
         };
         int col = res == EncounterDirector.RES_PERFECT ? GOLD : res == EncounterDirector.RES_HIT ? GREEN : RED;
-        STAMPS.add(new Stamp(txt, col, now(0), 0.5f, 0.55f, res == EncounterDirector.RES_PERFECT ? 2.0f : 1.6f));
+        // pequeno, embaixo da tecla: nao cobre a luta
+        STAMPS.add(new Stamp(txt, col, now(0), 0.5f, 0.78f, res == EncounterDirector.RES_PERFECT ? 1.35f : 1.1f));
         if (res == EncounterDirector.RES_PERFECT) punchAt = now(0);
     }
 
@@ -136,8 +137,6 @@ public final class EncHud implements IGuiOverlay {
         if (c.mode == EncScript.Mode.ALL && s.n() > 1) {
             if (sync == 2) STAMPS.add(new Stamp(Component.translatable("enc.dmzkicontrol.sync", s.n()), GOLD, now(0), 0.5f, 0.36f, 2.6f));
             else if (sync == 1) STAMPS.add(new Stamp(Component.translatable("enc.dmzkicontrol.partial"), 0xFFA040, now(0), 0.5f, 0.36f, 1.8f));
-        } else if (c.mode == EncScript.Mode.ALL && sync == 2) {
-            STAMPS.add(new Stamp(Component.translatable("enc.dmzkicontrol.finisher"), GOLD, now(0), 0.5f, 0.36f, 2.4f));
         }
         while (STAMPS.size() > 5) STAMPS.remove(0);
     }
@@ -254,7 +253,7 @@ public final class EncHud implements IGuiOverlay {
         // onomatopeias
         for (Sfx x : SFX) SceneOverlay.big(g, x.txt, w * x.x, h * x.y, 3.2f, x.tilt, (float) (now - x.at), 26, x.color);
         // carimbos
-        for (Stamp st : STAMPS) {
+        if (!EncClient.demo()) for (Stamp st : STAMPS) {
             double age = now - st.at;
             float pop = (float) (1 + 0.6 * Math.max(0, 1 - age / 4.0));
             float a = (float) Math.min(1, (22 - age) / 8.0);

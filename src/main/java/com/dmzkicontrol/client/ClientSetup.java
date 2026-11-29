@@ -227,6 +227,11 @@ public final class ClientSetup {
             com.dmzkicontrol.client.encounter.EncCamera.onRenderLiving(event);
         }
 
+        @SubscribeEvent
+        public static void onGeoRender(software.bernie.geckolib.event.GeoRenderEvent.Entity.Pre event) {
+            com.dmzkicontrol.client.encounter.EncCamera.onGeoRender(event);
+        }
+
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
             CutsceneController.onCameraAngles(event);
