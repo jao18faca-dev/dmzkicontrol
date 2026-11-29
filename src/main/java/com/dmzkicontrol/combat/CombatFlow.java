@@ -228,6 +228,9 @@ public final class CombatFlow {
     private static void play(Entity at, String id, float vol, float pitch) {
         SoundEvent ev = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(id));
         if (ev != null) at.level().playSound(null, at.blockPosition(), ev, SoundSource.PLAYERS, vol, pitch);
+        String layer = id.endsWith("zanzoken") ? "enc.vanish" : id.contains("critic_punch") ? "enc.heavy" : null;
+        if (layer != null) at.level().playSound(null, at.blockPosition(),
+                SoundEvent.createVariableRangeEvent(new ResourceLocation(KiControlMod.MODID, layer)), SoundSource.PLAYERS, vol, pitch);
     }
 
     private static void fx(ServerPlayer sp, int kind) {

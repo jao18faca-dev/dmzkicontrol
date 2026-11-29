@@ -26,8 +26,10 @@ def val(pose, bone, ch):
     d = {"r": [0, 0, 0], "p": [0, 0, 0], "s": [1, 1, 1]}[ch]
     return pose.get(bone, {}).get(ch, d)
 
-def build(keys, length):
-    """keys: [(t, pose, curve_to_next)]"""
+STEP = 12  # "animacao em dois" do anime: preparacao e recuo seguram a pose em degraus de 1/12 s
+
+def build(keys, length, stepped=False):
+    """keys: [(t, pose, curve_to_next)]. stepped: preparacao/recuo em degraus (o golpe em si continua liso)."""
     out = {}
     n = int(round(length * FPS))
     for b in BONES:
@@ -44,7 +46,10 @@ def build(keys, length):
                 else:
                     t0, p0, cv = keys[i]
                     t1, p1, _ = keys[i + 1]
-                    u = ease(cv, (t - t0) / (t1 - t0))
+                    tt = t
+                    if stepped and cv in ("in", "out", "io"):
+                        tt = max(t0, math.floor((t - t0) * STEP + 1e-6) / STEP + t0)
+                    u = ease(cv, (tt - t0) / (t1 - t0))
                     a, c = val(p0, b, ch), val(p1, b, ch)
                     v = [a[j] + (c[j] - a[j]) * u for j in range(3)]
                 frames["%.4f" % t] = {"vector": [round(x, 3) for x in v]}
@@ -254,7 +259,8 @@ MOVES["dbz_spirit_throw"] = (0.7, [
 def export():
     anims = {}
     for name, (length, keys) in MOVES.items():
-        a = build(keys, length)
+        loopish = name in ("dbz_guard", "dbz_cross_block") or name.endswith("_loop")
+        a = build(keys, length, stepped=not loopish)
         if name in ("dbz_guard",) or name.endswith("_loop"): a["loop"] = True
         if name in ("dbz_cross_block", "dbz_spirit_throw"): a["loop"] = "hold_on_last_frame"
         anims["dmzkicontrol.cs." + name] = a

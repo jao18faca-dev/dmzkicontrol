@@ -660,5 +660,6 @@
   "training.dmzkicontrol.drones.summary": "Drones destroyed: %s | lasers dodged: %s | hits taken: %s | +%s TP",
   "training.dmzkicontrol.drones.record": "New record: %s waves!",
   "entity.dmzkicontrol.training_drone": "Training Drone",
-  "story.dmzkicontrol.stage.beerus_planet": "Beerus's planet!"
+  "story.dmzkicontrol.stage.beerus_planet": "Beerus's planet!",
+  "subtitles.dmzkicontrol.enc": "Hit"
 }

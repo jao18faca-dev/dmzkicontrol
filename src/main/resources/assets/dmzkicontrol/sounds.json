@@ -1,0 +1,74 @@
+{
+ "enc.hit": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:enc/hit_0"
+   },
+   {
+    "name": "dmzkicontrol:enc/hit_1"
+   },
+   {
+    "name": "dmzkicontrol:enc/hit_2"
+   },
+   {
+    "name": "dmzkicontrol:enc/hit_3"
+   },
+   {
+    "name": "dmzkicontrol:enc/hit_4"
+   }
+  ],
+  "subtitle": "subtitles.dmzkicontrol.enc"
+ },
+ "enc.heavy": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:enc/heavy_0"
+   },
+   {
+    "name": "dmzkicontrol:enc/heavy_1"
+   },
+   {
+    "name": "dmzkicontrol:enc/heavy_2"
+   }
+  ],
+  "subtitle": "subtitles.dmzkicontrol.enc"
+ },
+ "enc.final": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:enc/final"
+   }
+  ],
+  "subtitle": "subtitles.dmzkicontrol.enc"
+ },
+ "enc.vanish": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:enc/vanish_0"
+   },
+   {
+    "name": "dmzkicontrol:enc/vanish_1"
+   },
+   {
+    "name": "dmzkicontrol:enc/vanish_2"
+   }
+  ],
+  "subtitle": "subtitles.dmzkicontrol.enc"
+ },
+ "enc.dash": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:enc/dash"
+   }
+  ],
+  "subtitle": "subtitles.dmzkicontrol.enc"
+ },
+ "enc.boom": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:enc/boom"
+   }
+  ],
+  "subtitle": "subtitles.dmzkicontrol.enc"
+ }
+}

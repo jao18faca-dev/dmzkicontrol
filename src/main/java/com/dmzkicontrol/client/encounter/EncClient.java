@@ -611,10 +611,26 @@ public final class EncClient {
     public static void playAt(Entity e, String id, float vol, float pitch) {
         try {
             SoundEvent ev = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation(id));
-            if (ev == null) return;
-            e.level().playLocalSound(e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ(), ev, SoundSource.PLAYERS, vol, pitch, false);
+            if (ev != null) e.level().playLocalSound(e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ(), ev, SoundSource.PLAYERS, vol, pitch, false);
+            // camada nossa por cima do som do DMZ (soco com peso, estrondo, vento do zanzoken)
+            String layer = layerFor(id);
+            if (layer != null) {
+                SoundEvent ours = SoundEvent.createVariableRangeEvent(new ResourceLocation("dmzkicontrol", layer));
+                e.level().playLocalSound(e.getX(), e.getY() + e.getBbHeight() * 0.5, e.getZ(), ours, SoundSource.PLAYERS,
+                        Math.min(1.2f, vol), Mth.clamp(pitch, 0.8f, 1.2f), false);
+            }
         } catch (Exception ignored) {
         }
+    }
+
+    private static String layerFor(String id) {
+        if (id == null || !id.startsWith("dragonminez:")) return null;
+        String p = id.substring(12);
+        if (p.startsWith("critic_punch")) return "enc.heavy";
+        if (p.startsWith("punch")) return "enc.hit";
+        if (p.equals("zanzoken")) return "enc.vanish";
+        if (p.equals("ki_explosion_impact")) return "enc.boom";
+        return null;
     }
 
     private static final Map<String, KeyMapping> DMZ_KEYS = new HashMap<>();

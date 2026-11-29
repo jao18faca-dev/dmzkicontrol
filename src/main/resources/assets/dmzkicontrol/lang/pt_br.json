@@ -801,5 +801,6 @@
   "training.dmzkicontrol.drones.summary": "%s drones, %s desviados, %s levados. +%s TP",
   "training.dmzkicontrol.drones.record": "Recorde: %s ondas",
   "entity.dmzkicontrol.training_drone": "Drone de Treino",
-  "story.dmzkicontrol.stage.beerus_planet": "Planeta do Beerus"
+  "story.dmzkicontrol.stage.beerus_planet": "Planeta do Beerus",
+  "subtitles.dmzkicontrol.enc": "Golpe"
 }

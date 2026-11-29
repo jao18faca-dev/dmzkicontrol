@@ -327,5 +327,6 @@ Licença: GPL-3.0-or-later, a mesma família do DragonMineZ.
 - Com os dois instalados, o Instinto Superior usa so o desvio do Sparking (o desvio automatico do Noea e
   desligado por um mixin opcional; volta com `integrations.noeaUltraInstinctDodge: true` em
   `config/dmzkicontrol.json`). A raiva crescente do Ultra Ego do Noea continua igual.
+- **Impact Sounds**, de **Kenney** (kenney.nl), licença CC0: os socos das lutas, misturados com camadas sintetizadas (`tools/sounds/make_sounds.py`).
 - **DMZ HD Texturepack 2.1**, de **ZoneMC**: as texturas HD dos personagens, raças, sagas, mestres, roupas e telas vêm embutidas no mod como um pacote de recursos que já fica ligado. Incluído com permissão do autor. Os arquivos que não servem mais no DragonMineZ 2.2.1 (5ª forma dos Demônios do Gelo e Janemba, cujos modelos mudaram) ficaram de fora. Para desligar: `textures.hdPack = false` (reinicie o jogo).
 - **DragonMineZ**, base de tudo.
