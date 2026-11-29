@@ -163,7 +163,7 @@ public final class EncBeams {
                 Vec3 d0 = r.to().subtract(r.from());
                 if (d0.length() < 0.05) continue;
                 // a bola de energia nasce na frente das maos, nao em cima de quem atira (senao ela esconde o lutador)
-                Vec3 from = r.from().add(d0.normalize().scale(Math.min(d0.length() * 0.3, 0.5 + 0.9 * r.size())));
+                Vec3 from = r.from().add(d0.normalize().scale(Math.min(d0.length() * 0.3, 0.4 + 1.6 * r.size())));
                 Vec3 d = r.to().subtract(from);
                 double len = d.length();
                 if (len < 0.05) continue;
