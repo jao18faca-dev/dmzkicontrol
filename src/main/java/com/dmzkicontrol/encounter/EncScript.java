@@ -96,6 +96,8 @@ public final class EncScript {
     public static final class Beat {
         public final Kind kind;
         public int len;
+        /** Quanto esta batida foi desacelerada (as animacoes dos golpes tocam na mesma medida). */
+        public double tempo = 1.0;
         public String caption;
         public final List<Shot> shots = new ArrayList<>();
         public final List<Ev> evs = new ArrayList<>();
@@ -305,8 +307,16 @@ public final class EncScript {
         return (int) Math.round(t * k);
     }
 
-    private static void slowBeat(Beat b, double k) {
+    private static void slowBeat(Beat b, double base) {
         if (b == null) return;
+        // ritmo desigual, como no anime: cenas e pausas bem lentas, trocas de golpes mais secas,
+        // cabo de guerra quase no tempo normal (quem dita o ritmo ali e o jogador apertando)
+        double k = switch (b.kind) {
+            case CINE -> base * 1.15;
+            case PROMPT -> 1 + (base - 1) * 0.6;
+            case MASH, CHARGE -> 1 + (base - 1) * 0.3;
+        };
+        b.tempo = k;
         b.len = sc(b.len, k);
         b.push = (float) (b.push / k);
         for (int i = 0; i < b.shots.size(); i++) {
@@ -324,8 +334,8 @@ public final class EncScript {
             c.lead = sc(c.lead, k);
             for (List<Ev> l : List.of(c.hit, c.miss, c.sync, c.partial, c.tell)) for (Ev e : l) slowEv(e, k);
         }
-        slowBeat(b.win, k);
-        slowBeat(b.lose, k);
+        slowBeat(b.win, base);
+        slowBeat(b.lose, base);
     }
 
     private static void slowEv(Ev e, double k) {

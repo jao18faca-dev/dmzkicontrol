@@ -97,6 +97,16 @@ public final class ArmAnimDriver {
 
     private static final String ENC_IDLE = "dmzkicontrol.cs.dbz_guard";
 
+    /** Desaceleracao da batida atual da luta (cada tipo de batida tem o seu ritmo). */
+    private static double beatTempo() {
+        try {
+            var b = com.dmzkicontrol.client.encounter.EncClient.state().beat();
+            return b == null ? 1.0 : Math.max(1.0, b.tempo);
+        } catch (Throwable t) {
+            return 1.0;
+        }
+    }
+
     /** O jogador esta numa cena de luta (mesmo na janela de transformacao). */
     private static boolean encPose(AbstractClientPlayer p) {
         try {
@@ -143,7 +153,7 @@ public final class ArmAnimDriver {
                 }
                 int ser = currentSerial(p);
                 // nas lutas tudo roda mais devagar (mesmo fator do roteiro): o golpe acompanha o tempo da cena
-                state.getController().setAnimationSpeed(inEncounter(p) || encPose(p) ? 1.0 / com.dmzkicontrol.encounter.EncScripts.tempo() : 1.0);
+                state.getController().setAnimationSpeed(encPose(p) ? 1.0 / beatTempo() : 1.0);
                 boolean dmzAnim = !want.startsWith("dmzkicontrol.");
                 // golpes "dbz_" (feitos no Blockbench) entram como golpe; a guarda e a defesa ficam paradas
                 boolean dbz = want.startsWith("dmzkicontrol.cs.dbz_");

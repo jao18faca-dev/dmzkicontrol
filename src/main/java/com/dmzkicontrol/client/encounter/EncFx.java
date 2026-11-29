@@ -508,8 +508,8 @@ public final class EncFx {
                     double rad = genkiRad(f, u);
                     float a = f.kind.equals("genki_win") ? (float) (1 - Math.max(0, u - 0.55) / 0.45) * fade : fade;
                     // halo macio por fora (o corpo da esfera e o modelo do DMZ; sem ele, desenha a nossa)
-                    glow(r, p, rad * 1.7, new float[]{0.55f, 0.9f, 1f}, a * 0.32f);
                     if (!EncBeams.available()) {
+                        glow(r, p, rad * 1.7, new float[]{0.55f, 0.9f, 1f}, a * 0.32f);
                         glow(r, p, rad, new float[]{0.75f, 0.97f, 1f}, a * 0.9f);
                         glow(r, p, rad * 0.6, new float[]{1f, 1f, 1f}, a);
                     }
@@ -542,13 +542,13 @@ public final class EncFx {
                     Vec3 p = hakaiPos(f, s, partial, u);
                     double rad = hakaiRad(f, u);
                     float a = f.kind.equals("hakai_win") ? (float) (1 - Math.max(0, u - 0.5) / 0.5) * fade : fade;
-                    glow(r, p, rad * 1.8, new float[]{1f, 0.55f, 0.2f}, a * 0.35f);
                     if (!EncBeams.available()) {
+                        glow(r, p, rad * 1.8, new float[]{1f, 0.55f, 0.2f}, a * 0.35f);
                         glow(r, p, rad, new float[]{1f, 0.72f, 0.3f}, a * 0.9f);
                         glow(r, p, rad * 0.55, new float[]{1f, 0.97f, 0.85f}, a);
                     }
                     // estalos vermelhos correndo pela superficie
-                    bolts(r, p.subtract(0, rad * 0.9, 0), rad * 1.8, now, f.seed, new float[]{1f, 0.35f, 0.2f}, a * 0.8f);
+                    if (!EncBeams.available()) bolts(r, p.subtract(0, rad * 0.9, 0), rad * 1.8, now, f.seed, new float[]{1f, 0.35f, 0.2f}, a * 0.8f);
                     if (f.kind.equals("hakai_win") && u > 0.35) {
                         double k = (u - 0.35) / 0.65;
                         glow(r, p, rad * (1.5 + 4 * easeOut(k)), new float[]{1f, 0.9f, 0.7f}, a * (float) (1 - k));
