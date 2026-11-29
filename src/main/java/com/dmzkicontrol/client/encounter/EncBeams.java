@@ -172,7 +172,7 @@ public final class EncBeams {
                 w.xRotO = pitch;
                 // a bola das maos pequena: grande, ela engole quem atira e a cena fica so com duas esferas
                 w.setSize(r.size());
-                w.setCastSize(r.size() * 0.8f);
+                w.setCastSize(r.size() * 0.35f);
                 w.setColors(r.core(), r.border(), r.outline());
                 w.setFiring(true);
                 w.setBeamLength((float) len);

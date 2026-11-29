@@ -92,6 +92,13 @@ public final class EncCamera {
             oy = Math.min(oy, 1.6);
             oz = Math.max(oz, 1.9);
         }
+        // rosto do jogador: a pele do Minecraft e de poucos pixels, de perto demais vira um borrao
+        if (!looksPast && (f.equals("me") || (f.startsWith("p") && f.length() == 2))) {
+            double hz = Math.sqrt(ox * ox + oz * oz);
+            if (hz < 1.8) {
+                if (hz < 1e-3) { oz = -1.8; } else { ox *= 1.8 / hz; oz *= 1.8 / hz; }
+            }
+        }
         return anchor(s, f, partial).add(s.dir(ox * k, oy * Math.max(1, k * 0.8), oz * k));
     }
 

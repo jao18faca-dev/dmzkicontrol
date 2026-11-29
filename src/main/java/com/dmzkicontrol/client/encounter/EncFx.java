@@ -708,8 +708,8 @@ public final class EncFx {
                     Vec3 p = clashPoint(s, partial);
                     float pr = Mth.clamp(s.progressShown, 0f, 1f);
                     // quem esta ganhando tem o feixe mais grosso; o tamanho do efeito (pai e filho) engrossa o do grupo
-                    float mine = (0.45f + 0.4f * pr) * f.size * k;
-                    float theirs = (0.85f - 0.35f * pr) * k;
+                    float mine = (0.6f + 0.45f * pr) * f.size * k;
+                    float theirs = (1.05f - 0.4f * pr) * k;
                     for (int i = 0; i < s.n(); i++) {
                         Entity e = s.player(i);
                         if (e == null) continue;
