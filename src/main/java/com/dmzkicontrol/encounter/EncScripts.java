@@ -146,6 +146,7 @@ public final class EncScripts {
         // entra ja na distancia exata do golpe: o punho encosta no chefe em vez de parar no ar
         c.onHit(0, SELF).pose(st.pose(), 9).move(MoveKind.CLOSE, st.reach(), 0, 0, 0.75f);
         // reacao no instante do contato (nao antes: empurrar o chefe antes do soco chegar fazia errar)
+        if (heavy) c.onHit(st.contact(), BOSS).fx("gut_dent", 16).size(0.4f);
         c.onHit(st.contact(), BOSS).fx("impact_star", heavy ? 9 : 7).size(heavy ? 1.3f : 1f).impact(heavy ? 2 : 1).shake(heavy ? 1.6f : 0.7f)
                 .snd(PUNCH[i % PUNCH.length], 1f, 0.9f + (i % 4) * 0.06f)
                 .boss(HURTS[i % HURTS.length]).shove(heavy ? 1.0f : 0.3f);
@@ -545,6 +546,9 @@ public final class EncScripts {
         g1.onHit(0, SELF).pose("dbz_gut_punch", 30).move(MoveKind.CLOSE, 1.74, 0, 0, 0.9f);
         g1.onSync(6, BOSS).fx("impact_star", 14).size(2.2f).impact(3).shake(4f).boss("hurt_down").shove(0.4f).snd(d("critic_punch2"), 1.2f, 0.7f);
         g1.onSync(8, BOSS).fx("shockwave", 16).size(1.2f);
+        // a barriga do Cell afunda no punho e segura (modelo com a barriga separada)
+        g1.onSync(6, BOSS).fx("gut_dent", 40).size(1.0f);
+        g1.onPartial(6, BOSS).fx("gut_dent", 26).size(0.55f);
         g1.onPartial(6, BOSS).fx("impact_star", 10).size(1.4f).impact(2).shake(2.5f).boss("hurt_down").snd(d("critic_punch1"));
         g1.onMiss(0, SELF).pose("hit_recoil", 12).impact(1).snd(d("block3"));
         Cue g2 = gut.cue(56, Mode.ALL, Key.JUMP, 6).lead(16).syncDmg(0.02f).hurt(0.03f);

@@ -74,6 +74,18 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void addPacks(net.minecraftforge.event.AddPackFindersEvent event) {
             if (event.getPackType() != net.minecraft.server.packs.PackType.CLIENT_RESOURCES) return;
+            // corpos com partes separadas (barriga do Cell afunda no soco): sempre ligado, por cima do DMZ
+            try {
+                java.nio.file.Path bodies = net.minecraftforge.fml.ModList.get().getModFileById(KiControlMod.MODID).getFile().findResource("resourcepacks/dmz_bodies");
+                net.minecraft.server.packs.repository.Pack bp = net.minecraft.server.packs.repository.Pack.readMetaAndCreate(
+                        "builtin/dmzkicontrol_bodies", net.minecraft.network.chat.Component.literal("DragonMineZ Evolution: corpos"), true,
+                        id -> new net.minecraft.server.packs.PathPackResources(id, bodies, true),
+                        net.minecraft.server.packs.PackType.CLIENT_RESOURCES, net.minecraft.server.packs.repository.Pack.Position.TOP,
+                        net.minecraft.server.packs.repository.PackSource.BUILT_IN);
+                if (bp != null) event.addRepositorySource(consumer -> consumer.accept(bp));
+            } catch (Throwable t) {
+                KiControlMod.LOGGER.warn("Pacote de corpos nao carregou: {}", t.toString());
+            }
             try {
                 if (!com.dmzkicontrol.config.KiControlConfig.get().textures.hdPack) return;
             } catch (Throwable ignored) {

@@ -315,6 +315,7 @@ public final class EncClient {
         SCHEDULED.clear();
         EncTransformCine.reset();
         EncBeams.clear();
+        com.dmzkicontrol.client.body.BodyDent.clear();
         EncSpirit.clear();
         EncFx.clear();
         EncHud.reset();

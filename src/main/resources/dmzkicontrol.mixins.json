@@ -15,7 +15,8 @@
     "defaultRequire": 0
   },
   "client": [
-    "client.DmzPlayerRendererLayerMixin"
+    "client.DmzPlayerRendererLayerMixin",
+    "client.DmzSagaBodyMixin"
   ],
   "plugin": "com.dmzkicontrol.compat.KiControlMixinPlugin"
 }
