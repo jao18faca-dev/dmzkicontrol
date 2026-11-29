@@ -109,6 +109,8 @@ public final class EncCamera {
             fov = Mth.lerp((float) u, prev.fov(), fov);
             roll = Mth.lerp((float) u, prev.roll(), roll);
         }
+        // nunca dentro do corpo de ninguem (cabeca do Cell, braco do jogador)
+        eye = outOfBodies(s, eye, at, partial);
         // nao atravessa paredes
         BlockHitResult hit = mc.level.clip(new ClipContext(at, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
         if (hit.getType() != HitResult.Type.MISS) {
@@ -149,6 +151,42 @@ public final class EncCamera {
         event.setPitch(pitch + sh[1]);
         event.setRoll(roll + sh[2]);
         lastFov = fov;
+    }
+
+    /**
+     * Tira a camera de dentro dos lutadores: se ela cai dentro do volume de alguem (com folga, porque o modelo do
+     * DMZ e maior que a caixa de colisao), empurra para fora pelo lado, mantendo a altura. Vale para o enquadramento
+     * por cima do ombro: a camera fica ao lado do ombro em vez de dentro da cabeca.
+     */
+    private static Vec3 outOfBodies(EncClient.State s, Vec3 eye, Vec3 at, float partial) {
+        java.util.List<Entity> bodies = new java.util.ArrayList<>();
+        for (int i = 0; i < s.n(); i++) if (s.player(i) != null) bodies.add(s.player(i));
+        if (s.boss() != null) bodies.add(s.boss());
+        for (int pass = 0; pass < 2; pass++) {
+            boolean moved = false;
+            for (Entity e : bodies) {
+                Vec3 p = e.getPosition(partial);
+                boolean boss = e == s.boss();
+                double rad = e.getBbWidth() * 0.5 + (boss ? 0.75 : 0.6);
+                double top = p.y + e.getBbHeight() + (boss ? 0.7 : 0.45);
+                if (eye.y < p.y - 0.2 || eye.y > top) continue;
+                double dx = eye.x - p.x, dz = eye.z - p.z;
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d >= rad) continue;
+                if (d < 1e-3) {
+                    // bem no meio: sai para o lado de quem olha
+                    Vec3 f = at.subtract(eye);
+                    dx = -f.z;
+                    dz = f.x;
+                    d = Math.sqrt(dx * dx + dz * dz);
+                    if (d < 1e-3) { dx = 1; dz = 0; d = 1; }
+                }
+                eye = new Vec3(p.x + dx / d * rad, eye.y, p.z + dz / d * rad);
+                moved = true;
+            }
+            if (!moved) break;
+        }
+        return eye;
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {

@@ -58,5 +58,10 @@ public final class UltraHudClient {
             openNext = true; // o chat ainda esta fechando: abre no proximo tick
             return 1;
         }));
+        event.getDispatcher().register(Commands.literal("dmzdemo").executes(ctx -> {
+            boolean on = com.dmzkicontrol.client.encounter.EncClient.toggleDemo();
+            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable(on ? "enc.dmzkicontrol.demo_on" : "enc.dmzkicontrol.demo_off"), false);
+            return 1;
+        }));
     }
 }

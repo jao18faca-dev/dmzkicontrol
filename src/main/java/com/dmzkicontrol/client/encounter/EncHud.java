@@ -228,12 +228,12 @@ public final class EncHud implements IGuiOverlay {
                     w / 2f + slide, h * 0.40f + 30, 1.0f, 0.5f, 0xFFFFFF, a * 0.85f);
         }
         // legenda da cena (o que fazer)
-        if (beat.caption != null && barH > 6) {
+        if (beat.caption != null && barH > 6 && !EncClient.demo()) {
             float a = (float) Math.min(1, t / 6.0);
             DmzStyle.text(g, Component.translatable(beat.caption), w / 2f, barH / 2f - 4, 1.1f, 0.5f, GOLD, a);
         }
 
-        switch (beat.kind) {
+        if (!EncClient.demo()) switch (beat.kind) {
             case PROMPT -> { if (s.variant == 0) prompts(g, s, beat, t, w, h); }
             case MASH -> { if (s.variant == 0) mash(g, s, beat, t, w, h); }
             case CHARGE -> { if (s.variant == 0) charge(g, s, beat, t, w, h); }
@@ -410,23 +410,34 @@ public final class EncHud implements IGuiOverlay {
     // ------------------------------------------------------------------ janela de transformacao
 
     private static void charge(GuiGraphics g, EncClient.State s, Beat beat, double t, int w, int h) {
+        // so as duas teclas, pequenas, embaixo (o nome da janela ja esta na faixa de cima)
         float a = (float) Math.min(1, t / 8.0);
-        DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.window"), w / 2f, h * 0.30f, 2.2f, 0.5f, GOLD, a);
         KeyMapping action = EncClient.dmzKey("key.dragonminez.action_key");
         KeyMapping ki = EncClient.dmzKey("key.dragonminez.ki_charge");
         Component act = action != null ? action.getTranslatedKeyMessage() : Component.literal("G");
         Component kiName = ki != null ? ki.getTranslatedKeyMessage() : keyName(Key.ATTACK);
-        byte mine = s.charged[s.myRole];
-        if (mine == 0) {
-            DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.window_transform", act), w / 2f, h * 0.30f + 26, 1.0f, 0.5f, 0xFFFFFF, a);
-            DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.window_charge", kiName), w / 2f, h * 0.30f + 40, 0.9f, 0.5f, 0xBFE8FF, a * 0.9f);
+        float y = h * 0.80f;
+        if (s.charged[s.myRole] == 0) {
+            chip(g, act, Component.translatable("enc.dmzkicontrol.window_transform"), w / 2f - 70, y, a, GOLD);
+            chip(g, kiName, Component.translatable("enc.dmzkicontrol.window_charge"), w / 2f + 70, y, a, 0xBFE8FF);
         }
-        // tempo restante
         float left = (float) Mth.clamp(1 - t / beat.len, 0, 1);
-        float bw = w * 0.4f;
-        float x0 = (w - bw) / 2f, y0 = h * 0.30f + 56;
-        g.fill((int) x0, (int) y0, (int) (x0 + bw), (int) y0 + 3, 0x80000000);
-        g.fill((int) x0, (int) y0, (int) (x0 + bw * left), (int) y0 + 3, 0xFF000000 | GOLD);
+        float bw = w * 0.22f;
+        float x0 = (w - bw) / 2f, y0 = y + 22;
+        g.fill((int) x0, (int) y0, (int) (x0 + bw), (int) y0 + 2, DmzStyle.argb(0.5f * a, 0x000000));
+        g.fill((int) x0, (int) y0, (int) (x0 + bw * left), (int) y0 + 2, DmzStyle.argb(a, GOLD));
+    }
+
+    /** Uma tecla num quadradinho com o que ela faz do lado. */
+    private static void chip(GuiGraphics g, Component key, Component what, float cx, float cy, float a, int col) {
+        var font = Minecraft.getInstance().font;
+        int kw = Math.max(14, font.width(key) + 8);
+        int tw = font.width(what);
+        float x = cx - (kw + 6 + tw) / 2f;
+        g.fill((int) x, (int) cy - 8, (int) x + kw, (int) cy + 8, DmzStyle.argb(0.75f * a, 0x101018));
+        g.fill((int) x, (int) cy + 7, (int) x + kw, (int) cy + 8, DmzStyle.argb(a, col));
+        DmzStyle.text(g, key, x + kw / 2f, cy - 4, 1f, 0.5f, 0xFFFFFF, a);
+        DmzStyle.text(g, what, x + kw + 6, cy - 4, 1f, 0f, col, a);
     }
 
     // ------------------------------------------------------------------ impact frames

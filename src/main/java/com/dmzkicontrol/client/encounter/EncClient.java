@@ -156,8 +156,19 @@ public final class EncClient {
     private static final boolean[] WAS = new boolean[6];
     private static int mashBuffer;
     private static int chargeBuffer;
+    /** Modo demonstracao (/dmzdemo): a luta se joga sozinha, sem as teclas na tela. Bom para gravar video. */
+    private static boolean demo;
 
     private EncClient() {}
+
+    public static boolean demo() {
+        return demo;
+    }
+
+    public static boolean toggleDemo() {
+        demo = !demo;
+        return demo;
+    }
 
     public static State state() {
         return S;
@@ -386,8 +397,14 @@ public final class EncClient {
             if (S.variant == 0 && beat.kind == Kind.PROMPT) {
                 for (Cue c : beat.cues) {
                     if (!c.involves(S.myRole, S.n()) || S.mine.containsKey(c.index)) continue;
-                    if (t > c.t + window(c)) answer(c, EncounterDirector.RES_MISS, t - c.t, now);
+                    if (demo && t >= c.t) answer(c, EncounterDirector.RES_PERFECT, 0f, now);
+                    else if (t > c.t + window(c)) answer(c, EncounterDirector.RES_MISS, t - c.t, now);
                 }
+            }
+            if (demo && S.variant == 0) {
+                // cabo de guerra apertado ate o fim: perde terreno nas investidas e vira no final
+                if (beat.kind == Kind.MASH && (t % 3 != 0 || t > beat.len * 0.7)) mashBuffer++;
+                if (beat.kind == Kind.CHARGE) chargeBuffer++;
             }
             if (t % 2 == 0 && mashBuffer > 0 && beat.kind == Kind.MASH) {
                 KiControlNetwork.CHANNEL.sendToServer(new EncMashC2S(S.id, S.beatIdx, mashBuffer));
@@ -451,7 +468,7 @@ public final class EncClient {
                 if (ev.t == 0) fire(ev, S.myRole);
                 else SCHEDULED.add(new Object[]{now + ev.t, ev, S.myRole});
             }
-            Minecraft.getInstance().player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.35f, res == EncounterDirector.RES_PERFECT ? 1.8f : 1.4f);
+            if (!demo) Minecraft.getInstance().player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.35f, res == EncounterDirector.RES_PERFECT ? 1.8f : 1.4f);
         } else {
             Minecraft.getInstance().player.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f, 0.6f);
         }
