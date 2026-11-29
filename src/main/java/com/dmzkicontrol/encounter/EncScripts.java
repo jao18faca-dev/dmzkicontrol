@@ -536,11 +536,13 @@ public final class EncScripts {
         rg.ev(16, ALL).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.9f).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).pose("dbz_guard", 20).fx("rage", 20);
 
         Beat gut = p.beat(Kind.PROMPT, 118).caption("enc.dmzkicontrol.cap.rage");
+        // como no anime (Gohan no Cell): o punho enterrado de perto, a camera entrando devagar, e so depois a careta
         gut.shot(0, 0, "boss", 1.7, 0.5, 1.3, "boss", 0, 1.1, 0, 0.72f, 7f)
-                .shot(46, 0, "boss", 0.5, 0.2, 2.2, "boss", 0, 2.6, 0, 0.95f, -5f)
+                .shot(36, 6, "boss", 0.3, 1.75, 1.15, "boss", 0, 1.75, 0, 0.5f, 4f)
+                .shot(48, 0, "boss", 0.5, 0.2, 2.2, "boss", 0, 2.6, 0, 0.95f, -5f)
                 .shot(80, 0, "boss", 2.6, 3.4, 1.0, "boss", 0, 0.4, 0, 1.0f, 8f);
         Cue g1 = gut.cue(22, Mode.ALL, Key.ATTACK, 6).lead(18).syncDmg(0.02f).hurt(0.03f);
-        g1.onHit(0, SELF).pose("dbz_gut_punch", 16).move(MoveKind.CLOSE, 1.74, 0, 0, 0.9f);
+        g1.onHit(0, SELF).pose("dbz_gut_punch", 30).move(MoveKind.CLOSE, 1.74, 0, 0, 0.9f);
         g1.onSync(6, BOSS).fx("impact_star", 14).size(2.2f).impact(3).shake(4f).boss("hurt_down").shove(0.4f).snd(d("critic_punch2"), 1.2f, 0.7f);
         g1.onSync(8, BOSS).fx("shockwave", 16).size(1.2f);
         g1.onPartial(6, BOSS).fx("impact_star", 10).size(1.4f).impact(2).shake(2.5f).boss("hurt_down").snd(d("critic_punch1"));
@@ -583,9 +585,13 @@ public final class EncScripts {
         m.ev(190, BOSS).shake(2.5f).fx("boss_charge", 40);
         m.ev(270, ALL).fx("rage", 30).shake(3f).impact(1);
         Beat win = m.onWin(84, 0.0f);
+        // o rosto do Cell se desfazendo dentro do Kamehameha (o proprio modelo do DMZ, bem de perto, tremendo)
         win.shot(0, 0, "group", 1.0, 0.8, 3.0, "boss", 0, 1.6, 0, 0.9f, 5f)
-                .shot(20, 0, "boss", 2.4, 1.2, -4, "boss", 0, 1.6, 0, 0.95f)
+                .shot(12, 4, "boss", 0.3, 1.75, 1.15, "boss", 0, 1.75, 0, 0.5f, -5f)
+                .shot(32, 6, "boss", 2.4, 1.2, -4, "boss", 0, 1.6, 0, 0.95f)
                 .shot(52, 18, "mid", 0, 9, 22, "boss", 0, 1, 0, 1.15f);
+        win.ev(14, BOSS).impact(2).shake(3.5f);
+        win.ev(22, BOSS).shake(2.5f);
         win.ev(0, BOSS).fx("beam_win", 60).size(1.4f).impact(3).shake(5f).snd(d("ki_explosion_impact"), 1.3f, 0.7f).boss("knocked_out").shove(2.5f);
         win.ev(14, BOSS).fx("disintegrate", 40).size(1.4f);
         win.ev(50, BOSS).fx("sky_explosion", 34).size(2.2f).impact(3).shake(4f).snd(d("ki_explosion_impact"), 1.4f, 0.6f);

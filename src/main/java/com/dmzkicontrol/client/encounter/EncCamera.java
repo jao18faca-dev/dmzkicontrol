@@ -123,7 +123,9 @@ public final class EncCamera {
         int i = 0;
         while (i + 1 < beat.shots.size() && beat.shots.get(i + 1).t() <= t) i++;
         Shot cur = beat.shots.get(i);
-        Vec3 eye = eye(s, cur, partial), at = look(s, cur, partial);
+        double curEnd = i + 1 < beat.shots.size() ? beat.shots.get(i + 1).t() : beat.len;
+        Vec3 at = look(s, cur, partial);
+        Vec3 eye = drift(eye(s, cur, partial), at, i, (t - cur.t()) / Math.max(1, curEnd - cur.t()));
         float fov = cur.fov(), roll = cur.roll();
         // sem corte seco: toda troca de enquadramento desliza (no minimo meio segundo), com aceleracao suave
         double blend = Math.max(cur.blend(), 10);
@@ -131,8 +133,11 @@ public final class EncCamera {
             double u = Mth.clamp((t - cur.t()) / blend, 0, 1);
             u = u * u * u * (u * (u * 6 - 15) + 10);
             Shot prev = beat.shots.get(i - 1);
-            eye = eye(s, prev, partial).lerp(eye, u);
-            at = look(s, prev, partial).lerp(at, u);
+            Vec3 pAt = look(s, prev, partial);
+            // o enquadramento anterior continua de onde o movimento dele parou
+            Vec3 pEye = drift(eye(s, prev, partial), pAt, i - 1, 1.0);
+            eye = pEye.lerp(eye, u);
+            at = pAt.lerp(at, u);
             fov = Mth.lerp((float) u, prev.fov(), fov);
             roll = Mth.lerp((float) u, prev.roll(), roll);
         }
@@ -200,6 +205,20 @@ public final class EncCamera {
         event.setPitch(pitch + sh[1]);
         event.setRoll(roll + sh[2]);
         lastFov = fov;
+    }
+
+    /**
+     * Camera viva, como nas cenas do Sparking Zero: cada enquadramento nunca fica parado - aproxima devagar
+     * (ate 12%) e gira alguns graus em volta do alvo durante o tempo dele, alternando o lado a cada troca.
+     */
+    private static Vec3 drift(Vec3 eye, Vec3 at, int shot, double progress) {
+        double u = Mth.clamp(progress, 0, 1);
+        u = u * u * (3 - 2 * u);
+        Vec3 d = eye.subtract(at);
+        double ang = Math.toRadians((shot % 2 == 0 ? 1 : -1) * 7.0 * u);
+        double cos = Math.cos(ang), sin = Math.sin(ang);
+        Vec3 r = new Vec3(d.x * cos - d.z * sin, d.y, d.x * sin + d.z * cos);
+        return at.add(r.scale(1 - 0.12 * u));
     }
 
     /**
