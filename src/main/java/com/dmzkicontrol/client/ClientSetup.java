@@ -222,6 +222,11 @@ public final class ClientSetup {
             else SealAnimations.restoreAurasAfterFrame();
         }
 
+        @SubscribeEvent
+        public static void onRenderLiving(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+            com.dmzkicontrol.client.encounter.EncCamera.onRenderLiving(event);
+        }
+
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
             CutsceneController.onCameraAngles(event);

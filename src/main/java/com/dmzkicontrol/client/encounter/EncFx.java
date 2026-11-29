@@ -708,8 +708,8 @@ public final class EncFx {
                     Vec3 p = clashPoint(s, partial);
                     float pr = Mth.clamp(s.progressShown, 0f, 1f);
                     // quem esta ganhando tem o feixe mais grosso; o tamanho do efeito (pai e filho) engrossa o do grupo
-                    float mine = (0.75f + 0.7f * pr) * f.size * k;
-                    float theirs = (1.5f - 0.6f * pr) * k;
+                    float mine = (0.45f + 0.4f * pr) * f.size * k;
+                    float theirs = (0.85f - 0.35f * pr) * k;
                     for (int i = 0; i < s.n(); i++) {
                         Entity e = s.player(i);
                         if (e == null) continue;
@@ -727,7 +727,7 @@ public final class EncFx {
                         if (e == null) continue;
                         Vec3 from = hands(e, c, partial);
                         Vec3 to = c.add(c.subtract(from).normalize().scale(30));
-                        EncBeams.beam("p" + i, from, to, 1.6f * f.size * k / (float) Math.sqrt(s.n()), EncBeams.KAME);
+                        EncBeams.beam("p" + i, from, to, 0.95f * f.size * k / (float) Math.sqrt(s.n()), EncBeams.KAME);
                     }
                 }
                 case "beam_lose" -> {
@@ -736,7 +736,7 @@ public final class EncFx {
                     Vec3 g = groupChest(partial);
                     Entity b = s.boss();
                     Vec3 from = b != null ? hands(b, g, partial) : c;
-                    EncBeams.beam("boss", from, g.add(g.subtract(from).normalize().scale(25)), 1.9f * k, bossBeam(s));
+                    EncBeams.beam("boss", from, g.add(g.subtract(from).normalize().scale(25)), 1.1f * k, bossBeam(s));
                 }
                 case "genki", "genki_clash", "genki_win" -> {
                     double u = Mth.clamp(age / f.dur, 0, 1);
@@ -815,7 +815,7 @@ public final class EncFx {
                     Vec3 c = chest(f.src, f.srcSnap, partial);
                     if (c == null) continue;
                     Vec3 p = f.kind.equals("sky_explosion") ? skyPoint(f, partial) : f.kind.equals("blast_behind") ? c.add(forward(f.src).scale(-3.5)) : c;
-                    float big = f.kind.equals("sky_explosion") ? 9f : f.kind.equals("blast_behind") ? 1.6f : 1.8f;
+                    float big = f.kind.equals("sky_explosion") ? 4.5f : f.kind.equals("blast_behind") ? 1.6f : 1.8f;
                     int[] col = f.src == s.bossId && !f.kind.equals("sky_explosion") ? bossBeam(s) : new int[]{0xFFFFF0, 0xFFD27A, 0xFF8A00};
                     // a explosao do DMZ cresce em 25 ticks: encaixa no tempo do efeito
                     int ex = (int) Math.min(25, age * 25.0 / Math.max(1, f.dur));
@@ -830,7 +830,7 @@ public final class EncFx {
                     if (target == null) continue;
                     Vec3 from = hands(src, target, partial);
                     Vec3 to = from.lerp(target, Mth.clamp(age / 6.0, 0.05, 1.0));
-                    EncBeams.beam("solo" + f.src, from, to, 1.2f * f.size * k, src == s.boss() ? bossBeam(s) : EncBeams.KAME);
+                    EncBeams.beam("solo" + f.src, from, to, 0.7f * f.size * k, src == s.boss() ? bossBeam(s) : EncBeams.KAME);
                 }
                 default -> {}
             }
@@ -874,7 +874,7 @@ public final class EncFx {
                 beam(r, from, p, 0.2, new float[]{1f, 0.95f, 1f}, fade * flick);
             }
         }
-        double rad = 1.4 + 0.3 * Math.sin(now * 2.3) + 0.4 * (s.n() - 1) * 0.3;
+        double rad = 0.8 + 0.2 * Math.sin(now * 2.3) + 0.12 * (s.n() - 1);
         glow(r, p, rad * 1.8, new float[]{0.8f, 0.75f, 1f}, fade * 0.45f);
         glow(r, p, rad, new float[]{1f, 1f, 1f}, fade);
         bolts(r, p.subtract(0, rad, 0), rad * 2, now, 99, new float[]{0.95f, 0.9f, 1f}, fade * 0.8f);

@@ -78,7 +78,21 @@ public final class EncCamera {
 
     private static Vec3 eye(EncClient.State s, Shot sh, float partial) {
         double k = scale(s, sh.from());
-        return anchor(s, sh.from(), partial).add(s.dir(sh.off()[0] * k, sh.off()[1] * Math.max(1, k * 0.8), sh.off()[2] * k));
+        double ox = sh.off()[0], oy = sh.off()[1], oz = sh.off()[2];
+        // por cima do ombro: na altura do ombro, de lado e um pouco atras - nunca em cima da cabeca, onde
+        // o modelo do DMZ e oco (a crista do Cell vista por dentro)
+        boolean looksPast = !sh.at().equals(sh.from());
+        String f = sh.from();
+        if (looksPast && f.equals("boss") && oz < 0) {
+            ox = ox == 0 ? 1.2 : Math.copySign(Math.max(Math.abs(ox), 1.2), ox);
+            oy = Math.min(oy, 1.55);
+            oz = Math.min(oz, -2.4);
+        } else if (looksPast && (f.equals("me") || f.startsWith("p")) && f.length() <= 2 && oz > 0) {
+            ox = ox == 0 ? 0.9 : Math.copySign(Math.max(Math.abs(ox), 0.9), ox);
+            oy = Math.min(oy, 1.6);
+            oz = Math.max(oz, 1.9);
+        }
+        return anchor(s, f, partial).add(s.dir(ox * k, oy * Math.max(1, k * 0.8), oz * k));
     }
 
     private static Vec3 look(EncClient.State s, Shot sh, float partial) {
@@ -167,7 +181,7 @@ public final class EncCamera {
             for (Entity e : bodies) {
                 Vec3 p = e.getPosition(partial);
                 boolean boss = e == s.boss();
-                double rad = e.getBbWidth() * 0.5 + (boss ? 0.75 : 0.6);
+                double rad = boss ? Math.max(e.getBbWidth() * 0.5 + 0.95, e.getBbHeight() * 0.42) : e.getBbWidth() * 0.5 + 0.6;
                 double top = p.y + e.getBbHeight() + (boss ? 0.7 : 0.45);
                 if (eye.y < p.y - 0.2 || eye.y > top) continue;
                 double dx = eye.x - p.x, dz = eye.z - p.z;
@@ -187,6 +201,27 @@ public final class EncCamera {
             if (!moved) break;
         }
         return eye;
+    }
+
+    /**
+     * A arena e so de quem luta: outros bichos e robos por perto somem durante a cena (nao entram na frente da
+     * camera). Outros jogadores continuam aparecendo. E se a camera ainda assim ficar dentro de um lutador
+     * (corpo deitado, golpe largo), ele some so naquele quadro em vez de tapar a tela por dentro.
+     */
+    public static void onRenderLiving(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+        EncClient.State s = EncClient.state();
+        if (s == null || !s.participant()) return;
+        net.minecraft.world.entity.LivingEntity e = event.getEntity();
+        boolean fighter = e.getId() == s.bossId;
+        for (int id : s.players) if (id == e.getId()) fighter = true;
+        if (!fighter) {
+            if (e instanceof net.minecraft.world.entity.player.Player) return;
+            if (s.origin == null || e.position().distanceToSqr(s.origin) < 64 * 64) event.setCanceled(true);
+            return;
+        }
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        net.minecraft.world.phys.AABB box = e.getBoundingBox().inflate(0.15, 0.05, 0.15);
+        if (e.getId() != s.bossId && box.contains(cam)) event.setCanceled(true);
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {
