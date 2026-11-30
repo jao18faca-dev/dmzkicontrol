@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 9;
+    public int configVersion = 10;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -472,7 +472,7 @@ public class KiControlConfig {
         public java.util.List<String> disabled = new java.util.ArrayList<>();
         /** true = com a historia do DMZ Sparking ligada, a cena "A Furia" (Freeza forma final) nao toca: o Sparking ja conta a morte do Kuririn. */
         /** Ritmo das lutas cinematograficas: 1.0 = original, 1.6 = 60% mais lentas (mais facil de ver tudo). Max 3. */
-        public double slowMotion = 1.6;
+        public double slowMotion = 1.15;
         public boolean yieldToSparkingStory = true;
     }
 
@@ -672,6 +672,11 @@ public class KiControlConfig {
         if (configVersion < 9) {
             if (story == null) story = new Story();
             configVersion = 9;
+        }
+        if (configVersion < 10) {
+            // lutas mais rapidas: o 1,6 antigo deixava tudo arrastado
+            if (encounters != null && Math.abs(encounters.slowMotion - 1.6) < 1e-6) encounters.slowMotion = 1.15;
+            configVersion = 10;
         }
     }
 

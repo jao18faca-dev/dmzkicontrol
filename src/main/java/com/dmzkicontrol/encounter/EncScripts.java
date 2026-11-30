@@ -147,10 +147,12 @@ public final class EncScripts {
         c.onHit(0, SELF).pose(st.pose(), 9).move(MoveKind.CLOSE, st.reach(), 0, 0, 0.85f);
         // reacao no instante do contato (nao antes: empurrar o chefe antes do soco chegar fazia errar)
         if (heavy) c.onHit(st.contact(), BOSS).fx("gut_dent", 16).size(0.4f);
-        c.onHit(st.contact(), BOSS).fx("impact_star", heavy ? 9 : 7).size(heavy ? 1.3f : 1f).impact(heavy ? 2 : 1).shake(heavy ? 1.6f : 0.7f)
+        // golpe leve: so uma faisca pequena e um tremor curto (a tela nao fica poluida); o forte e que estoura
+        c.onHit(st.contact(), BOSS).fx("impact_star", heavy ? 9 : 5).size(heavy ? 1.3f : 0.6f).impact(heavy ? 2 : 0).shake(heavy ? 1.6f : 0.4f)
                 .snd(PUNCH[i % PUNCH.length], 1f, 0.9f + (i % 4) * 0.06f)
                 .boss(HURTS[i % HURTS.length]).shove(heavy ? 1.0f : 0.3f);
-        travel(c, i, st.contact(), heavy);
+        if (heavy) travel(c, i, st.contact(), true);
+        else flurry(c, i, st.contact());
         // errou: o chefe defende e devolve
         c.onMiss(0, BOSS).boss("attack").snd(d("block2"));
         c.onMiss(2, SELF).pose("hit_recoil", 10).impact(1).shake(1f).snd(PUNCH[(i + 3) % PUNCH.length], 1f, 0.7f);
@@ -163,6 +165,13 @@ public final class EncScripts {
      * num circulo de raio limitado, entao a troca gira pelo ceu sem fugir da arena. Golpe forte joga mais longe,
      * com rastro e linhas de velocidade na perseguicao.
      */
+    /** Depois do golpe leve, mais dois socos rapidos sozinhos (sem tecla): pa-pa-pa, so som e um tremorzinho. */
+    private static void flurry(Cue c, int i, int contact) {
+        c.onHit(contact + 2, SELF).pose("dbz_rush_loop", 6);
+        c.onHit(contact + 3, BOSS).snd(PUNCH[(i + 1) % PUNCH.length], 0.7f, 1.15f).shake(0.25f);
+        c.onHit(contact + 5, BOSS).snd(PUNCH[(i + 2) % PUNCH.length], 0.7f, 1.25f).shake(0.25f).boss(HURTS[(i + 1) % HURTS.length]);
+    }
+
     private static void travel(Cue c, int i, int contact, boolean heavy) {
         double[] a = spot(i), b = spot(i + 1);
         double k = heavy ? 1.7 : 1.0;
