@@ -155,6 +155,7 @@ public final class EncClient {
 
     private static State S;
     private static CameraType previousCamera;
+    private static int previousSlot = -1;
     private static final List<Object[]> SCHEDULED = new ArrayList<>();
     // teclas
     private static final boolean[] WAS = new boolean[6];
@@ -248,6 +249,17 @@ public final class EncClient {
             S.speed = 0.22f;
             S.hopSide = me % 2 == 0 ? 1 : -1;
             if (previousCamera == null) previousCamera = mc.options.getCameraType();
+            // a espada/item na mao atravessava os closes: na cena a mao fica vazia (volta depois)
+            if (previousSlot < 0 && !mc.player.getMainHandItem().isEmpty()) {
+                var inv = mc.player.getInventory();
+                for (int i = 0; i < 9; i++) {
+                    if (inv.getItem(i).isEmpty()) {
+                        previousSlot = inv.selected;
+                        inv.selected = i;
+                        break;
+                    }
+                }
+            }
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             EncHud.onPhaseStart(S);
         }
@@ -311,6 +323,8 @@ public final class EncClient {
         }
         if (S != null && S.participant() && previousCamera != null) mc.options.setCameraType(previousCamera);
         previousCamera = null;
+        if (previousSlot >= 0 && mc.player != null) mc.player.getInventory().selected = previousSlot;
+        previousSlot = -1;
         S = null;
         SCHEDULED.clear();
         EncTransformCine.reset();

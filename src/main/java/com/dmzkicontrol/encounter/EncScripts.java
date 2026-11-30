@@ -539,7 +539,7 @@ public final class EncScripts {
         Beat gut = p.beat(Kind.PROMPT, 118).caption("enc.dmzkicontrol.cap.rage");
         // como no anime (Gohan no Cell): o punho enterrado de perto, a camera entrando devagar, e so depois a careta
         gut.shot(0, 0, "boss", 1.7, 0.5, 1.3, "boss", 0, 1.1, 0, 0.72f, 7f)
-                .shot(36, 6, "boss", 0.3, 1.75, 1.15, "boss", 0, 1.75, 0, 0.5f, 4f)
+                .shot(36, 6, "boss", 0.4, 1.25, 1.4, "boss", 0, 1.35, 0, 0.6f, 4f)
                 .shot(48, 0, "boss", 0.5, 0.2, 2.2, "boss", 0, 2.6, 0, 0.95f, -5f)
                 .shot(80, 0, "boss", 2.6, 3.4, 1.0, "boss", 0, 0.4, 0, 1.0f, 8f);
         Cue g1 = gut.cue(22, Mode.ALL, Key.ATTACK, 6).lead(18).syncDmg(0.02f).hurt(0.03f);
