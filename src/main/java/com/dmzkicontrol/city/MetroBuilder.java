@@ -237,8 +237,15 @@ public final class MetroBuilder {
             List<Holder<Structure>> hs = new ArrayList<>();
             for (String c : CITIES) reg.getHolder(ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(SPK, c))).ifPresent(hs::add);
             if (hs.isEmpty()) return;
-            Pair<BlockPos, Holder<Structure>> r = level.getChunkSource().getGenerator()
-                    .findNearestMapStructure(level, HolderSet.direct(hs), sp.blockPosition(), 160, false);
+            // as cidades do Sparking usam um posicionamento proprio que o "locate" do jogo nao enxerga:
+            // procura as marcas que a cidade deixa nos pedacos de mundo carregados em volta do jogador
+            Pair<BlockPos, Holder<Structure>> r = findByReferences(level, hs, sp);
+            if (r == null) {
+                try {
+                    r = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(hs), sp.blockPosition(), 160, false);
+                } catch (Throwable ignored) {
+                }
+            }
             if (r == null) return;
             BlockPos p = r.getFirst();
             String key = (p.getX() >> 4) + "," + (p.getZ() >> 4);
@@ -281,6 +288,26 @@ public final class MetroBuilder {
         } catch (Throwable t) {
             KiControlMod.LOGGER.warn("[Metropole] busca falhou: {}", t.toString());
         }
+    }
+
+    /** Procura nos pedacos carregados perto do jogador alguma referencia a uma das cidades e devolve o inicio dela. */
+    private static Pair<BlockPos, Holder<Structure>> findByReferences(ServerLevel level, List<Holder<Structure>> hs, ServerPlayer sp) {
+        int cx = sp.getBlockX() >> 4, cz = sp.getBlockZ() >> 4;
+        int rad = 16;
+        for (int dx = -rad; dx <= rad; dx += 2) {
+            for (int dz = -rad; dz <= rad; dz += 2) {
+                net.minecraft.world.level.chunk.LevelChunk ch = level.getChunkSource().getChunkNow(cx + dx, cz + dz);
+                if (ch == null) continue;
+                for (Holder<Structure> h : hs) {
+                    it.unimi.dsi.fastutil.longs.LongSet refs = ch.getReferencesForStructure(h.value());
+                    if (refs == null || refs.isEmpty()) continue;
+                    long startChunk = refs.iterator().nextLong();
+                    int sx = net.minecraft.world.level.ChunkPos.getX(startChunk), sz = net.minecraft.world.level.ChunkPos.getZ(startChunk);
+                    return Pair.of(new BlockPos((sx << 4) + 8, 64, (sz << 4) + 8), h);
+                }
+            }
+        }
+        return null;
     }
 
     /** Distribui os bairros em aneis em volta da cidade original. */
