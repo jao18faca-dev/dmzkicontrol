@@ -72,6 +72,7 @@ public final class MetroBuilder {
     private static final Map<String, Integer> DOOR_Y = new HashMap<>();
     private static final Map<String, StructureTemplate> TEMPLATES = new HashMap<>();
     private static long nextScan;
+    private static final java.util.Set<String> WARNED = new java.util.HashSet<>();
 
     private MetroBuilder() {}
 
@@ -237,7 +238,7 @@ public final class MetroBuilder {
             for (String c : CITIES) reg.getHolder(ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(SPK, c))).ifPresent(hs::add);
             if (hs.isEmpty()) return;
             Pair<BlockPos, Holder<Structure>> r = level.getChunkSource().getGenerator()
-                    .findNearestMapStructure(level, HolderSet.direct(hs), sp.blockPosition(), 48, false);
+                    .findNearestMapStructure(level, HolderSet.direct(hs), sp.blockPosition(), 160, false);
             if (r == null) return;
             BlockPos p = r.getFirst();
             String key = (p.getX() >> 4) + "," + (p.getZ() >> 4);
@@ -245,7 +246,10 @@ public final class MetroBuilder {
             if (d.metros.containsKey(key)) return;
             ChunkAccess chunk = level.getChunk(p.getX() >> 4, p.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS);
             StructureStart start = chunk.getStartForStructure(r.getSecond().value());
-            if (start == null || !start.isValid()) return;
+            if (start == null || !start.isValid()) {
+                if (WARNED.add(key)) KiControlMod.LOGGER.info("[Metropole] cidade em {} ainda sem inicio pronto; tento de novo depois.", p);
+                return;
+            }
             String city = r.getSecond().unwrapKey().map(k -> k.location().getPath()).orElse("west_city");
             BoundingBox bb = start.getBoundingBox();
             Metro mt = new Metro();
@@ -275,7 +279,7 @@ public final class MetroBuilder {
             d.setDirty();
             KiControlMod.LOGGER.info("[Metropole] {} em {} vira metropole: {} bairros em volta.", city, bb.getCenter(), mt.districts.size());
         } catch (Throwable t) {
-            KiControlMod.LOGGER.debug("[Metropole] busca: {}", t.toString());
+            KiControlMod.LOGGER.warn("[Metropole] busca falhou: {}", t.toString());
         }
     }
 
@@ -378,7 +382,11 @@ public final class MetroBuilder {
         if (name == null) return;
         int x0 = di.x0 + gx * TILE, z0 = di.z0 + gz * TILE, y0 = mt.originY;
         StructureTemplate t = TEMPLATES.computeIfAbsent(name, n -> level.getStructureManager().getOrCreate(new ResourceLocation(SPK, "west_city_tiles/" + n)));
-        if (t == null || t.getSize().getX() == 0) return;
+        if (t == null || t.getSize().getX() == 0) {
+            if (WARNED.add("tpl:" + name)) KiControlMod.LOGGER.warn("[Metropole] pedaco {} do Sparking nao carregou (vazio).", name);
+            return;
+        }
+        if (WARNED.add("first:" + mt.city + di.x0 + "," + di.z0)) KiControlMod.LOGGER.info("[Metropole] construindo bairro de {} em {}, {} (altura {}).", mt.city, di.x0, di.z0, y0);
         prepare(level, x0, y0, z0, t.getSize().getY());
         Rotation rot = switch (di.rot) {
             case 1 -> Rotation.CLOCKWISE_90;
@@ -425,6 +433,44 @@ public final class MetroBuilder {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------ /dmzcidade: onde esta e quanto ja cresceu
+
+    @SubscribeEvent
+    public static void onCommands(net.minecraftforge.event.RegisterCommandsEvent event) {
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("dmzcidade").executes(ctx -> {
+            var src = ctx.getSource();
+            ServerLevel level = src.getServer().getLevel(Level.OVERWORLD);
+            if (level == null) return 0;
+            if (!cfg().megaCities || cfg().rings <= 0) {
+                src.sendSuccess(() -> net.minecraft.network.chat.Component.translatable("dmzkicontrol.city.off"), false);
+                return 1;
+            }
+            if (!ready()) {
+                src.sendSuccess(() -> net.minecraft.network.chat.Component.translatable("dmzkicontrol.city.nomap"), false);
+                return 1;
+            }
+            if (src.getEntity() instanceof ServerPlayer sp) scan(level, sp);
+            Data d = data(level);
+            if (d.metros.isEmpty()) {
+                src.sendSuccess(() -> net.minecraft.network.chat.Component.translatable("dmzkicontrol.city.none"), false);
+                return 1;
+            }
+            net.minecraft.world.phys.Vec3 me = src.getPosition();
+            for (Metro mt : d.metros.values()) {
+                int cx = (mt.minX + mt.maxX) / 2, cz = (mt.minZ + mt.maxZ) / 2;
+                int built = 0, total = 0;
+                for (District di : mt.districts) {
+                    built += di.placed.cardinality();
+                    total += gridN * gridN;
+                }
+                int dist = (int) Math.sqrt((me.x - cx) * (me.x - cx) + (me.z - cz) * (me.z - cz));
+                int b = built, t = total;
+                src.sendSuccess(() -> net.minecraft.network.chat.Component.translatable("dmzkicontrol.city.status", mt.city, cx, mt.originY, cz, dist, mt.districts.size(), b, t), false);
+            }
+            return 1;
+        }));
     }
 
     // ------------------------------------------------------------ sem monstros nas ruas

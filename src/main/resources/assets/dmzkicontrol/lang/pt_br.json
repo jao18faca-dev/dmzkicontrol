@@ -804,5 +804,9 @@
   "training.dmzkicontrol.drones.record": "Recorde: %s ondas",
   "entity.dmzkicontrol.training_drone": "Drone de Treino",
   "story.dmzkicontrol.stage.beerus_planet": "Planeta do Beerus",
-  "subtitles.dmzkicontrol.enc": "Golpe"
+  "subtitles.dmzkicontrol.enc": "Golpe",
+  "dmzkicontrol.city.off": "Cidades grandes desligadas na config.",
+  "dmzkicontrol.city.nomap": "Mapa da West City do Sparking não encontrado.",
+  "dmzkicontrol.city.none": "Nenhuma cidade do Sparking por perto ainda. Chegue mais perto de uma (West City, Central City, East City, Satan City).",
+  "dmzkicontrol.city.status": "%s: centro em %s %s %s, a %s blocos. %s bairros, %s de %s pedaços construídos (crescem perto de você)."
 }

@@ -591,7 +591,7 @@ public final class EncScripts {
         Beat win = m.onWin(84, 0.0f);
         // o rosto do Cell se desfazendo dentro do Kamehameha (o proprio modelo do DMZ, bem de perto, tremendo)
         win.shot(0, 0, "group", 1.0, 0.8, 3.0, "boss", 0, 1.6, 0, 0.9f, 5f)
-                .shot(12, 4, "boss", 0.3, 1.75, 1.15, "boss", 0, 1.75, 0, 0.5f, -5f)
+                .shot(12, 4, "boss", 1.9, 1.7, 0.5, "boss", 0, 1.75, 0, 0.45f, -5f)
                 .shot(32, 6, "boss", 2.4, 1.2, -4, "boss", 0, 1.6, 0, 0.95f)
                 .shot(52, 18, "mid", 0, 9, 22, "boss", 0, 1, 0, 1.15f);
         win.ev(14, BOSS).impact(2).shake(3.5f);
