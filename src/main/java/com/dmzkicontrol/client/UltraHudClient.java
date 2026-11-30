@@ -58,6 +58,19 @@ public final class UltraHudClient {
             openNext = true; // o chat ainda esta fechando: abre no proximo tick
             return 1;
         }));
+        // teste do corpo com partes: afunda a barriga do chefe mais proximo por 4 s
+        event.getDispatcher().register(Commands.literal("dmzbarriga").executes(ctx -> {
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.level == null || mc.player == null) return 0;
+            net.minecraft.world.entity.Entity best = null;
+            for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+                if (!(e instanceof com.dragonminez.common.init.entities.sagas.DBSagasEntity)) continue;
+                if (best == null || e.distanceToSqr(mc.player) < best.distanceToSqr(mc.player)) best = e;
+            }
+            if (best == null) return 0;
+            com.dmzkicontrol.client.body.BodyDent.hit(best, 1.0f, 80);
+            return 1;
+        }));
         event.getDispatcher().register(Commands.literal("dmzdemo").executes(ctx -> {
             boolean on = com.dmzkicontrol.client.encounter.EncClient.toggleDemo();
             ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable(on ? "enc.dmzkicontrol.demo_on" : "enc.dmzkicontrol.demo_off"), false);
