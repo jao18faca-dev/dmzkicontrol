@@ -144,16 +144,39 @@ public final class EncScripts {
         Strike st = COMBO[i % COMBO.length];
         boolean heavy = i % 3 == 2;
         // entra ja na distancia exata do golpe: o punho encosta no chefe em vez de parar no ar
-        c.onHit(0, SELF).pose(st.pose(), 9).move(MoveKind.CLOSE, st.reach(), 0, 0, 0.75f);
+        c.onHit(0, SELF).pose(st.pose(), 9).move(MoveKind.CLOSE, st.reach(), 0, 0, 0.85f);
         // reacao no instante do contato (nao antes: empurrar o chefe antes do soco chegar fazia errar)
         if (heavy) c.onHit(st.contact(), BOSS).fx("gut_dent", 16).size(0.4f);
         c.onHit(st.contact(), BOSS).fx("impact_star", heavy ? 9 : 7).size(heavy ? 1.3f : 1f).impact(heavy ? 2 : 1).shake(heavy ? 1.6f : 0.7f)
                 .snd(PUNCH[i % PUNCH.length], 1f, 0.9f + (i % 4) * 0.06f)
                 .boss(HURTS[i % HURTS.length]).shove(heavy ? 1.0f : 0.3f);
+        travel(c, i, st.contact(), heavy);
         // errou: o chefe defende e devolve
         c.onMiss(0, BOSS).boss("attack").snd(d("block2"));
         c.onMiss(2, SELF).pose("hit_recoil", 10).impact(1).shake(1f).snd(PUNCH[(i + 3) % PUNCH.length], 1f, 0.7f);
         return c;
+    }
+
+    /**
+     * A luta anda: cada golpe que entra joga o chefe para outro ponto em volta da arena (de lado, para cima,
+     * para tras), e o jogador vai atras numa arrancada para o proximo golpe. Os pontos seguem o angulo de ouro
+     * num circulo de raio limitado, entao a troca gira pelo ceu sem fugir da arena. Golpe forte joga mais longe,
+     * com rastro e linhas de velocidade na perseguicao.
+     */
+    private static void travel(Cue c, int i, int contact, boolean heavy) {
+        double[] a = spot(i), b = spot(i + 1);
+        double k = heavy ? 1.7 : 1.0;
+        c.onHit(contact + 1, BOSS).move(MoveKind.OFFSET, (b[0] - a[0]) * k, b[1] - a[1], (b[2] - a[2]) * k, heavy ? 0.32f : 0.24f);
+        if (heavy) {
+            c.onHit(contact + 3, SELF).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f);
+            c.onHit(contact + 3, SELF).fx("speedlines", 12);
+        }
+    }
+
+    /** Ponto i da troca de golpes: angulo de ouro num circulo de 2,6 blocos, subindo e descendo. */
+    private static double[] spot(int i) {
+        double ang = Math.toRadians(i * 137.5);
+        return new double[]{Math.sin(ang) * 2.6, 0.9 * Math.sin(i * 1.7), Math.cos(ang) * 1.4};
     }
 
     // ------------------------------------------------------------------ combo em equipe
@@ -161,6 +184,7 @@ public final class EncScripts {
     /** Golpe de um papel fixo do combo em equipe (o punho encosta e o chefe reage no contato). */
     private static void strike(Cue c, Strike st, int i, boolean heavy) {
         c.onHit(0, SELF).pose(st.pose(), 9).move(MoveKind.CLOSE, st.reach(), 0, 0, 0.8f);
+        travel(c, i, st.contact(), heavy);
         c.onHit(st.contact(), BOSS).fx("impact_star", heavy ? 9 : 7).size(heavy ? 1.3f : 1f).impact(heavy ? 2 : 1).shake(heavy ? 1.6f : 0.7f)
                 .snd(PUNCH[i % PUNCH.length], 1f, 0.9f + (i % 4) * 0.06f).boss(HURTS[i % HURTS.length]).shove(heavy ? 0.6f : 0.25f);
         c.onMiss(0, BOSS).boss("attack").snd(d("block2"));
