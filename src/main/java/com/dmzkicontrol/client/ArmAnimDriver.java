@@ -95,7 +95,8 @@ public final class ArmAnimDriver {
             // descanso da batida (voando contra o inimigo = inclinado com o punho armado), senao a guarda
             try {
                 String idle = com.dmzkicontrol.client.encounter.EncClient.state().beat().idle;
-                if (idle != null) return idle;
+                // pose de voo so enquanto ele esta mesmo voando para a frente; parado no ar volta a guarda
+                if (idle != null && p.getDeltaMovement().horizontalDistanceSqr() > 0.04) return idle;
             } catch (Throwable ignored) {
             }
             return ENC_IDLE;

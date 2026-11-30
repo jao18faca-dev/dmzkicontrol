@@ -53,7 +53,7 @@ public final class EncFx {
             this.start = start;
             this.travel = Math.max(1, dur);
             // a rajada continua voando depois do ponto de chegada (passa por quem desviou)
-            this.dur = kind.equals("kiblast") ? this.travel + 10 : this.travel;
+            this.dur = kind.equals("kiblast") || kind.equals("ki_rain") ? this.travel + 10 : this.travel;
             this.size = size;
             this.seed = (long) (start * 31) ^ (this.src * 7919L) ^ (this.dst * 104729L);
         }
@@ -82,6 +82,13 @@ public final class EncFx {
      * frente e a rajada passa reto por onde ele estava (antes ela perseguia o jogador e explodia nele mesmo
      * depois do desvio).
      */
+    /** Onde a chuva de rajadas cai: segue o alvo ate a metade da queda e depois trava (quem desvia sai da frente). */
+    private static Vec3 rainTarget(Fx f, float partial, double progress) {
+        Vec3 live = chest(f.dst, f.dstSnap, partial);
+        if (f.aim == null && (progress >= 0.5 || live == null)) f.aim = live;
+        return f.aim != null ? f.aim : live;
+    }
+
     private static Vec3[] blastPath(Fx f, Vec3 srcChest, double age, float partial) {
         Vec3 live = chest(f.dst, f.dstSnap, partial);
         double kk = age / f.travel;
@@ -371,17 +378,17 @@ public final class EncFx {
                 }
                 case "ki_rain" -> {
                     // chuva de rajadas caindo do ceu em cima do alvo (Ataque de Extincao Humana)
-                    Vec3 to = chest(f.dst, f.dstSnap, partial);
+                    Vec3 to = rainTarget(f, partial, age / f.travel);
                     if (to == null) continue;
                     RandomSource rr = RandomSource.create(f.seed);
                     float[] kc = bossColor(s);
                     for (int i = 0; i < 5; i++) {
-                        double delay = i * 0.12, k = (u - delay) / 0.6;
-                        if (k < 0 || k > 1.15) continue;
+                        double ut = age / f.travel, delay = i * 0.12, k = (ut - delay) / 0.6;
+                        if (k < 0 || k > 1.6) continue;
                         Vec3 off = new Vec3((rr.nextDouble() - 0.5) * 2.4, 0, (rr.nextDouble() - 0.5) * 2.4);
                         Vec3 from = to.add(off.scale(3)).add(0, 14, 0), hit = to.add(off);
-                        Vec3 p = from.lerp(hit, Math.min(1, k));
-                        float a = (float) Math.min(1, (1.15 - k) * 4);
+                        Vec3 p = k <= 1 ? from.lerp(hit, k) : hit.add(hit.subtract(from).normalize().scale((k - 1) * 9));
+                        float a = (float) Math.min(1, (1.6 - k) * 4);
                         glow(r, p, 0.42 * sz, kc, a);
                         glow(r, p, 0.2 * sz, new float[]{1f, 0.95f, 1f}, a);
                         streak(r, p, p.add(from.subtract(hit).normalize().scale(2.4)), 0.22 * sz, kc, a * 0.6f, 0f);
@@ -792,16 +799,17 @@ public final class EncFx {
                     EncBeams.proj("kb" + f.seed, EncBeams.BLAST, p, dir, 0.55f * f.size, f.src == s.bossId ? bossBeam(s) : EncBeams.YELLOW, 0, (int) age);
                 }
                 case "ki_rain" -> {
-                    Vec3 to = chest(f.dst, f.dstSnap, partial);
+                    double u = Mth.clamp(age / f.dur, 0, 1);
+                    Vec3 to = rainTarget(f, partial, age / f.travel);
                     if (to == null) continue;
                     RandomSource rr = RandomSource.create(f.seed);
-                    double u = Mth.clamp(age / f.dur, 0, 1);
                     for (int i = 0; i < 5; i++) {
-                        double delay = i * 0.12, kk = (u - delay) / 0.6;
+                        double delay = i * 0.12, kk = (age / f.travel - delay) / 0.6;
                         Vec3 off = new Vec3((rr.nextDouble() - 0.5) * 2.4, 0, (rr.nextDouble() - 0.5) * 2.4);
-                        if (kk < 0 || kk > 1) continue;
+                        if (kk < 0 || kk > 1.6) continue;
                         Vec3 from = to.add(off.scale(3)).add(0, 14, 0), hit = to.add(off);
-                        EncBeams.proj("kr" + f.seed + "_" + i, EncBeams.BLAST, from.lerp(hit, kk), hit.subtract(from), 0.5f * f.size, bossBeam(s), 0, (int) age);
+                        Vec3 at = kk <= 1 ? from.lerp(hit, kk) : hit.add(hit.subtract(from).normalize().scale((kk - 1) * 9));
+                        EncBeams.proj("kr" + f.seed + "_" + i, EncBeams.BLAST, at, hit.subtract(from), 0.5f * f.size, bossBeam(s), 0, (int) age);
                     }
                 }
                 case "kienzan_charge" -> {
