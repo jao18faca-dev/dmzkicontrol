@@ -531,8 +531,20 @@ public final class EncClient {
                 else for (int d : targets(ev.fxTo, self, n)) EncFx.spawn(ev.fx, e, d < 0 ? S.boss() : S.player(d), ev.fxDur, ev.fxSize);
             }
             if (ev.move != null && role >= 0 && role == S.myRole) moveMine(ev.move, self);
+            // reacao do chefe na hora do contato, aqui mesmo (vinda do servidor ela chegava atrasada)
+            if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim) && e instanceof software.bernie.geckolib.animatable.GeoEntity geo) {
+                try {
+                    geo.triggerAnim("hurt_controller", ev.bossAnim);
+                } catch (Throwable ignored) {
+                }
+            }
         }
         if (mine && ev.hurt > 0) EncHud.hurtFlash();
+    }
+
+    /** Reacoes de golpe do chefe que cada cliente toca sozinho, no tempo dele (o servidor nao manda mais essas). */
+    public static boolean localBossAnim(String anim) {
+        return anim != null && !anim.equals("attack") && !anim.equals("reset") && !anim.startsWith("charge_");
     }
 
     private static List<Integer> targets(int who, int self, int n) {

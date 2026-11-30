@@ -448,7 +448,10 @@ public final class EncounterDirector {
         Beat beat = run.beat();
 
         // eventos do roteiro neste tick (a parte que e do servidor: chefe, dano)
-        for (Ev ev : beat.evs) if (ev.t == t) apply(run, ev, -1);
+        for (Ev ev : beat.evs) {
+            int at = ev.who == EncScript.BOSS && (ev.move != null || ev.shove > 0) ? Math.max(0, ev.t - 3) : ev.t;
+            if (at == t) apply(run, ev, -1);
+        }
         if (beat.kind == Kind.PROMPT) {
             for (Cue c : beat.cues) {
                 for (Ev ev : c.tell) {
@@ -734,7 +737,7 @@ public final class EncounterDirector {
                     if (b instanceof com.dragonminez.common.init.entities.sagas.DBSagasEntity s) s.setKiCharge(anim.equals("charge_on"));
                 }
                 default -> {
-                    if (b instanceof software.bernie.geckolib.animatable.GeoEntity geo) geo.triggerAnim("hurt_controller", anim);
+                    // as reacoes de golpe tocam em cada cliente na hora do contato (EncClient); daqui sairiam atrasadas
                 }
             }
         } catch (Throwable t) {
@@ -760,7 +763,13 @@ public final class EncounterDirector {
     }
 
     private static void schedule(Run run, long now, List<Ev> evs, int self) {
-        for (Ev ev : evs) run.scheduled.add(new Object[]{now + ev.t, ev, self});
+        for (Ev ev : evs) {
+            // empurrao/deslocamento do chefe sai ~3 ticks antes: a posicao dele chega no cliente com atraso
+            // (rede + suavizacao do movimento), assim ele voa na hora em que o punho encosta
+            long t = now + ev.t;
+            if (ev.who == EncScript.BOSS && (ev.move != null || ev.shove > 0)) t = Math.max(now, t - 3);
+            run.scheduled.add(new Object[]{t, ev, self});
+        }
     }
 
     // ------------------------------------------------------------------ deixas
