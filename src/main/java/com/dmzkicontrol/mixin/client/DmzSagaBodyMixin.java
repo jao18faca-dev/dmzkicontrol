@@ -18,6 +18,7 @@ public abstract class DmzSagaBodyMixin {
                 net.minecraft.world.entity.Entity e = animatable;
                 Object self = this;
                 com.dmzkicontrol.client.body.BodyDent.apply(e, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor(), state.getPartialTick());
+                com.dmzkicontrol.client.body.BossPose.apply(e, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor(), state.getPartialTick());
             }
         } catch (Throwable ignored) {
         }

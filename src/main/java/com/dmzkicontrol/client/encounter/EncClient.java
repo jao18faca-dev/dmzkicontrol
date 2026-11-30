@@ -330,6 +330,7 @@ public final class EncClient {
         EncTransformCine.reset();
         EncBeams.clear();
         com.dmzkicontrol.client.body.BodyDent.clear();
+        com.dmzkicontrol.client.body.BossPose.clear();
         EncSpirit.clear();
         EncFx.clear();
         EncHud.reset();

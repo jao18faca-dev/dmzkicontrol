@@ -522,6 +522,8 @@ public final class EncScripts {
                 .shot(88, 0, "boss", 0.4, 0.9, 1.2, "group", 0, 1.4, 0, 1.1f, 6f);
         b.ev(4, BOSS).fx("afterimage", 12).snd(ZANZOKEN).moveTo(0, 0, 0, 1.6, 1f);
         b.ev(12, BOSS).boss("attack");
+        // o Cell estica o braco, agarra o pe e gira o corpo inteiro junto
+        b.ev(13, BOSS).fx("grab", 34, 0);
         b.ev(14, 0).pose("dbz_swung_loop", 40).impact(1).shake(1.5f).snd(d("block3"));
         b.ev(16, 0).swing(1.3, 2.5, 30).fx("speedlines", 30);
         b.ev(30, 0).snd(d("tp_short"), 0.8f, 0.7f);

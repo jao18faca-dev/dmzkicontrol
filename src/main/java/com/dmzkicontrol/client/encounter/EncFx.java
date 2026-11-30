@@ -144,6 +144,7 @@ public final class EncFx {
         if (c == null) return;
         switch (f.kind) {
             case "gut_dent" -> com.dmzkicontrol.client.body.BodyDent.hit(ent(f.src), f.size, f.dur);
+            case "grab" -> com.dmzkicontrol.client.body.BossPose.grab(ent(f.src), ent(f.dst), f.dur);
             case "afterimage" -> {
                 for (int i = 0; i < 14; i++) level.addParticle(ParticleTypes.CLOUD, c.x + r.nextGaussian() * 0.3, c.y + r.nextGaussian() * 0.6, c.z + r.nextGaussian() * 0.3, 0, 0.02, 0);
                 level.addParticle(ParticleTypes.FLASH, c.x, c.y, c.z, 0, 0, 0);

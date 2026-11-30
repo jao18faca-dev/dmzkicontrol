@@ -241,6 +241,7 @@ public final class ClientSetup {
 
         @SubscribeEvent
         public static void onGeoRender(software.bernie.geckolib.event.GeoRenderEvent.Entity.Pre event) {
+            com.dmzkicontrol.client.body.BossPose.face(event.getEntity(), net.minecraft.client.Minecraft.getInstance().getFrameTime());
             com.dmzkicontrol.client.encounter.EncCamera.onGeoRender(event);
         }
 
