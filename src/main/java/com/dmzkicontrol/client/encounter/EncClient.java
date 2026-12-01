@@ -331,6 +331,8 @@ public final class EncClient {
         EncBeams.clear();
         com.dmzkicontrol.client.body.BodyDent.clear();
         com.dmzkicontrol.client.body.BossPose.clear();
+        com.dmzkicontrol.client.anime.AnimeFx.clear();
+        com.dmzkicontrol.client.anime.AnimeBackdrop.clear();
         EncSpirit.clear();
         EncFx.clear();
         EncHud.reset();
@@ -510,6 +512,7 @@ public final class EncClient {
         boolean mine = tg.contains(S.myRole);
         // sem falas nem onomatopeias na tela: so a acao (e as teclas)
         if (S.participant() && ev.impact > 0) EncHud.impact(ev.impact);
+        if (S.participant() && ev.impact >= 2) com.dmzkicontrol.client.anime.AnimeBackdrop.pulse(ev.impact >= 3 ? 12 : 8);
         if (S.participant() && ev.shake > 0) EncHud.shake(ev.shake);
         boolean soundDone = false;
         for (int role : tg) {
@@ -539,6 +542,9 @@ public final class EncClient {
                 } catch (Throwable ignored) {
                 }
             }
+            // amassa e estica: o chefe achata no soco (mais forte nos golpes pesados)
+            if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim)) com.dmzkicontrol.client.anime.AnimeFx.jolt(e, ev.impact >= 2 ? 1.0f : 0.55f);
+            if (role >= 0 && ev.hurt > 0) com.dmzkicontrol.client.anime.AnimeFx.jolt(e, Math.min(1.2f, 0.5f + ev.hurt * 4f));
         }
         if (mine && ev.hurt > 0) EncHud.hurtFlash();
     }
@@ -626,6 +632,11 @@ public final class EncClient {
 
     private static void moveLocal(LocalPlayer lp) {
         if (S.anchor == null) return;
+        if (EncHud.hitstop(0)) {
+            // hitstop: o corpo para junto com o quadro
+            lp.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         if (S.swingStart >= 0) {
             // pego pela perna: roda em volta do chefe, cada vez mais rapido, na altura da mao dele
             long now = lp.level().getGameTime();

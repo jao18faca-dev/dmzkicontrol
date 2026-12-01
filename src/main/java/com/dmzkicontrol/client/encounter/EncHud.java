@@ -169,7 +169,8 @@ public final class EncHud implements IGuiOverlay {
     public static boolean hitstop(float partial) {
         double since = now(partial) - impactAt;
         // o golpe ja segura a pose no contato (feito na animacao); a camera para junto
-        return impactLevel >= 1 && since >= 0 && since < (impactLevel >= 3 ? 4.0 : impactLevel == 2 ? 3.0 : 1.5);
+        // como no anime: tudo para no contato - forte 4 ticks (~0,2 s), finalizacao 6
+        return impactLevel >= 1 && since >= 0 && since < (impactLevel >= 3 ? 6.0 : impactLevel == 2 ? 4.0 : 2.0);
     }
 
     /** Tranco de inclinacao (camera "torta" estilo FighterZ) que volta sozinho depois do impacto. */
