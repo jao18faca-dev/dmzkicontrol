@@ -182,6 +182,7 @@ public final class ClientSetup {
             CutsceneController.clientTick();
             com.dmzkicontrol.client.scene.ScenePlayback.clientTick();
             com.dmzkicontrol.client.encounter.EncClient.clientTick();
+            if (!mc.isPaused()) com.dmzkicontrol.client.training.TrainingFx.tick();
             SealAnimations.clientTick();
             CerealianEyeClient.clientTick();
             KiBowRenderer.clientTick();
@@ -202,6 +203,7 @@ public final class ClientSetup {
             EyeReticleRenderer.render(event);
             LaserAimFx.render(event);
             com.dmzkicontrol.client.scene.SceneFx.render(event);
+            com.dmzkicontrol.client.training.TrainingFx.render(event);
             com.dmzkicontrol.client.encounter.EncBeams.render(event);
             com.dmzkicontrol.client.encounter.EncFx.render(event);
         }
