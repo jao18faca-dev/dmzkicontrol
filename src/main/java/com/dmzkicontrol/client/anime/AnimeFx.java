@@ -28,6 +28,24 @@ public final class AnimeFx {
 
     private AnimeFx() {}
 
+    /** Hitstop no combate normal: quem bateu e quem apanhou, ate este tempo (tick + parcial). */
+    private static double openUntil = -1;
+    private static int openA = -1, openB = -1;
+
+    public static void openFreeze(Entity a, Entity b, int ticks) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        openUntil = mc.level.getGameTime() + ticks;
+        openA = a == null ? -1 : a.getId();
+        openB = b == null ? -1 : b.getId();
+    }
+
+    private static boolean openStop(Entity e, float partial) {
+        if (openUntil < 0 || (e.getId() != openA && e.getId() != openB)) return false;
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.level.getGameTime() + partial < openUntil;
+    }
+
     /** Quem leva o golpe: amassa e estica (forca 0..1.5). */
     public static void jolt(Entity e, float strength) {
         Minecraft mc = Minecraft.getInstance();
@@ -56,7 +74,7 @@ public final class AnimeFx {
     }
 
     private static void freeze(Entity e, AnimationProcessor<?> processor, float partial) {
-        boolean stop = fighter(e) && EncHud.hitstop(partial);
+        boolean stop = (fighter(e) && EncHud.hitstop(partial)) || openStop(e, partial);
         if (!stop) {
             if (!FROZEN.isEmpty()) FROZEN.remove(e.getId());
             return;

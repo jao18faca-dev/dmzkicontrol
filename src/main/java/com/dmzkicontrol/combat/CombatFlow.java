@@ -4,6 +4,7 @@ import com.dmzkicontrol.KiControlMod;
 import com.dmzkicontrol.config.KiControlConfig;
 import com.dmzkicontrol.encounter.EncounterDirector;
 import com.dmzkicontrol.network.CombatFxS2C;
+import com.dmzkicontrol.network.ComboHitS2C;
 import com.dmzkicontrol.network.KiControlNetwork;
 import com.dragonminez.common.events.DMZEvent;
 import com.dragonminez.common.init.entities.sagas.DBSagasEntity;
@@ -53,6 +54,9 @@ public final class CombatFlow {
         long chaseUntil = -1;
         int chaseTarget = -1;
         int chains;
+        /** Contador do combo na tela (zera depois de 2 s sem acertar ninguem). */
+        int combo;
+        long lastComboHit = -100;
         /** Proximo golpe com bonus contra este alvo, ate este tick. */
         long bonusUntil = -1;
         int bonusTarget = -1;
@@ -60,6 +64,10 @@ public final class CombatFlow {
 
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static final Map<Integer, Long> BOSS_VANISH = new HashMap<>();
+    /** Ultimo golpe corpo a corpo de cada lutador: atacante -> {alvo, tick}. Serve para o choque de golpes. */
+    private static final Map<Integer, long[]> LAST_MELEE = new HashMap<>();
+    /** Par que acabou de se chocar -> tick (nao repetir o choque em seguida). */
+    private static final Map<Long, Long> CLASHED = new HashMap<>();
 
     private CombatFlow() {}
 
@@ -111,6 +119,22 @@ public final class CombatFlow {
         DamageSource src = event.getSource();
         Entity attacker = src.getEntity();
         if (!(attacker instanceof LivingEntity la) || attacker == victim) return;
+
+        // choque de golpes: os dois bateram ao mesmo tempo (o outro acertou este ha menos de 5 ticks)
+        boolean melee = src.getDirectEntity() == attacker;
+        if (melee && cfg().impactFeel && (victim instanceof ServerPlayer || attacker instanceof ServerPlayer) && !locked(victim) && !locked(attacker)) {
+            long now = victim.level().getGameTime();
+            long[] other = LAST_MELEE.get(victim.getId());
+            long pair = Math.min(victim.getId(), attacker.getId()) * 1_000_003L + Math.max(victim.getId(), attacker.getId());
+            Long lastClash = CLASHED.get(pair);
+            if (other != null && other[0] == attacker.getId() && now - other[1] <= 5 && (lastClash == null || now - lastClash > 30)) {
+                event.setCanceled(true);
+                CLASHED.put(pair, now);
+                clash((ServerLevel) victim.level(), la, victim);
+                return;
+            }
+            LAST_MELEE.put(attacker.getId(), new long[]{victim.getId(), now});
+        }
 
         // jogador com dash na hora certa: zanzoken
         if (victim instanceof ServerPlayer sp && cfg().vanishDodge && !EncounterDirector.isLocked(sp)) {
@@ -173,7 +197,11 @@ public final class CombatFlow {
         s.lastVictim = victim.getId();
         s.lastHit = now;
         s.hits++;
-        if (s.hits < Math.max(2, cfg().hitsForSmash) || !victim.isAlive()) return;
+        s.combo = (now - s.lastComboHit > 40) ? 1 : s.combo + 1;
+        s.lastComboHit = now;
+        boolean finisher = s.hits >= Math.max(2, cfg().hitsForSmash) && victim.isAlive();
+        hitFx(sp, victim, s.combo, finisher ? ComboHitS2C.FINISHER : ComboHitS2C.HIT);
+        if (!finisher) return;
         // golpe pesado: arremessa na direcao do olhar
         s.hits = 0;
         Vec3 look = sp.getLookAngle();
@@ -188,6 +216,16 @@ public final class CombatFlow {
         s.chaseTarget = victim.getId();
         s.chaseUntil = now + 20;
         fx(sp, CombatFxS2C.SMASH);
+    }
+
+    /** Inimigo acertou um jogador no corpo a corpo: o jogador sente o golpe (amassa e congela um instante). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlayerHit(LivingHurtEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer sp) || !cfg().impactFeel) return;
+        Entity atk = event.getSource().getEntity();
+        if (!(atk instanceof LivingEntity) || atk == sp || event.getSource().getDirectEntity() != atk || locked(sp)) return;
+        if (atk instanceof ServerPlayer) return; // jogador x jogador ja manda pelo DamageDealt
+        KiControlNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp), new ComboHitS2C(atk.getId(), sp.getId(), 0, ComboHitS2C.HIT));
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -207,6 +245,34 @@ public final class CombatFlow {
     }
 
     // ------------------------------------------------------------ utilidades
+
+    private static boolean locked(Entity e) {
+        return e instanceof ServerPlayer p && EncounterDirector.isLocked(p);
+    }
+
+    private static void hitFx(ServerPlayer sp, LivingEntity victim, int combo, int kind) {
+        if (!cfg().impactFeel) return;
+        KiControlNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp), new ComboHitS2C(sp.getId(), victim.getId(), combo, kind));
+    }
+
+    /** Os dois punhos se encontram: ninguem toma o golpe, os dois sao empurrados e a onda de choque estoura. */
+    private static void clash(ServerLevel level, LivingEntity a, LivingEntity b) {
+        Vec3 d = b.position().subtract(a.position()).multiply(1, 0, 1);
+        if (d.lengthSqr() < 1e-4) d = a.getLookAngle().multiply(1, 0, 1);
+        d = d.normalize();
+        a.setDeltaMovement(d.scale(-0.9).add(0, 0.15, 0));
+        b.setDeltaMovement(d.scale(0.9).add(0, 0.15, 0));
+        a.hurtMarked = true;
+        b.hurtMarked = true;
+        Vec3 c = a.position().add(b.position()).scale(0.5).add(0, Math.min(a.getBbHeight(), b.getBbHeight()) * 0.6, 0);
+        level.sendParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 20, 0.2, 0.2, 0.2, 0.8);
+        play(a, "dragonminez:critic_punch1", 1f, 1.25f);
+        play(a, "dragonminez:block3", 0.8f, 0.8f);
+        ServerPlayer sp = a instanceof ServerPlayer p ? p : b instanceof ServerPlayer p2 ? p2 : null;
+        if (sp != null) KiControlNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> sp), new ComboHitS2C(a.getId(), b.getId(), 0, ComboHitS2C.CLASH));
+    }
 
     private static void face(Entity e, Entity target) {
         Vec3 d = target.position().subtract(e.position());

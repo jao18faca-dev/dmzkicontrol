@@ -695,5 +695,6 @@
   "training.dmzkicontrol.roshi.end.stopped": "Training stopped",
   "training.dmzkicontrol.roshi.end_sub": "%s of %s deliveries",
   "training.dmzkicontrol.roshi.summary": "Deliveries: %s • +%s TP",
-  "training.dmzkicontrol.roshi.next": "Next time: level %s."
+  "training.dmzkicontrol.roshi.next": "Next time: level %s.",
+  "combat.dmzkicontrol.hits": "hits"
 }

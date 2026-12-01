@@ -43,12 +43,14 @@ public final class AnimeBackdrop {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS) return;
         Minecraft mc = Minecraft.getInstance();
         EncClient.State s = EncClient.state();
-        if (mc.level == null || s == null || !s.participant()) {
+        if (mc.level == null) {
             level = 0;
             return;
         }
         double t = mc.level.getGameTime() + event.getPartialTick();
-        boolean rush = s.beat() != null && "enc.dmzkicontrol.cap.rush".equals(s.beat().caption);
+        boolean scene = s != null && s.participant();
+        // fora das cenas so o piscar da finalizacao
+        boolean rush = scene && s.beat() != null && "enc.dmzkicontrol.cap.rush".equals(s.beat().caption);
         float want = t < pulseUntil ? 1f : rush ? 0.8f : 0f;
         level += (want - level) * (want > level ? 0.35f : 0.12f);
         if (level < 0.02f) return;

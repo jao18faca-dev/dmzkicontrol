@@ -156,6 +156,7 @@ public final class ClientSetup {
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "ki_vision", KiVision.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "bubbles_training", BubblesHud.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_deadline", PrepHud.OVERLAY);
+            event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "open_combo", com.dmzkicontrol.client.combat.OpenCombat.OVERLAY);
             event.registerAboveAll("aura_cutscene", CutsceneOverlay.INSTANCE);
             event.registerAboveAll("form_scene", com.dmzkicontrol.client.scene.SceneOverlay.INSTANCE);
             event.registerAboveAll("encounter", com.dmzkicontrol.client.encounter.EncHud.INSTANCE);

@@ -836,5 +836,6 @@
   "training.dmzkicontrol.roshi.end.stopped": "Treino parado",
   "training.dmzkicontrol.roshi.end_sub": "%s de %s entregas",
   "training.dmzkicontrol.roshi.summary": "Entregas: %s • +%s TP",
-  "training.dmzkicontrol.roshi.next": "Próxima vez: nível %s."
+  "training.dmzkicontrol.roshi.next": "Próxima vez: nível %s.",
+  "combat.dmzkicontrol.hits": "golpes"
 }
