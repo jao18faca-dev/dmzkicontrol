@@ -254,7 +254,7 @@ final class EncSagaScripts {
         b.shot(0, 0, "mid", 5, 1.3, 1.2, "mid", 0, 1.4, 0, 0.95f, 4f)
                 .shot(14, 0, "p0", 0.4, 1.6, -1.3, "p0", 0, 1.4, 0, 0.6f, -6f);
         b.ev(0, BOSS).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.8f).moveTo(0, 0, 0, -1.1, 1f);
-        b.ev(8, BOSS).boss("attack").fx("grab", len + 30, 0);
+        b.ev(8, BOSS).boss("attack:dmz").fx("grab", len + 30, 0);
         b.ev(10, 0).pose("tremble", len + 20).impact(1).shake(1.5f).snd(d("block3"));
         b.ev(12, BOSS).fx("boss_charge", len + 20).boss("charge_on").snd(d("ki_charge_loop"), 0.8f, 0.6f);
 
@@ -512,7 +512,7 @@ final class EncSagaScripts {
         win.ev(60, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 18);
         Beat lose = m.onLose(50, 0.12f);
         lose.shot(0, 0, "group", 3, 2, 6, "group", 0, 1.2, 0, 1.1f);
-        lose.ev(0, BOSS).fx("aura_burst", 16).impact(2).shake(3f).boss("attack");
+        lose.ev(0, BOSS).fx("aura_burst", 16).impact(2).shake(3f).boss("attack:dmz");
         lose.ev(0, ALL).pose("base.flyback", 26).move(MoveKind.OFFSET, 0, 1, 5, 0.35f).snd(d("knockback_character"));
         lose.ev(30, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 16);
     }

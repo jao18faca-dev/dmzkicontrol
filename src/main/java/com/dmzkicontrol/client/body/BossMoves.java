@@ -128,6 +128,12 @@ public final class BossMoves {
         return true;
     }
 
+    private static boolean sceneBoss(Entity e) {
+        if (!com.dmzkicontrol.client.encounter.EncClient.active()) return false;
+        com.dmzkicontrol.client.encounter.EncClient.State s = com.dmzkicontrol.client.encounter.EncClient.state();
+        return s != null && s.boss() == e;
+    }
+
     public static void clear() {
         PLAYS.clear();
         LAST_ATTACK.clear();
@@ -137,7 +143,8 @@ public final class BossMoves {
     public static void apply(Entity e, AnimationProcessor<?> processor, float partial) {
         if (e == null) return;
         // fora das cenas tambem: quando o chefe/inimigo do DMZ balanca o braco para bater, sai um golpe de verdade
-        if (e instanceof net.minecraft.world.entity.LivingEntity le && le.swinging && le.swingTime <= 1) {
+        // (na cena quem escolhe o golpe e o roteiro: o balanco do servidor podia chegar antes e soltar um soco num gesto)
+        if (e instanceof net.minecraft.world.entity.LivingEntity le && le.swinging && le.swingTime <= 1 && !sceneBoss(e)) {
             Long last = LAST_ATTACK.get(e.getId());
             if (last == null || e.level().getGameTime() - last > 8 || e.level().getGameTime() < last) attack(e, false);
         }

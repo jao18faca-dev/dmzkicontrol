@@ -1222,7 +1222,7 @@ public final class EncScripts {
         b.shot(0, 0, "boss", 0.8, 1.8, 2.4, "boss", 0, 1.8, 0, 0.7f)
                 .shot(22, 0, "boss", 0.2, -1.2, 2.6, "boss", 0, 4, 0, 1.0f, -6f)
                 .shot(40, 0, "group", 0, 2.6, 6, "boss", 0, 9, 0, 1.05f);
-        b.ev(4, BOSS).boss("attack").fx("boss_charge", 40).size(1.2f).snd(d("ki_explosion_charge"), 0.9f, 1.3f);
+        b.ev(4, BOSS).boss("attack:dmz").fx("boss_charge", 40).size(1.2f).snd(d("ki_explosion_charge"), 0.9f, 1.3f);
         b.ev(26, BOSS).fx("sky_explosion", 30).size(0.8f).shake(1.5f);
         b.ev(40, ALL).pose("dbz_guard", 16);
 
@@ -1283,7 +1283,7 @@ public final class EncScripts {
         b.shot(0, 0, "boss", 0.6, 1.2, 1.8, "boss", 0, 1.1, 0, 0.6f, 6f)
                 .shot(20, 0, "boss", -0.5, 0.4, 1.4, "boss", 0, 1.3, 0, 0.5f, -8f)
                 .shot(34, 6, "group", 0, 1.6, 4.2, "boss", 0, 1.2, 0, 0.95f);
-        b.ev(2, BOSS).boss("attack").snd(d("aura_start"), 1f, 1.4f).fx("rage", 40);
+        b.ev(2, BOSS).boss("attack:dmz").snd(d("aura_start"), 1f, 1.4f).fx("rage", 40);
         b.ev(30, ALL).pose("dbz_guard", 20);
 
         Beat q = p.beat(Kind.PROMPT, 140).caption("enc.dmzkicontrol.cap.dodge");
@@ -1333,7 +1333,7 @@ public final class EncScripts {
                 .shot(90, 10, "group", 0, 3, 9, "group", 0, 6, 0, 1.15f);
         b.ev(0, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("dbz_spirit_raise_loop", 110).fx("charge", 110);
         b.ev(4, BOSS).fx("genki", 110).size(1.0f).snd(d("ki_spiritbomb_charge"), 1f, 1f);
-        b.ev(60, BOSS).boss("attack").fx("rage", 50);
+        b.ev(60, BOSS).boss("attack:dmz").fx("rage", 50);
 
         // juntando energia: cada um aperta para encher a esfera (a esfera ja cresce, o MASH vem depois)
         Beat w = p.beat(Kind.PROMPT, 90).caption("enc.dmzkicontrol.cap.spirit_bomb");
@@ -1360,7 +1360,7 @@ public final class EncScripts {
                 .shot(140, 20, "group", 3, 1.2, 5, "boss", 0, 2.4, 0, 1.0f, 4f)
                 .shot(200, 10, "boss", 0.4, 2.0, 1.4, "boss", 0, 1.6, 0, 0.6f, 6f);
         m.ev(0, ALL).pose("dbz_spirit_throw", 240).fx("charge", 240);
-        m.ev(0, BOSS).fx("genki_clash", 240).size(1.0f).boss("attack").shake(2f);
+        m.ev(0, BOSS).fx("genki_clash", 240).size(1.0f).boss("attack:dmz").shake(2f);
         m.ev(80, BOSS).fx("rage", 30).shake(3f);
         m.ev(170, BOSS).fx("rage", 30).shake(3.5f);
         Beat win = m.onWin(100, 0f);

@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.9** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.10** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -159,6 +159,7 @@ Recursos:
 - **4.26.7 — rebatida no tempo certo.** O tapa do `deflect` sai 5 ticks depois da pose (0,16 s + 2 de transição): pose 5 antes da faísca. A esfera do chefe nas trocas sai 2 ticks depois do `attack:` (braço esticado), com voo mais curto.
 - **4.26.8 — reação no jogador x jogador.** `OpenCombat.onHit`: vítima jogador → `ArmAnimDriver.react` (rodízio `rx_*`, `rx_stagger` na finalização; divide o `LAST_HIT` com o `hitReactions`). Antes só reagia com um mob perto.
 - **4.26.9 — esfera do chefe sai do braço esticado (todas as lutas).** `EncFx.spawn(..., delay)`: `kiblast` do chefe em ev com `boss("attack")` puro (e `fxDur` ≥ 6) aparece 2 ticks depois e voa mais rápido; chega na mesma hora, então os QTEs não mudam. Só com `bossMocap` ligado.
+- **4.26.10 — gestos sem soco.** Viraram `attack:dmz`: carga da explosão de ki (`boss_charge`), fúria (`rage`, 2 lugares), segurar a Genki Dama (`genki_clash`), pegada da saga (`grab`) e explosão de aura na derrota. `BossMoves.apply` não detecta o balanço do chefe da cena (`sceneBoss`): o balanço do servidor podia chegar antes do evento e soltar um soco.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
