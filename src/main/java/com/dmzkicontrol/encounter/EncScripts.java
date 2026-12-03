@@ -857,7 +857,7 @@ public final class EncScripts {
         for (int i = 0; i < spd.length; i++) {
             Cue c = q.cue(16 + 17 * i, Mode.TURN, spd[i], 4).lead(14).dmg(0.004f).hurt(0.04f);
             c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.15, 1f).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1.2f);
-            c.tell(-3, BOSS).boss("attack");
+            c.tell(-3, BOSS).boss("attack:in3");
             c.onHit(0, SELF).pose(i % 2 == 0 ? "base.block" : "dbz_dash_punch", 10).snd(d(i % 2 == 0 ? "block1" : "punch3"));
             c.onHit(4, BOSS).fx(i % 2 == 0 ? "deflect_spark" : "impact_star", 7).impact(1).shake(1f).boss(HURTS[i % HURTS.length]).shove(0.5f);
             c.onMiss(0, SELF).pose("hit_recoil", 10).impact(1).shake(1.5f).snd(d("critic_punch1"));
@@ -1174,7 +1174,7 @@ public final class EncScripts {
         for (int i = 0; i < spd.length; i++) {
             Cue c = q.cue(16 + 18 * i, Mode.TURN, spd[i], 4).lead(14).dmg(0.005f).hurt(0.05f);
             c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.3, 1f).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1.2f);
-            c.tell(-3, BOSS).boss("attack");
+            c.tell(-3, BOSS).boss("attack:in3");
             c.onHit(0, SELF).pose("dbz_dash_punch", 10).snd(d("punch3"));
             c.onHit(4, BOSS).fx("impact_star", 8).size(1.2f).impact(2).shake(1.6f).boss(HURTS[i % HURTS.length]).shove(0.4f);
             c.onHit(4, SELF).fx("shockwave", 10).size(0.7f);
@@ -1295,7 +1295,7 @@ public final class EncScripts {
         for (int i = 0; i < bk.length; i++) {
             Cue c = q.cue(20 + 19 * i, Mode.TURN, bk[i], 4).lead(14).hurt(0.05f).dmg(bk[i] == Key.ATTACK ? 0.008f : 0f);
             c.tell(-12, BOSS).moveTo(SELF, 0, 0, -1.3, 1f).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1.3f);
-            c.tell(-4, BOSS).boss("attack");
+            c.tell(-4, BOSS).boss("attack:in4");
             if (bk[i] == Key.ATTACK) {
                 c.onHit(0, SELF).pose("dbz_gut_punch", 10).snd(d("punch4"));
                 c.onHit(5, BOSS).fx("impact_star", 8).size(1.2f).impact(2).shake(1.5f).boss("hurt_top").shove(1.2f);
@@ -1405,7 +1405,7 @@ public final class EncScripts {
         Key[] spd = {Key.ATTACK, Key.LEFT, Key.RIGHT, Key.UP, Key.ATTACK, Key.DOWN, Key.ATTACK};
         for (int i = 0; i < spd.length; i++) {
             Cue c = q.cue(14 + 18 * i, Mode.TURN, spd[i], 4).lead(12).dmg(0.004f).hurt(0.06f);
-            c.tell(-3, BOSS).boss("attack");
+            c.tell(-3, BOSS).boss("attack:in3");
             Strike st = COMBO[i % COMBO.length];
             c.onHit(0, SELF).pose(st.pose(), 9).move(MoveKind.CLOSE, st.reach(), 0, 0, 0.8f);
             c.onHit(st.contact(), BOSS).fx("deflect_spark", 7).impact(1).shake(1f).snd(d("block1"), 1f, 1.2f).shove(0.2f);

@@ -177,7 +177,7 @@ final class EncSagaScripts {
             c.tell(-22, BOSS).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1.0f);
             c.tell(-21, BOSS).move(MoveKind.ABS, 0, p.lift + 30, -30, 1f);
             c.tell(-5, BOSS).senseMove(c.index);
-            c.tell(-1, BOSS).boss("attack");
+            c.tell(-1, BOSS).boss("attack:in1");
             boolean block = i % 2 == 0;
             EncScript.Ev ans = c.onHit(0, SELF).pose(block ? "base.block" : "mc_cross", 10).snd(d(block ? "block1" : "punch3"));
             if (!block) ans.move(MoveKind.CLOSE, 1.34, 0, 0, 0.9f);
@@ -650,7 +650,7 @@ final class EncSagaScripts {
         for (int i = 0; i < tk.length; i++) {
             Cue c = q.cue(22 + 22 * i, Mode.TURN, tk[i], 4).lead(14).hurt(0.05f);
             c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.4, 1f).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1.1f);
-            c.tell(-3, BOSS).boss("attack");
+            c.tell(-3, BOSS).boss("attack:in3");
             if (tk[i] == Key.UP) {
                 c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.7f).fx("afterimage", 10).snd(ZANZOKEN);
                 c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
@@ -805,7 +805,7 @@ final class EncSagaScripts {
         for (int i = 0; i < sk.length; i++) {
             Cue c = sw.cue(20 + 22 * i, Mode.TURN, sk[i], 4).lead(14).hurt(0.06f);
             c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.4, 1f).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 0.9f);
-            c.tell(-3, BOSS).boss("attack");
+            c.tell(-3, BOSS).boss("attack:in3");
             if (sk[i] == Key.UP) {
                 c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.7f).fx("afterimage", 10).snd(ZANZOKEN);
                 c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
@@ -899,7 +899,7 @@ final class EncSagaScripts {
         for (int i = 0; i < sk.length; i++) {
             Cue c = q.cue(18 + 20 * i, Mode.TURN, sk[i], 4).lead(14).hurt(0.06f);
             c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.4, 1f).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1f);
-            c.tell(-3, BOSS).boss("attack");
+            c.tell(-3, BOSS).boss("attack:in3");
             if (sk[i] == Key.UP) {
                 c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.7f).fx("afterimage", 10).snd(ZANZOKEN);
                 c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);

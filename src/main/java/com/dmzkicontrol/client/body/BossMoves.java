@@ -36,6 +36,9 @@ public final class BossMoves {
     private static final String[] STRIKES = {"mc_jab", "mc_cross", "mc_hook", "mc_roundhouse", "mc_jab2", "mc_hook_l", "mc_front_kick_l",
             "mc_cross2", "mc_uppercut2", "mc_roundhouse_l"};
     private static final String[] THRUSTS = {"mc_cross", "mc_jab2", "mc_cross2", "mc_jab"};
+    /** Tick do contato de cada golpe no chefe (o do jogador menos os 2 de transicao do GeckoLib). */
+    private static final Map<String, Integer> CONTACT = Map.of("mc_jab", 2, "mc_cross", 3, "mc_hook", 2, "mc_roundhouse", 5,
+            "mc_jab2", 2, "mc_hook_l", 3, "mc_front_kick_l", 6, "mc_cross2", 3, "mc_uppercut2", 4, "mc_roundhouse_l", 5);
 
     /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo; e o passo do root (pixels). */
     private record Clip(float length, Map<String, float[][]> rot, float[][] rootPos) {}
@@ -74,8 +77,25 @@ public final class BossMoves {
         if (boss == null) return;
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
         if ("dmz".equals(strike)) return;
+        // "inN": golpe do rodizio que encosta em N ticks (a deixa do roteiro: o golpe chega quando o jogador defende)
+        if (strike.startsWith("in")) {
+            try {
+                strike = strikeIn(Integer.parseInt(strike.substring(2)));
+            } catch (NumberFormatException ignored) {
+                strike = STRIKES[turn++ % STRIKES.length];
+            }
+        }
         if (!play(boss, strike)) attack(boss, false);
         else whoosh(boss);
+    }
+
+    private static String strikeIn(int lead) {
+        for (int k = 0; k < STRIKES.length; k++) {
+            String st = STRIKES[turn++ % STRIKES.length];
+            Integer c = CONTACT.get(st);
+            if (c != null && Math.abs(c - lead) <= 1) return st;
+        }
+        return STRIKES[turn++ % STRIKES.length];
     }
 
     /** Vento do golpe saindo (nosso, sintetizado): o soco nao chega mudo ate o impacto (chefe e jogador). */
