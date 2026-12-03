@@ -562,7 +562,13 @@ public final class EncClient {
             }
             if (ev.fx != null) {
                 if (ev.fxTo == Integer.MIN_VALUE) EncFx.spawn(ev.fx, e, null, ev.fxDur, ev.fxSize);
-                else for (int d : targets(ev.fxTo, self, n)) EncFx.spawn(ev.fx, e, d < 0 ? S.boss() : S.player(d), ev.fxDur, ev.fxSize);
+                else {
+                    // rajada do chefe com "attack": o direto de mocap estica o braco em ~2 ticks; a esfera sai dali
+                    // e chega na mesma hora (o tempo das teclas nao muda)
+                    int delay = role < 0 && "kiblast".equals(ev.fx) && "attack".equals(ev.bossAnim) && ev.fxDur >= 6
+                            && com.dmzkicontrol.client.body.BossMoves.enabled() ? 2 : 0;
+                    for (int d : targets(ev.fxTo, self, n)) EncFx.spawn(ev.fx, e, d < 0 ? S.boss() : S.player(d), ev.fxDur, ev.fxSize, delay);
+                }
             }
             if (ev.move != null && role >= 0 && role == S.myRole) moveMine(ev.move, self);
             // reacao do chefe na hora do contato, aqui mesmo (vinda do servidor ela chegava atrasada)

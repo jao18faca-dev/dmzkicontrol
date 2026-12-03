@@ -43,6 +43,8 @@ public final class EncFx {
         Vec3 aim;
         /** Fim da rajada na chegada: 0 passa reto (desvio), 1 rebatida (sai de lado e para cima), 2 explodiu no alvo. */
         int fate;
+        /** Rajada que so aparece depois de alguns ticks (o braco do chefe esticando) e chega na mesma hora. */
+        int delay;
         final float size;
         final long seed;
 
@@ -70,9 +72,14 @@ public final class EncFx {
     }
 
     public static void spawn(String kind, Entity src, Entity dst, int dur, float size) {
+        spawn(kind, src, dst, dur, size, 0);
+    }
+
+    public static void spawn(String kind, Entity src, Entity dst, int dur, float size, int delay) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Fx f = new Fx(kind, src, dst, dur, size, mc.level.getGameTime());
+        f.delay = Math.max(0, Math.min(delay, f.travel - 3));
         if (src != null) settleBlasts(kind, src.getId(), f.start);
         FX.add(f);
         onStart(mc.level, f);
@@ -108,8 +115,9 @@ public final class EncFx {
     }
 
     private static Vec3[] blastPath(Fx f, Vec3 srcChest, double age, float partial) {
+        if (age < f.delay) return null;
         Vec3 live = chest(f.dst, f.dstSnap, partial);
-        double kk = age / f.travel;
+        double kk = (age - f.delay) / Math.max(1, f.travel - f.delay);
         if (f.aim == null && (kk >= 0.7 || live == null)) f.aim = live;
         Vec3 to = f.aim != null ? f.aim : live;
         if (to == null) return null;

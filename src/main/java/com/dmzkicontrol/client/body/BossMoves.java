@@ -108,7 +108,7 @@ public final class BossMoves {
         return play(boss, rx);
     }
 
-    private static boolean enabled() {
+    public static boolean enabled() {
         try {
             return com.dmzkicontrol.config.KiControlConfig.get().encounters.bossMocap;
         } catch (Throwable t) {
