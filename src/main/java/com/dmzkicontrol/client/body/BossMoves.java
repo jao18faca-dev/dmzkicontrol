@@ -166,7 +166,8 @@ public final class BossMoves {
         // (na cena quem escolhe o golpe e o roteiro: o balanco do servidor podia chegar antes e soltar um soco num gesto)
         if (e instanceof net.minecraft.world.entity.LivingEntity le && le.swinging && le.swingTime <= 1 && !sceneBoss(e)) {
             Long last = LAST_ATTACK.get(e.getId());
-            if (last == null || e.level().getGameTime() - last > 8 || e.level().getGameTime() < last) attack(e, false);
+            // o dano do Minecraft sai no mesmo tick do balanco: so golpes rapidos (contato em 1 a 3 ticks), nada de chute
+            if (last == null || e.level().getGameTime() - last > 8 || e.level().getGameTime() < last) attack(e, "in2");
         }
         if (PLAYS.isEmpty()) return;
         Play pl = PLAYS.get(e.getId());

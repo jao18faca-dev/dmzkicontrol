@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.14** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.15** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -164,6 +164,7 @@ Recursos:
 - **4.26.12 — contra-ataque no tempo.** `attack:in2` no chefe quando o jogador erra (`onMiss(0)`, o recuo é em +2), na chegada do chefe e nos socos da surra (`EncSagaScripts`, golpe 2 ticks antes do `impact_star`; antes o soco saía junto e era um direto de rajada).
 - **4.26.13 — investida com golpe no fim.** Na esquiva da investida (`EncScripts`, `ht = {28, 62, 96}`) o `attack` saiu do zanzoken em −16 e foi para `tell(-3)` com `attack:in3`.
 - **4.26.14 — arremesso com o braço.** Soltar o jogador no fim do giro (`b.ev(44, BOSS)`, nos dois arquivos) virou `attack:dmz`: o rodízio podia sortear um chute.
+- **4.26.15 — golpe rápido no combate aberto.** O balanço do chefe/inimigo fora das cenas toca `attack:in2` (jab, direto, gancho; contato em 1–3 ticks): o dano do Minecraft sai no tick do balanço e o chute chegava bem depois.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
