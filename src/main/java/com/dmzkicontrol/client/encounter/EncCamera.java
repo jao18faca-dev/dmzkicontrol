@@ -90,14 +90,15 @@ public final class EncCamera {
         // o modelo do DMZ e oco (a crista do Cell vista por dentro)
         boolean looksPast = !sh.at().equals(sh.from());
         String f = sh.from();
+        // (cabelo comprido como o do Raditz cai pelas costas: por tras do chefe a camera fica bem de lado)
         if (looksPast && f.equals("boss") && oz < 0) {
-            ox = ox == 0 ? 1.2 : Math.copySign(Math.max(Math.abs(ox), 1.2), ox);
-            oy = Math.min(oy, 1.55);
-            oz = Math.min(oz, -2.4);
+            ox = ox == 0 ? 2.2 : Math.copySign(Math.max(Math.abs(ox), 2.2), ox);
+            oy = Math.min(oy, 1.4);
+            oz = Math.min(oz, -2.8);
         } else if (looksPast && (f.equals("me") || f.startsWith("p")) && f.length() <= 2 && oz > 0) {
-            ox = ox == 0 ? 0.9 : Math.copySign(Math.max(Math.abs(ox), 0.9), ox);
-            oy = Math.min(oy, 1.6);
-            oz = Math.max(oz, 1.9);
+            ox = ox == 0 ? 1.4 : Math.copySign(Math.max(Math.abs(ox), 1.4), ox);
+            oy = Math.min(oy, 1.5);
+            oz = Math.max(oz, 2.2);
         }
         // rosto do jogador: a pele do Minecraft e de poucos pixels, de perto demais vira um borrao
         if (!looksPast && (f.equals("me") || (f.startsWith("p") && f.length() == 2))) {
@@ -174,6 +175,8 @@ public final class EncCamera {
         }
         // nunca dentro do corpo de ninguem (cabeca do Cell, braco do jogador)
         eye = outOfBodies(s, eye, at, partial);
+        // ninguem (nem o cabelo dele) entre a camera e quem ela mostra
+        eye = unblock(s, eye, at, partial);
         // nao atravessa paredes
         BlockHitResult hit = mc.level.clip(new ClipContext(at, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
         if (hit.getType() != HitResult.Type.MISS) {
@@ -181,6 +184,7 @@ public final class EncCamera {
             double len = Math.max(0.4, hit.getLocation().distanceTo(at) - 0.25);
             eye = at.add(dir.normalize().scale(len));
         }
+        eye = aboveGround(mc, eye);
         // cena de transformacao por cima da camera da luta (mistura na saida)
         Object[] cine = EncTransformCine.camera(s, partial);
         if (cine != null) {
@@ -277,8 +281,9 @@ public final class EncCamera {
             for (Entity e : bodies) {
                 Vec3 p = e.getPosition(partial);
                 boolean boss = e == s.boss();
-                double rad = boss ? Math.max(e.getBbWidth() * 0.5 + 0.95, e.getBbHeight() * 0.42) : e.getBbWidth() * 0.5 + 0.95;
-                double top = p.y + e.getBbHeight() + (boss ? 0.7 : 0.6);
+                // folga do cabelo: o do jogador Saiyajin e o do chefe passam bem da caixa de colisao
+                double rad = boss ? Math.max(e.getBbWidth() * 0.5 + 1.4, e.getBbHeight() * 0.5) : e.getBbWidth() * 0.5 + 1.1;
+                double top = p.y + e.getBbHeight() + (boss ? 1.0 : 0.8);
                 if (eye.y < p.y - 0.2 || eye.y > top) continue;
                 double dx = eye.x - p.x, dz = eye.z - p.z;
                 double d = Math.sqrt(dx * dx + dz * dz);
@@ -297,6 +302,65 @@ public final class EncCamera {
             if (!moved) break;
         }
         return eye;
+    }
+
+    /**
+     * Tira da frente da camera quem esta entre ela e o alvo (o chefe de costas com o cabelo tapando a tela, o
+     * jogador de costas): a camera anda de lado ate a cabeca e as costas dele sairem da linha do olhar. Quem e o
+     * proprio alvo nao conta.
+     */
+    private static Vec3 unblock(EncClient.State s, Vec3 eye, Vec3 at, float partial) {
+        java.util.List<Entity> bodies = new java.util.ArrayList<>();
+        for (int i = 0; i < s.n(); i++) if (s.player(i) != null) bodies.add(s.player(i));
+        if (s.boss() != null) bodies.add(s.boss());
+        for (int pass = 0; pass < 3; pass++) {
+            boolean moved = false;
+            Vec3 seg = at.subtract(eye);
+            double len = seg.length();
+            if (len < 1e-3) return eye;
+            Vec3 dir = seg.scale(1 / len);
+            Vec3 side = new Vec3(-dir.z, 0, dir.x);
+            if (side.lengthSqr() < 1e-6) return eye;
+            side = side.normalize();
+            for (Entity e : bodies) {
+                Vec3 p = e.getPosition(partial);
+                double h = e.getBbHeight();
+                double ax = at.x - p.x, az = at.z - p.z;
+                // e o alvo: o olhar termina nele
+                if (ax * ax + az * az < 1.2 * 1.2 && at.y > p.y - 0.5 && at.y < p.y + h + 1.2) continue;
+                boolean boss = e == s.boss();
+                double r = boss ? Math.max(1.3, e.getBbWidth() * 0.5 + 0.9) : 0.95;
+                for (double fy : new double[]{0.5, 0.85}) {
+                    Vec3 q = p.add(0, h * fy, 0);
+                    double tp = q.subtract(eye).dot(dir);
+                    if (tp < 0 || tp > len * 0.7) continue;
+                    Vec3 off = q.subtract(eye.add(dir.scale(tp)));
+                    double d = off.length();
+                    if (d >= r) continue;
+                    double sign = off.dot(side) > 0 ? -1 : 1;
+                    // quanto mais perto da camera, menos ela precisa andar
+                    double k = Math.max(0.35, 1 - tp / len);
+                    eye = eye.add(side.scale(sign * (r - d + 0.15) / k));
+                    moved = true;
+                    break;
+                }
+                if (moved) break;
+            }
+            if (!moved) break;
+        }
+        return eye;
+    }
+
+    /** Nunca dentro do chao (a camera de baixo para cima afundava na terra e a tela ficava preta). */
+    private static Vec3 aboveGround(Minecraft mc, Vec3 eye) {
+        net.minecraft.core.BlockPos.MutableBlockPos m = net.minecraft.core.BlockPos.containing(eye).mutable();
+        double y = eye.y;
+        for (int i = 0; i < 6; i++) {
+            if (mc.level.getBlockState(m).getCollisionShape(mc.level, m).isEmpty()) break;
+            m.move(0, 1, 0);
+            y = m.getY() + 0.3;
+        }
+        return y == eye.y ? eye : new Vec3(eye.x, y, eye.z);
     }
 
     /**
@@ -322,9 +386,11 @@ public final class EncCamera {
             if (!(e instanceof net.minecraft.world.entity.LivingEntity) || e instanceof net.minecraft.world.entity.player.Player) return false;
             return s.origin == null || e.position().distanceToSqr(s.origin) < 64 * 64;
         }
-        if (e.getId() == s.bossId) return false;
+        // camera dentro do lutador ou do cabelo dele: some so naquele quadro (melhor que a tela preta)
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        return e.getBoundingBox().inflate(0.15, 0.05, 0.15).contains(cam);
+        net.minecraft.world.phys.AABB box = e.getBoundingBox();
+        if (e.getId() == s.bossId) return box.inflate(0.5, 0.6, 0.5).contains(cam);
+        return box.inflate(0.7, 0.7, 0.7).contains(cam);
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {

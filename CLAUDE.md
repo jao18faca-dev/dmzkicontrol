@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.21.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.21.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -124,6 +124,10 @@ Recursos:
   - `EncFx`: `impact_star` com clarão, onda e faíscas desenhadas; sem nuvem/`SWEEP_ATTACK`/`FLASH` do vanilla no golpe e no zanzoken.
   - `EncCamera`: `blend` 0 com ângulo > 35° ou câmera > 3,5 blocos vira corte seco (resto desliza no mínimo 8 ticks); alvo nos terços (`thirds`).
   - `EncScripts.spot`: círculo 3,4 × 1,9 e golpe forte ×2,1.
+- **4.21.1 — correções do teste com o Raditz.**
+  - Câmera: `unblock` tira quem está entre a câmera e o alvo (cabelo do Raditz, jogador de costas); folga maior em `outOfBodies`; por trás do chefe fica bem de lado (ox ≥ 2,2); `aboveGround`; `hide` com folga para o cabelo.
+  - Golpes: pausa embutida no contato encurtada (`dbz_moves.tighten`, 0,04 s; volta 0,2 s); mocap com preparação curta (contato em 4–7 ticks); hitstop 2/3/5.
+  - `AnimeBackdrop.pulseRare`: fundo azul só no impacto 3, no máximo a cada 100 ticks.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

@@ -514,7 +514,7 @@ public final class EncClient {
         boolean mine = tg.contains(S.myRole);
         // sem falas nem onomatopeias na tela: so a acao (e as teclas)
         if (S.participant() && ev.impact > 0) EncHud.impact(ev.impact);
-        if (S.participant() && ev.impact >= 2) com.dmzkicontrol.client.anime.AnimeBackdrop.pulse(ev.impact >= 3 ? 12 : 8);
+        if (S.participant() && ev.impact >= 3) com.dmzkicontrol.client.anime.AnimeBackdrop.pulseRare(10, 100);
         if (S.participant() && ev.shake > 0) EncHud.shake(ev.shake);
         boolean soundDone = false;
         for (int role : tg) {

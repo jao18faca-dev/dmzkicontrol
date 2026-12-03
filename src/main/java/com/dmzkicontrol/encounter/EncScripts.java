@@ -82,7 +82,8 @@ public final class EncScripts {
                 continue;
             }
             if (!e.pose.startsWith("dbz_") || e.pose.endsWith("_loop") || e.pose.endsWith("_guard")) continue;
-            if (e.poseTicks > 0 && e.poseTicks < 13) e.poseTicks = 13;
+            // o golpe dura o que a animacao dura (o congelamento do impacto ja segura o contato)
+            if (e.poseTicks > 0 && e.poseTicks < 9) e.poseTicks = 9;
         }
         holdStrikes(b.win);
         holdStrikes(b.lose);
@@ -90,8 +91,8 @@ public final class EncScripts {
 
     /** Duracao (ticks) dos golpes de mocap e das reacoes feitas a mao (tools/animation). */
     static final Map<String, Integer> LENGTH = Map.ofEntries(
-            Map.entry("mc_jab", 9), Map.entry("mc_cross", 10), Map.entry("mc_cross2", 10), Map.entry("mc_hook", 10),
-            Map.entry("mc_uppercut", 12), Map.entry("mc_front_kick", 14), Map.entry("mc_roundhouse", 16),
+            Map.entry("mc_jab", 7), Map.entry("mc_cross", 8), Map.entry("mc_cross2", 8), Map.entry("mc_hook", 8),
+            Map.entry("mc_uppercut", 9), Map.entry("mc_front_kick", 11), Map.entry("mc_roundhouse", 12),
             Map.entry("rx_head_right", 12), Map.entry("rx_head_left", 12), Map.entry("rx_gut", 15),
             Map.entry("rx_stagger", 19), Map.entry("rx_block_push", 11), Map.entry("rx_launched", 20));
 
@@ -184,15 +185,15 @@ public final class EncScripts {
     static final Strike[] COMBO = {
             new Strike("dbz_dash_punch", 1.48, 5),
             new Strike("dbz_gut_punch", 1.74, 6),
-            new Strike("mc_roundhouse", 1.40, 11),
-            new Strike("mc_jab", 1.34, 7),
-            new Strike("mc_cross", 1.34, 8),
+            new Strike("mc_roundhouse", 1.40, 7),
+            new Strike("mc_jab", 1.34, 4),
+            new Strike("mc_cross", 1.34, 5),
             new Strike("dbz_rising_uppercut", 1.24, 6),
-            new Strike("mc_hook", 1.30, 7),
-            new Strike("mc_cross2", 1.34, 8),
+            new Strike("mc_hook", 1.30, 4),
+            new Strike("mc_cross2", 1.34, 5),
             new Strike("dbz_flying_kick", 1.34, 5),
-            new Strike("mc_uppercut", 1.24, 7),
-            new Strike("mc_front_kick", 1.44, 10),
+            new Strike("mc_uppercut", 1.24, 4),
+            new Strike("mc_front_kick", 1.44, 7),
             new Strike("dbz_gut_punch", 1.74, 6)};
     /** Martelo duplo do golpe final: mergulha ate ficar 1,44 bloco na frente e 1,38 acima do chefe. */
     static final double HAMMER_REACH = 1.44, HAMMER_UP = 1.38;

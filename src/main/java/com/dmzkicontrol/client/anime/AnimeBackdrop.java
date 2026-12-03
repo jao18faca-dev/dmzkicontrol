@@ -34,7 +34,20 @@ public final class AnimeBackdrop {
         pulseUntil = Math.max(pulseUntil, mc.level.getGameTime() + ticks);
     }
 
+    private static double lastPulse = -1000;
+
+    /** Fundo so no golpe que fecha a sequencia, e no maximo um a cada {@code gap} ticks (antes vinha em quase todo golpe). */
+    public static void pulseRare(int ticks, int gap) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        long now = mc.level.getGameTime();
+        if (now - lastPulse < gap && now >= lastPulse) return;
+        lastPulse = now;
+        pulse(ticks);
+    }
+
     public static void clear() {
+        lastPulse = -1000;
         pulseUntil = -1;
         level = 0;
     }

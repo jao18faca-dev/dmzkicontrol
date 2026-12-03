@@ -67,17 +67,18 @@ def scan(root):
 
 
 # golpes escolhidos (saida do scan): nome -> (arquivo, pico, antes, depois, membro, opcoes do retarget).
+# "antes" curto: o golpe sai logo depois do botao (a preparacao longa do mocap parecia atraso).
 # Socos de boxeadores (13, 14, 79), chutes de artes marciais (135, 141).
 PUNCH = dict(exag=1.2, speed=1.15, yaw_scale=0.6)
 KICK = dict(exag=1.1, speed=1.1, yaw_scale=0.5)
 CLIPS = {
-    "mc_jab": ("079/79_08.bvh", 2.02, 0.22, 0.30, "lhand", PUNCH),
-    "mc_cross": ("013/13_17.bvh", 1.91, 0.28, 0.32, "rhand", PUNCH),
-    "mc_cross2": ("014/14_02.bvh", 39.06, 0.28, 0.32, "rhand", PUNCH),
-    "mc_hook": ("079/79_08.bvh", 2.62, 0.26, 0.34, "rhand", PUNCH),
-    "mc_uppercut": ("014/14_02.bvh", 14.94, 0.30, 0.36, "rhand", PUNCH),
-    "mc_front_kick": ("141/141_14.bvh", 3.42, 0.36, 0.40, "rfoot", KICK),
-    "mc_roundhouse": ("135/135_11.bvh", 5.00, 0.45, 0.45, "rfoot", KICK),
+    "mc_jab": ("079/79_08.bvh", 2.02, 0.10, 0.30, "lhand", PUNCH),
+    "mc_cross": ("013/13_17.bvh", 1.91, 0.12, 0.32, "rhand", PUNCH),
+    "mc_cross2": ("014/14_02.bvh", 39.06, 0.12, 0.32, "rhand", PUNCH),
+    "mc_hook": ("079/79_08.bvh", 2.62, 0.12, 0.34, "rhand", PUNCH),
+    "mc_uppercut": ("014/14_02.bvh", 14.94, 0.14, 0.36, "rhand", PUNCH),
+    "mc_front_kick": ("141/141_14.bvh", 3.42, 0.18, 0.40, "rfoot", KICK),
+    "mc_roundhouse": ("135/135_11.bvh", 5.00, 0.22, 0.45, "rfoot", KICK),
 }
 
 

@@ -168,6 +168,24 @@ MOVES["dbz_hammer"] = (0.75, [
     (0.75, GUARD, "io"),
 ])
 
+def tighten(name, hold=0.04, back=0.2):
+    """Encurta a pose parada no contato e a volta para a guarda. O congelamento do impacto (hitstop) ja pausa a
+    animacao no contato; com a pausa embutida tambem, o golpe ficava parado em dobro ("poses paradas")."""
+    length, keys = MOVES[name]
+    snap = next(i for i, k in enumerate(keys) if k[2] == "snap")
+    out, t = [], 0.0
+    for i, (t0, pose, cv) in enumerate(keys):
+        if i > 0:
+            d = t0 - keys[i - 1][0]
+            if i == snap + 2: d = min(d, hold)          # contato -> fim da pose segurada
+            elif i == snap + 3: d = min(d, back)        # volta para a guarda
+            t += d
+        out.append((round(t, 4), pose, cv))
+    MOVES[name] = (round(t, 4), out)
+
+for _n in ("dbz_dash_punch", "dbz_gut_punch", "dbz_flying_kick", "dbz_rising_uppercut", "dbz_hammer"):
+    tighten(_n)
+
 # Defesa de bracos cruzados (Goku segurando o pisao do Cell) - pose mantida
 BLOCK = P(root=dict(r=[4, 0, 0], p=[0, -2.4, 0]), head=dict(r=[16, 0, 0]), waist=dict(r=[10, 0, 0]),
           right_arm=dict(r=[-128, -30, -12]), left_arm=dict(r=[-128, 30, 12]),

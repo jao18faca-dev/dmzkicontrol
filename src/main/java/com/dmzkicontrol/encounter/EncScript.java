@@ -433,7 +433,7 @@ public final class EncScript {
      * (quando o chefe voa) usam o mesmo numero, para o corpo so sair voando quando o quadro solta.
      */
     public static int stopTicks(int level) {
-        return level >= 3 ? 6 : level == 2 ? 4 : level == 1 ? 2 : 0;
+        return level >= 3 ? 5 : level == 2 ? 3 : level == 1 ? 2 : 0;
     }
 
     // ------------------------------------------------------------------ arena
