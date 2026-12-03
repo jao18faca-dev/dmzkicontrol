@@ -567,6 +567,8 @@ public final class EncClient {
                     // e chega na mesma hora (o tempo das teclas nao muda)
                     int delay = role < 0 && "kiblast".equals(ev.fx) && "attack".equals(ev.bossAnim) && ev.fxDur >= 6
                             && com.dmzkicontrol.client.body.BossMoves.enabled() ? 2 : 0;
+                    // rajada do jogador junto com a pose: a pose leva 2 ticks de transicao ate o braco esticar
+                    if (role >= 0 && "kiblast".equals(ev.fx) && ev.pose != null && ev.fxDur >= 6) delay = 2;
                     for (int d : targets(ev.fxTo, self, n)) EncFx.spawn(ev.fx, e, d < 0 ? S.boss() : S.player(d), ev.fxDur, ev.fxSize, delay);
                 }
             }

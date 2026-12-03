@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.15** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.16** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -165,6 +165,7 @@ Recursos:
 - **4.26.13 — investida com golpe no fim.** Na esquiva da investida (`EncScripts`, `ht = {28, 62, 96}`) o `attack` saiu do zanzoken em −16 e foi para `tell(-3)` com `attack:in3`.
 - **4.26.14 — arremesso com o braço.** Soltar o jogador no fim do giro (`b.ev(44, BOSS)`, nos dois arquivos) virou `attack:dmz`: o rodízio podia sortear um chute.
 - **4.26.15 — golpe rápido no combate aberto.** O balanço do chefe/inimigo fora das cenas toca `attack:in2` (jab, direto, gancho; contato em 1–3 ticks): o dano do Minecraft sai no tick do balanço e o chute chegava bem depois.
+- **4.26.16 — rajada do jogador sai do braço.** `kiblast` de jogador em ev com `pose` (e `fxDur` ≥ 6) também aparece 2 ticks depois (transição da pose), chegando na mesma hora.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -179,7 +180,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
-- 4.26.2–4.26.15: câmera parada da troca invisível, congelamento nas trocas, tremor seco, ricochete da rajada rebatida, esfera saindo do braço esticado, reação no PvP, `attack:inN` nas deixas e no combate aberto, gestos sem soco.
+- 4.26.2–4.26.16: câmera parada da troca invisível, congelamento nas trocas, tremor seco, ricochete da rajada rebatida, esfera saindo do braço esticado, reação no PvP, `attack:inN` nas deixas e no combate aberto, gestos sem soco.
 
 ## Limitações conhecidas
 - Só o Cell tem corpo com partes (a barriga afunda no soco).
