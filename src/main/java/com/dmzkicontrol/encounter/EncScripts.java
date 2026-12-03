@@ -202,7 +202,9 @@ public final class EncScripts {
                 b.ev(at + 4, BOSS).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.8f, 1.2f).shake(0.3f).impact(1);
                 // o direto do chefe encosta ~3 ticks depois (sem a transicao de 2 do jogador)
                 b.ev(at + 8, BOSS).boss("attack:mc_cross");
-                b.ev(at + 11, ALL).pose("base.block", 8).fx("deflect_spark", 6).size(0.6f).snd(d("block2"), 0.8f, 1.1f).impact(1);
+                // guarda 2 ticks antes (transicao da pose): os bracos ja estao na frente quando o direto encosta
+                b.ev(at + 9, ALL).pose("base.block", 10);
+                b.ev(at + 11, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block2"), 0.8f, 1.1f).impact(1);
             }
             case 1 -> {
                 // choque de punhos: os dois socam ao mesmo tempo e a onda empurra os dois
@@ -241,7 +243,8 @@ public final class EncScripts {
             default -> {
                 // o chefe ataca, o grupo defende escorregando para tras e devolve um gancho
                 b.ev(at, BOSS).boss("attack:mc_hook").snd(d("punch2"), 0.8f, 0.9f);
-                b.ev(at + 2, ALL).pose("base.block", 9).fx("deflect_spark", 6).size(0.7f).shake(0.6f).move(MoveKind.OFFSET, 0, 0, 0.8, 0.5f).impact(1);
+                b.ev(at, ALL).pose("base.block", 11);
+                b.ev(at + 2, ALL).fx("deflect_spark", 6).size(0.7f).shake(0.6f).move(MoveKind.OFFSET, 0, 0, 0.8, 0.5f).impact(1);
                 b.ev(at + 9, ALL).pose("mc_hook", 8).move(MoveKind.CLOSE, 1.3, 0, 0, 0.85f);
                 b.ev(at + 13, BOSS).fx("impact_star", 5).size(0.5f).snd(PUNCH[k % PUNCH.length], 0.8f, 1.1f).boss(HURTS[k % HURTS.length]).shove(0.3f).impact(1);
             }
