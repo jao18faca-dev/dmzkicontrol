@@ -557,7 +557,7 @@ final class EncSagaScripts {
         c.onSync(5, BOSS).fx("impact_star", 14).size(2f).impact(3).shake(4.5f).boss("knocked_out").move(MoveKind.ABS, 0, 0, 3, 0.5f).snd(d("critic_punch2"), 1.2f, 0.7f);
         c.onSync(10, BOSS).fx("crater", 34).size(1.5f);
         c.onPartial(5, BOSS).fx("impact_star", 10).size(1.4f).impact(2).boss("hurt_down");
-        c.onMiss(0, BOSS).boss("attack");
+        c.onMiss(0, BOSS).boss("attack:in2");
         c.onMiss(2, SELF).pose("base.flyback", 16).impact(2).move(MoveKind.OFFSET, 0, 1, 4, 0.4f);
         q.ev(56, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 14);
         q.ev(56, BOSS).boss("reset");
@@ -1047,7 +1047,8 @@ final class EncSagaScripts {
                 .shot(100, 16, "boss", -1.4, 1.6, -1.6, "group", 0, 1.3, 0, 0.9f, -5f);
         m.ev(0, BOSS).moveTo(0, 0, 0, -1.3, 0.6f);
         for (int k = 0; k < 8; k++) {
-            m.ev(12 + k * 22, BOSS).boss("attack").fx("impact_star", 7).size(1.1f).shake(1.4f).snd(PUNCH[k % PUNCH.length], 1f, 0.8f);
+            m.ev(10 + k * 22, BOSS).boss("attack:in2");
+            m.ev(12 + k * 22, BOSS).fx("impact_star", 7).size(1.1f).shake(1.4f).snd(PUNCH[k % PUNCH.length], 1f, 0.8f);
             m.ev(13 + k * 22, ALL).pose("hit_recoil", 8);
         }
         m.ev(0, ALL).fx("rage", 200);

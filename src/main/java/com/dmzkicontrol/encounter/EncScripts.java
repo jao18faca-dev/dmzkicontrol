@@ -428,7 +428,7 @@ public final class EncScripts {
         if (heavy) travel(c, i, st.contact(), true);
         else flurry(c, i, st.contact());
         // errou: o chefe defende e devolve
-        c.onMiss(0, BOSS).boss("attack").snd(d("block2"));
+        c.onMiss(0, BOSS).boss("attack:in2").snd(d("block2"));
         c.onMiss(2, SELF).pose("hit_recoil", 10).impact(1).shake(1f).snd(PUNCH[(i + 3) % PUNCH.length], 1f, 0.7f);
         return c;
     }
@@ -488,7 +488,7 @@ public final class EncScripts {
         travel(c, i, st.contact(), heavy);
         c.onHit(st.contact(), BOSS).fx("impact_star", heavy ? 9 : 7).size(heavy ? 1.3f : 1f).impact(heavy ? 2 : 1).shake(heavy ? 1.6f : 0.7f)
                 .snd(PUNCH[i % PUNCH.length], 1f, 0.9f + (i % 4) * 0.06f).boss(HURTS[i % HURTS.length]).shove(heavy ? 0.6f : 0.25f);
-        c.onMiss(0, BOSS).boss("attack").snd(d("block2"));
+        c.onMiss(0, BOSS).boss("attack:in2").snd(d("block2"));
         c.onMiss(2, SELF).pose("hit_recoil", 10).impact(1).shake(1f);
     }
 
@@ -778,7 +778,7 @@ public final class EncScripts {
         arrive.shot(0, 0, "boss", 0.4, 1.8, -1.0, "group", 0, 1.5, 0, 0.9f)
                 .shot(12, 0, "mid", 5, 0.4, 1.5, "mid", 0, 1.8, 0, 1.0f, 6f);
         arrive.ev(0, ALL).move(MoveKind.CLOSE, 0, 0, 0, 0.35f).pose("dbz_guard", 28).fx("afterimage", 8).snd(ZANZOKEN, 0.9f, 1f);
-        arrive.ev(10, BOSS).boss("attack");
+        arrive.ev(10, BOSS).boss("attack:in2");
         arrive.ev(12, ALL).impact(1).shake(1.2f).snd(d("block2"));
 
         q = p.beat(Kind.PROMPT, 260).caption("enc.dmzkicontrol.cap.combo");
@@ -1056,7 +1056,7 @@ public final class EncScripts {
             a.onHit(2 + k * 4, BOSS).fx("impact_star", 5).size(0.8f).impact(k == 5 ? 2 : 1).shake(k == 5 ? 1.6f : 0.6f)
                     .snd(PUNCH[(i + k) % PUNCH.length], 0.9f, 0.95f + k * 0.04f).boss(HURTS[(i + k) % HURTS.length]).shove(k == 5 ? 0.8f : 0.12f);
         }
-        a.onMiss(0, BOSS).boss("attack").snd(d("block2"));
+        a.onMiss(0, BOSS).boss("attack:in2").snd(d("block2"));
         a.onMiss(2, SELF).pose("hit_recoil", 10).impact(1);
 
         Cue v = q.cue(t + 6, Mode.EACH, Key.LEFT, 5).only(1).n(2, 4).lead(12).dmg(0.006f).hurt(0.03f);
