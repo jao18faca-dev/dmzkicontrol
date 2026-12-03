@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 10;
+    public int configVersion = 11;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -434,8 +434,8 @@ public class KiControlConfig {
 
     /** Cutscenes de transformacao (4.0): uma cena para cada forma de cada raca, Kaioken, Instinto Superior... */
     public static class FormScenes {
-        /** Liga/desliga as cutscenes de transformacao para todo mundo. */
-        public boolean enabled = true;
+        /** Liga/desliga as cutscenes de transformacao para todo mundo (desligadas por padrao desde a 4.19.1). */
+        public boolean enabled = false;
         /** A cena completa toca so na primeira vez de cada forma (por personagem). */
         public boolean firstTimeFull = true;
         /** Da segunda vez em diante, a transformacao rapida (3 s). false = sem cena nenhuma depois da primeira. */
@@ -698,6 +698,12 @@ public class KiControlConfig {
             // lutas mais rapidas: o 1,6 antigo deixava tudo arrastado
             if (encounters != null && Math.abs(encounters.slowMotion - 1.6) < 1e-6) encounters.slowMotion = 1.15;
             configVersion = 10;
+        }
+        if (configVersion < 11) {
+            // cenas de transformacao desligadas: transformar volta a ser na hora, sem cena
+            if (formScenes == null) formScenes = new FormScenes();
+            formScenes.enabled = false;
+            configVersion = 11;
         }
     }
 
