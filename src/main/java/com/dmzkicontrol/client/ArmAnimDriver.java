@@ -219,6 +219,25 @@ public final class ArmAnimDriver {
      * Fora das cenas o jogador so piscava vermelho ao apanhar de um inimigo: agora o corpo reage ao golpe.
      * So quando ha um inimigo colado (queda, fogo e afins continuam sem reacao); nas lutas o roteiro cuida.
      */
+    /**
+     * Golpe do combate aberto em um jogador (de outro jogador ou de um inimigo, pelo pacote do servidor). Sem
+     * isto, no jogador x jogador quem apanhava nao reagia (o hitReactions so olha inimigos por perto).
+     */
+    public static void react(AbstractClientPlayer p, boolean heavy) {
+        Minecraft mc = Minecraft.getInstance();
+        if (p == null || mc.level == null || com.dmzkicontrol.client.encounter.EncClient.active()) return;
+        long now = mc.level.getGameTime();
+        Long last = LAST_HIT.get(p.getId());
+        if (!heavy && last != null && now - last < 4 && now >= last) return;
+        LAST_HIT.put(p.getId(), now);
+        if (heavy) {
+            play(p, "dmzkicontrol.cs.rx_stagger", 19);
+        } else {
+            int i = hitTurn++ % HIT_RX.length;
+            play(p, "dmzkicontrol.cs." + HIT_RX[i], HIT_RX_TICKS[i]);
+        }
+    }
+
     private static void hitReactions(Minecraft mc, long now) {
         if (com.dmzkicontrol.client.encounter.EncClient.active()) return;
         for (AbstractClientPlayer p : mc.level.players()) {
