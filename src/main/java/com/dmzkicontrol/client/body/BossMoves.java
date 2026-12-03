@@ -104,9 +104,17 @@ public final class BossMoves {
         return play(boss, rx);
     }
 
+    private static boolean enabled() {
+        try {
+            return com.dmzkicontrol.config.KiControlConfig.get().encounters.bossMocap;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     public static boolean play(Entity boss, String name) {
         Minecraft mc = Minecraft.getInstance();
-        if (boss == null || mc.level == null) return false;
+        if (boss == null || mc.level == null || !enabled()) return false;
         Clip c = clip(name);
         if (c == null) return false;
         double now = mc.level.getGameTime() + mc.getFrameTime();

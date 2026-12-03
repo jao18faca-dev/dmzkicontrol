@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.25.6** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.25.7** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -146,6 +146,7 @@ Recursos:
 - **4.25.4 — passo no golpe do chefe.** `BossMoves` também põe a posição do root (`root.position` do arquivo, sem conversão: o GeckoLib aplica `setPosX(valor)` direto; somada ao `getInitialSnapshot().getOffset*`).
 - **4.25.5 — vento do golpe do chefe.** `BossMoves.whoosh`: `enc.dash` (sintetizado, `tools/sounds`) baixo e agudo quando o golpe sai.
 - **4.25.6 — vento nos golpes do jogador.** `BossMoves.whoosh` (público) também nos golpes `mc_*`/`dbz_*` das cenas (`EncClient.fire`) e no combo aberto (`OpenCombat`).
+- **4.25.7 — chave `encounters.bossMocap`** (padrão true): false volta o chefe às animações do DMZ, sem jar novo.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

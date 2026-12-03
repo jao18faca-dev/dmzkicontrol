@@ -474,6 +474,8 @@ public class KiControlConfig {
         /** Ritmo das lutas cinematograficas: 1.0 = original, 1.6 = 60% mais lentas (mais facil de ver tudo). Max 3. */
         public double slowMotion = 1.0;
         public boolean yieldToSparkingStory = true;
+        /** Chefes e inimigos das sagas socam, chutam e reagem com os golpes de captura de movimento (false = animacoes do DMZ). */
+        public boolean bossMocap = true;
     }
 
     public Encounters encounters = new Encounters();
