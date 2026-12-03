@@ -280,6 +280,7 @@ public final class EncScripts {
             Map.entry("mc_jab", 7), Map.entry("mc_cross", 8), Map.entry("mc_cross2", 8), Map.entry("mc_hook", 8),
             Map.entry("mc_uppercut", 9), Map.entry("mc_front_kick", 11), Map.entry("mc_roundhouse", 12),
             Map.entry("mc_jab2", 7), Map.entry("mc_front_kick_l", 10), Map.entry("mc_roundhouse_l", 12),
+            Map.entry("mc_uppercut2", 9), Map.entry("mc_hook_l", 8), Map.entry("mc_uppercut_l", 9),
             Map.entry("rx_head_right", 12), Map.entry("rx_head_left", 12), Map.entry("rx_gut", 15),
             Map.entry("rx_stagger", 19), Map.entry("rx_block_push", 11), Map.entry("rx_launched", 20),
             Map.entry("rx_ribs_right", 14), Map.entry("rx_ribs_left", 14), Map.entry("rx_chin", 15));
@@ -389,6 +390,9 @@ public final class EncScripts {
             new Strike("mc_roundhouse_l", 1.40, 7),
             new Strike("mc_jab2", 1.34, 4),
             new Strike("mc_front_kick_l", 1.44, 8),
+            new Strike("mc_hook_l", 1.30, 5),
+            new Strike("mc_uppercut2", 1.24, 6),
+            new Strike("mc_uppercut_l", 1.24, 4),
             new Strike("dbz_gut_punch", 1.74, 6)};
     /** Martelo duplo do golpe final: mergulha ate ficar 1,44 bloco na frente e 1,38 acima do chefe. */
     static final double HAMMER_REACH = 1.44, HAMMER_UP = 1.38;

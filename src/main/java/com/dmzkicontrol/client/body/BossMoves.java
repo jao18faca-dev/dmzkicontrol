@@ -33,7 +33,8 @@ public final class BossMoves {
     private static final String[] STRAIGHT = {"right_forearm", "left_forearm", "right_knee", "left_knee"};
 
     /** Golpes do chefe em rodizio (soco e chute) e so socos para quando ele atira ki. */
-    private static final String[] STRIKES = {"mc_jab", "mc_cross", "mc_hook", "mc_roundhouse", "mc_jab2", "mc_front_kick_l", "mc_cross2", "mc_roundhouse_l"};
+    private static final String[] STRIKES = {"mc_jab", "mc_cross", "mc_hook", "mc_roundhouse", "mc_jab2", "mc_hook_l", "mc_front_kick_l",
+            "mc_cross2", "mc_uppercut2", "mc_roundhouse_l"};
     private static final String[] THRUSTS = {"mc_cross", "mc_jab2", "mc_cross2", "mc_jab"};
 
     /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo; e o passo do root (pixels). */

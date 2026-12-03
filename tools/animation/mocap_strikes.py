@@ -83,6 +83,9 @@ CLIPS = {
     "mc_jab2": ("141/141_14.bvh", 1.27, 0.10, 0.30, "lhand", PUNCH),
     "mc_front_kick_l": ("141/141_14.bvh", 2.84, 0.18, 0.40, "lfoot", KICK),
     "mc_roundhouse_l": ("135/135_11.bvh", 10.82, 0.22, 0.45, "lfoot", KICK),
+    "mc_uppercut2": ("090/90_16.bvh", 2.72, 0.14, 0.36, "rhand", PUNCH),
+    "mc_hook_l": ("014/14_01.bvh", 24.24, 0.12, 0.34, "lhand", PUNCH),
+    "mc_uppercut_l": ("014/14_01.bvh", 19.79, 0.14, 0.36, "lhand", PUNCH),
 }
 
 
