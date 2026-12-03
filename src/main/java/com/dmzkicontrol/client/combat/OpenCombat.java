@@ -45,7 +45,7 @@ public final class OpenCombat implements IGuiOverlay {
         if (!event.isAttack() || event.isCanceled()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.screen != null || mc.player.isSpectator()) return;
-        if (!com.dmzkicontrol.KiControlConfig.get().combat.impactFeel) return;
+        if (!com.dmzkicontrol.config.KiControlConfig.get().combat.impactFeel) return;
         // quebrando bloco o braco do Minecraft continua o de sempre
         if (mc.hitResult != null && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) return;
         if (!mc.player.getMainHandItem().isEmpty() && !(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult)) return;
