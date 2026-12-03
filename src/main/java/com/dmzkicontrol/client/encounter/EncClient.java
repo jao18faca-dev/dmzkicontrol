@@ -73,6 +73,8 @@ public final class EncClient {
         Vec3 anchor;
         float speed = 0.25f;
         int hopSide = 1;
+        /** Ultimo tick em que o roteiro mexeu no meu lugar (parado ha muito tempo: o corpo flutua sozinho). */
+        long lastMoveAt;
         /** Giro pela perna: inicio (tick), duracao, voltas, raio e angulo inicial. */
         long swingStart = -1;
         int swingDur;
@@ -217,6 +219,7 @@ public final class EncClient {
         }
         S.beatIdx = m.beat();
         S.variant = m.variant();
+        S.lastMoveAt = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime();
         S.start = m.start();
         S.origin = new Vec3(m.ox(), m.oy(), m.oz());
         S.fx = m.fx();
@@ -656,6 +659,25 @@ public final class EncClient {
         }
         S.anchor = a;
         S.speed = m.speed();
+        S.lastMoveAt = mc.level == null ? 0 : mc.level.getGameTime();
+    }
+
+    /**
+     * Entre as teclas ninguem fica parado como estatua: depois de um tempo sem ordem do roteiro, o corpo
+     * circula devagar em volta do lugar, sobe e desce no ar (guarda de luta). Perto do chefe o giro e menor.
+     */
+    private static Vec3 sway(LocalPlayer lp) {
+        if (S.variant != 0 || S.beat().kind != com.dmzkicontrol.encounter.EncScript.Kind.PROMPT) return Vec3.ZERO;
+        long now = lp.level().getGameTime();
+        double k = Mth.clamp((now - S.lastMoveAt - 14) / 20.0, 0, 1);
+        if (k <= 0) return Vec3.ZERO;
+        Entity b = S.boss();
+        Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
+        double dist = Math.hypot(S.anchor.x - bl.x, S.anchor.z - bl.z);
+        double amp = k * Mth.clamp((dist - 1.2) / 2.5, 0.3, 1.0);
+        double ph = now * 0.07 + S.myRole * 1.7;
+        double up = S.phase.lift > 0.5 ? Math.sin(ph * 1.6) * 0.25 : 0;
+        return new Vec3(Math.sin(ph) * 0.9 * amp, up * k, (1 - Math.cos(ph * 0.5)) * 0.25 * amp);
     }
 
     private static void moveLocal(LocalPlayer lp) {
@@ -682,7 +704,8 @@ public final class EncClient {
             if (u >= 1) S.swingStart = -1;
             return;
         }
-        Vec3 want = S.world(S.anchor.x, S.anchor.y, S.anchor.z);
+        Vec3 at = S.anchor.add(sway(lp));
+        Vec3 want = S.world(at.x, at.y, at.z);
         Vec3 d = want.subtract(lp.position());
         Vec3 v;
         if (S.speed < 0) {

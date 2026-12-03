@@ -331,8 +331,14 @@ public final class EncHud implements IGuiOverlay {
             boolean mine = c.involves(s.myRole, s.n());
             Byte answered = s.mine.get(c.index);
             if (mine && c.sense) {
-                // sentir o ki: nenhuma tecla na tela, so o estalo na borda do lado por onde ele vem
-                if (answered == null) senseEdge(g, EncClient.need(c), t - (c.t - EncClient.SENSE_HINT), w, h);
+                // sentir o ki: o estalo na borda do lado por onde ele vem, com a tecla ali mesmo
+                Key side = EncClient.need(c);
+                if (answered == null) senseEdge(g, side, t - (c.t - EncClient.SENSE_HINT), w, h);
+                if (t < c.t - EncClient.SENSE_HINT) continue;
+                if (answered != null && now(0) - s.mineAt.get(c.index) > 6) continue;
+                float cx = side == Key.LEFT ? w * 0.12f : side == Key.RIGHT ? w * 0.88f : w * 0.5f;
+                float cy = side == Key.UP ? h * 0.2f : h * 0.5f;
+                drawCue(g, c, side, t, win, cx, cy, 0.9f, answered, ROLE_COLORS[s.myRole % 4]);
                 continue;
             }
             if (mine && c.chain >= 0) {

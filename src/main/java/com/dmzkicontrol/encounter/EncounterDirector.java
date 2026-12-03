@@ -104,6 +104,8 @@ public final class EncounterDirector {
         // chefe
         Vec3 bossTarget;
         float bossSpeed = 0.3f;
+        /** Ultimo tick em que o roteiro mexeu no chefe (parado ha muito tempo: ele circula sozinho). */
+        long lastBossMove;
         float shove;
         /** empurrao: alvo, ticks parado la, atraso (o chefe so voa depois do congelamento do impacto) */
         float shoveGoal;
@@ -603,6 +605,7 @@ public final class EncounterDirector {
         run.variant = variant;
         // comeca no proximo tick: o pacote chega antes e o t = 0 roda nos dois lados
         run.beatStart = run.level.getGameTime() + 1;
+        run.lastBossMove = run.beatStart;
         Beat b = run.beat();
         int n = run.n();
         run.res = new byte[b.cues.size()][n];
@@ -752,6 +755,18 @@ public final class EncounterDirector {
         };
         run.bossTarget = target;
         run.bossSpeed = m.speed();
+        run.lastBossMove = run.level.getGameTime();
+    }
+
+    /** O chefe tambem nao fica parado entre as teclas: circula devagar, medindo o grupo. */
+    private static Vec3 bossSway(Run run) {
+        if (run.variant != 0 || run.beat().kind != EncScript.Kind.PROMPT || run.shove > 0 || run.shoveGoal > 0) return Vec3.ZERO;
+        long now = run.level.getGameTime();
+        double k = Mth.clamp((now - run.lastBossMove - 14) / 20.0, 0, 1);
+        if (k <= 0) return Vec3.ZERO;
+        double ph = now * 0.06 + run.id * 0.9;
+        double up = run.phase.lift > 0.5 ? Math.sin(ph * 1.3) * 0.2 : 0;
+        return new Vec3(Math.sin(ph) * 0.7 * k, up * k, -(1 - Math.cos(ph * 0.6)) * 0.2 * k);
     }
 
     private static void moveBoss(Run run) {
@@ -762,7 +777,8 @@ public final class EncounterDirector {
             boss.moveTo(boss.getX(), boss.getY(), boss.getZ(), boss.getYRot(), 0f);
             return;
         }
-        Vec3 want = run.world(run.bossTarget.x, run.bossTarget.y, run.bossTarget.z - run.shove);
+        Vec3 sw = bossSway(run);
+        Vec3 want = run.world(run.bossTarget.x + sw.x, run.bossTarget.y + sw.y, run.bossTarget.z - run.shove + sw.z);
         // empurrao/lancamento: voa ate o alvo, fica la um pouco e volta
         if (run.shoveDelay > 0) run.shoveDelay--;
         else if (run.shoveGoal > 0 || run.shove > 0) {

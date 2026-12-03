@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.22.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.23.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -132,6 +132,10 @@ Recursos:
   - Sentir o ki (`Cue.sense()`, `MoveKind.SENSE`, `EncSagaScripts.speedDuel`): lado sorteado por `EncScript.senseKey(id da luta, fase, batida, deixa)`, igual nos dois lados; dica `EncHud.senseEdge` + `EncClient.senseSound` 10 ticks antes.
   - Combo em cadeia (`Cue.chain`, `EncScripts.chainCombo`): teclas por `EncScript.chainKey`; erro corta o resto (`Run.broken` no servidor, `EncClient.chainBroken` no cliente; deixa cortada volta `RES_NONE`).
   - `EncHud.bossBar`: vida do chefe no topo, com marcas das fases.
+- **4.23.0 — a luta não para entre as teclas.**
+  - `EncScripts.choreograph` (no `add()`, depois do `flyDash`): nos buracos das batidas PROMPT (sem aviso, golpe ou reação marcados) entram trocas de 16 ticks só visuais. Perto do chefe (`meleeSnippet`): jab defendido, choque de punhos, zanzoken com chute, chefe ataca e grupo devolve. Longe (`rangedSnippet`): rajadas.
+  - Balanço parado: `EncClient.sway` e `EncounterDirector.bossSway` circulam o lugar depois de 14 ticks sem ordem de movimento (`lastMoveAt`/`lastBossMove`, zerados a cada batida).
+  - Sentir o ki mostra a tecla na borda nos últimos 10 ticks.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -142,6 +146,7 @@ Recursos:
 - 4.20: pausa da animação no hitstop, golpes de mocap (alcance e contato), reações.
 - 4.21: cortes secos, terços, efeitos de impacto novos, arena maior na troca de golpes.
 - 4.21.1/4.22: câmera sem cabelo/chão, golpes sem pausa embutida, Sentir o ki, Combo em cadeia, barra de vida.
+- 4.23: coreografia entre as deixas, balanço parado, tecla do Sentir o ki.
 
 ## Limitações conhecidas
 - Só o Cell tem corpo com partes (a barriga afunda no soco).

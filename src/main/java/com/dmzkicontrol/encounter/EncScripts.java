@@ -89,6 +89,118 @@ public final class EncScripts {
         holdStrikes(b.lose);
     }
 
+    // ------------------------------------------------------------------ coreografia entre as deixas
+
+    /** Tamanho de cada troca automatica de golpes (ticks). */
+    private static final int SNIP = 16;
+
+    /**
+     * A luta nao para entre uma tecla e outra: nos buracos das batidas de deixas (ninguem com golpe, reacao ou
+     * aviso marcado), os lutadores trocam golpes sozinhos, como no anime. Perto do chefe: jab e direto
+     * defendidos, choque de punhos, zanzoken com chute, o chefe atacando e o grupo defendendo. Longe dele
+     * (rajadas, desvios): troca de rajadas de ki. So efeito e animacao: nao tira vida de ninguem.
+     */
+    private static void choreograph(EncScript s) {
+        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) if (b.kind == Kind.PROMPT) choreo(b);
+    }
+
+    private static void mark(boolean[] busy, int a, int b) {
+        for (int i = Math.max(0, a); i < Math.min(busy.length, b); i++) busy[i] = true;
+    }
+
+    private static boolean rests(String pose) {
+        return pose.endsWith("_loop") || pose.contains("idle") || pose.endsWith("guard");
+    }
+
+    private static void choreo(Beat b) {
+        boolean[] busy = new boolean[b.len + 1];
+        boolean melee = false;
+        for (Cue c : b.cues) {
+            int end = 0;
+            for (java.util.List<EncScript.Ev> l : java.util.List.of(c.hit, c.miss, c.sync, c.partial)) {
+                for (EncScript.Ev e : l) {
+                    end = Math.max(end, e.t + (e.pose != null && !rests(e.pose) ? Math.min(e.poseTicks, 24) : 6));
+                    if (e.move != null && e.move.kind() == MoveKind.CLOSE) melee = true;
+                }
+            }
+            int start = -8;
+            for (EncScript.Ev e : c.tell) start = Math.min(start, e.t - 2);
+            mark(busy, c.t + start, c.t + c.win + end + 4);
+        }
+        for (EncScript.Ev e : b.evs) {
+            if (e.pose == null && e.move == null && e.fx == null && e.bossAnim == null) continue;
+            int dur = e.pose != null && !rests(e.pose) ? Math.min(e.poseTicks, 30) : e.fx != null ? Math.min(e.fxDur, 20) : 8;
+            mark(busy, e.t - 2, e.t + dur);
+        }
+        int t = 4, k = 0;
+        while (t < b.len - 8) {
+            if (busy[t]) { t++; continue; }
+            int g0 = t;
+            while (t < b.len - 6 && !busy[t]) t++;
+            for (int at = g0 + 2; at + SNIP <= t - 2; at += SNIP) {
+                if (melee) meleeSnippet(b, at, k++);
+                else rangedSnippet(b, at, k++);
+            }
+        }
+    }
+
+    private static void meleeSnippet(Beat b, int at, int k) {
+        switch (k % 4) {
+            case 0 -> {
+                // jab e direto: o chefe defende e devolve, o grupo segura
+                b.ev(at, ALL).pose("mc_jab", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
+                b.ev(at + 4, BOSS).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.8f, 1.2f).shake(0.3f);
+                b.ev(at + 8, BOSS).boss("attack");
+                b.ev(at + 10, ALL).pose("base.block", 8).snd(d("block2"), 0.8f, 1.1f);
+                b.ev(at + 11, ALL).fx("deflect_spark", 6).size(0.6f);
+            }
+            case 1 -> {
+                // choque de punhos: os dois socam ao mesmo tempo e a onda empurra os dois
+                b.ev(at, ALL).pose("mc_cross", 9).move(MoveKind.CLOSE, 1.5, 0, 0, 0.85f);
+                b.ev(at + 2, BOSS).boss("attack");
+                b.ev(at + 5, BOSS).fx("shockwave", 10).size(0.6f).shake(0.8f).snd(d("critic_punch1"), 0.8f, 1.2f).shove(0.5f);
+                b.ev(at + 6, ALL).move(MoveKind.OFFSET, 0, 0.2, 0.9, 0.4f);
+            }
+            case 2 -> {
+                // zanzoken: o chefe some para o lado, o grupo aparece colado e chuta, ele defende
+                double side = (k / 4) % 2 == 0 ? 1.8 : -1.8;
+                b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.OFFSET, side, 0.6, 0, 1f);
+                b.ev(at + 3, ALL).fx("afterimage", 8).move(MoveKind.CLOSE, 1.4, 0, 0, 1f);
+                b.ev(at + 4, ALL).pose("mc_roundhouse", 12);
+                b.ev(at + 10, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f);
+                b.ev(at + 13, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
+            }
+            default -> {
+                // o chefe ataca, o grupo defende escorregando para tras e devolve um gancho
+                b.ev(at, BOSS).boss("attack").snd(d("punch2"), 0.8f, 0.9f);
+                b.ev(at + 3, ALL).pose("base.block", 9).fx("deflect_spark", 6).size(0.7f).shake(0.6f).move(MoveKind.OFFSET, 0, 0, 0.8, 0.5f);
+                b.ev(at + 10, ALL).pose("mc_hook", 8).move(MoveKind.CLOSE, 1.3, 0, 0, 0.85f);
+                b.ev(at + 13, BOSS).fx("impact_star", 5).size(0.5f).snd(PUNCH[k % PUNCH.length], 0.8f, 1.1f).boss(HURTS[k % HURTS.length]).shove(0.3f);
+            }
+        }
+    }
+
+    private static void rangedSnippet(Beat b, int at, int k) {
+        switch (k % 3) {
+            case 0 -> {
+                // ele atira, o grupo rebate
+                b.ev(at, BOSS).boss("attack").fx("kiblast", 8, ALL).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.2f);
+                b.ev(at + 7, ALL).pose("deflect", 8).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
+            }
+            case 1 -> {
+                // o grupo devolve uma rajada
+                b.ev(at, ALL).pose("dbz_ki_volley_loop", 12).fx("kiblast", 8, BOSS).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.0f);
+                b.ev(at + 8, BOSS).fx("burst", 8).size(0.4f).shake(0.4f);
+            }
+            default -> {
+                // o chefe some para o lado e volta, medindo o grupo
+                double side = (k / 3) % 2 == 0 ? 2.2 : -2.2;
+                b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.2f).move(MoveKind.OFFSET, side, 0.8, 0, 1f);
+                b.ev(at + 9, BOSS).fx("afterimage", 8).move(MoveKind.OFFSET, -side, -0.8, 0, 1f);
+            }
+        }
+    }
+
     /** Duracao (ticks) dos golpes de mocap e das reacoes feitas a mao (tools/animation). */
     static final Map<String, Integer> LENGTH = Map.ofEntries(
             Map.entry("mc_jab", 7), Map.entry("mc_cross", 8), Map.entry("mc_cross2", 8), Map.entry("mc_hook", 8),
@@ -144,6 +256,7 @@ public final class EncScripts {
 
     static void add(EncScript s) {
         flyDash(s);
+        choreograph(s);
         reactions(s);
         holdStrikes(s);
         s.widenClashes(18);
