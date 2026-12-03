@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.19.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.20.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -33,7 +33,7 @@ Versão atual: **4.19.2** (`gradle.properties` → `mod_version`). A lista de re
 |---|---|
 | `encounter/` | Lutas cinematográficas com QTE (servidor). `EncounterDirector` roda as cenas; `EncScripts` tem os roteiros originais (Freeza, Cell, Boo, Beerus…); `EncSagaScripts` tem os 23 chefes novos até o Super Hero, mais o kit de trechos reutilizáveis. |
 | `client/encounter/` | Lado do cliente das lutas: `EncClient` (teclas/QTE), `EncCamera`, `EncFx` (efeitos, `bossBeam`/`bossBall` por chefe), `EncHud`, `EncBeams` (projéteis do DMZ como fantoches), `EncTransformCine`. |
-| `client/anime/` | Cara de anime: `AnimeFx` (hitstop, amassa-e-estica, jolt) e `AnimeBackdrop` (fundo com linhas de velocidade). |
+| `client/anime/` | Cara de anime: `AnimeFx` (hitstop, jolt rígido), `AnimClock` (relógio de animação que pausa no hitstop) e `AnimeBackdrop` (fundo com linhas de velocidade). |
 | `combat/` + `client/combat/` | Combate aberto fora das cenas: `CombatFlow` (zanzoken, perseguição, chefe some, choque de golpes) e `OpenCombat` (sequência jab/direto/gancho/chute/estômago + finalizações). |
 | `planet/` + `client/planet/` | Gravidade no planeta do Senhor Kaio: `KaiPlanet` (zona e "para cima") e `PlanetClient` (física, câmera e modelo deitados na curva). |
 | `training/`, `kaio/`, `kivision/` | Treinos: drones, esquiva do Piccolo, leite do Kame, Bubbles, venda nos olhos (visão de ki). |
@@ -49,7 +49,12 @@ Versão atual: **4.19.2** (`gradle.properties` → `mod_version`). A lista de re
 
 Recursos:
 - `src/main/resources/dmzkicontrol_sagas/`: sagas `s1_moro` e `s2_granolah`, 28 missões; a do Granolah libera depois da do Moro.
-- `assets/dmzkicontrol/animations/cutscene.animation.json`: gerado por `tools/animation/dbz_moves.py` (`merge_into`).
+- `assets/dmzkicontrol/animations/cutscene.animation.json`:
+  - `dbz_*`: `tools/animation/dbz_moves.py` (`merge_into`), sem canal de escala;
+  - `mc_*` (socos/chutes de mocap CMU): `tools/animation/mocap_strikes.py build <cmu/data> <json>`, que imprime o tick de contato;
+  - `rx_*` (reações à mão): `tools/animation/reactions.py <json>`;
+  - prévia em PNG: `tools/animation/preview.py <json> <png> nome...`.
+- Python: `py -3.12 -I` (numpy, scipy, matplotlib). Os BVH da CMU ficam fora do repo, em `C:/Users/Simpson gamer/dmz-mocap/cmu/data`.
 - Sons: `tools/sounds/`.
 
 ## Motor das lutas (encounter)
@@ -71,6 +76,11 @@ Recursos:
   - Nas classes do DMZ use `@Pseudo` e `remap=false`.
   - Evite mixin em classe vanilla: não há refmap.
   - Listas em `dmzkicontrol.mixins.json` (common: `BattlePowerDisplayMixin`…; client: `DmzTextWrapMixin`…).
+- **Hitstop e animação.**
+  - Não fotografar ossos nem mudar `setAnimationSpeed` no meio da animação: o GeckoLib calcula o quadro por velocidade × tempo, e o golpe pula.
+  - O congelamento pausa o relógio: `GeckoClockMixin` (redirect de `AnimationProcessor.tickAnimation` em `GeoModel.handleAnimations`) passa o tempo por `AnimClock`.
+  - O servidor segura o chefe parado durante o congelamento (`Run.holdUntil`, `EncScript.stopTicks`).
+  - Nada de escala nos ossos (era o efeito "massinha").
 - **Física do jogador.** `Player.tick` repõe `noPhysics = isSpectator()` antes do `LivingTickEvent`. Por isso `KaiPlanet` religa o `noPhysics` toda tick, em prioridade LOWEST.
 - **Poder de luta.** `StatsData.getBattlePowerExact()` do DMZ é multiplicado só na tela: só no thread "Render thread", por `playerBattlePowerMultiplier`, padrão 100. As contas do jogo não mudam.
 - **Traduções.**
@@ -105,6 +115,10 @@ Recursos:
   - Fx novos: `makanko_charge`, `makanko`, `boss_laser`.
 - **4.19.1 — cenas de transformação desligadas.** `formScenes.enabled = false`, aplicado por migração no `configVersion` 11.
 - **4.19.2 — nomes do menu radial corrigidos.** Ficam Instinto Presságio / Completo / Verdadeiro, Ego Presságio / Ultra Ego.
+- **4.20.0 — golpes e reações.**
+  - Hitstop pausa a animação em vez de congelar a pose; jolt rígido sem quique; sem escala nos ossos.
+  - `slowMotion` padrão 1.0 (migração no `configVersion` 12).
+  - Socos e chutes de mocap (`mc_*`) no `COMBO`; reações `rx_*` trocam `hit_recoil`, `base.flyback` de pancada e `base.block` curto (`EncScripts.reactions`).
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -112,6 +126,7 @@ Recursos:
 - Correções da 4.18.1 e o multiplicador de BP.
 - As 23 lutas novas e as melhoradas: tempos, enquadramentos, tamanho dos chefes.
 - Cenas de transformação desligadas e nomes do menu radial.
+- 4.20: pausa da animação no hitstop, golpes de mocap (alcance e contato), reações.
 
 ## Limitações conhecidas
 - Só o Cell tem corpo com partes (a barriga afunda no soco).

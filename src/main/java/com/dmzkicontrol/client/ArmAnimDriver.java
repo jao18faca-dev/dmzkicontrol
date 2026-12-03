@@ -166,21 +166,20 @@ public final class ArmAnimDriver {
                 // golpes "dbz_" (feitos no Blockbench) entram como golpe; a guarda e a defesa ficam paradas
                 boolean dbz = want.startsWith("dmzkicontrol.cs.dbz_");
                 boolean dbzStrike = (dbz && !want.endsWith("_guard") && !want.endsWith("_block") && !want.endsWith("_loop"))
-                        || want.startsWith("dmzkicontrol.cs.o_");
+                        || want.startsWith("dmzkicontrol.cs.o_") || want.startsWith("dmzkicontrol.cs.mc_") || want.startsWith("dmzkicontrol.cs.rx_");
                 boolean looping = DMZ_LOOPS.contains(want) || want.equals("dmzkicontrol.cs.dbz_guard") || (dbz && want.endsWith("_loop"))
                         || (want.startsWith("dmzkicontrol.cs.") && !dbz && !dbzStrike && !ONE_SHOT.contains(want));
                 boolean strike = ONE_SHOT.contains(want) || dbzStrike || (dmzAnim && !looping);
-                // nas lutas: pose de cena acompanha o ritmo lento do roteiro; golpe e desvio entram quase no
-                // tempo normal (lentos demais pareciam atrasados em relacao ao impacto)
-                if (encPose(p)) {
-                    double tempo = beatTempo();
-                    boolean snap = want.contains("dodge") || want.contains("recoil") || want.contains("deflect");
-                    state.getController().setAnimationSpeed(snap ? 1.0 : strike ? 1.0 / Math.sqrt(tempo) : 1.0 / tempo);
-                } else state.getController().setAnimationSpeed(1.0);
+                boolean snap = want.contains("dodge") || want.contains("recoil") || want.contains("deflect") || want.startsWith("dmzkicontrol.cs.rx_");
                 if (!want.equals(last[0]) || (strike && ser != lastSerial[0])) {
                     lastSerial[0] = ser;
-                    // golpe entra rapido; pose de cena entra mesclando devagar (mais fluido)
-                    state.getController().transitionLength(strike ? 3 : looping ? 7 : 5);
+                    // velocidade decidida uma vez, no comeco da animacao: trocar no meio (a cada trecho da cena)
+                    // fazia a animacao que estava tocando pular de quadro. Golpe, desvio e reacao no tempo
+                    // certo (o contato bate com o som); so as poses de cena seguem o ritmo do roteiro.
+                    double tempo = encPose(p) ? beatTempo() : 1.0;
+                    state.getController().setAnimationSpeed(snap || strike ? 1.0 : 1.0 / tempo);
+                    // reacao entra de estalo (o golpe empurra); golpe rapido; pose de cena mesclando devagar
+                    state.getController().transitionLength(snap ? 1 : strike ? 2 : looping ? 7 : 5);
                     RawAnimation raw = looping ? RawAnimation.begin().thenLoop(want)
                             : strike ? RawAnimation.begin().thenPlayAndHold(want)
                             : want.contains("_fire") ? RawAnimation.begin().thenPlay(want) : RawAnimation.begin().thenPlayAndHold(want);

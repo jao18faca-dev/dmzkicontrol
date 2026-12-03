@@ -70,8 +70,9 @@ public final class OpenCombat implements IGuiOverlay {
                     int i = (m.index() - 1) % STRING.length;
                     ArmAnimDriver.play(p, STRING[i], STRING_TICKS[i]);
                 }
-                AnimeFx.jolt(vic, 0.6f, atk);
-                AnimeFx.openFreeze(atk, vic, 2, atk == mc.player ? 1 : 0);
+                int d = atk == mc.player ? 1 : 0;
+                AnimeFx.jolt(vic, 0.6f, atk, d + 2);
+                AnimeFx.openFreeze(atk, vic, 2, d);
             }
             case ComboHitS2C.FINISHER -> {
                 int i = finishers++ % FINISH.length;
@@ -81,12 +82,12 @@ public final class OpenCombat implements IGuiOverlay {
                     localAt = now;
                     AnimeBackdrop.pulse(8);
                 }
-                AnimeFx.jolt(vic, 1.4f, atk);
+                AnimeFx.jolt(vic, 1.4f, atk, 8);
                 AnimeFx.openFreeze(atk, vic, 5, 3);
             }
             case ComboHitS2C.CLASH -> {
-                AnimeFx.jolt(atk, 0.7f, vic);
-                AnimeFx.jolt(vic, 0.7f, atk);
+                AnimeFx.jolt(atk, 0.7f, vic, 4);
+                AnimeFx.jolt(vic, 0.7f, atk, 4);
                 AnimeFx.openFreeze(atk, vic, 4);
             }
             default -> {

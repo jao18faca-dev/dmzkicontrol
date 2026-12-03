@@ -33,7 +33,8 @@ def build(keys, length, stepped=False):
     out = {}
     n = int(round(length * FPS))
     for b in BONES:
-        for ch, name in (("r", "rotation"), ("p", "position"), ("s", "scale")):
+        # sem escala: braco/perna esticando no golpe deixava os bonecos com cara de massinha
+        for ch, name in (("r", "rotation"), ("p", "position")):
             used = any(ch in k[1].get(b, {}) for k in keys)
             if not used: continue
             frames = {}

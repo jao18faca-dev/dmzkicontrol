@@ -180,6 +180,9 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
 - **Golpes no estilo Dragon Ball:** feitos no Blockbench a partir da luta Goku/Gohan x Cell: arrancada voando deitado com o punho na frente, soco no estômago com o corpo todo (base baixa, ombro e peso pra frente), chute voador, gancho que lança e o martelo duplo do golpe final, mergulhando na cabeça do chefe. Cada golpe segura a pose no contato, com estrela de impacto, e o chefe só voa depois desse congelamento. Antes do golpe final tem um close nos olhos e uma câmera baixa e torta.
 - **Golpes que encostam:** cada soco e chute coloca você na distância medida no Blockbench para o punho ou o pé tocar o chefe, e a reação dele sai no instante do contato.
 - **Kamehameha do DMZ:** os Kamehamehas das lutas usam o modelo e o shader do próprio DragonMineZ (só a imagem: não causam dano nem quebram blocos).
+- **Socos e chutes de verdade (4.20):** jab, direto, gancho, uppercut, chute frontal e chute circular feitos a partir de captura de movimento de lutadores reais, com o exagero do anime, misturados aos golpes do Blockbench. O som, a faísca e a reação do chefe saem no quadro em que o punho encosta.
+- **Reações (4.20):** quem apanha vira a cabeça para um lado ou para o outro, dobra no estômago, cambaleia com rajada, tomba para trás quando é arremessado e escorrega para trás quando defende. Duas pancadas seguidas não saem iguais.
+- **Sem travar (4.20):** no congelamento do golpe (hitstop) a animação pausa junto com a câmera e continua do mesmo quadro, em vez de pular. O chefe também para no lugar durante o congelamento.
 - **Efeitos:** impact frames (tela invertida, quadro preto com linhas de impacto, clarão), câmera que congela um instante nos golpes fortes (hitstop) e entorta de leve, tela tremendo, faixas de cinema e sons do próprio DMZ.
 
 Cenas:
@@ -327,6 +330,7 @@ Licença: GPL-3.0-or-later, a mesma família do DragonMineZ.
 - Com os dois instalados, o Instinto Superior usa so o desvio do Sparking (o desvio automatico do Noea e
   desligado por um mixin opcional; volta com `integrations.noeaUltraInstinctDodge: true` em
   `config/dmzkicontrol.json`). A raiva crescente do Ultra Ego do Noea continua igual.
+- **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu), criado com o apoio da NSF EIA-0196217, de uso livre: base dos socos e chutes das lutas (`tools/animation/mocap_strikes.py`). As reações de quem apanha foram animadas à mão (`tools/animation/reactions.py`).
 - **Impact Sounds**, de **Kenney** (kenney.nl), licença CC0: os socos das lutas, misturados com camadas sintetizadas (`tools/sounds/make_sounds.py`).
 - **DMZ HD Texturepack 2.1**, de **ZoneMC**: as texturas HD dos personagens, raças, sagas, mestres, roupas e telas vêm embutidas no mod como um pacote de recursos que já fica ligado. Incluído com permissão do autor. Os arquivos que não servem mais no DragonMineZ 2.2.1 (5ª forma dos Demônios do Gelo e Janemba, cujos modelos mudaram) ficaram de fora. Para desligar: `textures.hdPack = false` (reinicie o jogo).
 - **DragonMineZ**, base de tudo.

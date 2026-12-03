@@ -544,9 +544,13 @@ public final class EncClient {
                 } catch (Throwable ignored) {
                 }
             }
-            // amassa e estica: o chefe achata no soco (mais forte nos golpes pesados)
-            if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim)) com.dmzkicontrol.client.anime.AnimeFx.jolt(e, ev.impact >= 2 ? 1.0f : 0.55f);
-            if (role >= 0 && ev.hurt > 0) com.dmzkicontrol.client.anime.AnimeFx.jolt(e, Math.min(1.2f, 0.5f + ev.hurt * 4f));
+            // tranco seco para longe de quem bateu, quando o congelamento do impacto solta
+            int stop = S.participant() ? EncHud.stopTicks(ev.impact) : 0;
+            if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim)) {
+                Entity from = S.player(self >= 0 ? self : Math.max(0, S.myRole));
+                com.dmzkicontrol.client.anime.AnimeFx.jolt(e, ev.impact >= 2 ? 1.0f : 0.55f, from, stop);
+            }
+            if (role >= 0 && ev.hurt > 0) com.dmzkicontrol.client.anime.AnimeFx.jolt(e, Math.min(1.2f, 0.5f + ev.hurt * 4f), S.boss(), stop);
         }
         if (mine && ev.hurt > 0) EncHud.hurtFlash();
     }

@@ -19,7 +19,8 @@
     "client.DmzPlayerRendererLayerMixin",
     "client.DmzSagaBodyMixin",
     "client.DmzPlayerModelAnimeMixin",
-    "client.DmzTextWrapMixin"
+    "client.DmzTextWrapMixin",
+    "client.GeckoClockMixin"
   ],
   "plugin": "com.dmzkicontrol.compat.KiControlMixinPlugin"
 }

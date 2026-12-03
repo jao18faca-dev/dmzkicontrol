@@ -428,6 +428,14 @@ public final class EncScript {
         }
     }
 
+    /**
+     * Congelamento do impacto (ticks) por nivel: leve 2, forte 4, finalizacao 6. Cliente (hitstop) e servidor
+     * (quando o chefe voa) usam o mesmo numero, para o corpo so sair voando quando o quadro solta.
+     */
+    public static int stopTicks(int level) {
+        return level >= 3 ? 6 : level == 2 ? 4 : level == 1 ? 2 : 0;
+    }
+
     // ------------------------------------------------------------------ arena
 
     /** Faixa de cada jogador (x da arena), o primeiro na direita. */

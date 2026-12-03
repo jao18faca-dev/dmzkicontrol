@@ -74,15 +74,76 @@ public final class EncScripts {
         java.util.List<EncScript.Ev> all = new java.util.ArrayList<>(b.evs);
         for (Cue c : b.cues) for (java.util.List<EncScript.Ev> l : java.util.List.of(c.hit, c.miss, c.sync, c.partial)) all.addAll(l);
         for (EncScript.Ev e : all) {
-            if (e.pose == null || !e.pose.startsWith("dbz_") || e.pose.endsWith("_loop") || e.pose.endsWith("_guard")) continue;
+            if (e.pose == null) continue;
+            Integer len = LENGTH.get(e.pose);
+            // golpe de mocap e reacao: a pose dura a animacao inteira (ela mesma volta para a guarda)
+            if (len != null) {
+                e.poseTicks = Math.max(e.poseTicks, len + 3);
+                continue;
+            }
+            if (!e.pose.startsWith("dbz_") || e.pose.endsWith("_loop") || e.pose.endsWith("_guard")) continue;
             if (e.poseTicks > 0 && e.poseTicks < 13) e.poseTicks = 13;
         }
         holdStrikes(b.win);
         holdStrikes(b.lose);
     }
 
+    /** Duracao (ticks) dos golpes de mocap e das reacoes feitas a mao (tools/animation). */
+    static final Map<String, Integer> LENGTH = Map.ofEntries(
+            Map.entry("mc_jab", 9), Map.entry("mc_cross", 10), Map.entry("mc_cross2", 10), Map.entry("mc_hook", 10),
+            Map.entry("mc_uppercut", 12), Map.entry("mc_front_kick", 14), Map.entry("mc_roundhouse", 16),
+            Map.entry("rx_head_right", 12), Map.entry("rx_head_left", 12), Map.entry("rx_gut", 15),
+            Map.entry("rx_stagger", 19), Map.entry("rx_block_push", 11), Map.entry("rx_launched", 20));
+
+    /**
+     * Jogador apanhando: troca o recuo unico ("hit_recoil") por reacoes de verdade, em rodizio: cabeca para um lado,
+     * para o outro, dobra no estomago; rajada ou golpe forte faz cambalear; ser arremessado tomba para tras e volta
+     * para a guarda; defesa que segura um golpe e empurrada. Assim duas pancadas seguidas nunca parecem iguais.
+     */
+    private static int reactionTurn;
+
+    private static void reactions(EncScript s) {
+        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) reactions(b);
+    }
+
+    private static void reactions(Beat b) {
+        if (b == null) return;
+        for (EncScript.Ev e : b.evs) react(e, false);
+        for (Cue c : b.cues) {
+            for (EncScript.Ev e : c.hit) react(e, false);
+            for (EncScript.Ev e : c.sync) react(e, false);
+            for (EncScript.Ev e : c.partial) react(e, false);
+            for (EncScript.Ev e : c.miss) react(e, true);
+        }
+        reactions(b.win);
+        reactions(b.lose);
+    }
+
+    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_head_left", "rx_head_right", "rx_head_left", "rx_gut"};
+
+    private static void react(EncScript.Ev e, boolean miss) {
+        if (e.pose == null) return;
+        switch (e.pose) {
+            case "hit_recoil" -> {
+                boolean blast = e.impact >= 2 || (e.fx != null && (e.fx.contains("burst") || e.fx.contains("beam")));
+                e.pose = blast ? "rx_stagger" : LIGHT[reactionTurn++ % LIGHT.length];
+            }
+            case "base.flyback" -> {
+                // so quando e pancada (arremessado); recuar voando de proposito continua no voo para tras do DMZ
+                if (e.poseTicks >= 14 && (miss || e.impact > 0 || e.hurt > 0)) e.pose = "rx_launched";
+            }
+            case "base.block" -> {
+                // defesa de um golpe so (a guarda longa continua parada)
+                if (e.poseTicks <= 12) e.pose = "rx_block_push";
+            }
+            default -> {
+            }
+        }
+    }
+
     static void add(EncScript s) {
         flyDash(s);
+        reactions(s);
         holdStrikes(s);
         s.widenClashes(18);
         s.slow(tempo());
@@ -117,16 +178,21 @@ public final class EncScripts {
      * Goku/Gohan x Cell: arrancada voando, soco no estomago com o corpo todo, chute voador, gancho que lanca.
      * reach = distancia centro-a-centro (blocos) em que o punho/pe encosta; contact = tick do contato
      * (2 de transicao do GeckoLib + o quadro do golpe). Cada golpe segura a pose no contato (o "congelamento").
+     * Os "mc_" sao socos e chutes de captura de movimento (CMU), com o contato medido por tools/animation/mocap_strikes.py.
      */
     record Strike(String pose, double reach, int contact) {}
     static final Strike[] COMBO = {
             new Strike("dbz_dash_punch", 1.48, 5),
             new Strike("dbz_gut_punch", 1.74, 6),
-            new Strike("dbz_flying_kick", 1.34, 5),
+            new Strike("mc_roundhouse", 1.40, 11),
+            new Strike("mc_jab", 1.34, 7),
+            new Strike("mc_cross", 1.34, 8),
             new Strike("dbz_rising_uppercut", 1.24, 6),
-            new Strike("base.jab_left", 1.38, 5),
-            new Strike("dbz_dash_punch", 1.48, 5),
-            new Strike("combat.gutkick_right", 1.36, 6),
+            new Strike("mc_hook", 1.30, 7),
+            new Strike("mc_cross2", 1.34, 8),
+            new Strike("dbz_flying_kick", 1.34, 5),
+            new Strike("mc_uppercut", 1.24, 7),
+            new Strike("mc_front_kick", 1.44, 10),
             new Strike("dbz_gut_punch", 1.74, 6)};
     /** Martelo duplo do golpe final: mergulha ate ficar 1,44 bloco na frente e 1,38 acima do chefe. */
     static final double HAMMER_REACH = 1.44, HAMMER_UP = 1.38;

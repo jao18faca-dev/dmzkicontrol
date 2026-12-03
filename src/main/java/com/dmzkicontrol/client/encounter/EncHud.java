@@ -168,9 +168,13 @@ public final class EncHud implements IGuiOverlay {
     /** Congela a camera logo depois de um impacto (1,5 a 4 ticks, conforme a forca). */
     public static boolean hitstop(float partial) {
         double since = now(partial) - impactAt;
-        // o golpe ja segura a pose no contato (feito na animacao); a camera para junto
-        // como no anime: tudo para no contato - forte 4 ticks (~0,2 s), finalizacao 6
-        return impactLevel >= 1 && since >= 0 && since < (impactLevel >= 3 ? 6.0 : impactLevel == 2 ? 4.0 : 2.0);
+        // como no anime: tudo para no contato - leve 2 ticks, forte 4 (~0,2 s), finalizacao 6
+        return impactLevel >= 1 && since >= 0 && since < stopTicks(impactLevel);
+    }
+
+    /** Quanto dura o congelamento de um impacto deste nivel (ticks). O servidor usa o mesmo numero. */
+    public static int stopTicks(int level) {
+        return com.dmzkicontrol.encounter.EncScript.stopTicks(level);
     }
 
     /** Tranco de inclinacao (camera "torta" estilo FighterZ) que volta sozinho depois do impacto. */

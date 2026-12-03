@@ -108,6 +108,8 @@ public final class EncounterDirector {
         /** empurrao: alvo, ticks parado la, atraso (o chefe so voa depois do congelamento do impacto) */
         float shoveGoal;
         int shoveHold, shoveDelay;
+        /** O chefe fica parado no ponto do contato ate este tick (congelamento do impacto). */
+        long holdUntil;
         // deixas
         byte[][] res;
         float[][] off;
@@ -712,12 +714,14 @@ public final class EncounterDirector {
         List<Integer> tg = targets(ev.who, self, n);
         for (int role : tg) {
             if (role < 0) {
+                // golpe com congelamento: o chefe fica no lugar do contato ate o quadro soltar, depois voa
+                if (ev.impact > 0) run.holdUntil = Math.max(run.holdUntil, run.level.getGameTime() + EncScript.stopTicks(ev.impact));
                 if (ev.move != null) bossMove(run, ev.move, self);
                 if (ev.dmg > 0) damageBoss(run, ev.dmg);
                 if (ev.bossAnim != null) bossAnim(run, ev.bossAnim);
                 if (ev.shove > 0) {
                     run.shoveGoal = Math.max(run.shoveGoal, ev.shove);
-                    run.shoveDelay = ev.impact >= 2 ? 3 : 1;
+                    run.shoveDelay = 1;
                     run.shoveHold = ev.shove >= 2f ? 12 : 1;
                 }
             } else if (ev.hurt > 0) {
@@ -744,8 +748,14 @@ public final class EncounterDirector {
 
     private static void moveBoss(Run run) {
         LivingEntity boss = run.boss;
+        // congelamento do impacto: parado no ponto do contato (o empurrao e o voo esperam)
+        if (run.level.getGameTime() < run.holdUntil) {
+            boss.setDeltaMovement(Vec3.ZERO);
+            boss.moveTo(boss.getX(), boss.getY(), boss.getZ(), boss.getYRot(), 0f);
+            return;
+        }
         Vec3 want = run.world(run.bossTarget.x, run.bossTarget.y, run.bossTarget.z - run.shove);
-        // empurrao/lancamento: espera o congelamento, voa ate o alvo, fica la um pouco e volta
+        // empurrao/lancamento: voa ate o alvo, fica la um pouco e volta
         if (run.shoveDelay > 0) run.shoveDelay--;
         else if (run.shoveGoal > 0 || run.shove > 0) {
             run.shove += (run.shoveGoal - run.shove) * (run.shoveGoal >= 2f ? 0.45f : 0.7f);

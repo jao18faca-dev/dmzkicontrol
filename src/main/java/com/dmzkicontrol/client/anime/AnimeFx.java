@@ -12,18 +12,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Truques de anime aplicados direto nos ossos dos lutadores, depois das animacoes do DMZ:
+ * Truques de anime nos lutadores:
  * <ul>
- * <li><b>Hitstop de verdade</b>: no impacto o quadro inteiro congela - os corpos param na pose do contato
- * (nao so a camera), 2 a 6 ticks conforme a forca, e depois seguem.</li>
- * <li><b>Amassa e estica</b>: quem leva o golpe achata e alarga no impacto, volta esticando com um rebote, e a
- * cabeca chicoteia para tras.</li>
+ * <li><b>Hitstop</b>: no impacto o quadro para - o relogio da animacao de quem bateu e de quem apanhou fica
+ * parado ({@link AnimClock}) e depois segue do mesmo quadro, sem pular.</li>
+ * <li><b>Tranco</b>: quem leva o golpe tomba seco para longe de quem bateu e a cabeca vira com o golpe; volta
+ * firme, sem quicar nem amassar (corpo rigido, nada de massinha).</li>
  * </ul>
  */
 public final class AnimeFx {
-    /** entidade -> pose congelada (nome do osso -> rx, ry, rz, px, py, pz, sx, sy, sz). */
-    private static final Map<Integer, Map<String, float[]>> FROZEN = new HashMap<>();
-    /** entidade -> {tick do golpe, forca}. */
+    /** entidade -> {tick em que o tranco comeca, forca, dx, dz}. */
     private static final Map<Integer, double[]> JOLT = new HashMap<>();
 
     private AnimeFx() {}
@@ -54,13 +52,23 @@ public final class AnimeFx {
         return t >= openFrom && t < openUntil;
     }
 
-    /** Quem leva o golpe: amassa e estica (forca 0..1.5). */
-    public static void jolt(Entity e, float strength) {
-        jolt(e, strength, null);
+    /** Este boneco esta parado no congelamento do impacto agora. */
+    public static boolean stopped(Entity e, float partial) {
+        if (e == null) return false;
+        return (fighter(e) && EncHud.hitstop(partial)) || openStop(e, partial);
     }
 
-    /** Idem, tombando para longe de quem bateu. */
+    /** Quem leva o golpe: tranco seco (forca 0..1.5). */
+    public static void jolt(Entity e, float strength) {
+        jolt(e, strength, null, 0);
+    }
+
     public static void jolt(Entity e, float strength, Entity from) {
+        jolt(e, strength, from, 0);
+    }
+
+    /** Idem, tombando para longe de quem bateu, comecando depois de {@code delay} ticks (fim do congelamento). */
+    public static void jolt(Entity e, float strength, Entity from, int delay) {
         Minecraft mc = Minecraft.getInstance();
         if (e == null || mc.level == null) return;
         double dx = 0, dz = 0;
@@ -73,18 +81,21 @@ public final class AnimeFx {
                 dz /= l;
             } else dx = dz = 0;
         }
-        JOLT.put(e.getId(), new double[]{mc.level.getGameTime(), Mth.clamp(strength, 0.1f, 1.5f), dx, dz});
+        JOLT.put(e.getId(), new double[]{mc.level.getGameTime() + Math.max(0, delay), Mth.clamp(strength, 0.1f, 1.5f), dx, dz});
     }
 
-    /** Curva do amassa-e-estica: sobe em 2 ticks, rebate e assenta em ~12. NaN = acabou. */
+    /**
+     * Curva do tranco: chega no maximo em 1,5 tick (o golpe empurra) e volta assentando, sem passar do ponto
+     * nem quicar. NaN = acabou.
+     */
     private static double joltK(double[] j, double now) {
         double age = now - j[0];
-        if (age > 12 || age < 0) return Double.NaN;
-        double k = age < 2 ? age / 2.0 : Math.cos((age - 2) * 0.75) * Math.exp(-(age - 2) * 0.32);
+        if (age > 14 || age < 0) return Double.NaN;
+        double k = age < 1.5 ? Math.sin(age / 1.5 * Math.PI * 0.5) : Math.exp(-(age - 1.5) * 0.38);
         return k * j[1];
     }
 
-    /** Mob comum (modelo do Minecraft): amassa e tomba pelo PoseStack. */
+    /** Mob comum (modelo do Minecraft): tomba pelo PoseStack. */
     public static void renderPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         if (event.isCanceled()) return;
         push(event.getEntity(), event.getPoseStack(), event.getPartialTick(), 1);
@@ -110,24 +121,20 @@ public final class AnimeFx {
     private static void push(Entity e, com.mojang.blaze3d.vertex.PoseStack ps, float partial, int kind) {
         if (e == null || JOLT.isEmpty() || PUSHED.containsKey(e.getId())) return;
         double[] j = JOLT.get(e.getId());
-        if (j == null) return;
-        // o proprio corpo visto de dentro (primeira pessoa) nao amassa
+        if (j == null || (j[2] == 0 && j[3] == 0)) return;
+        // o proprio corpo visto de dentro (primeira pessoa) nao tomba
         Minecraft mc = Minecraft.getInstance();
         if (e == mc.player && mc.options.getCameraType().isFirstPerson()) return;
         double k = joltK(j, e.level().getGameTime() + partial);
         if (Double.isNaN(k)) return;
         ps.pushPose();
         PUSHED.put(e.getId(), kind);
+        // tomba para longe de quem bateu, com o pivo na cintura (o corpo inteiro, rigido)
         float h = e.getBbHeight();
-        // tomba para longe de quem bateu (pivo nos pes)
-        if (j.length > 3 && (j[2] != 0 || j[3] != 0)) {
-            float ang = (float) Math.toRadians(18 * k);
-            ps.mulPose(new org.joml.Quaternionf().rotateAxis(ang, (float) j[3], 0f, (float) -j[2]));
-        }
-        // amassa (achata e alarga) em volta do meio do corpo
-        ps.translate(0, h * 0.5, 0);
-        ps.scale((float) (1 + 0.14 * k), (float) (1 - 0.12 * k), (float) (1 + 0.14 * k));
-        ps.translate(0, -h * 0.5, 0);
+        float ang = (float) Math.toRadians(13 * k);
+        ps.translate(0, h * 0.45, 0);
+        ps.mulPose(new org.joml.Quaternionf().rotateAxis(ang, (float) j[3], 0f, (float) -j[2]));
+        ps.translate(0, -h * 0.45, 0);
     }
 
     private static void pop(Entity e, com.mojang.blaze3d.vertex.PoseStack ps, int kind) {
@@ -140,25 +147,25 @@ public final class AnimeFx {
     }
 
     public static void clear() {
-        FROZEN.clear();
         JOLT.clear();
         PUSHED.clear();
     }
 
     /** Tira golpes vencidos (os mobs comuns nao passam pelos ossos, entao a limpeza fica aqui). */
     public static void tick() {
+        AnimClock.tick();
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             JOLT.clear();
             return;
         }
         long now = mc.level.getGameTime();
-        JOLT.values().removeIf(j -> now - j[0] > 14);
+        JOLT.values().removeIf(j -> now - j[0] > 16);
     }
 
     private static boolean fighter(Entity e) {
         EncClient.State s = EncClient.state();
-        if (s == null || !s.participant() || e == null) return false;
+        if (s == null || e == null || s.players == null) return false;
         if (e.getId() == s.bossId) return true;
         for (int id : s.players) if (id == e.getId()) return true;
         return false;
@@ -166,53 +173,13 @@ public final class AnimeFx {
 
     /** Chamado a cada quadro, depois das animacoes, para jogadores e chefes do DMZ. */
     public static void apply(Entity e, AnimationProcessor<?> processor, float partial) {
-        if (e == null || processor == null) return;
-        joltBones(e, processor, partial);
-        freeze(e, processor, partial);
-    }
-
-    private static void freeze(Entity e, AnimationProcessor<?> processor, float partial) {
-        boolean stop = (fighter(e) && EncHud.hitstop(partial)) || openStop(e, partial);
-        if (!stop) {
-            if (!FROZEN.isEmpty()) FROZEN.remove(e.getId());
-            return;
-        }
-        Map<String, float[]> snap = FROZEN.get(e.getId());
-        if (snap == null) {
-            // primeiro quadro do impacto: guarda a pose exata do contato
-            snap = new HashMap<>();
-            for (CoreGeoBone b : processor.getRegisteredBones()) {
-                snap.put(b.getName(), new float[]{b.getRotX(), b.getRotY(), b.getRotZ(), b.getPosX(), b.getPosY(), b.getPosZ(),
-                        b.getScaleX(), b.getScaleY(), b.getScaleZ()});
-            }
-            FROZEN.put(e.getId(), snap);
-            return;
-        }
-        for (CoreGeoBone b : processor.getRegisteredBones()) {
-            float[] v = snap.get(b.getName());
-            if (v == null) continue;
-            b.setRotX(v[0]);
-            b.setRotY(v[1]);
-            b.setRotZ(v[2]);
-            b.setPosX(v[3]);
-            b.setPosY(v[4]);
-            b.setPosZ(v[5]);
-            b.setScaleX(v[6]);
-            b.setScaleY(v[7]);
-            b.setScaleZ(v[8]);
-        }
-    }
-
-    private static void joltBones(Entity e, AnimationProcessor<?> processor, float partial) {
-        if (JOLT.isEmpty()) return;
+        if (e == null || processor == null || JOLT.isEmpty()) return;
         double[] j = JOLT.get(e.getId());
         if (j == null) return;
-        // amassa no impacto (2 ticks), estica passando do ponto e assenta com rebote
         double k = joltK(j, e.level().getGameTime() + partial);
         if (Double.isNaN(k)) return;
-        // o corpo amassa pelo PoseStack (geoPre); aqui so a cabeca, que precisa do osso
+        // a cabeca vira com o golpe (X do GeckoLib e invertido: positivo = para tras) e volta firme
         CoreGeoBone head = processor.getBone("head");
-        // cabeca chicoteia para tras (X do GeckoLib e invertido: positivo = para tras)
-        if (head != null) head.setRotX(head.getRotX() + (float) Math.toRadians(16 * k));
+        if (head != null) head.setRotX(head.getRotX() + (float) Math.toRadians(14 * k));
     }
 }
