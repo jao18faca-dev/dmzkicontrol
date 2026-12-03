@@ -1,0 +1,134 @@
+# DragonMineZ Evolution (mod id `dmzkicontrol`)
+
+Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
+Versão atual: **4.19.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+
+## Como o dono trabalha (respeitar sempre)
+- Fala português. Textos curtos e diretos, sem cara de "texto de IA".
+- **Fiel ao Dragon Ball**: nada inventado (fan-made) nem recurso duplicado. Exemplo: não refazer a câmera por cima do ombro do DMZ, que já existe.
+- **Nada de falas na tela nem de texto/onomatopeia em japonês** nas cenas.
+- Só assets gratuitos e com crédito (sons Kenney CC0, pacote HD do ZoneMC com permissão, sagas do DMZ Ultra com permissão).
+- Quando ele diz "deixa que eu testo", entregar o jar e **não** assumir o PC dele.
+- **Direitos autorais**: não desenhar nem "melhorar" o visual (modelo, textura, rosto, pixel art) de personagens conhecidos, como o Granolah, nem criar visual novo de forma de chefe.
+  - Pode: trabalho técnico em modelo que já existe (separar ossos, animar, escala, hitbox, corrigir bug, usar o cabelo do DMZ).
+  - Pode: transformação do jogador (stats, aura, cor de cabelo via DMZ, regras de desbloqueio) e integrar modelos que o dono ou outro modelador fornecer.
+
+## Build, CI e instalação
+- Cada push na `main` dispara o GitHub Actions "Build add-on jar":
+  1. baixa o jar do DMZ do Modrinth para `libs/`, se faltar;
+  2. roda `./gradlew build`;
+  3. roda o teste da curadoria de formas;
+  4. publica a release `v<mod_version>` com o `DragonMineZ-Evolution-<versão>.jar`.
+- **Toda mudança sobe a versão** em `gradle.properties`, com commit em português no formato `4.x.y: o que mudou em linguagem de jogador`.
+- Repositório: `jao18faca-dev/dmzkicontrol`.
+- Baixar o jar: `gh release view v<ver> --json assets`, depois `gh api repos/jao18faca-dev/dmzkicontrol/releases/assets/<id> -H 'Accept: application/octet-stream' > jar`.
+- Instância de teste (PC do dono, Windows, SKLauncher):
+  - instalação "DragonMine123", Forge 47.4.28, mundo "testess";
+  - o jar vai em `D:\Jogos\Mine\Pasta 7\mods\DragonMineZ-Evolution-4.9.0.jar`. O nome do arquivo ficou fixo; o conteúdo é sobrescrito.
+- Mods junto na instância: dmzsparking 1.5.1, geckolib 4.8.4, curios, embeddium, ferritecore, c2me, jei, TerraBlender, xaero minimap/worldmap.
+
+## Mapa do código (`src/main/java/com/dmzkicontrol/`)
+
+| Pacote | O que faz |
+|---|---|
+| `encounter/` | Lutas cinematográficas com QTE (servidor). `EncounterDirector` roda as cenas; `EncScripts` tem os roteiros originais (Freeza, Cell, Boo, Beerus…); `EncSagaScripts` tem os 23 chefes novos até o Super Hero, mais o kit de trechos reutilizáveis. |
+| `client/encounter/` | Lado do cliente das lutas: `EncClient` (teclas/QTE), `EncCamera`, `EncFx` (efeitos, `bossBeam`/`bossBall` por chefe), `EncHud`, `EncBeams` (projéteis do DMZ como fantoches), `EncTransformCine`. |
+| `client/anime/` | Cara de anime: `AnimeFx` (hitstop, amassa-e-estica, jolt) e `AnimeBackdrop` (fundo com linhas de velocidade). |
+| `combat/` + `client/combat/` | Combate aberto fora das cenas: `CombatFlow` (zanzoken, perseguição, chefe some, choque de golpes) e `OpenCombat` (sequência jab/direto/gancho/chute/estômago + finalizações). |
+| `planet/` + `client/planet/` | Gravidade no planeta do Senhor Kaio: `KaiPlanet` (zona e "para cima") e `PlanetClient` (física, câmera e modelo deitados na curva). |
+| `training/`, `kaio/`, `kivision/` | Treinos: drones, esquiva do Piccolo, leite do Kame, Bubbles, venda nos olhos (visão de ki). |
+| `cerealian/` | Raça Cerealiana, flechas, laser, Olho Cereal, Toronbo. |
+| `saga/`, `story/` | Sagas próprias (Moro, Granolah), inimigos, escala do Sparking, prazos e ajuste dos chefes. |
+| `city/` | `MetroBuilder`: bairros em volta das cidades do Sparking. |
+| `formscene/` | Cenas de transformação, hoje desligadas por config. |
+| `compat/` | Curadoria de formas (`FormCurator`), compat com Sparking/Noea/DMZ Ultra, plugin de mixin. |
+| `control/` | Selamento de Aura e Aura Control. |
+| `mixin/`, `mixin/client/` | Mixins nas classes do DMZ. |
+| `config/KiControlConfig` | `config/dmzkicontrol.json`, com `configVersion` e migração. |
+| `client/lang/LangPatch` | Corrige nomes de formas no menu radial. |
+
+Recursos:
+- `src/main/resources/dmzkicontrol_sagas/`: sagas `s1_moro` e `s2_granolah`, 28 missões; a do Granolah libera depois da do Moro.
+- `assets/dmzkicontrol/animations/cutscene.animation.json`: gerado por `tools/animation/dbz_moves.py` (`merge_into`).
+- Sons: `tools/sounds/`.
+
+## Motor das lutas (encounter)
+- Estrutura de um roteiro (`EncScript`): Phase → Beat (`CINE` / `PROMPT` / `MASH` / `CHARGE`) → Cue (modo `EACH` / `TURN` / `ALL`; tecla `LEFT` / `RIGHT` / `UP` / `DOWN` / `JUMP` / `ATTACK` / `DODGE`) → Ev.
+- Uma `Ev` pode ter: `fx`, `pose`, anim do chefe, `move` (`ABS` / `OFFSET` / `LANE` / `CLOSE` / `MIRROR` / `HOP` / `SWING` / `TO_ROLE`), `shake`, `impact`, `snd`, e `n(min,max)` para filtrar pelo número de jogadores.
+- **Uma Ev guarda só um fx e uma anim de chefe.** Encadear dois `.fx()` faz o segundo sobrescrever o primeiro, então use duas evs.
+- Câmera: `Shot(t, blend, from, r, u, f, at, ar, au, af, fov[, roll])`, com âncoras `boss` / `group` / `mid` / `me` / `p0`.
+- Golpe que mataria o chefe é limitado em `tryStart`, para a cena da fase seguinte sempre tocar.
+- `/dmzluta <chefe>` testa qualquer luta. Os apelidos estão em `command/EncounterCommand`: raditz, nappa, vegeta, oozaru, ginyu, freeza1, freeza3, a19, cellimperfeito, cellsemi, dabura, boogordo, freezadourado, hit, black, zamasu, jiren, broly, moro, gas, granolah, gamma, cellmax, além dos antigos.
+- `/dmzluta parar` encerra.
+- `/dmzdemo` é o modo demonstração, para gravar trailer.
+
+## Armadilhas técnicas já resolvidas (não repetir)
+- **Câmera.** No `ViewportEvent.ComputeCameraAngles`, o `setAnglesInternal` do Forge não atualiza os vetores forward/up/left da `Camera`.
+  - Calcule a base por `Quaternionf().rotationYXZ(-yaw, pitch, 0)`; já existe `EncCamera.basis(Camera)`.
+  - Roll: view = Rz(roll)·Rx(pitch)·Ry(yaw+180).
+- **GeckoLib 4.8.4.** `GeoRenderEvent.Entity.Pre/Post` tem `getPoseStack`. O Pre é cancelável e dispara antes das rotações. O `DMZPlayerRenderer` estende `GeoEntityRenderer`.
+- **Mixins.**
+  - Nas classes do DMZ use `@Pseudo` e `remap=false`.
+  - Evite mixin em classe vanilla: não há refmap.
+  - Listas em `dmzkicontrol.mixins.json` (common: `BattlePowerDisplayMixin`…; client: `DmzTextWrapMixin`…).
+- **Física do jogador.** `Player.tick` repõe `noPhysics = isSpectator()` antes do `LivingTickEvent`. Por isso `KaiPlanet` religa o `noPhysics` toda tick, em prioridade LOWEST.
+- **Poder de luta.** `StatsData.getBattlePowerExact()` do DMZ é multiplicado só na tela: só no thread "Render thread", por `playerBattlePowerMultiplier`, padrão 100. As contas do jogo não mudam.
+- **Traduções.**
+  - O DMZ baixa traduções ao vivo (`LiveTranslationManager`, pacote `dmz_live_translations` no topo). É de lá que vinham "Presságio" repetido e chaves cruas.
+  - `LangPatch` usa `Language.inject` depois de cada reload e reaplica a cada 40 ticks.
+- **Menu radial do DMZ.** `UtilityMenuScreen.drawLabel` chama `TextUtil.wrap`. O mixin `DmzTextWrapMixin` faz a quebra só entre palavras.
+- **Planeta do Kaio.**
+  - Esfera de raio 71, centro (59.5, 230, 1048.5) no Outro Mundo do DMZ.
+  - Casca de terracota verde; nuvens não sólidas em y 256–270; o Caminho da Serpente termina em r≈87.
+  - O servidor não confere colisão de quem está deitado na curva (`serverRelaxed`).
+- **Valores do DMZ e do Sparking.**
+  - BP dos chefes é int canônico, com teto de 2.1 bilhões.
+  - Ids de chefes do Sparking: `dmzsparking:saga_*`, por exemplo `saga_rof_golden_frieza`, `saga_hit`, `saga_goku_black_rose`, `saga_zamasu_fused`, `saga_jiren_fp`, `saga_super_broly_lssj`, `saga_super_gamma2`, `saga_super_cell_max`.
+  - Os nossos: `dmzkicontrol:saga_moro_full`, `saga_gas_berserk`, `saga_granolah`.
+- **Comandos úteis.**
+  - `/dmzquest finishsaga` (do DMZ) completa uma saga.
+  - Os nossos: `/dmzcidade`, `/dmzbarriga` (corpo com partes), `/dmzhud`, `/dmzprazo`, `/dmzpronto`, `/dmzkicontrol reload|setform|mastery…`.
+
+## Histórico recente (detalhe no `git log`)
+- **4.17.x — combate aberto.**
+  - Golpes novos `o_jab`, `o_cross`, `o_hook`, `o_kick`, `o_body` e finalizações `o_hammer`, `o_flying_kick`, `o_uppercut`. Saem no clique, direto no cliente.
+  - Hitstop e jolt também em mobs comuns.
+  - Revisão: zanzoken nunca dentro de parede (`safeSpot`), contra-ataque do chefe não vira choque, cena continua certa quando um jogador sai (`dropGone`).
+- **4.18.0 — gravidade no planeta do Kaio.** Dá para andar em volta dele inteiro; câmera, mira e boneco acompanham a curva. Config `planet.*`.
+- **4.18.1.**
+  - Rajada desviada explode longe e de lado (`EncFx.missPoint`).
+  - Apertar um pouco cedo conta como acerto.
+  - Fundo de anime e brilhos alinhados com a câmera.
+- **4.18.2 — poder de luta ×100 na tela.** Configurável.
+- **4.19.0 — 23 lutas cinematográficas novas até o Super Hero, e as antigas melhoradas.**
+  - Trechos novos: rosto/olhos em close, duelo de velocidade, golpes às cegas, agarra-e-arremessa, dreno, fúria, combo, choque de feixes ou esferas, Makankosappo.
+  - Fx novos: `makanko_charge`, `makanko`, `boss_laser`.
+- **4.19.1 — cenas de transformação desligadas.** `formScenes.enabled = false`, aplicado por migração no `configVersion` 11.
+- **4.19.2 — nomes do menu radial corrigidos.** Ficam Instinto Presságio / Completo / Verdadeiro, Ego Presságio / Ultra Ego.
+
+## Ainda não testado no jogo (o dono vai testar)
+- Combate aberto 4.17 e o jolt.
+- Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
+- Correções da 4.18.1 e o multiplicador de BP.
+- As 23 lutas novas e as melhoradas: tempos, enquadramentos, tamanho dos chefes.
+- Cenas de transformação desligadas e nomes do menu radial.
+
+## Limitações conhecidas
+- Só o Cell tem corpo com partes (a barriga afunda no soco).
+- Feixe do jogador é sempre azul (KAME).
+- Esferas grandes usam o mesmo efeito.
+- Mob vanilla não congela no hitstop; só amassa e tomba.
+
+## Ideias pendentes (oferecidas, não confirmadas)
+- Cabelo do DMZ nos nossos chefes; separar ossos do Granolah e do Gas para deformar.
+- Transformações novas do jogador, sempre canônicas.
+- Combate:
+  - ramificação de combo leve/pesado;
+  - defesa perfeita;
+  - inimigos mais espertos;
+  - quicar na parede e no chão.
+- Cidades: preencher os lotes e dar vida às ruas.
+- Publicação:
+  - trailer com `/dmzdemo`;
+  - página do mod e créditos;
+  - confirmar com o ZoneMC a permissão para monetizar.
