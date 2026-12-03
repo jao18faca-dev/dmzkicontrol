@@ -25,6 +25,7 @@ Versão atual: **4.25.0** (`gradle.properties` → `mod_version`). A lista de re
 - Instância de teste (PC do dono, Windows, SKLauncher):
   - instalação "DragonMine123", Forge 47.4.28, mundo "testess";
   - o jar vai em `D:\Jogos\Mine\Pasta 7\mods\DragonMineZ-Evolution-4.9.0.jar`. O nome do arquivo ficou fixo; o conteúdo é sobrescrito.
+  - **Nunca sobrescrever o jar com o Minecraft aberto** (`Get-Process javaw`): o Forge carrega as classes aos poucos e o jogo trava com `NoClassDefFoundError` (aconteceu em 03/12/2026).
 - Mods junto na instância: dmzsparking 1.5.1, geckolib 4.8.4, curios, embeddium, ferritecore, c2me, jei, TerraBlender, xaero minimap/worldmap.
 
 ## Mapa do código (`src/main/java/com/dmzkicontrol/`)
