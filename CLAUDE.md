@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.28.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.29.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -66,6 +66,7 @@ Recursos:
 - Golpe que mataria o chefe é limitado em `tryStart`, para a cena da fase seguinte sempre tocar.
 - `/dmzluta <chefe>` testa qualquer luta. Os apelidos estão em `command/EncounterCommand`: raditz, nappa, vegeta, oozaru, ginyu, freeza1, freeza3, a19, cellimperfeito, cellsemi, dabura, boogordo, freezadourado, hit, black, zamasu, jiren, broly, moro, gas, granolah, gamma, cellmax, além dos antigos.
 - `/dmzluta parar` encerra.
+- `/dmzviagem <cena>` testa as viagens da história (kaio, nave, namek, explosao, cratera, arena, torneio, palacio, terra); `/dmzprazo <id>` começa um prazo (e a viagem dele).
 - `/dmzdemo` é o modo demonstração, para gravar trailer.
 
 ## Armadilhas técnicas já resolvidas (não repetir)
@@ -177,6 +178,12 @@ Recursos:
   - `stomps(..., move, contact)`: Oozaru/Cell Max `bx_stomp`, Nappa `bx_two_fingers`. Intro do Oozaru e do Cell Max com `bx_roar`. COMBO com `sx_*`.
 - **4.28.0 — cada luta termina como no anime.** `encounter/EncFinales`: uma finalização por chefe no lugar de `combo()` (cadeia + rajada + rodada + martelo, igual em todas): `raditzHeadbutt`, `nappaKaioken`, `vegetaKaioken`, `ozaruCrush` (antes do Kienzan) + `ozaruFall`, `ginyuPoses`, `friezaTail`, `gohanBarrage` (3ª forma, no lugar da fúria), `friezaKienzanTail` (2ª forma, no lugar da fúria e do combo), `friezaSuperSaiyan` (forma final, `sx_flip_kick`), `cellSolarFlare`, `daburaSword`, `buuRubber`, `friezaBetrayal`, `hitDeathBlow`, `blackScythe`, `zamasuImmortal`, `brolyEraser`, `moroPlanet`, `gasEndure`, `granolahSniper`, `gammaHero`, `cellMaxHold`. `rage(p, dent, variante)`: 4 trincas de golpes (`RAGE`). `BossStyle.intro`: gesto do chefe na abertura (posto em `choreograph`). Ainda com o kit antigo: Freeza 100%, Cell Perfeito/Super Perfeito, Vegeta Majin, Super Boo, Kid Boo, Beerus (cada um já tem cenas próprias).
 
+- **4.29.0 — viagens da história e história bem difícil.**
+  - `story/StoryTrips`, ligado aos prazos (`StoryDeadlines.start`/`arrive`): ano dos Saiyajins no Planeta do Kaio (otherworld, topo do planeta); viagem a Namekusei na sala de gravidade da nave (overworld, piso em (24000, 296, 24000), raio 7, `gravity_device` do DMZ no meio, energia reposta a cada segundo pela capability FE); na chegada: cratera, Namekusei, Arena do Cell, Torneio (`StoryStages.sendTo`). O inimigo segurado vem 50 ticks depois do pouso (`RESUMMON`).
+  - Namekusei explode: `saga_frieza_fp` vencido em Namek → relógio de `namekExplosionSeconds` (HUD `namek_blast`, `storyDays` 0 = mm:ss), explosões em volta; no fim, Palácio de Kami. Sair do planeta antes cancela.
+  - Prazo novo `golden_frieza` (4 meses depois do Beerus, segura `dmzsparking:saga_rof_*`; "*" no fim do alvo = prefixo). `story.deadlineDays` por prazo. Spopovitch luta no Torneio.
+  - História mais difícil: chefes 3× vida, 2× dano (migração `configVersion` 13, só se estava no padrão antigo 1,8/1,5).
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -190,6 +197,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.29.0: viagens (Kaio, nave, pouso em Namek, explosão de Namek, Arena, Torneio), carga do aparelho de gravidade na nave, prazo do Freeza Dourado, chefes 3×/2×.
 - 4.28.0: finalizações por chefe (todas as 23 + Freeza 2ª forma e forma final), variantes da fúria, gesto de abertura.
 - 4.27.0: lances do anime por chefe, cauda e boca procedurais, golpes `sx_*` (mortais, voadora), gigante sem soco.
 - 4.26.2–4.26.19: câmera parada da troca invisível, congelamento nas trocas, tremor seco, ricochete da rajada rebatida, esfera saindo do braço esticado, reação no PvP, `attack:inN` nas deixas e no combate aberto, gestos sem soco.

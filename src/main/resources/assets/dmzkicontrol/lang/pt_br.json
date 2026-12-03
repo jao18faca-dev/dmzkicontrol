@@ -882,5 +882,20 @@
   "enc.dmzkicontrol.cap.break_free": "Se solta!",
   "enc.dmzkicontrol.cap.hold": "Segura ele!",
   "enc.dmzkicontrol.cap.aim": "Mira!",
-  "enc.dmzkicontrol.cap.endure": "Aguenta!"
+  "enc.dmzkicontrol.cap.endure": "Aguenta!",
+  "hud.dmzkicontrol.prep.title.golden_frieza": "O Freeza volta em",
+  "story.dmzkicontrol.deadline.start.golden_frieza": "4 meses",
+  "story.dmzkicontrol.deadline.start_chat.golden_frieza": "4 meses até o Freeza voltar.",
+  "story.dmzkicontrol.deadline.arrived.golden_frieza": "O exército do Freeza chegou!",
+  "story.dmzkicontrol.deadline.not_yet.golden_frieza": "O Freeza ainda treina.",
+  "story.dmzkicontrol.deadline.quarter.golden_frieza": "O Freeza tá chegando.",
+  "hud.dmzkicontrol.prep.title.namek_blast": "Namekusei explode em",
+  "story.dmzkicontrol.stage.budokai": "Torneio de Artes Marciais",
+  "story.dmzkicontrol.stage.namek": "Namekusei",
+  "story.dmzkicontrol.trip.kaio": "Planeta do Senhor Kaio",
+  "story.dmzkicontrol.trip.ship": "Nave rumo a Namekusei",
+  "story.dmzkicontrol.trip.ship_hint": "O aparelho de gravidade no meio da sala fica carregado a viagem toda.",
+  "story.dmzkicontrol.trip.blast": "Namekusei vai explodir",
+  "story.dmzkicontrol.trip.blast_sub": "%s minutos",
+  "story.dmzkicontrol.trip.fail": "Não deu para ir para %s."
 }

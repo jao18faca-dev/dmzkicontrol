@@ -219,9 +219,15 @@ Configuração em `config/dmzkicontrol.json` → `encounters`:
 
 ## História mais desafiadora (4.7)
 
-- **Prazo para treinar:** depois de certos chefes, o próximo inimigo só chega quando o tempo acaba. São eles: 1 ano até os Saiyajins (depois do Raditz), a viagem a Namekusei, 3 anos até os Androides, 10 dias até os Jogos do Cell, 7 anos até o Torneio (Babidi) e o despertar do Beerus. O relógio aparece no canto da tela, em tempo da história e em tempo de jogo. Enquanto o prazo corre o inimigo não aparece; quando acaba, ele chega, pronto ou não. Na Sala do Tempo o relógio de fora quase para. Para lutar antes, use `/dmzpronto`. Para ajustar a duração: `story.deadlineScale`.
-- **Chefes mais fortes:** os inimigos de missão têm 1,8× a vida e 1,5× o dano, por cima da dificuldade do DMZ (`story.bossHealthMultiplier`, `story.bossDamageMultiplier`).
-- **Lutas no lugar certo:** o grupo é levado até o lugar da luta e o chefe aparece lá. Cell vai para a Arena do Cell; Freeza e as Forças Especiais Ginyu, para a nave do Freeza em Namekusei; os capangas do Babidi e o Vegeta Majin, para a nave do Babidi; Super Boo, para o Palácio de Kami; Kid Boo, para o Planeta Sagrado dos Kaioshins; Beerus, para o planeta dele (do Sparking); Nappa e os Saibamen, para a cratera do pouso; Dr. Gero, para o laboratório dele. Desligar: `story.battleStages = false`.
+- **Prazo para treinar:** depois de certos chefes, o próximo inimigo só chega quando o tempo acaba. São eles: 1 ano até os Saiyajins (depois do Raditz), a viagem a Namekusei, 3 anos até os Androides, 10 dias até os Jogos do Cell, 7 anos até o Torneio (Babidi), o despertar do Beerus e os 4 meses de treino do Freeza antes de voltar. O relógio aparece no canto da tela, em tempo da história e em tempo de jogo. Enquanto o prazo corre o inimigo não aparece; quando acaba, ele chega, pronto ou não. Na Sala do Tempo o relógio de fora quase para. Para lutar antes, use `/dmzpronto`. Para ajustar a duração: `story.deadlineDays` (cada prazo, em dias do Minecraft) ou `story.deadlineScale` (todos).
+- **Chefes mais fortes:** os inimigos de missão têm 3× a vida e 2× o dano (desde a 4.29), por cima da dificuldade do DMZ (`story.bossHealthMultiplier`, `story.bossDamageMultiplier`).
+- **Lutas no lugar certo:** o grupo é levado até o lugar da luta e o chefe aparece lá. Cell vai para a Arena do Cell; Freeza e as Forças Especiais Ginyu, para a nave do Freeza em Namekusei; os capangas do Babidi e o Vegeta Majin, para a nave do Babidi; Super Boo, para o Palácio de Kami; Kid Boo, para o Planeta Sagrado dos Kaioshins; Beerus, para o planeta dele (do Sparking); Nappa e os Saibamen, para a cratera do pouso; Dr. Gero, para o laboratório dele; Spopovitch, para o Torneio de Artes Marciais. Desligar: `story.battleStages = false`.
+- **Viagens da história (4.29):**
+  - O ano antes dos Saiyajins é no Planeta do Senhor Kaio. Quando eles pousam, você volta para a Terra, na cratera.
+  - A viagem até Namekusei é na sala de gravidade da nave, com o aparelho de gravidade do DMZ no meio, sempre carregado. No fim do prazo, a nave pousa em Namekusei.
+  - Depois da forma final do Freeza, Namekusei explode em 5 minutos: relógio na tela, tremores e explosões em volta. Quem ficar no planeta vai para o Palácio de Kami.
+  - No fim dos 10 dias você vai para a Arena do Cell; no fim dos 7 anos, para o Torneio de Artes Marciais.
+  - Desligar: `story.tripScenes = false` e `story.namekExplodes = false`. Tempo da explosão: `story.namekExplosionSeconds`.
 - **Com o DMZ Sparking:** as páginas de missões dele (Agora, História, Episódios, Missões extras) abrem a árvore de missões do DragonMineZ (`story.keepDmzQuestMenu`). As cidades (West City, Central City, East City, Satan City) já vêm no Sparking e aparecem em terreno novo; para achar uma, use `/locate structure dmzsparking:west_city`.
 
 ## Treino dos drones na sala de gravidade (4.7)
@@ -261,7 +267,8 @@ As cidades do Sparking (West City, Central City, East City e Satan City) viram m
 | `/auracontrol` | Mostra a forma atual (id `grupo:forma`), o selo, o domínio, o ki poupado, o poder, o crítico e a tolerância |
 | `/auracontrol toggle` | Igual à tecla N |
 | `/dmzpronto` | Termina o prazo de treino e chama o inimigo agora |
-| `/dmzprazo <id>` | Começa um prazo de treino (teste, op): saiyans, namek, androids, cell_games, buu, beerus |
+| `/dmzprazo <id>` | Começa um prazo de treino (teste, op): saiyans, namek, androids, cell_games, buu, beerus, golden_frieza |
+| `/dmzviagem <cena>` | Vai para uma cena da história (teste, op): kaio, nave, namek, explosao, cratera, arena, torneio, palacio, terra |
 | `/dmzluta <chefe>` | Testa a luta cinematográfica: freeza2, freeza, freeza100, cell, cellsuper, vegetamajin, superbuu, kidbuu, beerus (op) |
 | `/auracontrol list` | Domínio em todas as formas treinadas |
 | `/auracontrol reload` | Recarrega `config/dmzkicontrol.json` (op) |

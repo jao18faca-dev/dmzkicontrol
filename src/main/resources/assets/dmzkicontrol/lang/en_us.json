@@ -741,5 +741,20 @@
   "enc.dmzkicontrol.cap.break_free": "Break free!",
   "enc.dmzkicontrol.cap.hold": "Hold him!",
   "enc.dmzkicontrol.cap.aim": "Aim!",
-  "enc.dmzkicontrol.cap.endure": "Endure!"
+  "enc.dmzkicontrol.cap.endure": "Endure!",
+  "hud.dmzkicontrol.prep.title.golden_frieza": "Frieza returns in",
+  "story.dmzkicontrol.deadline.start.golden_frieza": "4 months",
+  "story.dmzkicontrol.deadline.start_chat.golden_frieza": "4 months until Frieza returns.",
+  "story.dmzkicontrol.deadline.arrived.golden_frieza": "Frieza's army has arrived!",
+  "story.dmzkicontrol.deadline.not_yet.golden_frieza": "Frieza is still training.",
+  "story.dmzkicontrol.deadline.quarter.golden_frieza": "Frieza is coming soon.",
+  "hud.dmzkicontrol.prep.title.namek_blast": "Namek explodes in",
+  "story.dmzkicontrol.stage.budokai": "World Martial Arts Tournament",
+  "story.dmzkicontrol.stage.namek": "Namek",
+  "story.dmzkicontrol.trip.kaio": "King Kai's planet",
+  "story.dmzkicontrol.trip.ship": "Ship bound for Namek",
+  "story.dmzkicontrol.trip.ship_hint": "The gravity machine in the middle of the room stays charged for the whole trip.",
+  "story.dmzkicontrol.trip.blast": "Namek is going to explode",
+  "story.dmzkicontrol.trip.blast_sub": "%s minutes",
+  "story.dmzkicontrol.trip.fail": "Could not go to %s."
 }

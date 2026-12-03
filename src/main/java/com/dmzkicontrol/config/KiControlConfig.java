@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 12;
+    public int configVersion = 13;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -476,6 +476,8 @@ public class KiControlConfig {
         public boolean yieldToSparkingStory = true;
         /** Chefes e inimigos das sagas socam, chutam e reagem com os golpes de captura de movimento (false = animacoes do DMZ). */
         public boolean bossMocap = true;
+        /** Pilares de pedra na arena que se quebram quando alguem e arremessado contra eles (so efeito, o mundo nao muda). */
+        public boolean arenaRocks = true;
     }
 
     public Encounters encounters = new Encounters();
@@ -491,12 +493,33 @@ public class KiControlConfig {
         /** As lutas da historia acontecem no lugar certo (Cell na Arena do Cell, Freeza em Namekusei...). */
         public boolean battleStages = true;
         /** Vida dos chefes da historia (multiplica a da dificuldade escolhida no DMZ). */
-        public double bossHealthMultiplier = 1.8;
+        public double bossHealthMultiplier = 3.0;
         /** Dano dos chefes da historia (multiplica o da dificuldade escolhida no DMZ). */
-        public double bossDamageMultiplier = 1.5;
+        public double bossDamageMultiplier = 2.0;
         /** true = com o DMZ Sparking, as paginas de missoes dele (Agora, Historia, Episodios, Missoes extras)
          *  abrem a arvore de missoes do proprio DragonMineZ. */
         public boolean keepDmzQuestMenu = true;
+        /** Viagens da historia: Planeta do Senhor Kaio no ano antes dos Saiyajins, nave de gravidade ate Namekusei,
+         *  volta para a Terra quando os Saiyajins chegam, Arena do Cell e Torneio de Artes Marciais no fim do prazo. */
+        public boolean tripScenes = true;
+        /** Namekusei explode depois da forma final do Freeza: quem ficar no planeta vai para a Terra no fim. */
+        public boolean namekExplodes = true;
+        /** Segundos ate Namekusei explodir (no anime, 5 minutos). */
+        public int namekExplosionSeconds = 300;
+        /** Prazo de cada parte da historia, em dias do Minecraft (20 min cada). O HUD mostra o tempo da historia. */
+        public java.util.Map<String, Double> deadlineDays = defaultDeadlineDays();
+
+        public static java.util.Map<String, Double> defaultDeadlineDays() {
+            java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
+            m.put("saiyans", 5.0);
+            m.put("namek", 2.5);
+            m.put("androids", 6.0);
+            m.put("cell_games", 3.0);
+            m.put("buu", 6.0);
+            m.put("beerus", 5.0);
+            m.put("golden_frieza", 3.0);
+            return m;
+        }
     }
 
     public Story story = new Story();
@@ -712,6 +735,14 @@ public class KiControlConfig {
             if (encounters != null && Math.abs(encounters.slowMotion - 1.15) < 1e-6) encounters.slowMotion = 1.0;
             configVersion = 12;
         }
+        if (configVersion < 13) {
+            // historia bem mais dificil: chefes com 3x a vida e 2x o dano (so se o dono nao tinha mudado)
+            if (story != null) {
+                if (Math.abs(story.bossHealthMultiplier - 1.8) < 1e-6) story.bossHealthMultiplier = 3.0;
+                if (Math.abs(story.bossDamageMultiplier - 1.5) < 1e-6) story.bossDamageMultiplier = 2.0;
+            }
+            configVersion = 13;
+        }
     }
 
     private void fillMissing() {
@@ -722,6 +753,8 @@ public class KiControlConfig {
         if (auraLevelStoryRequirements == null) auraLevelStoryRequirements = new LinkedHashMap<>();
         if (integrations == null) integrations = new Integrations();
         if (story == null) story = new Story();
+        if (story.deadlineDays == null) story.deadlineDays = Story.defaultDeadlineDays();
+        for (java.util.Map.Entry<String, Double> e : Story.defaultDeadlineDays().entrySet()) story.deadlineDays.putIfAbsent(e.getKey(), e.getValue());
         if (combat == null) combat = new Combat();
         if (textures == null) textures = new Textures();
         if (cities == null) cities = new Cities();

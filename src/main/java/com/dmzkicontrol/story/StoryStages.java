@@ -64,7 +64,14 @@ public final class StoryStages {
     private static final Stage BEERUS = new Stage("beerus_planet",
             ResourceKey.create(Registries.DIMENSION, new ResourceLocation("dmzsparking", "beerus_planet")), null);
 
+    /** Torneio de Artes Marciais (o 25o, onde a saga do Boo comeca). */
+    private static final Stage BUDOKAI = new Stage("budokai", OVER, "dragonminez:budokai_tenkaichi");
+    /** Namekusei inteiro (pouso da viagem). */
+    private static final Stage NAMEK_LAND = new Stage("namek", NAMEK, null);
+
     private static final Map<String, Stage> STAGES = new HashMap<>();
+    /** Lugares por nome, para as viagens da historia e o comando de teste. */
+    private static final Map<String, Stage> BY_KEY = new HashMap<>();
 
     static {
         for (String s : new String[]{"saga_cell_perfect", "saga_cell_jr", "saga_cell_superperfect"}) STAGES.put("dragonminez:" + s, CELL_ARENA);
@@ -76,6 +83,31 @@ public final class StoryStages {
         for (String s : new String[]{"saga_nappa", "saga_saibaman"}) STAGES.put("dragonminez:" + s, CRATER);
         STAGES.put("dragonminez:saga_drgero", GERO);
         STAGES.put("dmzsparking:saga_beerus", BEERUS);
+        STAGES.put("dragonminez:saga_spopovitch", BUDOKAI);
+        for (Stage st : new Stage[]{CELL_ARENA, FRIEZA_SHIP, BABIDI, LOOKOUT, SACRED, CRATER, GERO, BEERUS, BUDOKAI, NAMEK_LAND}) BY_KEY.put(st.key, st);
+    }
+
+    /**
+     * Leva o jogador (e quem esta perto dele) para um lugar da historia pelo nome ("saiyan_crater", "namek",
+     * "kamilookout", "cell_arena", "budokai"...). Com {@code force} = false nao faz nada se ele ja esta la.
+     * Devolve true se levou.
+     */
+    public static boolean sendTo(ServerPlayer sp, String key, boolean force) {
+        Stage st = BY_KEY.get(key);
+        if (st == null || sp == null) return false;
+        MinecraftServer server = sp.getServer();
+        if (server == null) return false;
+        ServerLevel target = server.getLevel(st.dim);
+        if (target == null) return false;
+        if (!force && atStage(sp.serverLevel(), sp.blockPosition(), st)) return false;
+        BlockPos spot = find(target, st, sp.blockPosition());
+        if (spot == null) return false;
+        travel(sp, target, spot, st);
+        return true;
+    }
+
+    public static java.util.Set<String> keys() {
+        return BY_KEY.keySet();
     }
 
     /** Trocas de lugar em andamento: dono -> {missao, tick em que o chefe e chamado de novo}. */

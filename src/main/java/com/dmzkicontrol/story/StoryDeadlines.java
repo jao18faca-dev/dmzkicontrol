@@ -66,7 +66,27 @@ public final class StoryDeadlines {
             new Window("cell_games", d("saga_cell_semiperfect"), Set.of(d("saga_cell_perfect")), 3, 10),
             new Window("buu", d("saga_cell_superperfect"), Set.of(d("saga_spopovitch"), d("saga_puipui"), d("saga_yakon"),
                     d("saga_dabura"), d("saga_babidi")), 6, 2555),
-            new Window("beerus", d("saga_kidbuu"), Set.of("dmzsparking:saga_beerus"), 5, 1460));
+            new Window("beerus", d("saga_kidbuu"), Set.of("dmzsparking:saga_beerus"), 5, 1460),
+            // Ressurreicao de Freeza: ele treina 4 meses antes de voltar a Terra (todo inimigo "saga_rof_*" espera)
+            new Window("golden_frieza", "dmzsparking:saga_beerus", Set.of("dmzsparking:saga_rof_*"), 3, 120));
+
+    /** O prazo segura este inimigo ("*" no fim = qualquer id que comece assim). */
+    private static boolean holds(Window w, String id) {
+        for (String t : w.targets) {
+            if (t.endsWith("*") ? id.startsWith(t.substring(0, t.length() - 1)) : t.equals(id)) return true;
+        }
+        return false;
+    }
+
+    /** Dias do Minecraft deste prazo (config {@code story.deadlineDays}, senao o padrao). */
+    private static double days(Window w) {
+        Map<String, Double> m = cfg().deadlineDays;
+        Double v = m == null ? null : m.get(w.id);
+        return v == null || v <= 0 ? w.days : v;
+    }
+
+    /** Chamadas de inimigo adiadas (depois de uma viagem): dono -> {missao, tick}. */
+    private static final Map<UUID, Object[]> RESUMMON = new HashMap<>();
 
     private static final String TAG = "dmzkicontrol_prep";
     private static final long DAY = 24000L;
@@ -123,7 +143,7 @@ public final class StoryDeadlines {
         CompoundTag t = data(sp);
         CompoundTag done = t.getCompound("done");
         if (done.getBoolean(w.id) || w.id.equals(t.getString("active"))) return;
-        long total = Math.max(DAY / 4, Math.round(w.days * DAY * Math.max(0.05, cfg().deadlineScale)));
+        long total = Math.max(DAY / 4, Math.round(days(w) * DAY * Math.max(0.05, cfg().deadlineScale)));
         t.putString("active", w.id);
         t.putLong("left", total);
         t.putLong("total", total);
@@ -134,6 +154,7 @@ public final class StoryDeadlines {
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.deadline.start_chat." + w.id).withStyle(ChatFormatting.YELLOW));
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.deadline.ready_hint").withStyle(ChatFormatting.GRAY));
         sync(sp);
+        StoryTrips.onStart(sp, w.id);
     }
 
     // ------------------------------------------------------------ o inimigo espera o prazo
@@ -157,7 +178,7 @@ public final class StoryDeadlines {
         ServerPlayer sp = server.getPlayerList().getPlayer(owner);
         if (sp == null) return;
         Window w = active(sp);
-        if (w == null || !w.targets.contains(type.toString())) return;
+        if (w == null || !holds(w, type.toString())) return;
         // ainda nao e hora: o inimigo nao chega (a missao fica guardada para quando o prazo acabar)
         event.setCanceled(true);
         CompoundTag t = data(sp);
@@ -180,7 +201,9 @@ public final class StoryDeadlines {
     public static void onTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server == null || server.getTickCount() % 20 != 0) return;
+        if (server == null) return;
+        if (!RESUMMON.isEmpty()) resummonDue(server);
+        if (server.getTickCount() % 20 != 0) return;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             Window w = active(sp);
             if (w == null) continue;
@@ -215,6 +238,13 @@ public final class StoryDeadlines {
         title(sp, Component.translatable(ready ? "story.dmzkicontrol.deadline.ready" : "story.dmzkicontrol.deadline.arrived." + w.id).withStyle(ChatFormatting.RED),
                 Component.translatable("story.dmzkicontrol.deadline.arrived_sub"));
         sp.level().playSound(null, sp.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.6f, 1.2f);
+        // fim da viagem/treino: volta para a Terra, pousa em Namekusei, vai para a Arena do Cell ou para o Torneio
+        boolean moved = StoryTrips.onArrive(sp, w.id);
+        if (moved && !held.isEmpty()) {
+            // o inimigo vem depois do pouso, no lugar novo
+            RESUMMON.put(sp.getUUID(), new Object[]{held, (long) sp.getServer().getTickCount() + 50L});
+            return;
+        }
         if (!held.isEmpty()) {
             try {
                 Component r = QuestService.resummonQuest(sp, held);
@@ -225,9 +255,30 @@ public final class StoryDeadlines {
         }
     }
 
+    private static void resummonDue(MinecraftServer server) {
+        long now = server.getTickCount();
+        List<UUID> due = new java.util.ArrayList<>();
+        for (Map.Entry<UUID, Object[]> en : RESUMMON.entrySet()) if (now >= (long) en.getValue()[1]) due.add(en.getKey());
+        for (UUID id : due) {
+            Object[] v = RESUMMON.remove(id);
+            ServerPlayer sp = server.getPlayerList().getPlayer(id);
+            if (sp == null) continue;
+            try {
+                QuestService.resummonQuest(sp, (String) v[0]);
+            } catch (Throwable ex) {
+                KiControlMod.LOGGER.warn("[Prazo] nao deu para chamar o inimigo de {} ({}).", v[0], ex.toString());
+            }
+        }
+    }
+
+    public static List<String> ids() {
+        return WINDOWS.stream().map(Window::id).toList();
+    }
+
     // ------------------------------------------------------------ HUD
 
     private static void sync(ServerPlayer sp) {
+        if (StoryTrips.blasting(sp)) return; // o relogio da explosao de Namekusei esta na tela
         CompoundTag t = data(sp);
         Window w = active(sp);
         PrepHudS2C msg = w == null ? new PrepHudS2C("", 0, 1, 0)
