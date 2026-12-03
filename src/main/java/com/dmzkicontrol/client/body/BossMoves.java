@@ -52,15 +52,25 @@ public final class BossMoves {
 
     private static final Map<String, Clip> CLIPS = new HashMap<>();
     private static final Map<Integer, Play> PLAYS = new HashMap<>();
+    /** Ultimo ataque de cada chefe (o balanco que o servidor manda depois nao repete o golpe). */
+    private static final Map<Integer, Long> LAST_ATTACK = new HashMap<>();
+    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_head_left", "rx_ribs_right", "rx_chin", "rx_head_left", "rx_ribs_left"};
     private static boolean loaded;
-    private static int turn;
+    private static int turn, reactTurn;
 
     private BossMoves() {}
 
     /** Ataque do chefe: um golpe do rodizio (so soco quando sai uma rajada de ki junto). */
     public static void attack(Entity boss, boolean ranged) {
+        if (boss == null) return;
         String[] set = ranged ? THRUSTS : STRIKES;
+        LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
         play(boss, set[turn++ % set.length]);
+    }
+
+    /** Apanhou no combate aberto: reacao do rodizio (ou a pancada forte no golpe final). */
+    public static void react(Entity e, boolean heavy) {
+        play(e, heavy ? "rx_stagger" : LIGHT[reactTurn++ % LIGHT.length]);
     }
 
     /** Reacao do DMZ ("hurt_left", "hurt_right", "hurt_top"...) trocada pela nossa, mais viva. */
@@ -81,17 +91,27 @@ public final class BossMoves {
         if (boss == null || mc.level == null) return false;
         Clip c = clip(name);
         if (c == null) return false;
-        PLAYS.put(boss.getId(), new Play(c, mc.level.getGameTime() + mc.getFrameTime()));
+        double now = mc.level.getGameTime() + mc.getFrameTime();
+        // quem nao e chefe do DMZ nunca chega no apply: limpa os antigos
+        PLAYS.values().removeIf(p -> now - p.start > 200 || now < p.start - 40);
+        PLAYS.put(boss.getId(), new Play(c, now));
         return true;
     }
 
     public static void clear() {
         PLAYS.clear();
+        LAST_ATTACK.clear();
     }
 
     /** Depois das animacoes do DMZ: poe o golpe nos ossos, misturando na entrada e na saida. */
     public static void apply(Entity e, AnimationProcessor<?> processor, float partial) {
-        if (PLAYS.isEmpty() || e == null) return;
+        if (e == null) return;
+        // fora das cenas tambem: quando o chefe/inimigo do DMZ balanca o braco para bater, sai um golpe de verdade
+        if (e instanceof net.minecraft.world.entity.LivingEntity le && le.swinging && le.swingTime <= 1) {
+            Long last = LAST_ATTACK.get(e.getId());
+            if (last == null || e.level().getGameTime() - last > 8 || e.level().getGameTime() < last) attack(e, false);
+        }
+        if (PLAYS.isEmpty()) return;
         Play pl = PLAYS.get(e.getId());
         if (pl == null) return;
         double raw = e.level().getGameTime() + partial;

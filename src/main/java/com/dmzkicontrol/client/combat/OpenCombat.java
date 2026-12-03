@@ -71,6 +71,7 @@ public final class OpenCombat implements IGuiOverlay {
                     ArmAnimDriver.play(p, STRING[i], STRING_TICKS[i]);
                 }
                 int d = atk == mc.player ? 1 : 0;
+                com.dmzkicontrol.client.body.BossMoves.react(vic, false);
                 AnimeFx.jolt(vic, 0.6f, atk, d + 2);
                 AnimeFx.openFreeze(atk, vic, 2, d);
             }
@@ -82,6 +83,7 @@ public final class OpenCombat implements IGuiOverlay {
                     localAt = now;
                     AnimeBackdrop.pulse(8);
                 }
+                com.dmzkicontrol.client.body.BossMoves.react(vic, true);
                 AnimeFx.jolt(vic, 1.4f, atk, 8);
                 AnimeFx.openFreeze(atk, vic, 5, 3);
             }
