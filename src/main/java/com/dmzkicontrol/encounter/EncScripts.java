@@ -1119,8 +1119,10 @@ public final class EncScripts {
         Key[] hk = {Key.DODGE, Key.UP, Key.DODGE};
         for (int i = 0; i < ht.length; i++) {
             Cue c = q.cue(ht[i], Mode.EACH, hk[i], 5).lead(18).hurt(0.06f);
-            c.tell(-16, BOSS).boss("attack").fx("afterimage", 12).snd(ZANZOKEN, 1f, 0.8f);
+            c.tell(-16, BOSS).fx("afterimage", 12).snd(ZANZOKEN, 1f, 0.8f);
             c.tell(-8, BOSS).move(MoveKind.ABS, 0, 1.0, 6.5, 0.8f).fx("speedlines", 12);
+            // o golpe sai no fim da investida (antes saia junto do zanzoken, 16 ticks antes de chegar)
+            c.tell(-3, BOSS).boss("attack:in3");
             if (hk[i] == Key.UP) {
                 c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 2.0, 0, 0.7f).fx("afterimage", 10).snd(ZANZOKEN);
                 c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
