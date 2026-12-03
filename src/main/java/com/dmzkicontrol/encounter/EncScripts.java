@@ -188,7 +188,8 @@ public final class EncScripts {
         }
         switch (kind) {
             case 1 -> b.shot(at, 0, "mid", side * 3.0, 0.3, 0.8, "mid", 0, 1.6, 0, 0.95f, (float) (side * 6));
-            case 4 -> b.shot(at, 0, "mid", side * 7.0, 3.0, 3.0, "mid", 0, 1.2, 0, 1.05f);
+            // troca invisivel: aberto e parado, os dois aparecendo em pontos diferentes do quadro
+            case 4 -> b.shot(at, 0, "arena", side * 9.5, 3.5, 2.0, "arena", 0, 1.4, 0, 1.1f);
             default -> b.shot(at, 0, "mid", side * 4.2, 1.3, 0.4, "mid", 0, 1.4, 0, 0.95f);
         }
     }

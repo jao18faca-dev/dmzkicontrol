@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -62,7 +62,7 @@ Recursos:
 - Estrutura de um roteiro (`EncScript`): Phase → Beat (`CINE` / `PROMPT` / `MASH` / `CHARGE`) → Cue (modo `EACH` / `TURN` / `ALL`; tecla `LEFT` / `RIGHT` / `UP` / `DOWN` / `JUMP` / `ATTACK` / `DODGE`) → Ev.
 - Uma `Ev` pode ter: `fx`, `pose`, anim do chefe, `move` (`ABS` / `OFFSET` / `LANE` / `CLOSE` / `MIRROR` / `HOP` / `SWING` / `TO_ROLE`), `shake`, `impact`, `snd`, e `n(min,max)` para filtrar pelo número de jogadores.
 - **Uma Ev guarda só um fx e uma anim de chefe.** Encadear dois `.fx()` faz o segundo sobrescrever o primeiro, então use duas evs.
-- Câmera: `Shot(t, blend, from, r, u, f, at, ar, au, af, fov[, roll])`, com âncoras `boss` / `group` / `mid` / `me` / `p0`.
+- Câmera: `Shot(t, blend, from, r, u, f, at, ar, au, af, fov[, roll])`, com âncoras `boss` / `group` / `mid` / `me` / `p0` / `arena` (parada).
 - Golpe que mataria o chefe é limitado em `tryStart`, para a cena da fase seguinte sempre tocar.
 - `/dmzluta <chefe>` testa qualquer luta. Os apelidos estão em `command/EncounterCommand`: raditz, nappa, vegeta, oozaru, ginyu, freeza1, freeza3, a19, cellimperfeito, cellsemi, dabura, boogordo, freezadourado, hit, black, zamasu, jiren, broly, moro, gas, granolah, gamma, cellmax, além dos antigos.
 - `/dmzluta parar` encerra.
@@ -151,6 +151,7 @@ Recursos:
 - **4.25.9 — chefe defende em todas as lutas.** `EncScripts.react`: ev do chefe com `deflect_spark` e sem `bossAnim` ganha `boss("block")`.
 - **4.26.0 — mais golpes de mocap.** `mc_uppercut2` (90_16, 2,72 s; uppercut de corpo inteiro, contato 6 pela prévia), `mc_hook_l` (14_01, 24,24 s; contato 5), `mc_uppercut_l` (14_01, 19,79 s; contato 4). No `COMBO` e no rodízio do chefe.
 - **4.26.1 — gestos do chefe.** `boss("attack:dmz")` mantém o balanço do DMZ (sem mocap): pisada do gigante, grito de poder (`aura_start`), explosão de ki ao carregar e a pegada pela perna. Lançar Hakai e Makankosappo: `attack:mc_cross`/`mc_cross2`.
+- **4.26.2 — âncora de câmera `arena`.** `EncCamera.anchor`: ponto parado `world(0, lift, distance/2)`. A troca invisível usa plano aberto e parado nela (antes seguia o `mid`, que salta a cada choque).
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

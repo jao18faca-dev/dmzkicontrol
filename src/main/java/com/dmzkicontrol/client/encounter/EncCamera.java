@@ -52,6 +52,10 @@ public final class EncCamera {
                 Vec3 bp = b != null ? b.getPosition(partial) : s.world(0, s.phase.lift, 0);
                 return g.add(bp).scale(0.5);
             }
+            case "arena" -> {
+                // ponto parado no meio da arena (entre o lugar do chefe e o do grupo): plano que nao segue ninguem
+                return s.world(0, s.phase.lift, s.phase.distance * 0.5);
+            }
             case "p0", "p1", "p2", "p3" -> {
                 int r = name.charAt(1) - '0';
                 Entity p = s.player(Math.min(r, s.n() - 1));
