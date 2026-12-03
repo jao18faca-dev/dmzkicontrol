@@ -291,7 +291,8 @@ public final class EncCamera {
         event.setFOV(event.getFOV() * Mth.clamp(lastFov * punch, 0.3f, 1.8f));
     }
 
-    private static boolean movePosition(Camera camera, Vec3 pos) {
+    /** Poe a camera neste ponto (o Forge so deixa mudar os angulos pelo evento). */
+    public static boolean movePosition(Camera camera, Vec3 pos) {
         if (reflectionFailed) return false;
         try {
             if (setPosition == null) {

@@ -547,6 +547,23 @@ public class KiControlConfig {
 
     public Cities cities = new Cities();
 
+    public static class Planet {
+        /** true = no planeta do Senhor Kaio a gravidade puxa para o centro: da para andar em volta dele inteiro. */
+        public boolean kaiPlanetGravity = true;
+        /** Dimensao e centro do planeta (o do Outro Mundo do DragonMineZ). */
+        public String dimension = "dragonminez:otherworld";
+        public double centerX = 59.5, centerY = 230.0, centerZ = 1048.5;
+        /** Raio do chao do planeta (blocos). */
+        public double radius = 71.0;
+        /** Altura acima do chao em que a gravidade do planeta ainda puxa (o fim do Caminho da Serpente fica a ~16). */
+        public double reach = 13.0;
+        /** Inclinacao (graus, contando do topo) a partir da qual o corpo deita com a curva do planeta. No topo,
+         *  onde fica a casa, anda normal. */
+        public double tiltDegrees = 30.0;
+    }
+
+    public Planet planet = new Planet();
+
     private static List<Rule> defaultRules() {
         List<Rule> r = new ArrayList<>();
         // A ordem importa: a primeira regra que casar vence.
