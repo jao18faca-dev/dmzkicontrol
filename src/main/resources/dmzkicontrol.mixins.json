@@ -9,7 +9,8 @@
     "DragonBallPackMixin",
     "SparkingSagaOrderMixin",
     "UltraBleachSwitchMixin",
-    "PartyTpShareMixin"
+    "PartyTpShareMixin",
+    "BattlePowerDisplayMixin"
   ],
   "injectors": {
     "defaultRequire": 0

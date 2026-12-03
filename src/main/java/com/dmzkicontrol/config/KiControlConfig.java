@@ -564,6 +564,10 @@ public class KiControlConfig {
 
     public Planet planet = new Planet();
 
+    /** Quanto o poder de luta do jogador aparece multiplicado na tela (menu, HUD, rastreador). So a exibicao:
+     *  as contas do jogo usam o numero original. 1 = como o DragonMineZ calcula. */
+    public double playerBattlePowerMultiplier = 100.0;
+
     private static List<Rule> defaultRules() {
         List<Rule> r = new ArrayList<>();
         // A ordem importa: a primeira regra que casar vence.
