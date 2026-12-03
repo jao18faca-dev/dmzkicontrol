@@ -205,13 +205,27 @@ public final class EncounterDirector {
         if (cfg.yieldToSparkingStory && script.id.equals("frieza_base") && com.dmzkicontrol.compat.AddonCompat.sparkingStory()) return;
         if (isLocked(boss) || isLocked(attacker)) return;
         float max = boss.getMaxHealth();
-        float after = boss.getHealth() - event.getAmount();
-        if (after <= 0 || max <= 0) return;
-        float frac = after / max;
+        if (max <= 0) return;
         CompoundTag pd = boss.getPersistentData();
         int done = pd.getInt(DONE);
         long now = boss.level().getGameTime();
         if (now - pd.getLong(LAST) < (long) (cfg.cooldownSeconds * 20) && pd.contains(LAST)) return;
+        float after = boss.getHealth() - event.getAmount();
+        if (after <= 0) {
+            // golpe que mataria de uma vez (jogador forte demais): segura o chefe logo abaixo da proxima cena que
+            // ainda nao tocou, para a luta cinematografica acontecer mesmo assim
+            float keep = -1;
+            for (int i = 0; i < script.phases.size(); i++) {
+                EncScript.Phase ph = script.phases.get(i);
+                if ((done & (1 << i)) != 0 || ph.chained) continue;
+                keep = Math.max(1f, max * ph.at * 0.9f);
+                break;
+            }
+            if (keep < 0 || keep >= boss.getHealth()) return;
+            event.setAmount(boss.getHealth() - keep);
+            after = keep;
+        }
+        float frac = after / max;
         int pick = -1;
         for (int i = 0; i < script.phases.size(); i++) {
             if ((done & (1 << i)) != 0 || script.phases.get(i).chained) continue;

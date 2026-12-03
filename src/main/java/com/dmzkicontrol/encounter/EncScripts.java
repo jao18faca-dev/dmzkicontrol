@@ -81,7 +81,7 @@ public final class EncScripts {
         holdStrikes(b.lose);
     }
 
-    private static void add(EncScript s) {
+    static void add(EncScript s) {
         flyDash(s);
         holdStrikes(s);
         s.widenClashes(18);
@@ -104,22 +104,22 @@ public final class EncScripts {
 
     // ------------------------------------------------------------------ atalhos
 
-    private static String d(String s) {
+    static String d(String s) {
         return "dragonminez:" + s;
     }
 
-    private static final String ZANZOKEN = d("zanzoken");
+    static final String ZANZOKEN = d("zanzoken");
     /** Reacoes do chefe (animacoes de dano do proprio DMZ). */
-    private static final String[] HURTS = {"hurt_left", "hurt_right", "hurt_top", "hurt_right", "hurt_left", "hurt_top2"};
-    private static final String[] PUNCH = {d("punch1"), d("punch2"), d("punch3"), d("punch4"), d("punch5"), d("punch6")};
+    static final String[] HURTS = {"hurt_left", "hurt_right", "hurt_top", "hurt_right", "hurt_left", "hurt_top2"};
+    static final String[] PUNCH = {d("punch1"), d("punch2"), d("punch3"), d("punch4"), d("punch5"), d("punch6")};
     /**
      * Golpes do combo, montados e medidos no Blockbench com o Cell (DMZ) na frente do jogador, no estilo da luta
      * Goku/Gohan x Cell: arrancada voando, soco no estomago com o corpo todo, chute voador, gancho que lanca.
      * reach = distancia centro-a-centro (blocos) em que o punho/pe encosta; contact = tick do contato
      * (2 de transicao do GeckoLib + o quadro do golpe). Cada golpe segura a pose no contato (o "congelamento").
      */
-    private record Strike(String pose, double reach, int contact) {}
-    private static final Strike[] COMBO = {
+    record Strike(String pose, double reach, int contact) {}
+    static final Strike[] COMBO = {
             new Strike("dbz_dash_punch", 1.48, 5),
             new Strike("dbz_gut_punch", 1.74, 6),
             new Strike("dbz_flying_kick", 1.34, 5),
@@ -129,17 +129,17 @@ public final class EncScripts {
             new Strike("combat.gutkick_right", 1.36, 6),
             new Strike("dbz_gut_punch", 1.74, 6)};
     /** Martelo duplo do golpe final: mergulha ate ficar 1,44 bloco na frente e 1,38 acima do chefe. */
-    private static final double HAMMER_REACH = 1.44, HAMMER_UP = 1.38;
-    private static final int HAMMER_CONTACT = 6;
+    static final double HAMMER_REACH = 1.44, HAMMER_UP = 1.38;
+    static final int HAMMER_CONTACT = 6;
 
     /** Esquiva de zanzoken (padrao de todas as deixas de desvio). */
-    private static void dodge(Cue c, MoveKind kind) {
+    static void dodge(Cue c, MoveKind kind) {
         c.onHit(0, SELF).pose("dodge", 9).move(kind, kind == MoveKind.HOP ? 2.2 : 0, 0, 0, kind == MoveKind.HOP ? 1f : 0.55f)
                 .fx("afterimage", 12).snd(ZANZOKEN, 0.9f, 1.1f);
     }
 
     /** Golpe do combo em rodizio. */
-    private static Cue comboHit(Beat b, int i, int t, Key key, int win, float dmg) {
+    static Cue comboHit(Beat b, int i, int t, Key key, int win, float dmg) {
         Cue c = b.cue(t, Mode.TURN, key, win).lead(12).dmg(dmg).hurt(0.03f);
         Strike st = COMBO[i % COMBO.length];
         boolean heavy = i % 3 == 2;
@@ -166,13 +166,13 @@ public final class EncScripts {
      * com rastro e linhas de velocidade na perseguicao.
      */
     /** Depois do golpe leve, mais dois socos rapidos sozinhos (sem tecla): pa-pa-pa, so som e um tremorzinho. */
-    private static void flurry(Cue c, int i, int contact) {
+    static void flurry(Cue c, int i, int contact) {
         c.onHit(contact + 2, SELF).pose("dbz_rush_loop", 6);
         c.onHit(contact + 3, BOSS).snd(PUNCH[(i + 1) % PUNCH.length], 0.7f, 1.15f).shake(0.25f);
         c.onHit(contact + 5, BOSS).snd(PUNCH[(i + 2) % PUNCH.length], 0.7f, 1.25f).shake(0.25f).boss(HURTS[(i + 1) % HURTS.length]);
     }
 
-    private static void travel(Cue c, int i, int contact, boolean heavy) {
+    static void travel(Cue c, int i, int contact, boolean heavy) {
         double[] a = spot(i), b = spot(i + 1);
         double k = heavy ? 1.7 : 1.0;
         c.onHit(contact + 1, BOSS).move(MoveKind.OFFSET, (b[0] - a[0]) * k, b[1] - a[1], (b[2] - a[2]) * k, heavy ? 0.32f : 0.24f);
@@ -183,7 +183,7 @@ public final class EncScripts {
     }
 
     /** Ponto i da troca de golpes: angulo de ouro num circulo de 2,6 blocos, subindo e descendo. */
-    private static double[] spot(int i) {
+    static double[] spot(int i) {
         double ang = Math.toRadians(i * 137.5);
         return new double[]{Math.sin(ang) * 2.6, 0.9 * Math.sin(i * 1.7), Math.cos(ang) * 1.4};
     }
@@ -191,7 +191,7 @@ public final class EncScripts {
     // ------------------------------------------------------------------ combo em equipe
 
     /** Golpe de um papel fixo do combo em equipe (o punho encosta e o chefe reage no contato). */
-    private static void strike(Cue c, Strike st, int i, boolean heavy) {
+    static void strike(Cue c, Strike st, int i, boolean heavy) {
         c.onHit(0, SELF).pose(st.pose(), 9).move(MoveKind.CLOSE, st.reach(), 0, 0, 0.8f);
         travel(c, i, st.contact(), heavy);
         c.onHit(st.contact(), BOSS).fx("impact_star", heavy ? 9 : 7).size(heavy ? 1.3f : 1f).impact(heavy ? 2 : 1).shake(heavy ? 1.6f : 0.7f)
@@ -216,7 +216,7 @@ public final class EncScripts {
      * @param lift altura do chefe na arena nesta fase
      * @param dist distancia da fase (para todos voltarem a ~3,5 blocos do chefe no fim)
      */
-    private static void teamRound(Beat q, int t, double lift, double dist, int i) {
+    static void teamRound(Beat q, int t, double lift, double dist, int i) {
         q.shot(t, 0, "mid", 3.4, 1.3, 1.2, "boss", 0, 1.5, 0, 0.95f, 3f)
                 .shot(t + 14, 0, "boss", 2.6, 1.4, -3.2, "boss", 0, 1.4, 0, 0.95f, -5f)
                 .shot(t + 30, 0, "boss", 1.1, -0.3, 2.6, "boss", 0, 2.4, 0, 0.9f, -7f)
@@ -276,10 +276,12 @@ public final class EncScripts {
         Phase p = s.phase(0.50f, "enc.dmzkicontrol.title.frieza_base").distance(7).lift(0.5);
 
         Beat b = p.beat(Kind.CINE, 120);
-        b.shot(0, 0, "boss", 0.8, 1.8, 2.4, "boss", 0, 1.7, 0, 0.75f)
-                .shot(34, 0, "group", 0, 1.4, 3.2, "boss", 0, 14, 4, 0.95f)
-                .shot(70, 0, "group", 1.6, 1.5, -1.2, "group", 0, 1.5, 0, 0.8f)
-                .shot(96, 12, "group", 0, 1.2, 2.6, "group", 0, 1.4, 0, 0.7f);
+        b.shot(0, 0, "boss", 0.8, 1.8, 2.4, "boss", 0, 1.7, 0, 0.75f);
+        EncSagaScripts.face(b, 12, 4, 1.45, -4f);
+        b.shot(34, 0, "group", 0, 1.4, 3.2, "boss", 0, 14, 4, 0.95f)
+                .shot(70, 0, "group", 1.6, 1.5, -1.2, "group", 0, 1.5, 0, 0.8f);
+        EncSagaScripts.eyes(b, 84, 6f);
+        b.shot(96, 12, "group", 0, 1.2, 2.6, "group", 0, 1.4, 0, 0.7f);
         b.ev(2, BOSS).snd(d("entity.frieza.s.ambient"));
         b.ev(6, BOSS).text("enc.dmzkicontrol.frieza.kuririn_line");
         b.ev(20, BOSS).fx("telekinesis", 40).snd(d("ki_explosion_charge"), 0.7f, 1.4f);
@@ -294,10 +296,15 @@ public final class EncScripts {
         w.ev(0, ALL).pose("base.ki_charge", 200).fx("rage", 200).snd(d("ki_charge_loop"), 0.8f, 0.8f);
 
         Beat e = p.beat(Kind.CINE, 50);
-        e.shot(0, 0, "boss", 0.7, 1.7, 2.2, "boss", 0, 1.6, 0, 0.7f)
-                .shot(26, 10, "boss", -1.5, 0.6, 3.6, "group", 0, 1.6, 0, 0.9f);
+        e.shot(0, 0, "boss", 0.7, 1.7, 2.2, "boss", 0, 1.6, 0, 0.7f);
+        EncSagaScripts.face(e, 12, 0, 1.45, -5f);
+        e.shot(26, 10, "boss", -1.5, 0.6, 3.6, "group", 0, 1.6, 0, 0.9f);
         e.ev(4, BOSS).text("enc.dmzkicontrol.frieza.what_power");
         e.ev(26, ALL).pose("base.fly_idle", 24);
+        // depois da transformacao: a luta de verdade - velocidade, furia e combo
+        EncSagaScripts.speedDuel(p, 150, new Key[]{Key.ATTACK, Key.ATTACK, Key.UP, Key.ATTACK, Key.DOWN, Key.LEFT, Key.ATTACK}, 0.006f, true);
+        EncSagaScripts.rage(p, false);
+        EncSagaScripts.combo(p, 21, 0.012f);
         return s;
     }
 
@@ -569,7 +576,8 @@ public final class EncScripts {
         rg.shot(0, 0, "boss", 0.5, 1.0, 2.0, "boss", 0, 1.7, 0, 0.6f, -5f)
                 .shot(16, 0, "group", 0.4, 1.0, 2.4, "group", 0, 1.5, 0, 0.7f, 4f);
         rg.ev(0, BOSS).boss("attack").snd(d("aura_start"), 0.8f, 0.6f);
-        rg.ev(16, ALL).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.9f).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).pose("dbz_guard", 20).fx("rage", 20);
+        rg.ev(16, ALL).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.9f).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).pose("dbz_guard", 20);
+        rg.ev(17, ALL).fx("rage", 20);
 
         Beat gut = p.beat(Kind.PROMPT, 118).caption("enc.dmzkicontrol.cap.rage");
         // como no anime (Gohan no Cell): o punho enterrado de perto, a camera entrando devagar, e so depois a careta
@@ -676,7 +684,8 @@ public final class EncScripts {
         f.ev(14, 0).pose("dbz_kame_onehand_loop", 400).impact(2).shake(2.5f).snd(d("ki_kame_fire"));
         f.ev(14, OTHERS).pose("ki.kameha_fire", 400);
         f.ev(14, 1).pose("ki.kameha_fire", 400).n(2, 4);
-        f.ev(14, BOSS).fx("clash", 16).impact(3).fx("shockwave", 20);
+        f.ev(14, BOSS).fx("clash", 16).impact(3);
+        f.ev(15, BOSS).fx("shockwave", 20);
 
         // primeiro cabo de guerra: o Cell e mais forte, o grupo vai perdendo
         Beat m1 = p.beat(Kind.MASH, 220).caption("enc.dmzkicontrol.cap.mash").tug(0.013f, 0.034f).start(0.42f)
@@ -735,7 +744,7 @@ public final class EncScripts {
     // ------------------------------------------------------------------ combinacoes reutilizadas
 
     /** Arrancada de todos ate o chefe (camera de lado, rastro de zanzoken). */
-    private static void closeIn(Phase p, int len) {
+    static void closeIn(Phase p, int len) {
         Beat c = p.beat(Kind.CINE, len);
         c.shot(0, 0, "mid", 6, 1.2, 1.2, "mid", 0, 1.5, 0, 1.0f, 4f);
         c.ev(0, ALL).move(MoveKind.CLOSE, 0, 0, 0, 0.45f).pose("base.fly_fast", len).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1f);
@@ -746,7 +755,7 @@ public final class EncScripts {
      * Rajada em equipe (40 ticks): o 1o fica na frente socando sem parar (varios socos), o 2o some e reaparece
      * de lado disparando rajadas de ki; com 3 ou 4, o 3o vem por cima e o 4o fecha com um chute pelas costas.
      */
-    private static void rushVolley(Beat q, int t, double lift, int i) {
+    static void rushVolley(Beat q, int t, double lift, int i) {
         q.shot(t, 0, "mid", 2.8, 1.0, 1.6, "boss", 0, 1.5, 0, 0.85f, 4f)
                 .shot(t + 18, 0, "boss", -2.6, 2.2, 1.4, "boss", 0, 1.3, 0, 1.0f, -6f);
         Cue a = q.cue(t, Mode.EACH, Key.ATTACK, 5).only(0).lead(12).dmg(0.007f).hurt(0.03f);
@@ -783,7 +792,7 @@ public final class EncScripts {
     }
 
     /** Golpe final de todos juntos com o martelo duplo (chefe vai ao chao com cratera). */
-    private static void hammerFinish(Beat q, int t, float dmg, double groundY) {
+    static void hammerFinish(Beat q, int t, float dmg, double groundY) {
         Cue fin = q.cue(t, Mode.ALL, Key.ATTACK, 5).lead(20).syncDmg(dmg).hurt(0.04f);
         fin.tell(-18, SELF).move(MoveKind.OFFSET, 0, 2.4, -0.6, 0.35f).pose("base.fly_idle", 18);
         fin.onHit(0, SELF).pose("dbz_hammer", 14).move(MoveKind.CLOSE, HAMMER_REACH, HAMMER_UP, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.3f);
@@ -832,6 +841,7 @@ public final class EncScripts {
             q.ev(ht[i] + 12, BOSS).move(MoveKind.ABS, 0, 1.0, 0, 0.35f);
         }
 
+        EncSagaScripts.rage(p, false);
         closeIn(p, 22);
         q = p.beat(Kind.PROMPT, 150).caption("enc.dmzkicontrol.cap.combo");
         q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f)
@@ -884,6 +894,7 @@ public final class EncScripts {
         q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f);
         rushVolley(q, 8, 1.5, 2);
         teamRound(q, 50, 1.5, 7, 5);
+        EncSagaScripts.rage(p, false);
 
         // Kamehameha contra Galick Ho
         b = p.beat(Kind.CINE, 64);
@@ -949,6 +960,8 @@ public final class EncScripts {
         back.onPartial(8, BOSS).fx("burst", 12).size(1f).impact(2).shake(2f).boss("hurt_left");
         back.onMiss(0, SELF).fx("burst", 12).pose("hit_recoil", 12).impact(2).shake(2.5f);
 
+        // a absorcao: ele agarra um e tenta engolir; quem foi pego se solta
+        EncSagaScripts.drain(p, 170);
         closeIn(p, 22);
         q = p.beat(Kind.PROMPT, 176).caption("enc.dmzkicontrol.cap.combo");
         q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f)
@@ -1004,6 +1017,7 @@ public final class EncScripts {
             c.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.25f);
         }
         q.ev(136, BOSS).move(MoveKind.ABS, 0, 0.5, 0, 0.3f);
+        EncSagaScripts.blindHits(p, 110, new Key[]{Key.DODGE, Key.ATTACK, Key.DODGE, Key.UP, Key.ATTACK}, 11, 0.05f);
 
         closeIn(p, 20);
         q = p.beat(Kind.PROMPT, 150).caption("enc.dmzkicontrol.cap.combo");
@@ -1073,7 +1087,7 @@ public final class EncScripts {
     }
 
     /** Deixa simples de equipe (todos, cada um no seu tempo). */
-    private static Cue teamCue(Beat b, int t, Key k) {
+    static Cue teamCue(Beat b, int t, Key k) {
         return b.cue(t, Mode.EACH, k, 5).lead(12).hurt(0f);
     }
 
@@ -1085,8 +1099,9 @@ public final class EncScripts {
         // ---------- fase 1: ele defende tudo com um dedo; depois o choque de punhos que treme o ceu
         Phase p = s.phase(0.60f, "enc.dmzkicontrol.title.beerus").distance(7).lift(2.0);
         Beat b = p.beat(Kind.CINE, 50);
-        b.shot(0, 0, "boss", 0.7, 1.8, 2.0, "boss", 0, 1.7, 0, 0.6f)
-                .shot(26, 6, "group", -2.4, 1.0, 3.8, "boss", 0, 1.8, 0, 0.9f, 3f);
+        b.shot(0, 0, "boss", 0.7, 1.8, 2.0, "boss", 0, 1.7, 0, 0.6f);
+        EncSagaScripts.face(b, 12, 4, 1.6, -4f);
+        b.shot(26, 6, "group", -2.4, 1.0, 3.8, "boss", 0, 1.8, 0, 0.9f, 3f);
         b.ev(2, BOSS).snd(d("aura_start"), 0.8f, 0.6f);
         b.ev(26, ALL).fx("aura_burst", 24).pose("evs.rage_scream", 20).shake(1.5f);
 
@@ -1123,6 +1138,7 @@ public final class EncScripts {
         lose.ev(0, ALL).pose("base.flyback", 30).impact(3).shake(4f).fx("shockwave", 16).move(MoveKind.OFFSET, 0, 1, 7, 0.4f).snd(d("ki_explosion_impact"));
         lose.ev(30, ALL).move(MoveKind.LANE, 0, 0, 0, 0.2f).pose("base.fly_idle", 16);
 
+        EncSagaScripts.blindHits(p, 110, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK, Key.DODGE, Key.ATTACK}, 10, 0.06f);
         closeIn(p, 18);
         q = p.beat(Kind.PROMPT, 112).caption("enc.dmzkicontrol.cap.combo");
         q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f);
@@ -1174,5 +1190,6 @@ public final class EncScripts {
         add(superBuu());
         add(kidBuu());
         add(beerus());
+        for (EncScript x : EncSagaScripts.build()) add(x);
     }
 }

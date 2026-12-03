@@ -139,6 +139,13 @@ public final class EncFx {
         return e.getPosition(partial).add(0, e.getBbHeight() * 0.62, 0);
     }
 
+    /** Testa de quem dispara (o Makankosappo sai dos dedos na testa). */
+    private static Vec3 head(int id, Vec3 snap, float partial) {
+        Vec3 f = feet(id, snap, partial);
+        if (f == null) return null;
+        return f.add(0, height(id) * 0.9, 0).add(forward(id).scale(0.35));
+    }
+
     private static double height(int id) {
         Entity e = ent(id);
         return e == null ? 1.8 : e.getBbHeight();
@@ -388,6 +395,17 @@ public final class EncFx {
                     beam(r, from, to, 0.035 * sz, new float[]{1f, 0.9f, 1f}, a);
                     glow(r, from, 0.25, new float[]{1f, 0.4f, 0.95f}, a);
                 }
+                case "makanko", "boss_laser" -> {
+                    Vec3 to = chest(f.dst, f.dstSnap, partial);
+                    if (to == null) continue;
+                    Vec3 from = f.kind.equals("makanko") ? head(f.src, f.srcSnap, partial) : c.add(forward(f.src).scale(0.6));
+                    int[] col = f.kind.equals("makanko") ? EncBeams.MAKANKO : bossBeam(s);
+                    float[] cc = {((col[1] >> 16) & 255) / 255f, ((col[1] >> 8) & 255) / 255f, (col[1] & 255) / 255f};
+                    float a = fade * (float) (0.8 + 0.2 * Math.sin(now * 3));
+                    beam(r, from, to, 0.11 * sz, cc, a * 0.7f);
+                    beam(r, from, to, 0.04 * sz, new float[]{1f, 1f, 0.9f}, a);
+                }
+                case "makanko_charge" -> glow(r, head(f.src, f.srcSnap, partial), (0.12 + 0.25 * u) * sz, new float[]{1f, 0.85f, 0.3f}, fade);
                 case "finger_glow" -> glow(r, c.add(forward(f.src).scale(0.6)), 0.12 + 0.05 * Math.sin(now * 2), new float[]{1f, 0.4f, 0.9f}, fade);
                 case "kiblast" -> {
                     Vec3[] bp = blastPath(f, c, age, partial);
@@ -641,24 +659,33 @@ public final class EncFx {
     }
 
     private static float[] bossColor(EncClient.State s) {
-        String id = s == null || s.script == null ? "" : s.script.id;
-        if (id.startsWith("frieza")) return new float[]{0.9f, 0.3f, 1f};
-        if (id.contains("buu")) return new float[]{1f, 0.42f, 0.78f};
-        if (id.startsWith("beerus")) return new float[]{0.72f, 0.42f, 1f};
-        if (id.startsWith("vegeta")) return new float[]{0.78f, 0.35f, 1f};
-        return new float[]{0.3f, 1f, 0.85f};
+        int[] b = bossBeam(s);
+        int c = b[1];
+        return new float[]{((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f};
     }
 
     /** Cores do feixe do chefe (modelo do DMZ): Cell = Kamehameha; Freeza e Vegeta = roxo; Boo = rosa; Beerus = laranja. */
     private static final java.util.Set<String> DMZ_DRAWN = java.util.Set.of("kiblast", "ki_rain", "kienzan_charge", "kienzan",
-            "kienzan_low", "kienzan_return", "deathbeam", "burst", "blast_behind", "sky_explosion");
+            "kienzan_low", "kienzan_return", "deathbeam", "burst", "blast_behind", "sky_explosion", "makanko", "makanko_charge", "boss_laser");
 
+    /** Cor do ki de cada chefe (rajadas, raios, carga e aura da cena). */
     static int[] bossBeam(EncClient.State s) {
         String id = s == null || s.script == null ? "" : s.script.id;
-        if (id.startsWith("frieza") || id.startsWith("vegeta")) return EncBeams.PURPLE;
-        if (id.contains("buu")) return EncBeams.PINK;
         if (id.startsWith("beerus")) return EncBeams.HAKAI;
+        if (id.startsWith("broly") || id.startsWith("gas") || id.startsWith("cell_imperfect")) return EncBeams.GREEN;
+        if (id.startsWith("jiren") || id.startsWith("dabura") || id.startsWith("gamma") || id.startsWith("cell_max")) return EncBeams.RED;
+        if (id.startsWith("nappa") || id.startsWith("ozaru") || id.startsWith("a19") || id.startsWith("granolah") || id.startsWith("golden")) return EncBeams.GOLD;
+        if (id.contains("buu") || id.startsWith("black") || id.startsWith("zamasu")) return EncBeams.PINK;
+        if (id.startsWith("frieza") || id.startsWith("vegeta") || id.startsWith("raditz") || id.startsWith("ginyu")
+                || id.startsWith("hit") || id.startsWith("moro")) return EncBeams.PURPLE;
         return EncBeams.KAME;
+    }
+
+    /** Esferas gigantes acima do chefe (Esfera da Morte, Power Impact, Gigantic Meteor): laranja, ou a cor dele. */
+    static int[] bossBall(EncClient.State s) {
+        String id = s == null || s.script == null ? "" : s.script.id;
+        if (id.startsWith("beerus") || id.startsWith("frieza") || id.startsWith("golden")) return EncBeams.HAKAI;
+        return bossBeam(s);
     }
 
     private static float[] bossOrBlue(int id) {
@@ -801,7 +828,7 @@ public final class EncFx {
                     double u = Mth.clamp(age / f.dur, 0, 1);
                     float a = f.kind.equals("hakai_win") ? (float) Mth.clamp(1 - (u - 0.5) / 0.5, 0, 1) : 1f;
                     Vec3 hp = hakaiPos(f, s, partial, u);
-                    EncBeams.ball("hakai", hp, (float) (hakaiRad(f, u) * a * k), EncBeams.LARGE_TYPE, EncBeams.HAKAI);
+                    EncBeams.ball("hakai", hp, (float) (hakaiRad(f, u) * a * k), EncBeams.LARGE_TYPE, bossBall(s));
                     if (f.kind.equals("hakai_clash")) {
                         // o grupo segura a esfera com Kamehamehas
                         float pr = Mth.clamp(s.progressShown, 0f, 1f);
@@ -857,6 +884,23 @@ public final class EncFx {
                     if (c == null) continue;
                     Vec3 from = groupChest(partial).add(0, 1.2, 0);
                     EncBeams.proj("kz" + f.seed, EncBeams.DISK, from.lerp(c, u), c.subtract(from), 0.8f * f.size, EncBeams.DISK_COL, 0, (int) age);
+                }
+                case "makanko_charge" -> {
+                    double u = Mth.clamp(age / f.dur, 0, 1);
+                    double pulse = 0.85 + 0.15 * Math.sin(age * (0.4 + 1.2 * u));
+                    EncBeams.proj("mk" + f.seed, EncBeams.BLAST, head(f.src, f.srcSnap, partial), new Vec3(0, 0, 1), (float) (f.size * (0.2 + 0.8 * u) * pulse), EncBeams.MAKANKO, 0, (int) age);
+                }
+                case "makanko", "boss_laser" -> {
+                    Vec3 to = chest(f.dst, f.dstSnap, partial);
+                    if (to == null) continue;
+                    boolean mk = f.kind.equals("makanko");
+                    Vec3 c = chest(f.src, f.srcSnap, partial);
+                    if (c == null) continue;
+                    Vec3 from = mk ? head(f.src, f.srcSnap, partial) : c.add(forward(f.src).scale(0.6));
+                    float full = (float) to.distanceTo(from) + 6f;
+                    float len = (float) Math.min(full, 3 + age * 9);
+                    EncBeams.proj((mk ? "mkl" : "bl") + f.seed, EncBeams.LASER, from, to.subtract(from), (mk ? 0.4f : 0.45f) * f.size,
+                            mk ? EncBeams.MAKANKO : bossBeam(s), len, (int) age);
                 }
                 case "deathbeam" -> {
                     Vec3 c = chest(f.src, f.srcSnap, partial), to = chest(f.dst, f.dstSnap, partial);

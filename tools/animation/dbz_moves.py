@@ -279,6 +279,52 @@ def swung():
     return keys
 MOVES["dbz_swung_loop"] = (0.3, swung())
 
+# Makankosappo (Piccolo): dois dedos na testa carregando, depois o braco esticado apontando.
+def makanko_charge():
+    keys = []
+    for i, t in enumerate([0, 0.2, 0.4]):
+        k = 0.8 if i == 1 else 0
+        keys.append((t, P(root=dict(r=[4, 0, 0], p=[0, -0.4, 0]), waist=dict(r=[4, -14, 0]), head=dict(r=[10 + k, 6, 0]),
+                          right_arm=dict(r=[-158 + k * 2, 18, -28]), left_arm=dict(r=[-38, -10, -12]),
+                          right_leg=dict(r=[12, 0, 4]), left_leg=dict(r=[-14, 0, -4])), "io"))
+    return keys
+MOVES["dbz_makanko_charge_loop"] = (0.4, makanko_charge())
+
+MOVES["dbz_makanko_fire"] = (0.9, [
+    (0.00, P(root=dict(r=[4, 0, 0], p=[0, -0.4, 0]), waist=dict(r=[4, -14, 0]), head=dict(r=[10, 6, 0]),
+             right_arm=dict(r=[-158, 18, -28]), left_arm=dict(r=[-38, -10, -12]),
+             right_leg=dict(r=[12, 0, 4]), left_leg=dict(r=[-14, 0, -4])), "snap"),
+    (0.08, P(root=dict(r=[8, 0, 0], p=[0, -0.6, -1.2]), waist=dict(r=[8, 20, 0]), head=dict(r=[-4, -6, 0]),
+             right_arm=dict(r=[-94, 2, 2], s=[1, 1.25, 1]), left_arm=dict(r=[-20, -6, -26]),
+             right_leg=dict(r=[22, 0, 4]), left_leg=dict(r=[-24, 0, -4])), "out"),
+    (0.90, P(root=dict(r=[8, 0, 0], p=[0, -0.6, -1.3]), waist=dict(r=[8, 21, 0]), head=dict(r=[-4, -6, 0]),
+             right_arm=dict(r=[-93, 2, 2]), left_arm=dict(r=[-20, -6, -26]),
+             right_leg=dict(r=[22, 0, 4]), left_leg=dict(r=[-24, 0, -4])), "hold"),
+])
+
+# Final Flash (Vegeta): bracos abertos carregando, depois as duas palmas juntas na frente.
+def flash_charge():
+    keys = []
+    for i, t in enumerate([0, 0.25, 0.5]):
+        k = 1.0 if i == 1 else 0
+        keys.append((t, P(root=dict(r=[-4, 0, 0], p=[0, -0.2, 0]), waist=dict(r=[-6 - k, 0, 0]), head=dict(r=[-12, 0, 0]),
+                          right_arm=dict(r=[-10, 0, 96 + k * 2]), left_arm=dict(r=[-10, 0, -96 - k * 2]),
+                          right_leg=dict(r=[8, 0, 6]), left_leg=dict(r=[-8, 0, -6])), "io"))
+    return keys
+MOVES["dbz_flash_charge_loop"] = (0.5, flash_charge())
+
+MOVES["dbz_flash_fire"] = (0.8, [
+    (0.00, P(root=dict(r=[-4, 0, 0], p=[0, -0.2, 0]), waist=dict(r=[-6, 0, 0]), head=dict(r=[-12, 0, 0]),
+             right_arm=dict(r=[-10, 0, 96]), left_arm=dict(r=[-10, 0, -96]),
+             right_leg=dict(r=[8, 0, 6]), left_leg=dict(r=[-8, 0, -6])), "snap"),
+    (0.10, P(root=dict(r=[10, 0, 0], p=[0, -0.6, -1.0]), waist=dict(r=[10, 0, 0]), head=dict(r=[-6, 0, 0]),
+             right_arm=dict(r=[-92, -12, 0], s=[1, 1.2, 1]), left_arm=dict(r=[-92, 12, 0], s=[1, 1.2, 1]),
+             right_leg=dict(r=[24, 0, 5]), left_leg=dict(r=[-26, 0, -5])), "out"),
+    (0.80, P(root=dict(r=[10, 0, 0], p=[0, -0.6, -1.1]), waist=dict(r=[10, 0, 0]), head=dict(r=[-6, 0, 0]),
+             right_arm=dict(r=[-91, -12, 0]), left_arm=dict(r=[-91, 12, 0]),
+             right_leg=dict(r=[24, 0, 5]), left_leg=dict(r=[-26, 0, -5])), "hold"),
+])
+
 # ---------------------------------------------------------------- combate aberto (fora das cenas)
 # Golpes curtos que comecam e terminam na pose neutra: quando acabam o DMZ volta a animar sem tranco.
 N = P()

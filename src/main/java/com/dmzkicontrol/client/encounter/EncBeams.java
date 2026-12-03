@@ -91,6 +91,10 @@ public final class EncBeams {
     /** Genki Dama (as cores que o proprio DMZ usa). */
     public static final int[] GENKI = {0xFFFFFF, 0xC4FFFD, 0x00F8FF};
     /** Esfera da Destruicao do Beerus (laranja quente com borda vermelha). */
+    public static final int[] MAKANKO = {0xFFFFE8, 0xFFE04A, 0xB040FF};
+    public static final int[] GREEN = {0xF2FFF0, 0x86FF6A, 0x1FA020};
+    public static final int[] RED = {0xFFF0EC, 0xFF6A50, 0xC01810};
+    public static final int[] GOLD = {0xFFFFF0, 0xFFE070, 0xFFA000};
     public static final int[] HAKAI = {0xFFF6D8, 0xFFB43C, 0xE0301C};
     /** Render do DMZ: 5 = Genki Dama, 2 = esfera grande. */
     public static final int GENKI_TYPE = 5, LARGE_TYPE = 2;

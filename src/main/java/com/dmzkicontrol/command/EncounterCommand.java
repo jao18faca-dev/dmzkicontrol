@@ -23,7 +23,7 @@ import java.util.Map;
  * Teste das lutas cinematograficas sem precisar fazer a missao.
  * /dmzluta <chefe> [fase]   -> invoca o chefe na sua frente (ou usa um que ja esteja perto) e comeca a fase
  * /dmzluta parar            -> encerra a cena em andamento
- * Chefes: freeza2, freeza (forma final), freeza100, cell, cellsuper, vegetamajin, superbuu, kidbuu, beerus. Precisa de permissao de comandos (cheats ligados no LAN).
+ * Chefes: os nomes do autocompletar (raditz ate cellmax). Precisa de permissao de comandos (cheats ligados no LAN).
  */
 @Mod.EventBusSubscriber(modid = KiControlMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class EncounterCommand {
@@ -35,9 +35,19 @@ public final class EncounterCommand {
             Map.entry("cellsuper", "cell_superperfect"),
             Map.entry("vegetamajin", "vegeta_majin"), Map.entry("majinvegeta", "vegeta_majin"),
             Map.entry("superbuu", "superbuu"), Map.entry("buu", "kidbuu"), Map.entry("kidbuu", "kidbuu"),
-            Map.entry("beerus", "beerus"), Map.entry("bills", "beerus"));
-    private static final List<String> NAMES = List.of("freeza2", "freeza", "freeza100", "cell", "cellsuper",
-            "vegetamajin", "superbuu", "kidbuu", "beerus");
+            Map.entry("beerus", "beerus"), Map.entry("bills", "beerus"),
+            Map.entry("raditz", "raditz"), Map.entry("nappa", "nappa"), Map.entry("vegeta", "vegeta_saiyan"),
+            Map.entry("oozaru", "ozaru_vegeta"), Map.entry("ginyu", "ginyu"), Map.entry("freeza1", "frieza_first"),
+            Map.entry("freeza3", "frieza_third"), Map.entry("a19", "a19"), Map.entry("cellimperfeito", "cell_imperfect"),
+            Map.entry("cellsemi", "cell_semiperfect"), Map.entry("dabura", "dabura"), Map.entry("boogordo", "buu_fat"),
+            Map.entry("freezadourado", "golden_frieza"), Map.entry("hit", "hit"), Map.entry("black", "black_rose"),
+            Map.entry("zamasu", "zamasu_fused"), Map.entry("jiren", "jiren"), Map.entry("broly", "broly"),
+            Map.entry("moro", "moro"), Map.entry("gas", "gas"), Map.entry("granolah", "granolah"),
+            Map.entry("gamma", "gamma2"), Map.entry("cellmax", "cell_max"));
+    private static final List<String> NAMES = List.of("raditz", "nappa", "vegeta", "oozaru", "ginyu", "freeza1", "freeza2",
+            "freeza3", "freeza", "freeza100", "a19", "cellimperfeito", "cellsemi", "cell", "cellsuper", "dabura", "vegetamajin",
+            "boogordo", "superbuu", "kidbuu", "beerus", "freezadourado", "hit", "black", "zamasu", "jiren", "broly", "moro",
+            "gas", "granolah", "gamma", "cellmax");
 
     private EncounterCommand() {}
 
