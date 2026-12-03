@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -153,6 +153,7 @@ Recursos:
 - **4.26.1 — gestos do chefe.** `boss("attack:dmz")` mantém o balanço do DMZ (sem mocap): pisada do gigante, grito de poder (`aura_start`), explosão de ki ao carregar e a pegada pela perna. Lançar Hakai e Makankosappo: `attack:mc_cross`/`mc_cross2`.
 - **4.26.2 — âncora de câmera `arena`.** `EncCamera.anchor`: ponto parado `world(0, lift, distance/2)`. A troca invisível usa plano aberto e parado nela (antes seguia o `mid`, que salta a cada choque).
 - **4.26.3 — congelamento nas trocas.** Contatos das trocas automáticas (defesa, choque, chute do zanzoken, gancho) com `impact(1)` (2 ticks). Fica de fora a troca invisível: o servidor segura o chefe no congelamento e o salto seguinte atrasaria.
+- **4.26.4 — tremor mais seco.** `EncHud.shakeOffset`: queda quadrática em 12 ticks (×1,25 no início), em vez de linear.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

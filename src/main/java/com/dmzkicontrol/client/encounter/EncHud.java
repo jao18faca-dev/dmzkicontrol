@@ -164,7 +164,9 @@ public final class EncHud implements IGuiOverlay {
 
     public static float[] shakeOffset(float partial) {
         double since = now(partial) - shakeAt;
-        float k = shakeAmp * (float) Math.max(0, 1 - since / 12.0);
+        // tranco forte no contato que some rapido (queda quadratica), em vez de um tremor que se arrasta
+        double u = Math.max(0, 1 - since / 12.0);
+        float k = shakeAmp * (float) (u * u) * 1.25f;
         if (k <= 0.01f) return new float[]{0, 0, 0};
         double t = now(partial);
         return new float[]{(float) (Math.sin(t * 9.7) * k), (float) (Math.cos(t * 8.3) * k * 0.8), (float) (Math.sin(t * 6.1) * k * 0.6)};
