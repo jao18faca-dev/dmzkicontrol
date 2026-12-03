@@ -18,7 +18,8 @@
   "client": [
     "client.DmzPlayerRendererLayerMixin",
     "client.DmzSagaBodyMixin",
-    "client.DmzPlayerModelAnimeMixin"
+    "client.DmzPlayerModelAnimeMixin",
+    "client.DmzTextWrapMixin"
   ],
   "plugin": "com.dmzkicontrol.compat.KiControlMixinPlugin"
 }

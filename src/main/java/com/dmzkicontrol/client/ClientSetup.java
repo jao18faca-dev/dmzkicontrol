@@ -70,6 +70,13 @@ public final class ClientSetup {
 
     @Mod.EventBusSubscriber(modid = KiControlMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class ModBus {
+        /** Nomes de formas corrigidos por cima das traducoes do DMZ (reaplicado a cada recarga). */
+        @SubscribeEvent
+        public static void onReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent event) {
+            event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm ->
+                    com.dmzkicontrol.client.lang.LangPatch.apply());
+        }
+
         /** Pacote de texturas HD do ZoneMC, embutido no mod (resourcepacks/dmz_hd), sempre por cima. */
         @SubscribeEvent
         public static void addPacks(net.minecraftforge.event.AddPackFindersEvent event) {
@@ -189,6 +196,8 @@ public final class ClientSetup {
             KiBowRenderer.clientTick();
             ArmAnimDriver.clientTick();
             com.dmzkicontrol.client.anime.AnimeFx.tick();
+            // a traducao do DMZ pode chegar depois (baixada da internet) e trocar a lingua: confere de vez em quando
+            if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getGameTime() % 40 == 0) com.dmzkicontrol.client.lang.LangPatch.apply();
             SealFxRenderer.clientTick();
             KiVision.clientTick();
             BubblesHud.clientTick();

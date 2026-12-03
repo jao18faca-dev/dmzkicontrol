@@ -1,0 +1,88 @@
+package com.dmzkicontrol.client.lang;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Nomes das formas no menu radial que vem errados de fora: as traducoes do DragonMineZ baixadas da internet
+ * chamam o Sinal do Instinto Superior e o do Ultra Ego os dois de "Presságio", e algumas formas (como
+ * "ultrainstinct.true") nem tem nome e aparecem como a chave crua. As traducoes do DMZ ficam acima de tudo, entao
+ * a correcao entra por cima da lingua carregada, depois de cada recarga.
+ */
+public final class LangPatch {
+    private static final String FORM = "race.dragonminez.stack.form.";
+    private static final Map<String, String> PT = new HashMap<>();
+    private static final Map<String, String> EN = new HashMap<>();
+
+    static {
+        PT.put(FORM + "ultrainstinct.sign", "Instinto Presságio");
+        PT.put(FORM + "ultrainstinct.mastered", "Instinto Completo");
+        PT.put(FORM + "ultrainstinct.true", "Instinto Verdadeiro");
+        PT.put(FORM + "ultraego.sign", "Ego Presságio");
+        PT.put(FORM + "ultraego.mastered", "Ultra Ego");
+        EN.put(FORM + "ultrainstinct.sign", "UI Sign");
+        EN.put(FORM + "ultrainstinct.mastered", "Mastered UI");
+        EN.put(FORM + "ultrainstinct.true", "True UI");
+        EN.put(FORM + "ultraego.sign", "Ego Sign");
+        EN.put(FORM + "ultraego.mastered", "Ultra Ego");
+    }
+
+    private LangPatch() {}
+
+    /** Poe a correcao por cima da lingua atual (se ainda nao estiver). */
+    public static void apply() {
+        Language cur = Language.getInstance();
+        if (cur instanceof Patched) return;
+        String code = "en_us";
+        try {
+            code = Minecraft.getInstance().getLanguageManager().getSelected().toLowerCase(Locale.ROOT);
+        } catch (Throwable ignored) {
+        }
+        Language.inject(new Patched(cur, code.startsWith("pt") ? PT : EN));
+    }
+
+    private static final class Patched extends Language {
+        private final Language base;
+        private final Map<String, String> fix;
+
+        Patched(Language base, Map<String, String> fix) {
+            this.base = base;
+            this.fix = fix;
+        }
+
+        @Override
+        public String getOrDefault(String key, String fallback) {
+            String f = fix.get(key);
+            if (f != null) return f;
+            if (key.startsWith(FORM) && !base.has(key)) return pretty(key.substring(key.lastIndexOf('.') + 1));
+            return base.getOrDefault(key, fallback);
+        }
+
+        @Override
+        public boolean has(String key) {
+            return fix.containsKey(key) || base.has(key) || key.startsWith(FORM);
+        }
+
+        @Override
+        public boolean isDefaultRightToLeft() {
+            return base.isDefaultRightToLeft();
+        }
+
+        @Override
+        public FormattedCharSequence getVisualOrder(FormattedText text) {
+            return base.getVisualOrder(text);
+        }
+    }
+
+    /** "supersaiyanblue" -> "Supersaiyanblue"; "true" -> "True": melhor que a chave crua. */
+    private static String pretty(String s) {
+        if (s.isEmpty()) return s;
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1).replace('_', ' ');
+    }
+}
