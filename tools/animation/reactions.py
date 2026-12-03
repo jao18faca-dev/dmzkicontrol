@@ -191,6 +191,50 @@ R["rx_launched"] = (1.0, {
 })
 
 
+# Chute nas costelas vindo do lado: o tronco dobra de lado em volta do golpe, o braco daquele lado fecha
+# nas costelas, o outro abre, a perna de fora da um passo para segurar o corpo e volta para a guarda.
+RIBS = {
+    "waist": {"r": [(0, g("waist"), "snap"), (0.05, [12, 10, 16], "out"), (0.16, [14, 12, 20], "io"),
+                    (0.40, [10, 10, 12], "io"), (0.70, g("waist"), "lin")]},
+    "head": {"r": [(0, [0, 0, 0], "snap"), (0.05, [10, -10, -14], "out"), (0.18, [14, -8, -10], "io"),
+                   (0.42, [4, 0, -2], "io"), (0.70, [0, 0, 0], "lin")]},
+    "root": {"r": [(0, g("root"), "snap"), (0.06, [6, 0, 8], "out"), (0.20, [8, 0, 9], "io"),
+                   (0.45, [4, 0, 4], "io"), (0.70, g("root"), "lin")],
+             "p": [(0, g("root", "p"), "snap"), (0.06, [0, -0.6, 2], "out"), (0.24, [0, -0.8, 4], "io"),
+                   (0.50, [0, -0.4, 2], "io"), (0.70, g("root", "p"), "lin")]},
+    "left_arm": {"r": [(0, g("left_arm"), "lin"), (0.03, g("left_arm"), "out"), (0.12, [-26, -8, 24], "io"),
+                       (0.40, [-34, -8, 16], "io"), (0.70, g("left_arm"), "lin")]},
+    "right_arm": {"r": [(0, g("right_arm"), "lin"), (0.05, g("right_arm"), "out"), (0.18, [-80, 10, 50], "io"),
+                        (0.42, [-60, 10, 24], "io"), (0.70, g("right_arm"), "lin")]},
+    "right_leg": {"r": [(0, g("right_leg"), "lin"), (0.06, g("right_leg"), "out"), (0.20, [-10, 0, 14], "io"),
+                        (0.45, [6, 0, 6], "io"), (0.70, g("right_leg"), "lin")]},
+    "left_leg": {"r": [(0, g("left_leg"), "lin"), (0.06, g("left_leg"), "out"), (0.20, [-24, 0, -4], "io"),
+                       (0.45, [-18, 0, -3], "io"), (0.70, g("left_leg"), "lin")]},
+}
+R["rx_ribs_right"] = (0.70, RIBS)
+R["rx_ribs_left"] = (0.70, mirror(RIBS))
+
+# Uppercut no queixo: a cabeca vai para tras antes de tudo, o corpo sobe na ponta dos pes e arqueia, os
+# bracos caem soltos para os lados, e a guarda volta.
+R["rx_chin"] = (0.75, {
+    "head": {"r": [(0, [0, 0, 0], "snap"), (0.035, [-38, 0, 0], "out"), (0.12, [-42, 4, 0], "io"),
+                   (0.36, [-14, 0, 0], "io"), (0.75, [0, 0, 0], "lin")]},
+    "waist": {"r": [(0, g("waist"), "snap"), (0.05, [-12, 4, 0], "out"), (0.16, [-16, 6, 0], "io"),
+                    (0.42, [-4, 8, 0], "io"), (0.75, g("waist"), "lin")]},
+    "root": {"r": [(0, g("root"), "snap"), (0.06, [-6, 0, 0], "out"), (0.20, [-8, 0, 0], "io"),
+                   (0.45, [2, 0, 0], "io"), (0.75, g("root"), "lin")],
+             "p": [(0, g("root", "p"), "snap"), (0.06, [0, 2.5, 1.5], "out"), (0.22, [0, 3.5, 3], "io"),
+                   (0.45, [0, 0.5, 3.5], "io"), (0.75, g("root", "p"), "lin")]},
+    "right_arm": {"r": [(0, g("right_arm"), "lin"), (0.05, g("right_arm"), "out"), (0.18, [-20, 6, 30], "io"),
+                        (0.45, [-40, 8, 18], "io"), (0.75, g("right_arm"), "lin")]},
+    "left_arm": {"r": [(0, g("left_arm"), "lin"), (0.05, g("left_arm"), "out"), (0.18, [-24, -6, -30], "io"),
+                       (0.45, [-50, -12, -14], "io"), (0.75, g("left_arm"), "lin")]},
+    "right_leg": {"r": [(0, g("right_leg"), "lin"), (0.06, g("right_leg"), "out"), (0.18, [6, 0, 4], "io"),
+                        (0.45, [-14, 0, 3], "io"), (0.75, g("right_leg"), "lin")]},
+    "left_leg": {"r": [(0, g("left_leg"), "lin"), (0.06, g("left_leg"), "out"), (0.18, [-6, 0, -4], "io"),
+                       (0.45, [-20, 0, -3], "io"), (0.75, g("left_leg"), "lin")]},
+})
+
 def export():
     return {"dmzkicontrol.cs." + k: build(tr, ln) for k, (ln, tr) in R.items()}
 

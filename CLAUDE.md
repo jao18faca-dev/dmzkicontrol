@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.23.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.24.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -137,6 +137,7 @@ Recursos:
   - Balanço parado: `EncClient.sway` e `EncounterDirector.bossSway` circulam o lugar depois de 14 ticks sem ordem de movimento (`lastMoveAt`/`lastBossMove`, zerados a cada batida).
   - Sentir o ki mostra a tecla na borda nos últimos 10 ticks.
 - **4.23.1 — troca invisível e cortes nas trocas.** `meleeSnippet` caso 4: três saltos `OFFSET` que somam zero, choque em cada ponto. `snippetShot` corta para um plano de perfil (`mid`) se não há plano do roteiro dentro da troca, e volta copiando o plano ativo (`activeShot`). `Beat.addShot` ficou público.
+- **4.24.0 — golpes e reações novos.** Mocap: `mc_jab2` (141_14, 1,27 s), `mc_front_kick_l` (141_14, 2,84 s), `mc_roundhouse_l` (135_11, 10,82 s), contato 4/8/7; o uppercut esquerdo (143_23) foi descartado na prévia. Reações à mão: `rx_ribs_right`/`rx_ribs_left` (dobra de lado) e `rx_chin` (cabeça para trás, ponta dos pés), no rodízio `LIGHT`. Trocas automáticas alternam os lados.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -148,6 +149,7 @@ Recursos:
 - 4.21: cortes secos, terços, efeitos de impacto novos, arena maior na troca de golpes.
 - 4.21.1/4.22: câmera sem cabelo/chão, golpes sem pausa embutida, Sentir o ki, Combo em cadeia, barra de vida.
 - 4.23: coreografia entre as deixas, balanço parado, tecla do Sentir o ki.
+- 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 
 ## Limitações conhecidas
 - Só o Cell tem corpo com partes (a barriga afunda no soco).

@@ -188,7 +188,7 @@ public final class EncScripts {
         switch (k % 5) {
             case 0 -> {
                 // jab e direto: o chefe defende e devolve, o grupo segura
-                b.ev(at, ALL).pose("mc_jab", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
+                b.ev(at, ALL).pose((k / 5) % 2 == 0 ? "mc_jab" : "mc_jab2", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
                 b.ev(at + 4, BOSS).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.8f, 1.2f).shake(0.3f);
                 b.ev(at + 8, BOSS).boss("attack");
                 b.ev(at + 10, ALL).pose("base.block", 8).snd(d("block2"), 0.8f, 1.1f);
@@ -206,7 +206,7 @@ public final class EncScripts {
                 double side = (k / 4) % 2 == 0 ? 1.8 : -1.8;
                 b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.OFFSET, side, 0.6, 0, 1f);
                 b.ev(at + 3, ALL).fx("afterimage", 8).move(MoveKind.CLOSE, 1.4, 0, 0, 1f);
-                b.ev(at + 4, ALL).pose("mc_roundhouse", 12);
+                b.ev(at + 4, ALL).pose(side > 0 ? "mc_roundhouse" : "mc_roundhouse_l", 12);
                 b.ev(at + 10, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f);
                 b.ev(at + 13, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
             }
@@ -214,7 +214,7 @@ public final class EncScripts {
                 // troca invisivel: os dois somem e so aparecem nos choques, cada um num ponto do ceu
                 double s = (k / 5) % 2 == 0 ? 1 : -1;
                 double[][] hops = {{2.6 * s, 1.2, -0.8}, {-5.0 * s, -0.4, 0.6}, {2.4 * s, -0.8, 0.2}};
-                String[] strikes = {"mc_cross", "mc_jab", "mc_roundhouse"};
+                String[] strikes = {"mc_cross", "mc_jab2", s > 0 ? "mc_roundhouse_l" : "mc_front_kick_l"};
                 for (int i = 0; i < 3; i++) {
                     int t = at + i * 5;
                     b.ev(t, BOSS).fx("afterimage", 6).move(MoveKind.OFFSET, hops[i][0], hops[i][1], hops[i][2], 1f);
@@ -259,8 +259,10 @@ public final class EncScripts {
     static final Map<String, Integer> LENGTH = Map.ofEntries(
             Map.entry("mc_jab", 7), Map.entry("mc_cross", 8), Map.entry("mc_cross2", 8), Map.entry("mc_hook", 8),
             Map.entry("mc_uppercut", 9), Map.entry("mc_front_kick", 11), Map.entry("mc_roundhouse", 12),
+            Map.entry("mc_jab2", 7), Map.entry("mc_front_kick_l", 10), Map.entry("mc_roundhouse_l", 12),
             Map.entry("rx_head_right", 12), Map.entry("rx_head_left", 12), Map.entry("rx_gut", 15),
-            Map.entry("rx_stagger", 19), Map.entry("rx_block_push", 11), Map.entry("rx_launched", 20));
+            Map.entry("rx_stagger", 19), Map.entry("rx_block_push", 11), Map.entry("rx_launched", 20),
+            Map.entry("rx_ribs_right", 14), Map.entry("rx_ribs_left", 14), Map.entry("rx_chin", 15));
 
     /**
      * Jogador apanhando: troca o recuo unico ("hit_recoil") por reacoes de verdade, em rodizio: cabeca para um lado,
@@ -286,7 +288,8 @@ public final class EncScripts {
         reactions(b.lose);
     }
 
-    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_head_left", "rx_head_right", "rx_head_left", "rx_gut"};
+    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_head_left", "rx_ribs_right", "rx_chin", "rx_head_left",
+            "rx_ribs_left", "rx_gut"};
 
     private static void react(EncScript.Ev e, boolean miss) {
         if (e.pose == null) return;
@@ -361,6 +364,9 @@ public final class EncScripts {
             new Strike("dbz_flying_kick", 1.34, 5),
             new Strike("mc_uppercut", 1.24, 4),
             new Strike("mc_front_kick", 1.44, 7),
+            new Strike("mc_roundhouse_l", 1.40, 7),
+            new Strike("mc_jab2", 1.34, 4),
+            new Strike("mc_front_kick_l", 1.44, 8),
             new Strike("dbz_gut_punch", 1.74, 6)};
     /** Martelo duplo do golpe final: mergulha ate ficar 1,44 bloco na frente e 1,38 acima do chefe. */
     static final double HAMMER_REACH = 1.44, HAMMER_UP = 1.38;
