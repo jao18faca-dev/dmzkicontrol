@@ -1,0 +1,753 @@
+package com.dmzkicontrol.encounter;
+
+import com.dmzkicontrol.encounter.EncScript.Beat;
+import com.dmzkicontrol.encounter.EncScript.Cue;
+import com.dmzkicontrol.encounter.EncScript.Key;
+import com.dmzkicontrol.encounter.EncScript.Kind;
+import com.dmzkicontrol.encounter.EncScript.Mode;
+import com.dmzkicontrol.encounter.EncScript.MoveKind;
+import com.dmzkicontrol.encounter.EncScript.Phase;
+
+import static com.dmzkicontrol.encounter.EncScript.ALL;
+import static com.dmzkicontrol.encounter.EncScript.BOSS;
+import static com.dmzkicontrol.encounter.EncScript.OTHERS;
+import static com.dmzkicontrol.encounter.EncScript.SELF;
+import static com.dmzkicontrol.encounter.EncSagaScripts.eyes;
+import static com.dmzkicontrol.encounter.EncSagaScripts.face;
+import static com.dmzkicontrol.encounter.EncSagaScripts.together;
+import static com.dmzkicontrol.encounter.EncScripts.PUNCH;
+import static com.dmzkicontrol.encounter.EncScripts.ZANZOKEN;
+import static com.dmzkicontrol.encounter.EncScripts.d;
+import static com.dmzkicontrol.encounter.EncScripts.dodge;
+
+/**
+ * O fim de cada luta como foi no anime, no lugar do combo com martelo que era igual em todas: a cabecada do Gohan
+ * no Raditz, as costas do Nappa, o Kaioken x4 no Vegeta, o punho do Oozaru, as poses do Ginyu, a cauda do Freeza,
+ * a rajada do Gohan, o Taiyoken do Cell, a espada do Dabura, a barriga do Boo, a traicao do Freeza Dourado, o golpe
+ * mortal do Hit, a foice do Black, o Zamasu imortal, o Eraser Blow do Broly, o Ultra Ego, o olho do Granolah, as
+ * poses do Gamma e o Cell Max contido. Contatos: golpe do jogador = tick do clipe + 2; do chefe = tick do clipe.
+ */
+final class EncFinales {
+    private EncFinales() {}
+
+    private static String cap(String id) {
+        return "enc.dmzkicontrol.cap." + id;
+    }
+
+    /** O chefe volta ao lugar depois da sequencia. */
+    private static void recover(Phase p, int craterAt) {
+        Beat a = p.beat(Kind.CINE, 32);
+        a.shot(0, 0, "boss", 1.3, 0.6, -2.6, "boss", 0, 1.0, 0, 0.8f)
+                .shot(16, 10, "group", 0, 2.2, 4, "boss", 0, 1.2, 0, 0.95f);
+        if (craterAt >= 0) a.ev(craterAt, BOSS).fx("crater", 20).size(0.9f).shake(1f);
+        a.ev(16, BOSS).boss("reset").move(MoveKind.ABS, 0, p.lift, 0, 0.12f);
+        a.ev(16, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("dbz_guard", 14);
+    }
+
+    private static void miss(Cue c) {
+        c.onMiss(0, BOSS).boss("attack:in2");
+        c.onMiss(2, SELF).pose("base.flyback", 14).fx("impact_star", 7).impact(1).shake(1.5f)
+                .move(MoveKind.OFFSET, 0, 0.6, 2.6, 0.45f).snd(d("critic_punch1"));
+    }
+
+    // ================================================================== Saga Saiyajin
+
+    /** Raditz: ele joga o Goku longe com as costas da mao e o Gohan, com raiva, acerta a cabecada no peito. */
+    static void raditzHeadbutt(Phase p) {
+        Beat b = p.beat(Kind.CINE, 44);
+        b.shot(0, 0, "mid", 4.6, 1.2, 1.0, "mid", 0, 1.4, 0, 0.95f, 4f);
+        b.ev(4, ALL).move(MoveKind.CLOSE, 1.6, 0, 0, 0.8f);
+        b.ev(6, BOSS).boss("attack:bx_swat");
+        b.ev(13, 0).fx("impact_star", 8).size(1f).impact(2).shake(2f).snd(d("critic_punch1"));
+        b.ev(14, 0).pose("base.flyback", 18).move(MoveKind.OFFSET, 0, 0.6, 3.4, 0.45f);
+        eyes(b, 26, 6f);
+        b.ev(26, ALL).fx("rage", 30).pose("evs.rage_scream", 16).shake(2f).snd(d("aura_start"), 1f, 1.1f);
+        Beat q = p.beat(Kind.PROMPT, 72).caption(cap("rage"));
+        q.shot(0, 0, "mid", 5.0, 0.6, 0.6, "mid", 0, 1.4, 0, 0.95f, 5f)
+                .shot(34, 0, "boss", 1.6, 1.2, 2.0, "boss", 0, 1.3, 0, 0.75f, -6f);
+        Cue c = together(q, 30, Key.ATTACK, 0.10f);
+        c.onHit(0, SELF).pose("dbz_fly_dash_loop", 10).fx("afterimage", 8).move(MoveKind.CLOSE, 1.0, 0.3, 0, 1f).snd(ZANZOKEN, 0.9f, 0.8f);
+        c.onSync(3, BOSS).fx("impact_star", 14).size(2.2f).impact(3).shake(4.5f).boss("hurt_top2")
+                .move(MoveKind.ABS, 0, p.lift + 0.6, -4.5, 0.45f).snd(d("critic_punch2"), 1.2f, 0.7f);
+        c.onSync(4, BOSS).fx("shockwave", 14).size(1.4f);
+        c.onPartial(3, BOSS).fx("impact_star", 10).size(1.3f).impact(2).shake(2.5f).boss("hurt_top2").shove(1f).snd(d("critic_punch1"));
+        miss(c);
+        q.ev(52, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 14);
+        recover(p, -1);
+    }
+
+    /**
+     * Nappa x Goku com Kaioken: o Nappa nao consegue encostar (o Goku desvia quase sem sair do lugar), o Goku
+     * lanca ele para cima, ele cai de costas, e a explosao vem do alto.
+     */
+    static void nappaKaioken(Phase p) {
+        Beat b = p.beat(Kind.CINE, 30);
+        eyes(b, 0, -5f);
+        b.shot(14, 0, "group", 0.6, 1.0, 2.6, "boss", 0, 1.6, 0, 0.85f, 3f);
+        b.ev(2, ALL).fx("rage", 28).shake(1.5f).snd(d("aura_start"), 1f, 1.3f);
+        Beat q = p.beat(Kind.PROMPT, 150).caption(cap("dodge"));
+        q.shot(0, 0, "mid", 4.2, 1.0, 0.6, "mid", 0, 1.5, 0, 0.95f, 4f)
+                .shot(96, 0, "boss", 1.4, 0.0, 2.2, "boss", 0, 3.0, 0, 0.9f, -5f);
+        int[] ts = {24, 46, 68};
+        for (int i = 0; i < ts.length; i++) {
+            Cue c = q.cue(ts[i], Mode.TURN, Key.DODGE, 4).lead(12).hurt(0.05f);
+            c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.3, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 0.9f);
+            c.tell(-3, BOSS).boss("attack:in3");
+            // desvia de lado, curto: o golpe passa rente
+            c.onHit(0, SELF).pose("dodge", 8).fx("afterimage", 8).move(MoveKind.OFFSET, i % 2 == 0 ? 0.9 : -0.9, 0, 0, 1f).snd(ZANZOKEN, 0.6f, 1.3f);
+            c.onHit(10, SELF).move(MoveKind.OFFSET, i % 2 == 0 ? -0.9 : 0.9, 0, 0, 0.4f);
+            c.onMiss(0, SELF).pose("base.flyback", 14).fx("impact_star", 8).impact(2).shake(2f).move(MoveKind.OFFSET, 0, 0.6, 3, 0.4f).snd(d("critic_punch1"));
+            c.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.25f);
+        }
+        Cue up = together(q, 100, Key.JUMP, 0.05f);
+        up.onHit(0, SELF).pose("dbz_rising_uppercut", 16).fx("afterimage", 8).move(MoveKind.CLOSE, 1.24, 0, 0, 1f);
+        up.onSync(6, BOSS).fx("impact_star", 12).size(1.9f).impact(3).shake(3.5f).boss("hurt_top")
+                .move(MoveKind.ABS, 0, p.lift + 6, 0.5, 0.35f).snd(d("critic_punch2"), 1f, 0.9f);
+        up.onPartial(6, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_top").move(MoveKind.ABS, 0, p.lift + 3, 0.5, 0.35f);
+        miss(up);
+        // cai de costas no chao e a explosao vem do alto
+        q.ev(122, BOSS).boss("knocked_out").move(MoveKind.ABS, 0, 0, 0.5, 0.55f);
+        q.ev(128, BOSS).fx("crater", 34).size(1.6f).impact(2).shake(4f).snd(d("ki_explosion_impact"), 1.1f, 0.7f);
+        q.ev(132, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 14);
+        Beat e = p.beat(Kind.CINE, 40);
+        e.shot(0, 0, "group", 0, 3.0, 6, "boss", 0, 0.6, 0, 1.05f);
+        e.ev(6, BOSS).fx("sky_explosion", 30).size(1.6f).impact(2).shake(3.5f).snd(d("ki_explosion_impact"), 1.3f, 0.6f);
+        e.ev(26, BOSS).boss("reset").move(MoveKind.ABS, 0, p.lift, 0, 0.12f);
+    }
+
+    /** Vegeta: ele cobre o grupo de rajadas, o grupo rebate todas e entra com o Kaioken x4 no estomago. */
+    static void vegetaKaioken(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 130).caption(cap("deflect"));
+        q.shot(0, 0, "boss", 0.8, 2.0, -1.6, "group", 0, 1.0, 0, 0.85f, 3f)
+                .shot(70, 0, "group", 0.4, 1.0, 2.2, "group", 0, 1.5, 0, 0.75f, -4f)
+                .shot(96, 0, "boss", 1.7, 0.5, 1.3, "boss", 0, 1.1, 0, 0.72f, 7f);
+        int[] ts = {22, 38, 54};
+        for (int i = 0; i < ts.length; i++) {
+            Cue c = q.cue(ts[i], Mode.EACH, Key.ATTACK, 4).lead(14).hurt(0.03f);
+            c.tell(-9, BOSS).fx("kiblast", 9, SELF).size(0.9f).snd(d("kiblast_shoot"), 0.9f, 0.9f + i * 0.08f).boss("attack");
+            c.onHit(0, SELF).pose("combat.one_handed_uppercut_right", 9).fx("deflect_spark", 8).snd(d("parry"), 1f, 1f + i * 0.05f);
+            c.onMiss(0, SELF).fx("burst", 10).size(0.7f).pose("hit_recoil", 10).impact(1).shake(2f).snd(d("ki_explosion_impact"), 0.8f, 1.1f);
+        }
+        q.ev(72, ALL).fx("rage", 34).pose("evs.rage_scream", 12).shake(2f).snd(d("aura_start"), 1f, 1.2f);
+        Cue g = together(q, 100, Key.ATTACK, 0.10f);
+        g.onHit(0, SELF).pose("dbz_gut_punch", 30).fx("afterimage", 8).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1f);
+        g.onSync(6, BOSS).fx("impact_star", 16).size(2.3f).impact(3).shake(4.5f).boss("hurt_down").snd(d("critic_punch2"), 1.3f, 0.6f);
+        g.onSync(8, BOSS).fx("blast_behind", 16).size(1.2f);
+        g.onSync(16, BOSS).move(MoveKind.ABS, 0, p.lift + 0.5, -5, 0.3f);
+        g.onPartial(6, BOSS).fx("impact_star", 10).size(1.4f).impact(2).shake(2.5f).boss("hurt_down").snd(d("critic_punch1"));
+        miss(g);
+        recover(p, -1);
+    }
+
+    /** Oozaru: agarra um no punho e aperta; quem foi pego se solta, os outros atiram no rosto dele. */
+    static void ozaruCrush(Phase p) {
+        Beat b = p.beat(Kind.CINE, 34);
+        b.shot(0, 0, "group", 0.4, 0.2, 4.2, "boss", 0, 3.4, 0, 1.15f, 4f)
+                .shot(18, 0, "p0", 1.6, 1.2, 2.4, "p0", 0, 1.4, 0, 0.8f, -6f);
+        b.ev(2, BOSS).boss("attack:bx_swat").snd(d("ki_explosion_charge"), 0.6f, 0.4f);
+        b.ev(9, BOSS).fx("grab", 190, 0);
+        b.ev(10, 0).pose("tremble", 180).impact(2).shake(2.5f).snd(d("block3"), 1f, 0.6f);
+        Beat m = p.beat(Kind.MASH, 150).caption(cap("break_free")).tug(0.012f, 0.05f).start(0.42f).surge(50, 80).surge(100, 128);
+        m.shot(0, 0, "p0", 1.6, 1.0, 1.8, "p0", 0, 1.4, 0, 0.75f, 6f)
+                .shot(70, 16, "group", 0, 0.4, 5, "boss", 0, 3.4, 0, 1.1f, -4f);
+        m.ev(0, 0).fx("charge", 150);
+        m.ev(50, BOSS).boss("attack:bx_roar").shake(2f);
+        m.ev(100, BOSS).boss("attack:bx_roar").shake(2.5f);
+        m.ev(0, 1).pose("dbz_ki_volley_loop", 150).n(2, 4);
+        m.ev(0, OTHERS).pose("dbz_ki_volley_loop", 150).n(3, 4);
+        for (int k = 0; k < 5; k++) {
+            m.ev(16 + k * 26, 1).fx("kiblast", 9, BOSS).size(0.9f).snd(d("kiblast_shoot"), 0.7f, 1.1f).n(2, 4);
+            m.ev(25 + k * 26, BOSS).fx("burst", 8).size(0.8f).shake(0.6f).n(2, 4);
+        }
+        Beat win = m.onWin(44, 0.06f);
+        win.shot(0, 0, "group", 0.6, 0.6, 4.6, "boss", 0, 3.0, 0, 1.1f, 5f);
+        win.ev(0, 0).fx("aura_burst", 16).size(1.2f).impact(3).shake(3f).pose("evs.rage_scream", 12).snd(d("aura_start"), 1f, 1f);
+        win.ev(2, BOSS).boss("hurt_top");
+        win.ev(4, 0).move(MoveKind.LANE, 0, 0, 0, 0.35f);
+        win.ev(26, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 16);
+        Beat lose = m.onLose(44, 0.10f);
+        lose.ev(0, 0).impact(3).shake(4f).snd(d("critic_punch2"), 1f, 0.5f);
+        lose.ev(6, BOSS).boss("attack:bx_swat");
+        lose.ev(13, 0).pose("base.flyback", 26).move(MoveKind.OFFSET, 0, -1, 6, 0.4f).snd(d("knockback_character"));
+        lose.ev(30, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 14);
+    }
+
+    /** O rabo cortado: o gigante tomba para tras e o chao treme. */
+    static void ozaruFall(Phase p) {
+        Beat b = p.beat(Kind.CINE, 56);
+        b.shot(0, 0, "group", 0, 0.3, 6, "boss", 0, 3.2, 0, 1.15f, 3f)
+                .shot(30, 0, "mid", 14, 2.0, 2, "boss", 0, 1.2, 0, 1.1f);
+        b.ev(0, BOSS).boss("attack:bx_roar").shake(2f).snd(d("ki_explosion_charge"), 1f, 0.3f);
+        b.ev(24, BOSS).boss("knocked_out").move(MoveKind.ABS, 0, 0, -2.5, 0.2f);
+        b.ev(34, BOSS).fx("crater", 50).size(3.0f).impact(3).shake(5f).snd(d("ki_explosion_impact"), 1.4f, 0.4f);
+        b.ev(36, BOSS).fx("shockwave", 20).size(3.0f);
+        b.ev(48, BOSS).boss("reset").move(MoveKind.ABS, 0, p.lift, 0, 0.12f);
+    }
+
+    // ================================================================== Namekusei
+
+    /** Ginyu: as poses da Forca Ginyu; o grupo nao espera terminar. */
+    static void ginyuPoses(Phase p) {
+        Beat b = p.beat(Kind.CINE, 46);
+        b.shot(0, 0, "boss", 0.2, 0.4, 3.4, "boss", 0, 1.6, 0, 0.9f, -6f)
+                .shot(22, 0, "boss", -1.6, 2.6, 2.4, "boss", 0, 1.2, 0, 0.8f, 7f);
+        b.ev(2, BOSS).boss("attack:bx_hero_pose").fx("aura_burst", 12).size(0.7f).snd(d("aura_start"), 0.8f, 1.4f);
+        b.ev(22, BOSS).boss("attack:bx_double_arms").shake(0.6f);
+        b.ev(24, ALL).pose("dbz_guard", 20);
+        Beat q = p.beat(Kind.PROMPT, 90).caption(cap("counter"));
+        q.shot(0, 0, "mid", 4.4, 1.2, 0.4, "mid", 0, 1.5, 0, 0.95f, 4f)
+                .shot(46, 0, "boss", 2.0, 3.2, 1.6, "boss", 0, 0.6, 0, 1.0f, -7f);
+        q.ev(8, BOSS).boss("attack:bx_hero_pose");
+        Cue c = together(q, 22, Key.ATTACK, 0.07f);
+        c.onHit(0, SELF).pose("sx_dropkick", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1.2f);
+        c.onSync(6, BOSS).fx("impact_star", 14).size(2f).impact(3).shake(4f).boss("hurt_top")
+                .move(MoveKind.ABS, 0, p.lift + 2.5, -3, 0.4f).snd(d("critic_punch2"), 1.1f, 0.8f);
+        c.onPartial(6, BOSS).fx("impact_star", 9).size(1.3f).impact(2).boss("hurt_top").shove(1f);
+        miss(c);
+        Cue d2 = together(q, 58, Key.DOWN, 0.05f);
+        d2.onHit(0, SELF).pose("sx_axe_kick", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.5, 1.2, 0, 1f).snd(ZANZOKEN, 0.8f, 1.3f);
+        d2.onSync(8, BOSS).fx("impact_star", 14).size(1.9f).impact(3).shake(4.5f).boss("knocked_out")
+                .move(MoveKind.ABS, 0, 0, -3, 0.6f).snd(d("ki_explosion_impact"), 1.1f, 0.8f);
+        d2.onSync(14, BOSS).fx("crater", 34).size(1.5f);
+        d2.onPartial(8, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_down");
+        miss(d2);
+        q.ev(78, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        recover(p, -1);
+    }
+
+    /**
+     * Freeza 1a forma: aparece atras de um e prende pelo pescoco com a cauda; solto, o grupo devolve a joelhada no
+     * peito e o tapa (o Goku no Freeza).
+     */
+    static void friezaTail(Phase p) {
+        Beat b = p.beat(Kind.CINE, 30);
+        b.shot(0, 0, "mid", 5, 1.3, 1.2, "mid", 0, 1.4, 0, 0.95f, 4f)
+                .shot(16, 0, "p0", 0.5, 1.7, -1.4, "p0", 0, 1.5, 0, 0.6f, -6f);
+        b.ev(0, BOSS).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.9f).moveTo(0, 0, 0, -1.1, 1f);
+        b.ev(8, BOSS).boss("attack:bx_tail_whip");
+        b.ev(13, BOSS).fx("grab", 180, 0);
+        b.ev(14, 0).pose("tremble", 170).impact(2).shake(1.8f).snd(d("block3"));
+        Beat m = p.beat(Kind.MASH, 140).caption(cap("break_free")).tug(0.012f, 0.05f).start(0.42f).surge(46, 76);
+        m.shot(0, 0, "p0", 1.4, 1.2, 1.4, "p0", 0, 1.5, 0, 0.7f, 6f)
+                .shot(70, 16, "boss", -1.2, 2.0, -1.6, "p0", 0, 1.3, 0, 0.85f, -4f);
+        m.ev(0, 0).fx("charge", 140);
+        m.ev(0, 1).pose("dbz_ki_volley_loop", 140).n(2, 4);
+        m.ev(0, OTHERS).pose("dbz_ki_volley_loop", 140).n(3, 4);
+        for (int k = 0; k < 4; k++) {
+            m.ev(18 + k * 30, 1).fx("kiblast", 8, BOSS).size(0.7f).snd(d("kiblast_shoot"), 0.7f, 1.2f).n(2, 4);
+            m.ev(26 + k * 30, BOSS).fx("burst", 8).size(0.5f).shake(0.5f).boss("block").n(2, 4);
+        }
+        Beat win = m.onWin(30, 0.04f);
+        win.ev(0, 0).fx("aura_burst", 14).impact(2).shake(2.5f).snd(d("aura_start"), 1f, 1.1f);
+        win.ev(2, BOSS).boss("hurt_top").shove(0.8f);
+        win.ev(6, ALL).move(MoveKind.LANE, 0, 0, 0, 0.35f).pose("dbz_guard", 16);
+        Beat lose = m.onLose(40, 0.08f);
+        lose.ev(0, BOSS).boss("attack:bx_tail_whip");
+        lose.ev(6, 0).pose("base.flyback", 26).impact(2).shake(3f).move(MoveKind.OFFSET, 0, 1, 6, 0.4f).snd(d("knockback_character"));
+        lose.ev(30, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 10);
+
+        Beat q = p.beat(Kind.PROMPT, 86).caption(cap("counter"));
+        q.shot(0, 0, "boss", 1.6, 0.6, 1.4, "boss", 0, 1.2, 0, 0.75f, 6f)
+                .shot(44, 0, "boss", -1.4, 1.4, 1.6, "boss", 0, 1.5, 0, 0.7f, -5f);
+        Cue knee = together(q, 22, Key.ATTACK, 0.04f);
+        knee.onHit(0, SELF).pose("dbz_gut_punch", 20).fx("afterimage", 8).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1f);
+        knee.onSync(6, BOSS).fx("impact_star", 14).size(1.8f).impact(3).shake(3.5f).boss("hurt_down").snd(d("critic_punch2"), 1.1f, 0.8f);
+        knee.onPartial(6, BOSS).fx("impact_star", 9).size(1.1f).impact(2).boss("hurt_down");
+        miss(knee);
+        // o tapa: mao aberta no rosto, a cabeca vira
+        Cue slap = together(q, 52, Key.LEFT, 0.04f);
+        slap.onHit(0, SELF).pose("mc_hook", 10).move(MoveKind.CLOSE, 1.30, 0, 0, 0.9f);
+        slap.onSync(4, BOSS).fx("impact_star", 10).size(1.2f).impact(2).shake(2f).boss("hurt_right").snd(d("punch3"), 1.1f, 1.3f);
+        slap.onPartial(4, BOSS).fx("impact_star", 7).size(0.8f).impact(1).boss("hurt_right");
+        miss(slap);
+        q.ev(72, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        recover(p, -1);
+    }
+
+    /**
+     * Freeza 3a forma: a rajada sem parar do Gohan. Tudo explode em fumaca, e ele sai dela sem um arranhao.
+     */
+    static void gohanBarrage(Phase p) {
+        Beat b = p.beat(Kind.CINE, 26);
+        eyes(b, 0, 6f);
+        b.shot(12, 0, "group", 1.2, 1.0, 3.0, "group", 0, 1.5, 0, 0.85f, -4f);
+        b.ev(0, ALL).fx("rage", 26).pose("evs.rage_scream", 14).shake(2f).snd(d("aura_start"), 1f, 1.2f);
+        Beat m = p.beat(Kind.MASH, 150).caption(cap("mash")).tug(0.011f, 0.04f).start(0.5f).surge(60, 90);
+        m.shot(0, 0, "group", 1.0, 0.8, 3.2, "boss", 0, 1.4, 0, 0.9f, 4f)
+                .shot(50, 16, "mid", 6, 1.4, 1, "mid", 0, 1.4, 0, 1.0f)
+                .shot(100, 16, "boss", 1.4, 1.6, 2.4, "group", 0, 1.3, 0, 0.9f, -5f);
+        m.ev(0, ALL).pose("dbz_ki_volley_loop", 150);
+        for (int k = 0; k < 14; k++) {
+            m.ev(4 + k * 10, ALL).fx("kiblast", 7, BOSS).size(0.75f).snd(d("kiblast_shoot"), 0.6f, 1.0f + (k % 3) * 0.1f);
+            m.ev(11 + k * 10, BOSS).fx("burst", 8).size(0.7f + k * 0.04f).shake(0.5f);
+        }
+        m.ev(60, BOSS).boss("attack:bx_finger_beam").fx("deathbeam", 4, ALL).size(0.6f).snd(d("laserbeam"), 0.7f, 1.6f);
+        Beat win = m.onWin(60, 0.06f);
+        win.shot(0, 0, "group", 0, 2.2, 6, "boss", 0, 1.4, 0, 1.05f);
+        win.ev(0, BOSS).fx("sky_explosion", 34).size(1.8f).impact(2).shake(3.5f).snd(d("ki_explosion_impact"), 1.2f, 0.7f);
+        win.ev(0, ALL).pose("base.fly_idle", 30);
+        // a fumaca abaixa: ele esta inteiro
+        face(win, 36, 6, 1.6, -4f);
+        win.ev(40, BOSS).boss("attack:bx_glare").shake(1f);
+        win.ev(48, ALL).pose("dbz_guard", 12);
+        Beat lose = m.onLose(44, 0.10f);
+        lose.ev(0, BOSS).boss("attack:bx_finger_beam").fx("deathbeam", 4, ALL).size(0.8f).snd(d("laserbeam"), 1f, 1.4f);
+        lose.ev(4, ALL).pose("base.flyback", 26).fx("burst", 10).impact(2).shake(3f).move(MoveKind.OFFSET, 0, 1, 5, 0.4f);
+        lose.ev(30, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 12);
+    }
+
+    /**
+     * Freeza 2a forma: depois das chifradas, o Kienzan do Kuririn corta a ponta da cauda dele (o Freeza ainda
+     * chicoteia quem estiver perto enquanto o disco carrega) e ele explode de raiva.
+     */
+    static void friezaKienzanTail(Phase p) {
+        Beat b = p.beat(Kind.CINE, 36);
+        b.shot(0, 0, "group", 1.4, 1.2, 3, "group", 0, 1.4, 0, 0.85f);
+        b.ev(0, ALL).pose("fist_up", 36).fx("kienzan_charge", 36).snd(d("ki_disk_charge"));
+        Beat q = p.beat(Kind.PROMPT, 84).caption(cap("aim"));
+        q.shot(0, 0, "group", 0.6, 2.2, 3.4, "boss", 0, 1.2, 0, 0.95f, 4f)
+                .shot(46, 0, "boss", -2.6, 1.2, -2.8, "boss", 0, 1.2, 0, 1.0f, -5f);
+        Cue t = q.cue(20, Mode.TURN, Key.UP, 4).lead(14).hurt(0.05f);
+        t.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.8, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.9f, 1f);
+        t.tell(-6, BOSS).boss("attack:bx_tail_whip");
+        t.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN);
+        t.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+        t.onMiss(0, SELF).pose("base.flyback", 14).fx("impact_star", 8).impact(2).shake(2f).move(MoveKind.OFFSET, 0, 0.6, 3, 0.4f).snd(d("critic_punch1"));
+        t.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.25f);
+        q.ev(34, BOSS).move(MoveKind.ABS, 0, p.lift, 0, 0.4f);
+        Cue c = together(q, 50, Key.ATTACK, 0.10f);
+        c.onHit(0, SELF).pose("combat.one_handed_uppercut_right", 10).fx("kienzan", 18, BOSS).snd(d("ki_disk_fire"));
+        c.onSync(18, BOSS).fx("cut", 14).size(1.6f).impact(3).shake(4f).boss("hurt_top").snd(d("critic_punch2"), 1.2f, 0.7f);
+        c.onPartial(18, BOSS).fx("cut", 10).size(1.0f).impact(2).boss("hurt_right");
+        c.onMiss(0, SELF).pose("hit_recoil", 10);
+        // a furia dele: o grito e a onda
+        Beat r = p.beat(Kind.CINE, 40);
+        face(r, 0, 0, 2.2, -5f);
+        r.shot(18, 6, "group", 0.4, 1.6, 4, "boss", 0, 1.8, 0, 1.0f);
+        r.ev(2, BOSS).boss("attack:bx_roar").fx("rage", 30).snd(d("aura_start"), 1f, 0.6f);
+        r.ev(8, BOSS).fx("shockwave", 16).size(1.6f).shake(2.5f);
+        r.ev(10, ALL).pose("base.block", 16).move(MoveKind.OFFSET, 0, 0.2, 1.2, 0.3f);
+        r.ev(30, BOSS).boss("reset").move(MoveKind.ABS, 0, p.lift, 0, 0.15f);
+        r.ev(30, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 10);
+    }
+
+    /**
+     * Freeza forma final x Super Saiyajin: ele ataca com tudo e nao encosta (o grupo desvia quase parado), e a
+     * resposta sao os tres mortais para tras com o chute na cabeca.
+     */
+    static void friezaSuperSaiyan(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 140).caption(cap("dodge"));
+        q.shot(0, 0, "mid", 4.4, 1.2, 0.8, "mid", 0, 1.5, 0, 0.95f, 4f)
+                .shot(80, 0, "mid", 5.4, 1.6, 0.6, "mid", 0, 1.8, 0, 1.0f, -3f)
+                .shot(104, 0, "boss", 1.4, 1.6, 1.8, "boss", 0, 1.9, 0, 0.75f, -6f);
+        Key[] ks = {Key.DODGE, Key.UP, Key.DODGE};
+        for (int i = 0; i < ks.length; i++) {
+            Cue c = q.cue(22 + i * 18, Mode.TURN, ks[i], 4).lead(12).hurt(0.05f);
+            c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.5, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.1f);
+            c.tell(-3, BOSS).boss("attack:in3");
+            if (ks[i] == Key.UP) {
+                c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.4, 0, 0.9f).fx("afterimage", 8).snd(ZANZOKEN);
+                c.onHit(10, SELF).move(MoveKind.OFFSET, 0, -1.4, 0, 0.4f);
+            } else {
+                c.onHit(0, SELF).pose("dodge", 8).fx("afterimage", 8).move(MoveKind.OFFSET, i == 0 ? 0.8 : -0.8, 0, 0, 1f).snd(ZANZOKEN, 0.6f, 1.3f);
+                c.onHit(10, SELF).move(MoveKind.OFFSET, i == 0 ? -0.8 : 0.8, 0, 0, 0.4f);
+            }
+            c.onMiss(0, SELF).pose("base.flyback", 14).fx("impact_star", 8).impact(2).shake(2f).move(MoveKind.OFFSET, 0, 0.6, 3, 0.4f).snd(d("critic_punch1"));
+            c.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.25f);
+        }
+        Cue k = together(q, 90, Key.ATTACK, 0.10f);
+        k.onHit(0, SELF).pose("sx_flip_kick", 30).move(MoveKind.CLOSE, 1.5, 0, 0, 0.7f);
+        k.onSync(20, BOSS).fx("impact_star", 16).size(2.2f).impact(3).shake(5f).boss("hurt_top")
+                .move(MoveKind.ABS, 0, p.lift - 0.5, -5, 0.4f).snd(d("critic_punch2"), 1.3f, 0.7f);
+        k.onSync(22, BOSS).fx("shockwave", 16).size(1.4f);
+        k.onPartial(20, BOSS).fx("impact_star", 10).size(1.3f).impact(2).boss("hurt_top").shove(1f);
+        miss(k);
+        q.ev(126, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 10);
+        recover(p, -1);
+    }
+
+    // ================================================================== Cell, Dabura, Boo
+
+    /** Cell Imperfeito: o ferrao da cauda tres vezes, o contra-ataque, e ele foge com o Taiyoken. */
+    static void cellSolarFlare(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 110).caption(cap("dodge"));
+        q.shot(0, 0, "mid", 5.0, 1.2, 1.0, "mid", 0, 1.4, 0, 1.0f, 4f)
+                .shot(64, 0, "boss", 1.8, 0.8, 1.6, "boss", 0, 1.3, 0, 0.8f, -5f);
+        Key[] ks = {Key.UP, Key.DODGE, Key.UP};
+        for (int i = 0; i < ks.length; i++) {
+            Cue c = q.cue(22 + i * 20, Mode.TURN, ks[i], 4).lead(14).hurt(0.05f);
+            c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.8, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1f);
+            c.tell(-6, BOSS).boss("attack:bx_tail_whip");
+            if (ks[i] == Key.UP) {
+                c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN);
+                c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+            } else dodge(c, MoveKind.MIRROR);
+            c.onMiss(0, SELF).pose("tremble", 14).fx("impact_star", 8).impact(2).shake(2f).snd(d("critic_punch1"));
+        }
+        Cue k = together(q, 86, Key.ATTACK, 0.08f);
+        k.onHit(0, SELF).pose("sx_spin_heel", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.5, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1.1f);
+        k.onSync(7, BOSS).fx("impact_star", 14).size(1.9f).impact(3).shake(4f).boss("hurt_left")
+                .move(MoveKind.ABS, 0, p.lift + 0.5, -4, 0.4f).snd(d("critic_punch2"), 1.1f, 0.8f);
+        k.onPartial(7, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_left").shove(1f);
+        miss(k);
+        // Taiyoken: as maos na testa, o clarao, e ele some
+        Beat f = p.beat(Kind.CINE, 50);
+        face(f, 0, 0, 1.75, -4f);
+        f.shot(20, 0, "group", 0.4, 1.0, 2.4, "group", 0, 1.5, 0, 0.75f, 3f);
+        f.ev(4, BOSS).boss("attack:bx_double_arms");
+        f.ev(8, BOSS).fx("aura_burst", 14).size(3f).impact(3).shake(1.5f).snd(d("ki_explosion_charge"), 1.2f, 1.8f);
+        f.ev(10, ALL).pose("base.block", 26);
+        f.ev(22, BOSS).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.7f).move(MoveKind.ABS, 0, p.lift + 10, -24, 1f);
+        f.ev(40, BOSS).move(MoveKind.ABS, 0, p.lift, 0, 1f);
+        f.ev(40, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 10);
+    }
+
+    /** Dabura: dois cortes da espada; no terceiro o grupo segura a lamina, quebra e devolve o chute. */
+    static void daburaSword(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 120).caption(cap("dodge"));
+        q.shot(0, 0, "mid", 4.6, 1.2, 0.8, "mid", 0, 1.4, 0, 0.95f, 4f)
+                .shot(60, 0, "boss", 1.4, 1.0, 1.6, "boss", 0, 1.4, 0, 0.75f, -5f);
+        Key[] ks = {Key.DODGE, Key.UP};
+        for (int i = 0; i < ks.length; i++) {
+            Cue c = q.cue(22 + i * 22, Mode.TURN, ks[i], 4).lead(14).hurt(0.05f);
+            c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.6, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1f);
+            c.tell(-4, BOSS).boss("attack:bx_blade");
+            if (ks[i] == Key.UP) {
+                c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN);
+                c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+            } else dodge(c, MoveKind.MIRROR);
+            c.onMiss(0, SELF).fx("cut", 10).size(0.8f).pose("hit_recoil", 12).impact(2).shake(2f).snd(d("critic_punch1"));
+        }
+        Cue c = together(q, 74, Key.ATTACK, 0.05f);
+        // todos chegam perto da espada; ele corta em cima da deixa
+        c.tell(-10, SELF).move(MoveKind.CLOSE, 1.7, 0, 0, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1f);
+        c.tell(-4, BOSS).boss("attack:bx_blade");
+        c.onHit(0, SELF).pose("base.block", 12).fx("deflect_spark", 10).size(1f);
+        c.onSync(0, BOSS).fx("cut", 14).size(1.2f).impact(3).shake(3f).snd(d("block3"), 1.2f, 0.7f);
+        c.onHit(10, SELF).pose("sx_spin_heel", 14).move(MoveKind.CLOSE, 1.5, 0, 0, 0.8f);
+        c.onSync(17, BOSS).fx("impact_star", 14).size(1.8f).impact(3).shake(3.5f).boss("hurt_left")
+                .move(MoveKind.ABS, 0, p.lift + 0.5, -4, 0.4f).snd(d("critic_punch2"), 1.1f, 0.8f);
+        c.onMiss(0, SELF).fx("cut", 12).size(1f).pose("base.flyback", 16).impact(2).shake(2.5f).move(MoveKind.OFFSET, 0, 0.6, 3, 0.4f).hurt(0.06f);
+        q.ev(104, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        recover(p, -1);
+    }
+
+    /** Majin Boo: os socos afundam na barriga e voltam; o Kamehameha abre um buraco, e ele se refaz rindo. */
+    static void buuRubber(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 130).caption(cap("combo"));
+        q.shot(0, 0, "mid", 4.0, 1.0, 0.6, "mid", 0, 1.3, 0, 0.95f, 4f)
+                .shot(74, 0, "group", 0.8, 1.0, 2.8, "boss", 0, 1.3, 0, 0.85f, -4f);
+        for (int i = 0; i < 3; i++) {
+            Cue c = q.cue(18 + i * 18, Mode.TURN, Key.ATTACK, 5).lead(12).dmg(0.01f).hurt(0.02f);
+            c.onHit(0, SELF).pose(i == 1 ? "dbz_gut_punch" : "mc_cross", 12).move(MoveKind.CLOSE, i == 1 ? 1.74 : 1.34, 0, 0, 0.9f);
+            int hit = i == 1 ? 6 : 5;
+            c.onHit(hit, BOSS).fx("gut_dent", 12).size(0.8f).boss("hurt_top2").snd(PUNCH[i], 0.9f, 0.6f).impact(1);
+            // a barriga devolve: quem bateu sai quicando para tras
+            c.onHit(hit + 3, SELF).pose("base.flyback", 12).move(MoveKind.OFFSET, 0, 0.5, 2.4, 0.55f).snd(d("knockback_character"), 0.7f, 1.4f);
+            c.onHit(hit + 13, SELF).move(MoveKind.LANE, 0, 0, 0, 0.35f);
+            c.onMiss(0, BOSS).boss("attack:in2");
+            c.onMiss(2, SELF).pose("hit_recoil", 10).impact(1).snd(d("block2"));
+        }
+        Cue k = together(q, 96, Key.ATTACK, 0.08f);
+        k.onHit(0, SELF).pose("ki.kameha_fire", 14).fx("dmz_beam", 14, BOSS).size(1.1f).snd(d("ki_kame_fire"), 1f, 1f).impact(1).shake(1.5f);
+        k.onSync(6, BOSS).fx("burst", 16).size(2.4f).impact(3).shake(4f).boss("knocked_out").snd(d("ki_explosion_impact"), 1.2f, 0.7f);
+        k.onPartial(6, BOSS).fx("burst", 10).size(1.4f).impact(2).boss("hurt_down");
+        k.onMiss(0, BOSS).boss("attack:bx_palm").fx("kiblast", 6, SELF).size(0.8f);
+        k.onMiss(6, SELF).pose("hit_recoil", 12).fx("burst", 8).impact(1).shake(2f);
+        Beat r = p.beat(Kind.CINE, 44);
+        face(r, 0, 0, 1.4, 5f);
+        r.shot(24, 8, "group", 0, 1.6, 4, "boss", 0, 1.3, 0, 0.95f);
+        r.ev(4, BOSS).fx("charge", 26).size(1.3f).snd(d("ki_charge_loop"), 0.8f, 1.6f);
+        r.ev(10, BOSS).boss("reset").move(MoveKind.ABS, 0, p.lift, 0, 0.15f);
+        r.ev(24, BOSS).boss("attack:dmz").fx("aura_burst", 14).size(1f).shake(1.5f).snd(d("aura_start"), 0.8f, 1.5f);
+        r.ev(30, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 14);
+    }
+
+    // ================================================================== Super
+
+    /** Freeza Dourado: caido, ele finge que acabou e atira pelas costas; o grupo desvia e solta o Kamehameha na hora. */
+    static void friezaBetrayal(Phase p) {
+        Beat b = p.beat(Kind.CINE, 46);
+        b.shot(0, 0, "group", 0, 2.4, 5, "boss", 0, 0.6, 0, 1.05f)
+                .shot(24, 0, "boss", 1.0, 0.5, 1.6, "boss", 0, 0.6, 0, 0.7f, 6f);
+        b.ev(0, BOSS).boss("knocked_out").move(MoveKind.ABS, 0, 0, -2, 0.4f);
+        b.ev(6, BOSS).fx("crater", 24).size(1.2f).shake(1.5f);
+        b.ev(10, ALL).pose("base.fly_idle", 36).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+        b.ev(30, BOSS).fx("finger_glow", 14);
+        Beat q = p.beat(Kind.PROMPT, 84).caption(cap("instinct"));
+        q.shot(0, 0, "group", 0.4, 1.4, 3.6, "group", 0, 1.4, 0, 0.9f, 3f)
+                .shot(34, 0, "mid", 5.0, 0.8, 1.0, "mid", 0, 1.2, 0, 1.0f, -4f);
+        Cue c = q.cue(16, Mode.EACH, Key.DODGE, 4).lead(8).hurt(0.10f);
+        c.tell(-4, BOSS).boss("attack:bx_finger_beam");
+        c.tell(-2, BOSS).fx("deathbeam", 2, SELF).size(0.7f).snd(d("laserbeam"), 1f, 1.5f);
+        dodge(c, MoveKind.HOP);
+        c.onMiss(0, SELF).pose("tremble", 16).fx("impact_star", 8).impact(2).shake(2f).snd(d("critic_punch1"));
+        Cue k = together(q, 44, Key.ATTACK, 0.10f);
+        k.onHit(0, SELF).pose("ki.kameha_fire", 16).fx("dmz_beam", 16, BOSS).size(1.2f).snd(d("ki_kame_fire"), 1.1f, 1f).impact(2).shake(2f);
+        k.onSync(6, BOSS).fx("burst", 18).size(2.2f).impact(3).shake(4.5f).boss("knocked_out").snd(d("ki_explosion_impact"), 1.3f, 0.7f);
+        k.onPartial(6, BOSS).fx("burst", 10).size(1.3f).impact(2).boss("hurt_down");
+        miss(k);
+        q.ev(70, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        recover(p, -1);
+    }
+
+    /** Hit: o golpe mortal no peito, sem aviso; quem sente desvia, e o soco do grupo atravessa o salto no tempo. */
+    static void hitDeathBlow(Phase p) {
+        Beat b = p.beat(Kind.CINE, 30);
+        face(b, 0, 0, 1.75, -4f);
+        b.shot(16, 0, "group", 0.4, 1.4, 3.4, "group", 0, 1.4, 0, 0.9f, 3f);
+        b.ev(4, BOSS).fx("finger_glow", 20);
+        Beat q = p.beat(Kind.PROMPT, 86).caption(cap("instinct"));
+        q.shot(0, 0, "group", 0.4, 1.6, 3.6, "group", 0, 1.4, 0, 0.9f, 3f)
+                .shot(38, 0, "boss", 1.6, 0.6, 1.4, "boss", 0, 1.3, 0, 0.75f, 6f);
+        Cue c = q.cue(20, Mode.TURN, Key.DODGE, 3).lead(6).hurt(0.12f);
+        c.tell(-1, BOSS).moveTo(SELF, 0, 0, -1.1, 1f);
+        c.tell(-1, BOSS).boss("attack:bx_finger_stop");
+        dodge(c, MoveKind.HOP);
+        c.onMiss(0, SELF).pose("tremble", 20).fx("impact_star", 10).size(1.2f).impact(3).shake(3f).snd(d("critic_punch2"), 1f, 0.6f);
+        Cue k = together(q, 50, Key.ATTACK, 0.10f);
+        k.onHit(0, SELF).pose("mc_cross", 12).fx("rage", 14).move(MoveKind.CLOSE, 1.34, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 0.9f);
+        k.onSync(5, BOSS).fx("impact_star", 16).size(2.2f).impact(3).shake(4.5f).boss("hurt_top2")
+                .move(MoveKind.ABS, 0, p.lift + 0.5, -5, 0.35f).snd(d("critic_punch2"), 1.3f, 0.6f);
+        k.onSync(7, BOSS).fx("shockwave", 16).size(1.4f);
+        k.onPartial(5, BOSS).fx("impact_star", 10).size(1.3f).impact(2).boss("hurt_top2").shove(1f);
+        miss(k);
+        q.ev(72, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        recover(p, -1);
+    }
+
+    /** Goku Black Rose: a foice de ki em tres cortes (pula, desvia, segura) e o calcanhar no fim. */
+    static void blackScythe(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 124).caption(cap("dodge"));
+        q.shot(0, 0, "mid", 5.0, 1.4, 1.0, "mid", 0, 1.5, 0, 1.0f, 4f)
+                .shot(70, 0, "boss", 1.6, 1.0, 1.6, "boss", 0, 1.4, 0, 0.75f, -6f);
+        Key[] ks = {Key.UP, Key.DODGE, Key.ATTACK};
+        for (int i = 0; i < ks.length; i++) {
+            Cue c = q.cue(22 + i * 20, Mode.TURN, ks[i], 4).lead(14).hurt(0.06f);
+            c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.6, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.1f);
+            c.tell(-4, BOSS).boss("attack:bx_blade");
+            if (ks[i] == Key.UP) {
+                c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN);
+                c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+            } else if (ks[i] == Key.ATTACK) {
+                c.onHit(0, SELF).pose("base.block", 12).fx("deflect_spark", 8).size(0.9f).snd(d("block2"), 1f, 1.2f).impact(1).move(MoveKind.OFFSET, 0, 0, 0.6, 0.5f);
+            } else dodge(c, MoveKind.MIRROR);
+            c.onMiss(0, SELF).fx("cut", 10).size(0.9f).pose("hit_recoil", 12).impact(2).shake(2f).snd(d("critic_punch1"));
+        }
+        Cue k = together(q, 92, Key.ATTACK, 0.08f);
+        k.onHit(0, SELF).pose("sx_spin_heel", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.5, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1.1f);
+        k.onSync(7, BOSS).fx("impact_star", 14).size(1.9f).impact(3).shake(4f).boss("hurt_left")
+                .move(MoveKind.ABS, 0, p.lift + 0.5, -4, 0.4f).snd(d("critic_punch2"), 1.1f, 0.8f);
+        k.onPartial(7, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_left");
+        miss(k);
+        q.ev(110, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        recover(p, -1);
+    }
+
+    /** Zamasu Fundido: o golpe abre o corpo dele, e ele se refaz na frente de todos (o corpo imortal). */
+    static void zamasuImmortal(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 80).caption(cap("counter"));
+        q.shot(0, 0, "mid", 4.6, 1.2, 0.8, "mid", 0, 1.5, 0, 0.95f, 4f)
+                .shot(36, 0, "boss", 1.6, 1.0, 1.6, "boss", 0, 1.4, 0, 0.75f, -6f);
+        Cue c = together(q, 24, Key.ATTACK, 0.06f);
+        c.onHit(0, SELF).pose("sx_dropkick", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1.2f);
+        c.onSync(6, BOSS).fx("impact_star", 14).size(2f).impact(3).shake(4f).boss("hurt_top2").snd(d("critic_punch2"), 1.1f, 0.8f);
+        c.onSync(8, BOSS).fx("burst", 12).size(1.4f);
+        c.onPartial(6, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_top2");
+        miss(c);
+        Cue c2 = together(q, 52, Key.JUMP, 0.04f);
+        c2.onHit(0, SELF).pose("sx_axe_kick", 14).move(MoveKind.CLOSE, 1.5, 1.2, 0, 1f).fx("afterimage", 8);
+        c2.onSync(8, BOSS).fx("impact_star", 14).size(1.8f).impact(3).shake(4f).boss("hurt_down").snd(d("critic_punch2"), 1.1f, 0.9f);
+        c2.onPartial(8, BOSS).fx("impact_star", 9).size(1.1f).impact(2).boss("hurt_down");
+        miss(c2);
+        q.ev(68, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        Beat r = p.beat(Kind.CINE, 46);
+        face(r, 0, 0, 1.75, 5f);
+        r.shot(24, 8, "group", 0.4, 1.6, 4, "boss", 0, 1.5, 0, 0.95f);
+        r.ev(4, BOSS).fx("charge", 30).size(1.2f).snd(d("ki_charge_loop"), 0.8f, 1.4f);
+        r.ev(10, BOSS).boss("reset").move(MoveKind.ABS, 0, p.lift, 0, 0.15f);
+        r.ev(24, BOSS).boss("attack:bx_double_arms").fx("aura_burst", 14).size(1.2f).shake(1.5f).snd(d("aura_start"), 0.9f, 0.9f);
+    }
+
+    /** Broly: o rugido empurra todos (segura no lugar) e o Eraser Blow passa colado: desvia e devolve. */
+    static void brolyEraser(Phase p) {
+        Beat b = p.beat(Kind.CINE, 24);
+        b.shot(0, 0, "boss", 0.5, 1.0, 2.2, "boss", 0, 1.9, 0, 0.7f, -5f);
+        b.ev(2, BOSS).boss("attack:bx_roar").snd(d("aura_start"), 1.2f, 0.5f);
+        b.ev(6, BOSS).fx("shockwave", 18).size(2f).shake(3f);
+        Beat m = p.beat(Kind.MASH, 110).caption(cap("endure")).tug(0.012f, 0.05f).start(0.45f).surge(40, 70);
+        m.shot(0, 0, "group", 0.6, 0.8, 2.8, "group", 0, 1.5, 0, 0.8f, 5f)
+                .shot(55, 12, "boss", 1.6, 1.6, 2.6, "group", 0, 1.4, 0, 0.95f, -4f);
+        m.ev(0, ALL).pose("base.block", 110).fx("charge", 110);
+        m.ev(0, BOSS).fx("aura_burst", 30).size(1.6f);
+        m.ev(40, BOSS).boss("attack:bx_roar").fx("shockwave", 16).size(2.2f).shake(3f);
+        Beat win = m.onWin(20, 0.04f);
+        win.ev(0, ALL).fx("aura_burst", 12).shake(1.5f).snd(d("aura_start"), 1f, 1.1f);
+        Beat lose = m.onLose(40, 0.08f);
+        lose.ev(0, ALL).pose("base.flyback", 26).impact(2).shake(3f).move(MoveKind.OFFSET, 0, 1, 6, 0.35f).snd(d("knockback_character"));
+        lose.ev(28, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("dbz_guard", 12);
+
+        Beat q = p.beat(Kind.PROMPT, 80).caption(cap("dodge"));
+        q.shot(0, 0, "mid", 5.2, 1.0, 1.0, "mid", 0, 1.5, 0, 1.0f, 4f)
+                .shot(40, 0, "boss", 1.6, 0.8, 1.6, "boss", 0, 1.4, 0, 0.75f, -5f);
+        Cue c = q.cue(22, Mode.TURN, Key.DODGE, 4).lead(14).hurt(0.10f);
+        c.tell(-12, BOSS).fx("afterimage", 8).moveTo(SELF, 0, 0, -1.2, 1f).snd(ZANZOKEN, 0.9f, 0.8f);
+        c.tell(-4, BOSS).boss("attack:bx_palm");
+        c.tell(-2, BOSS).fx("kiblast", 2, SELF).size(1.6f).snd(d("kiblast_shoot"), 1f, 0.6f);
+        dodge(c, MoveKind.HOP);
+        c.onHit(3, SELF).fx("blast_behind", 14).size(1.6f).snd(d("ki_explosion_impact"), 0.8f, 0.8f);
+        c.onMiss(0, SELF).fx("burst", 14).size(1.6f).pose("base.flyback", 18).impact(3).shake(3.5f).move(MoveKind.OFFSET, 0, 1, 4, 0.4f);
+        Cue k = together(q, 52, Key.ATTACK, 0.08f);
+        k.onHit(0, SELF).pose("sx_dropkick", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1f);
+        k.onSync(6, BOSS).fx("impact_star", 14).size(2f).impact(3).shake(4f).boss("hurt_top")
+                .move(MoveKind.ABS, 0, p.lift + 0.5, -4, 0.4f).snd(d("critic_punch2"), 1.1f, 0.8f);
+        k.onPartial(6, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_top");
+        miss(k);
+        q.ev(68, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 10);
+        recover(p, -1);
+    }
+
+    /** Moro: suga a energia do chao com a palma; o chao estoura embaixo do grupo, e o punho cheio de ki responde. */
+    static void moroPlanet(Phase p) {
+        Beat b = p.beat(Kind.CINE, 36);
+        b.shot(0, 0, "boss", 0.8, 0.4, 2.4, "boss", 0, 1.2, 0, 0.8f, 4f);
+        b.ev(2, BOSS).boss("attack:bx_palm").fx("boss_charge", 34).snd(d("ki_charge_loop"), 0.8f, 0.5f);
+        b.ev(6, BOSS).fx("shockwave", 20).size(1.8f).shake(1.5f);
+        Beat q = p.beat(Kind.PROMPT, 110).caption(cap("dodge"));
+        q.shot(0, 0, "group", 0, 0.6, 5, "boss", 0, 1.4, 0, 1.05f, 3f)
+                .shot(66, 0, "boss", 1.6, 1.0, 1.6, "boss", 0, 1.4, 0, 0.75f, -5f);
+        int[] ts = {22, 40, 58};
+        for (int i = 0; i < ts.length; i++) {
+            Cue c = q.cue(ts[i], Mode.EACH, Key.UP, 4).lead(14).hurt(0.05f);
+            c.tell(-6, BOSS).boss("attack:bx_two_fingers");
+            c.tell(-2, SELF).fx("finger_glow", 4);
+            c.onHit(0, SELF).pose("float_spread", 12).move(MoveKind.OFFSET, 0, 2.2, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN);
+            c.onHit(2, SELF).fx("crater", 20).size(1f).snd(d("ki_explosion_impact"), 0.7f, 0.9f);
+            c.onHit(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+            c.onMiss(0, SELF).fx("burst", 10).pose("base.flyback", 14).impact(2).shake(2.5f).move(MoveKind.OFFSET, 0, 1, 3, 0.4f);
+            c.onMiss(16, SELF).move(MoveKind.LANE, 0, 0, 0, 0.25f);
+        }
+        Cue k = together(q, 86, Key.ATTACK, 0.10f);
+        k.onHit(0, SELF).pose("mc_cross2", 12).fx("aura_burst", 10).move(MoveKind.CLOSE, 1.34, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 0.9f);
+        k.onSync(5, BOSS).fx("impact_star", 16).size(2.2f).impact(3).shake(4.5f).boss("hurt_top2")
+                .move(MoveKind.ABS, 0, p.lift + 0.5, -5, 0.35f).snd(d("critic_punch2"), 1.3f, 0.6f);
+        k.onSync(7, BOSS).fx("blast_behind", 16).size(1.4f);
+        k.onPartial(5, BOSS).fx("impact_star", 10).size(1.3f).impact(2).boss("hurt_top2");
+        miss(k);
+        recover(p, -1);
+    }
+
+    /** Gas: o grupo aguenta os socos sem recuar (o Ultra Ego cresce apanhando) e devolve tudo num golpe. */
+    static void gasEndure(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 130).caption(cap("endure"));
+        q.shot(0, 0, "boss", 1.2, 1.0, -1.6, "group", 0, 1.3, 0, 0.8f, 4f)
+                .shot(60, 0, "group", 0.4, 1.0, 2.2, "group", 0, 1.5, 0, 0.7f, -4f)
+                .shot(96, 0, "boss", 1.7, 0.5, 1.3, "boss", 0, 1.1, 0, 0.72f, 7f);
+        for (int i = 0; i < 4; i++) {
+            Cue c = q.cue(20 + i * 16, Mode.TURN, Key.ATTACK, 4).lead(12).hurt(0.03f);
+            c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.3, 1f).fx("afterimage", 8);
+            c.tell(-4, BOSS).boss("attack:in4");
+            // apanha de peito aberto: o golpe estoura, ele nem mexe e a aura cresce
+            c.onHit(0, SELF).fx("impact_star", 8).size(1f).impact(1).shake(1.5f).snd(PUNCH[i], 1f, 0.7f);
+            c.onHit(2, SELF).fx("aura_burst", 8).size(0.5f + i * 0.2f);
+            c.onMiss(0, SELF).pose("base.flyback", 14).fx("impact_star", 8).impact(2).shake(2f).move(MoveKind.OFFSET, 0, 0.6, 3, 0.4f).snd(d("critic_punch1"));
+            c.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.25f);
+        }
+        Cue g = together(q, 100, Key.ATTACK, 0.10f);
+        g.onHit(0, SELF).pose("dbz_gut_punch", 26).fx("rage", 14).move(MoveKind.CLOSE, 1.74, 0, 0, 1f);
+        g.onSync(6, BOSS).fx("impact_star", 16).size(2.3f).impact(3).shake(5f).boss("hurt_down").snd(d("critic_punch2"), 1.3f, 0.6f);
+        g.onSync(8, BOSS).fx("blast_behind", 16).size(1.6f);
+        g.onSync(16, BOSS).move(MoveKind.ABS, 0, p.lift + 0.5, -5, 0.3f);
+        g.onPartial(6, BOSS).fx("impact_star", 10).size(1.4f).impact(2).boss("hurt_down");
+        miss(g);
+        recover(p, -1);
+    }
+
+    /** Granolah: o olho mira o ponto vital; os tiros de dedo chegam rapidos, e o grupo fecha com os tres mortais. */
+    static void granolahSniper(Phase p) {
+        Beat b = p.beat(Kind.CINE, 28);
+        face(b, 0, 0, 1.7, -6f);
+        b.shot(16, 0, "group", 0.4, 1.4, 3.4, "group", 0, 1.4, 0, 0.9f, 3f);
+        b.ev(2, BOSS).fx("finger_glow", 26);
+        Beat q = p.beat(Kind.PROMPT, 120).caption(cap("dodge"));
+        q.shot(0, 0, "boss", 0.7, 1.7, -1.4, "group", 0, 1.3, 0, 0.75f, 3f)
+                .shot(66, 0, "mid", 5.0, 1.2, 1.0, "mid", 0, 1.4, 0, 1.0f, -4f);
+        Key[] ks = {Key.DODGE, Key.UP, Key.DODGE, Key.DODGE};
+        for (int i = 0; i < ks.length; i++) {
+            Cue c = q.cue(18 + i * 13, Mode.EACH, ks[i], 3).lead(8).hurt(0.04f);
+            c.tell(-5, BOSS).boss("attack:bx_finger_beam");
+            c.tell(-3, BOSS).fx("deathbeam", 3, SELF).size(0.45f).snd(d("laserbeam"), 0.8f, 1.7f);
+            if (ks[i] == Key.UP) {
+                c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.6, 0, 0.9f).fx("afterimage", 8).snd(ZANZOKEN);
+                c.onHit(9, SELF).move(MoveKind.LANE, 0, 0, 0, 0.35f);
+            } else dodge(c, MoveKind.MIRROR);
+            c.onMiss(0, SELF).pose("hit_recoil", 10).fx("impact_star", 7).impact(1).shake(1.6f).snd(d("critic_punch1"));
+        }
+        Cue k = together(q, 78, Key.ATTACK, 0.10f);
+        k.onHit(0, SELF).pose("sx_flip_kick", 30).move(MoveKind.CLOSE, 1.5, 0, 0, 0.7f);
+        k.onSync(20, BOSS).fx("impact_star", 16).size(2f).impact(3).shake(4.5f).boss("hurt_top")
+                .move(MoveKind.ABS, 0, p.lift + 1, -4, 0.4f).snd(d("critic_punch2"), 1.2f, 0.8f);
+        k.onPartial(20, BOSS).fx("impact_star", 10).size(1.2f).impact(2).boss("hurt_top");
+        miss(k);
+        q.ev(108, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 10);
+        recover(p, -1);
+    }
+
+    /** Gamma 2: a pose de super-heroi, os tiros rapidos para rebater e o chute de machado vindo de cima. */
+    static void gammaHero(Phase p) {
+        Beat b = p.beat(Kind.CINE, 36);
+        b.shot(0, 0, "boss", 0.4, 0.2, 3.0, "boss", 0, 1.8, 0, 0.85f, -7f)
+                .shot(20, 0, "boss", -1.4, 2.4, 2.2, "boss", 0, 1.4, 0, 0.8f, 6f);
+        b.ev(2, BOSS).boss("attack:bx_hero_pose").fx("aura_burst", 12).size(0.8f).snd(d("aura_start"), 0.8f, 1.3f);
+        b.ev(4, BOSS).shake(0.8f);
+        Beat q = p.beat(Kind.PROMPT, 104).caption(cap("deflect"));
+        q.shot(0, 0, "mid", 5.2, 1.4, 1.0, "mid", 0, 1.5, 0, 1.0f, 4f)
+                .shot(60, 0, "boss", 2.0, 3.2, 1.6, "boss", 0, 0.8, 0, 1.0f, -7f);
+        int[] ts = {18, 30, 42};
+        for (int i = 0; i < ts.length; i++) {
+            Cue c = q.cue(ts[i], Mode.EACH, Key.ATTACK, 4).lead(10).hurt(0.03f);
+            c.tell(-6, BOSS).boss("attack:bx_finger_beam");
+            c.tell(-5, BOSS).fx("deathbeam", 5, SELF).size(0.55f).snd(d("laserbeam"), 0.8f, 1.5f + i * 0.1f);
+            c.onHit(0, SELF).pose("combat.one_handed_uppercut_right", 9).fx("deflect_spark", 7).snd(d("parry"), 1f, 1f + i * 0.05f);
+            c.onMiss(0, SELF).fx("burst", 8).size(0.6f).pose("hit_recoil", 10).impact(1).shake(1.6f);
+        }
+        Cue k = together(q, 70, Key.JUMP, 0.10f);
+        k.onHit(0, SELF).pose("sx_axe_kick", 16).fx("afterimage", 8).move(MoveKind.CLOSE, 1.5, 1.2, 0, 1f).snd(ZANZOKEN, 0.8f, 1.2f);
+        k.onSync(8, BOSS).fx("impact_star", 16).size(2f).impact(3).shake(4.5f).boss("knocked_out")
+                .move(MoveKind.ABS, 0, 0, -3, 0.6f).snd(d("ki_explosion_impact"), 1.1f, 0.8f);
+        k.onSync(14, BOSS).fx("crater", 34).size(1.5f);
+        k.onPartial(8, BOSS).fx("impact_star", 10).size(1.2f).impact(2).boss("hurt_down");
+        miss(k);
+        q.ev(92, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 10);
+        recover(p, -1);
+    }
+
+    /** Cell Max: o grupo segura o gigante na base das rajadas na cabeca, enquanto ele se debate e ruge. */
+    static void cellMaxHold(Phase p) {
+        Beat b = p.beat(Kind.CINE, 30);
+        b.shot(0, 0, "group", 0, 0.3, 6, "boss", 0, 3.6, 0, 1.15f, 3f);
+        b.ev(2, BOSS).boss("attack:bx_roar").shake(3f).snd(d("aura_start"), 1.2f, 0.4f);
+        b.ev(8, ALL).pose("dbz_ki_volley_loop", 24);
+        Beat m = p.beat(Kind.MASH, 160).caption(cap("hold")).tug(0.011f, 0.05f).start(0.45f).surge(50, 80).surge(110, 140);
+        m.shot(0, 0, "group", 1.2, 0.6, 4.2, "boss", 0, 3.6, 0, 1.1f, 5f)
+                .shot(80, 20, "mid", 14, 2.0, 2, "boss", 0, 2.6, 0, 1.15f, -4f);
+        m.ev(0, ALL).pose("dbz_ki_volley_loop", 160);
+        for (int k = 0; k < 10; k++) {
+            m.ev(6 + k * 15, ALL).fx("kiblast", 9, BOSS).size(1.0f).snd(d("kiblast_shoot"), 0.6f, 1f + (k % 3) * 0.1f);
+            m.ev(15 + k * 15, BOSS).fx("burst", 8).size(1.2f).shake(0.8f);
+        }
+        m.ev(50, BOSS).boss("attack:bx_swat").shake(2.5f);
+        m.ev(110, BOSS).boss("attack:bx_roar").shake(3f);
+        Beat win = m.onWin(50, 0.08f);
+        win.shot(0, 0, "group", 0, 0.3, 6, "boss", 0, 2.6, 0, 1.15f);
+        win.ev(0, BOSS).fx("sky_explosion", 30).size(2.4f).impact(3).shake(4.5f).boss("knocked_out").snd(d("ki_explosion_impact"), 1.3f, 0.5f);
+        win.ev(10, BOSS).fx("crater", 40).size(3f).shake(3f);
+        win.ev(40, BOSS).boss("reset");
+        win.ev(40, ALL).pose("dbz_guard", 10);
+        Beat lose = m.onLose(50, 0.12f);
+        lose.ev(0, BOSS).boss("attack:bx_mouth_beam");
+        lose.ev(5, BOSS).fx("boss_laser", 6, ALL).size(2.0f).snd(d("laserbeam"), 1f, 0.6f);
+        lose.ev(10, ALL).pose("base.flyback", 26).fx("burst", 12).size(1.4f).impact(3).shake(4f).move(MoveKind.OFFSET, 0, 1, 6, 0.35f);
+        lose.ev(38, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 10);
+    }
+}

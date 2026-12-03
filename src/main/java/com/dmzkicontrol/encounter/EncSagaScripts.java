@@ -286,6 +286,24 @@ final class EncSagaScripts {
      * enterrado, gancho que lanca e martelo ate o chao. {@code dent} so para chefes com a barriga separada.
      */
     static void rage(Phase p, boolean dent) {
+        rage(p, dent, 0);
+    }
+
+    /**
+     * Golpes da furia em cada variante (pose, alcance, contato com os 2 de transicao): o primeiro no corpo, o que
+     * lanca para cima e o que crava no chao (alcance e altura do de cima). Cada luta usa uma, para nao repetir.
+     */
+    private static final Object[][] RAGE = {
+            {"dbz_gut_punch", 1.74, 6, "dbz_rising_uppercut", 1.24, 6, "dbz_hammer", HAMMER_REACH, HAMMER_UP, HAMMER_CONTACT},
+            {"sx_dropkick", 1.60, 6, "mc_uppercut2", 1.24, 6, "sx_axe_kick", 1.5, 1.2, 8},
+            {"sx_spin_heel", 1.50, 7, "dbz_rising_uppercut", 1.24, 6, "dbz_hammer", HAMMER_REACH, HAMMER_UP, HAMMER_CONTACT},
+            {"mc_roundhouse_l", 1.40, 7, "mc_uppercut2", 1.24, 6, "sx_axe_kick", 1.5, 1.2, 8}};
+
+    static void rage(Phase p, boolean dent, int variant) {
+        Object[] v = RAGE[Math.floorMod(variant, RAGE.length)];
+        String p1 = (String) v[0], p2 = (String) v[3], p3 = (String) v[6];
+        double r1 = (double) v[1], r2 = (double) v[4], r3 = (double) v[7], up3 = (double) v[8];
+        int c1 = (int) v[2], c2 = (int) v[5], c3 = (int) v[9];
         Beat rg = p.beat(Kind.CINE, 36);
         rg.shot(0, 0, "boss", 0.5, 1.0, 2.0, "boss", 0, 1.7, 0, 0.6f, -5f)
                 .shot(16, 0, "group", 0.4, 1.0, 2.4, "group", 0, 1.5, 0, 0.7f, 4f);
@@ -299,25 +317,25 @@ final class EncSagaScripts {
                 .shot(48, 0, "boss", 0.5, 0.2, 2.2, "boss", 0, 2.6, 0, 0.95f, -5f)
                 .shot(80, 0, "boss", 2.6, 3.4, 1.0, "boss", 0, 0.4, 0, 1.0f, 8f);
         Cue g1 = gut.cue(22, Mode.ALL, Key.ATTACK, 6).lead(18).syncDmg(0.02f).hurt(0.03f);
-        g1.onHit(0, SELF).pose("dbz_gut_punch", 30).move(MoveKind.CLOSE, 1.74, 0, 0, 0.9f);
-        g1.onSync(6, BOSS).fx("impact_star", 14).size(2.2f).impact(3).shake(4f).boss("hurt_down").shove(0.4f).snd(d("critic_punch2"), 1.2f, 0.7f);
-        g1.onSync(8, BOSS).fx("shockwave", 16).size(1.2f);
+        g1.onHit(0, SELF).pose(p1, 30).move(MoveKind.CLOSE, r1, 0, 0, 0.9f);
+        g1.onSync(c1, BOSS).fx("impact_star", 14).size(2.2f).impact(3).shake(4f).boss("hurt_down").shove(0.4f).snd(d("critic_punch2"), 1.2f, 0.7f);
+        g1.onSync(c1 + 2, BOSS).fx("shockwave", 16).size(1.2f);
         if (dent) {
-            g1.onSync(6, BOSS).fx("gut_dent", 40).size(1.0f);
-            g1.onPartial(6, BOSS).fx("gut_dent", 26).size(0.55f);
+            g1.onSync(c1, BOSS).fx("gut_dent", 40).size(1.0f);
+            g1.onPartial(c1, BOSS).fx("gut_dent", 26).size(0.55f);
         }
-        g1.onPartial(6, BOSS).fx("impact_star", 10).size(1.4f).impact(2).shake(2.5f).boss("hurt_down").snd(d("critic_punch1"));
+        g1.onPartial(c1, BOSS).fx("impact_star", 10).size(1.4f).impact(2).shake(2.5f).boss("hurt_down").snd(d("critic_punch1"));
         g1.onMiss(0, SELF).pose("hit_recoil", 12).impact(1).snd(d("block3"));
         Cue g2 = gut.cue(56, Mode.ALL, Key.JUMP, 6).lead(16).syncDmg(0.02f).hurt(0.03f);
-        g2.onHit(0, SELF).pose("dbz_rising_uppercut", 16).move(MoveKind.CLOSE, 1.24, 0, 0, 0.9f);
-        g2.onSync(6, BOSS).fx("impact_star", 12).size(1.9f).impact(3).shake(3.5f).boss("hurt_top").move(MoveKind.ABS, 0, p.lift + 6, 1.0, 0.3f).snd(d("critic_punch2"), 1f, 0.9f);
-        g2.onPartial(6, BOSS).fx("impact_star", 9).size(1.3f).impact(2).boss("hurt_top").move(MoveKind.ABS, 0, p.lift + 4, 1.0, 0.3f);
+        g2.onHit(0, SELF).pose(p2, 16).move(MoveKind.CLOSE, r2, 0, 0, 0.9f);
+        g2.onSync(c2, BOSS).fx("impact_star", 12).size(1.9f).impact(3).shake(3.5f).boss("hurt_top").move(MoveKind.ABS, 0, p.lift + 6, 1.0, 0.3f).snd(d("critic_punch2"), 1f, 0.9f);
+        g2.onPartial(c2, BOSS).fx("impact_star", 9).size(1.3f).impact(2).boss("hurt_top").move(MoveKind.ABS, 0, p.lift + 4, 1.0, 0.3f);
         g2.onHit(12, SELF).pose("base.fly_fast", 16).move(MoveKind.OFFSET, 0, 5.2, 0, 0.28f).fx("speedlines", 16);
         Cue g3 = gut.cue(92, Mode.ALL, Key.DOWN, 6).lead(16).syncDmg(0.02f).hurt(0.03f);
-        g3.onHit(0, SELF).pose("dbz_hammer", 14).move(MoveKind.CLOSE, HAMMER_REACH, HAMMER_UP, 0, 0.85f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.3f);
-        g3.onSync(HAMMER_CONTACT, BOSS).fx("impact_star", 14).size(2.0f).impact(3).shake(5f).boss("knocked_out").move(MoveKind.ABS, 0, 0, 0, 0.6f).snd(d("ki_explosion_impact"), 1.2f, 0.8f);
-        g3.onSync(HAMMER_CONTACT + 6, BOSS).fx("crater", 40).size(1.8f).shake(3f);
-        g3.onPartial(HAMMER_CONTACT, BOSS).fx("impact_star", 9).size(1.3f).impact(2).boss("hurt_down").move(MoveKind.ABS, 0, 1, 0, 0.5f);
+        g3.onHit(0, SELF).pose(p3, 16).move(MoveKind.CLOSE, r3, up3, 0, 0.85f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.3f);
+        g3.onSync(c3, BOSS).fx("impact_star", 14).size(2.0f).impact(3).shake(5f).boss("knocked_out").move(MoveKind.ABS, 0, 0, 0, 0.6f).snd(d("ki_explosion_impact"), 1.2f, 0.8f);
+        g3.onSync(c3 + 6, BOSS).fx("crater", 40).size(1.8f).shake(3f);
+        g3.onPartial(c3, BOSS).fx("impact_star", 9).size(1.3f).impact(2).boss("hurt_down").move(MoveKind.ABS, 0, 1, 0, 0.5f);
         g3.onHit(16, SELF).move(MoveKind.LANE, 0, 1.5, 0, 0.25f).pose("base.fly_idle", 20);
         g3.onMiss(0, SELF).pose("hit_recoil", 12).impact(1).snd(d("block3"));
         g3.onMiss(10, SELF).move(MoveKind.LANE, 0, 1.5, 0, 0.25f);
@@ -526,7 +544,7 @@ final class EncSagaScripts {
         intro(p, 60, 1.6, null);
         volley(p, 140, cap("dodge"), new int[]{30, 66, 100}, new Key[]{Key.DODGE, Key.DODGE, Key.UP}, "boss_laser", 0.9f, d("laserbeam"));
         speedDuel(p, 110, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK, Key.RIGHT, Key.ATTACK}, 0.005f, false);
-        combo(p, 0, 0.012f);
+        EncFinales.raditzHeadbutt(p);
 
         p = s.phase(0.20f, t("makankosappo")).distance(9).lift(1.0);
         makankosappo(p, true, true, 1.6);
@@ -561,7 +579,7 @@ final class EncSagaScripts {
         c.onMiss(2, SELF).pose("base.flyback", 16).impact(2).move(MoveKind.OFFSET, 0, 1, 4, 0.4f);
         q.ev(56, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 14);
         q.ev(56, BOSS).boss("reset");
-        combo(p, 1, 0.012f);
+        EncFinales.nappaKaioken(p);
         return s;
     }
 
@@ -572,7 +590,7 @@ final class EncSagaScripts {
         intro(p, 56, 1.55, null);
         speedDuel(p, 150, new Key[]{Key.ATTACK, Key.UP, Key.LEFT, Key.ATTACK, Key.RIGHT, Key.DOWN, Key.ATTACK}, 0.005f, true);
         volley(p, 120, cap("dodge"), new int[]{26, 52, 76, 98}, new Key[]{Key.DODGE, Key.DODGE, Key.UP, Key.ATTACK}, "kiblast", 1.0f, d("kiblast_shoot"));
-        combo(p, 2, 0.011f);
+        EncFinales.vegetaKaioken(p);
 
         // Galick Ho x Kamehameha: no aperto o grupo solta o Kaioken (aura vermelha)
         p = s.phase(0.25f, t("galick_ho")).distance(12).lift(2.0);
@@ -593,6 +611,7 @@ final class EncSagaScripts {
         b.ev(42, ALL).pose("dbz_guard", 18);
         stomps(p, 140, new int[]{26, 52, 78, 104, 126}, "bx_stomp", 8);
         volley(p, 100, cap("dodge"), new int[]{30, 60, 86}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "boss_laser", 2.2f, d("laserbeam"));
+        EncFinales.ozaruCrush(p);
 
         // o Kienzan corta o rabo: todos atiram juntos
         Beat k = p.beat(Kind.CINE, 40);
@@ -607,7 +626,7 @@ final class EncSagaScripts {
         c.onPartial(18, BOSS).fx("cut", 10).size(1.6f).impact(2).boss("hurt_down");
         c.onMiss(0, SELF).pose("hit_recoil", 10);
         q.ev(56, BOSS).boss("reset");
-        combo(p, 3, 0.014f);
+        EncFinales.ozaruFall(p);
         return s;
     }
 
@@ -633,7 +652,7 @@ final class EncSagaScripts {
         c.onHit(0, SELF).pose("float_spread", 12).move(MoveKind.OFFSET, 0, 2.2, 0, 0.8f).fx("afterimage", 10).snd(ZANZOKEN);
         c.onHit(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
         c.onMiss(0, SELF).pose("tremble", 30).fx("burst", 14).size(0.8f).impact(2).shake(3f).snd(d("ki_explosion_impact"));
-        combo(p, 4, 0.012f);
+        EncFinales.ginyuPoses(p);
         return s;
     }
 
@@ -674,7 +693,7 @@ final class EncSagaScripts {
         l.ev(0, ALL).fx("burst", 12).pose("base.flyback", 24).impact(2).shake(3f).move(MoveKind.OFFSET, 0, -1, 4, 0.4f).snd(d("ki_explosion_impact"));
         l.ev(26, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f);
         volley(p, 110, cap("deflect"), new int[]{24, 46, 66, 86}, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK, Key.ATTACK}, "deathbeam", 1f, d("laserbeam"));
-        combo(p, 5, 0.012f);
+        EncFinales.friezaTail(p);
         return s;
     }
 
@@ -686,8 +705,7 @@ final class EncSagaScripts {
         volley(p, 160, cap("deflect"), new int[]{22, 40, 56, 72, 88, 104, 120, 136},
                 new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK, Key.ATTACK, Key.DODGE, Key.ATTACK, Key.DODGE, Key.ATTACK}, "deathbeam", 1f, d("laserbeam"));
         volley(p, 80, cap("dodge"), new int[]{34, 62}, new Key[]{Key.UP, Key.DODGE}, "boss_laser", 1.5f, d("laserbeam"));
-        rage(p, false);
-        combo(p, 6, 0.012f);
+        EncFinales.gohanBarrage(p);
         return s;
     }
 
@@ -733,7 +751,7 @@ final class EncSagaScripts {
         fl.ev(0, BOSS).fx("aura_burst", 20).size(2.4f).impact(3).shake(2f).snd(d("aura_start"), 1.2f, 1.8f);
         fl.ev(4, ALL).pose("head_pain", 20);
         blindHits(p, 100, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK, Key.DODGE}, 10, 0.05f);
-        combo(p, 7, 0.011f);
+        EncFinales.cellSolarFlare(p);
 
         p = s.phase(0.25f, t("cell_kame")).distance(12).lift(2.0);
         beamDuel(p, Style.KAME, 240, 0.011f, false, 0.18f, 1.75);
@@ -746,7 +764,7 @@ final class EncSagaScripts {
         Phase p = s.phase(0.55f, t("cell_semiperfect")).distance(8).lift(1.0);
         intro(p, 54, 1.8, null);
         speedDuel(p, 150, new Key[]{Key.ATTACK, Key.ATTACK, Key.UP, Key.ATTACK, Key.DOWN, Key.ATTACK, Key.ATTACK}, 0.006f, true);
-        rage(p, false);
+        rage(p, false, 1);
 
         // Final Flash: bracos abertos, carga longa, ele de bracos abertos esperando
         p = s.phase(0.25f, t("final_flash")).distance(16).lift(2.0);
@@ -815,7 +833,7 @@ final class EncSagaScripts {
             c.onMiss(0, SELF).pose("hit_recoil", 12).fx("cut", 8).impact(1).shake(1.5f).snd(d("critic_punch1"));
         }
         volley(p, 80, cap("dodge"), new int[]{32, 60}, new Key[]{Key.UP, Key.DODGE}, "boss_laser", 1.6f, d("laserbeam"));
-        combo(p, 8, 0.012f);
+        EncFinales.daburaSword(p);
         return s;
     }
 
@@ -837,7 +855,7 @@ final class EncSagaScripts {
         }
         volley(p, 110, cap("dodge"), new int[]{26, 54, 82}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "boss_laser", 1.0f, d("laserbeam"));
         speedDuel(p, 100, new Key[]{Key.ATTACK, Key.DOWN, Key.ATTACK, Key.LEFT}, 0.006f, true);
-        combo(p, 9, 0.012f);
+        EncFinales.buuRubber(p);
 
         p = s.phase(0.20f, t("buu_ball")).distance(12).lift(1.5);
         ballDuel(p, 1.0f, false);
@@ -855,7 +873,7 @@ final class EncSagaScripts {
         transformWindow(p, 160);
         volley(p, 130, cap("dodge"), new int[]{30, 60, 88, 112}, new Key[]{Key.DODGE, Key.UP, Key.DODGE, Key.ATTACK}, "kienzan", 1.1f, d("ki_disk_fire"));
         speedDuel(p, 150, new Key[]{Key.ATTACK, Key.LEFT, Key.UP, Key.ATTACK, Key.RIGHT, Key.ATTACK, Key.DOWN}, 0.006f, true);
-        combo(p, 10, 0.011f);
+        EncFinales.friezaBetrayal(p);
 
         p = s.phase(0.20f, t("death_ball")).distance(12).lift(2.0);
         ballDuel(p, 1.2f, true);
@@ -883,7 +901,7 @@ final class EncSagaScripts {
         c.onMiss(0, SELF).pose("hit_recoil", 16).fx("burst", 8).size(0.5f).impact(2).shake(3f).snd(d("critic_punch2"));
         q.ev(60, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f);
         speedDuel(p, 110, new Key[]{Key.ATTACK, Key.ATTACK, Key.LEFT, Key.ATTACK, Key.RIGHT}, 0.006f, true);
-        combo(p, 11, 0.011f);
+        EncFinales.hitDeathBlow(p);
         return s;
     }
 
@@ -909,7 +927,7 @@ final class EncSagaScripts {
             c.onMiss(0, SELF).pose("hit_recoil", 12).fx("cut", 9).impact(2).shake(2f).snd(d("critic_punch1"));
         }
         speedDuel(p, 120, new Key[]{Key.ATTACK, Key.UP, Key.ATTACK, Key.DOWN, Key.ATTACK}, 0.006f, true);
-        combo(p, 12, 0.011f);
+        EncFinales.blackScythe(p);
 
         p = s.phase(0.25f, t("black_kame")).distance(12).lift(2.0);
         beamDuel(p, Style.KAME, 240, 0.011f, false, 0.2f, 1.6);
@@ -924,7 +942,7 @@ final class EncSagaScripts {
         Beat rain = volley(p, 150, cap("dodge"), new int[]{24, 46, 66, 86, 104, 122}, new Key[]{Key.DODGE, Key.UP, Key.DODGE, Key.DODGE, Key.UP, Key.DODGE}, "ki_rain", 1.0f, d("kiblast_shoot"));
         rain.ev(0, BOSS).fx("boss_charge", 140).size(1.4f);
         volley(p, 100, cap("deflect"), new int[]{30, 56, 80}, new Key[]{Key.ATTACK, Key.ATTACK, Key.DODGE}, "boss_laser", 1.2f, d("laserbeam"));
-        combo(p, 13, 0.011f);
+        EncFinales.zamasuImmortal(p);
 
         p = s.phase(0.20f, t("final_kame")).distance(13).lift(2.5);
         transformWindow(p, 140);
@@ -968,7 +986,7 @@ final class EncSagaScripts {
         b.ev(0, ALL).fx("aura_burst", 40).size(1.4f).snd(d("transform_on"), 1f, 1.2f).shake(1.5f);
         b.ev(20, ALL).pose("calm", 30);
         blindHits(p, 150, new Key[]{Key.DODGE, Key.DODGE, Key.ATTACK, Key.DODGE, Key.UP, Key.DODGE, Key.ATTACK, Key.DODGE}, 11, 0.06f);
-        rage(p, false);
+        rage(p, false, 2);
         beamDuel(p, Style.KAME, 220, 0.011f, true, 0f, 1.75);
         return s;
     }
@@ -983,11 +1001,11 @@ final class EncSagaScripts {
         grabThrow(p, 1.5, 3.0);
         volley(p, 110, cap("dodge"), new int[]{26, 52, 78}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "kiblast", 1.8f, d("kiblast_shoot"));
         speedDuel(p, 110, new Key[]{Key.ATTACK, Key.ATTACK, Key.DOWN, Key.ATTACK, Key.ATTACK}, 0.005f, true);
-        combo(p, 14, 0.011f);
+        EncFinales.brolyEraser(p);
 
         p = s.phase(0.20f, t("gogeta")).distance(12).lift(2.0);
         transformWindow(p, 140);
-        rage(p, false);
+        rage(p, false, 3);
         beamDuel(p, Style.KAME, 240, 0.011f, false, 0.25f, 1.9);
         return s;
     }
@@ -1000,7 +1018,7 @@ final class EncSagaScripts {
         drain(p, 200);
         Beat rain = volley(p, 140, cap("dodge"), new int[]{24, 46, 68, 90, 110}, new Key[]{Key.DODGE, Key.UP, Key.DODGE, Key.DODGE, Key.UP}, "ki_rain", 1.4f, d("ki_explosion_charge"));
         rain.ev(0, BOSS).fx("boss_charge", 130).size(1.2f);
-        combo(p, 15, 0.011f);
+        EncFinales.moroPlanet(p);
 
         p = s.phase(0.20f, t("moro_final")).distance(10).lift(2.0);
         Beat b = p.beat(Kind.CINE, 44);
@@ -1034,7 +1052,7 @@ final class EncSagaScripts {
         c.onSync(4, BOSS).fx("impact_star", 14).size(2f).impact(3).shake(4f).boss("hurt_down").snd(d("critic_punch2"), 1.2f, 1.2f);
         c.onPartial(4, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_left");
         c.onMiss(0, SELF).pose("hit_recoil", 10);
-        combo(p, 16, 0.011f);
+        EncFinales.gasEndure(p);
 
         // Ultra Ego: cada golpe que toma deixa mais forte - segurar apanhando, e devolver tudo
         p = s.phase(0.20f, t("ultra_ego")).distance(8).lift(1.5);
@@ -1062,7 +1080,7 @@ final class EncSagaScripts {
         Beat lose = m.onLose(50, 0.12f);
         lose.ev(0, ALL).pose("base.flyback", 30).impact(3).shake(4f).move(MoveKind.OFFSET, 0, 1, 6, 0.35f).snd(d("knockback_character"));
         lose.ev(34, ALL).move(MoveKind.LANE, 0, 0, 0, 0.2f).pose("base.fly_idle", 14);
-        rage(p, false);
+        rage(p, false, 1);
         return s;
     }
 
@@ -1074,7 +1092,7 @@ final class EncSagaScripts {
         volley(p, 150, cap("dodge"), new int[]{24, 46, 66, 86, 106, 126}, new Key[]{Key.DODGE, Key.DODGE, Key.UP, Key.DODGE, Key.ATTACK, Key.DODGE}, "kiblast", 0.7f, d("kiblast_shoot"));
         closeIn(p, 22);
         speedDuel(p, 130, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK, Key.UP, Key.ATTACK, Key.RIGHT}, 0.006f, true);
-        combo(p, 17, 0.011f);
+        EncFinales.granolahSniper(p);
 
         p = s.phase(0.25f, t("granolah_beam")).distance(12).lift(2.0);
         beamDuel(p, Style.KAME, 240, 0.011f, false, 0.2f, 1.65);
@@ -1088,7 +1106,7 @@ final class EncSagaScripts {
         intro(p, 54, 1.75, null);
         volley(p, 130, cap("deflect"), new int[]{24, 46, 66, 86, 106}, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK, Key.UP, Key.ATTACK}, "boss_laser", 0.8f, d("laserbeam"));
         speedDuel(p, 130, new Key[]{Key.ATTACK, Key.UP, Key.ATTACK, Key.DOWN, Key.LEFT, Key.ATTACK}, 0.006f, true);
-        combo(p, 18, 0.011f);
+        EncFinales.gammaHero(p);
 
         p = s.phase(0.20f, t("gamma_flash")).distance(12).lift(2.0);
         beamDuel(p, Style.KAME, 220, 0.011f, true, 0f, 1.75);
@@ -1108,7 +1126,7 @@ final class EncSagaScripts {
         b.ev(42, ALL).pose("dbz_guard", 18);
         stomps(p, 150, new int[]{24, 50, 76, 102, 128}, "bx_stomp", 8);
         volley(p, 110, cap("dodge"), new int[]{30, 60, 90}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "boss_laser", 2.6f, d("laserbeam"));
-        combo(p, 19, 0.012f);
+        EncFinales.cellMaxHold(p);
 
         p = s.phase(0.20f, t("cell_max_final")).distance(14).lift(0);
         makankosappo(p, true, true, 3.4);

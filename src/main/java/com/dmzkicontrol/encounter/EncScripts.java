@@ -99,6 +99,12 @@ public final class EncScripts {
      */
     private static void choreograph(EncScript s) {
         BossStyle st = BossStyle.of(s.bossType);
+        // abertura: o gesto do chefe no close do rosto (cada um entra do seu jeito)
+        String intro = BossStyle.intro(s.bossType);
+        if (intro != null && !s.phases.isEmpty() && !s.phases.get(0).beats.isEmpty()) {
+            Beat first = s.phases.get(0).beats.get(0);
+            if (first.kind == Kind.CINE) first.ev(first.len * 3 / 10 + 4, BOSS).boss("attack:" + intro);
+        }
         // rodizio dos lances: continua de uma batida para a outra e so depende da luta (igual no servidor e no cliente)
         int[] turn = {Math.floorMod(s.id.hashCode(), 5)};
         for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) if (b.kind == Kind.PROMPT) choreo(b, st, turn);
@@ -763,7 +769,8 @@ public final class EncScripts {
         // depois da transformacao: a luta de verdade - velocidade, furia e combo
         EncSagaScripts.speedDuel(p, 150, new Key[]{Key.ATTACK, Key.ATTACK, Key.UP, Key.ATTACK, Key.DOWN, Key.LEFT, Key.ATTACK}, 0.006f, true);
         EncSagaScripts.rage(p, false);
-        EncSagaScripts.combo(p, 21, 0.012f);
+        // os tres mortais e o chute na cabeca do Super Saiyajin
+        EncFinales.friezaSuperSaiyan(p);
         return s;
     }
 
@@ -1302,23 +1309,8 @@ public final class EncScripts {
             q.ev(ht[i] + 12, BOSS).move(MoveKind.ABS, 0, 1.0, 0, 0.35f);
         }
 
-        EncSagaScripts.rage(p, false);
-        closeIn(p, 22);
-        q = p.beat(Kind.PROMPT, 150).caption("enc.dmzkicontrol.cap.combo");
-        q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f)
-                .shot(118, 0, "me", 0.22, 1.66, -0.8, "me", 0, 1.62, 0, 0.5f, -5f)
-                .shot(126, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 8f);
-        Key[] combo = {Key.ATTACK, Key.LEFT, Key.JUMP};
-        chainCombo(q, 0, 10, combo.length, 10, 0.012f);
-        rushVolley(q, 42, 1.0, 1);
-        teamRound(q, 84, 1.0, 8, 3);
-        hammerFinish(q, 138, 0.08f, 0);
-
-        Beat a = p.beat(Kind.CINE, 40);
-        a.shot(0, 0, "boss", 1.2, 0.6, -2.6, "boss", 0, 1.0, 0, 0.8f)
-                .shot(22, 10, "group", 0, 2.2, 4, "boss", 0, 1.2, 0, 0.95f);
-        a.ev(10, BOSS).fx("crater", 20).size(0.8f).shake(1f);
-        a.ev(20, BOSS).move(MoveKind.ABS, 0, 1.0, 0, 0.12f);
+        // o Kienzan do Kuririn corta a cauda dele (no lugar do combo com martelo, que era igual em toda luta)
+        EncFinales.friezaKienzanTail(p);
         return s;
     }
 
@@ -1355,7 +1347,7 @@ public final class EncScripts {
         q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f);
         rushVolley(q, 8, 1.5, 2);
         teamRound(q, 50, 1.5, 7, 5);
-        EncSagaScripts.rage(p, false);
+        EncSagaScripts.rage(p, false, 2);
 
         // Kamehameha contra Galick Ho
         b = p.beat(Kind.CINE, 64);

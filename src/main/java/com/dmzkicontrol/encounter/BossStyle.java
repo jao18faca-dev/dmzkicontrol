@@ -53,6 +53,27 @@ public final class BossStyle {
             p(Piece.FLIP_KICK, Piece.DROPKICK, Piece.SPIN_HEEL, Piece.CLASH, Piece.SPIN_BACKFIST),
             p(Piece.BLAST, Piece.VOLLEY_BACK, Piece.AFTERIMAGE_BLAST));
 
+    /**
+     * O gesto do chefe na abertura (null = so a aura do DMZ): o dedo balancando do Freeza e do Bills, a cauda do
+     * Cell, a pose do Ginyu e do Gamma, os dois dedos do Nappa, o olhar do Jiren e do Hit, o rugido do Broly.
+     */
+    public static String intro(String entityId) {
+        if (entityId == null) return null;
+        String id = entityId.substring(entityId.indexOf(':') + 1);
+        if (id.contains("ozaru") || id.contains("cell_max")) return null;
+        if (id.contains("frieza") || id.contains("freeza") || id.contains("beerus")) return "bx_finger_stop";
+        if (id.contains("cell_imperfect") || id.contains("cell_semi")) return "bx_tail_whip";
+        if (id.contains("ginyu") || id.contains("gamma")) return "bx_hero_pose";
+        if (id.contains("nappa")) return "bx_two_fingers";
+        if (id.contains("raditz") || id.contains("buufat") || id.contains("zamasu")) return "bx_double_arms";
+        if (id.contains("a19") || id.contains("moro")) return "bx_palm";
+        if (id.contains("dabura") || id.contains("black")) return "bx_blade";
+        if (id.contains("broly") || id.contains("gas")) return "bx_roar";
+        if (id.contains("granolah")) return "bx_finger_beam";
+        if (id.contains("jiren") || id.contains("cell") || id.equals("saga_hit") || id.endsWith("_hit")) return "bx_glare";
+        return null;
+    }
+
     /** Estilo pelo id da entidade (com ou sem dominio). */
     public static BossStyle of(String entityId) {
         if (entityId == null) return DEFAULT;

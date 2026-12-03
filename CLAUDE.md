@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.27.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.28.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -175,6 +175,7 @@ Recursos:
   - Clipes novos `tools/animation/signature_moves.py`: jogador `sx_flip_kick` (contato 20), `sx_spin_heel` 7, `sx_dropkick` 6, `sx_spin_backfist` 7, `sx_axe_kick` 8 (já com +2); chefe `bx_*` (contato em `BossMoves.CONTACT`).
   - `BossMoves`: `attack:inN` aceita contato −1..+4 e começa adiantado (`skip`, mistura pelo `born`); gigante troca `mc_*` por `bx_swat`/`bx_stomp`; cauda procedural (`tail`, onda no `bx_tail_whip`), boca do Oozaru (`jaw`, `boca1`/`boca2`), passo do root × pivô da cintura/12.
   - `stomps(..., move, contact)`: Oozaru/Cell Max `bx_stomp`, Nappa `bx_two_fingers`. Intro do Oozaru e do Cell Max com `bx_roar`. COMBO com `sx_*`.
+- **4.28.0 — cada luta termina como no anime.** `encounter/EncFinales`: uma finalização por chefe no lugar de `combo()` (cadeia + rajada + rodada + martelo, igual em todas): `raditzHeadbutt`, `nappaKaioken`, `vegetaKaioken`, `ozaruCrush` (antes do Kienzan) + `ozaruFall`, `ginyuPoses`, `friezaTail`, `gohanBarrage` (3ª forma, no lugar da fúria), `friezaKienzanTail` (2ª forma, no lugar da fúria e do combo), `friezaSuperSaiyan` (forma final, `sx_flip_kick`), `cellSolarFlare`, `daburaSword`, `buuRubber`, `friezaBetrayal`, `hitDeathBlow`, `blackScythe`, `zamasuImmortal`, `brolyEraser`, `moroPlanet`, `gasEndure`, `granolahSniper`, `gammaHero`, `cellMaxHold`. `rage(p, dent, variante)`: 4 trincas de golpes (`RAGE`). `BossStyle.intro`: gesto do chefe na abertura (posto em `choreograph`). Ainda com o kit antigo: Freeza 100%, Cell Perfeito/Super Perfeito, Vegeta Majin, Super Boo, Kid Boo, Beerus (cada um já tem cenas próprias).
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -189,6 +190,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.28.0: finalizações por chefe (todas as 23 + Freeza 2ª forma e forma final), variantes da fúria, gesto de abertura.
 - 4.27.0: lances do anime por chefe, cauda e boca procedurais, golpes `sx_*` (mortais, voadora), gigante sem soco.
 - 4.26.2–4.26.19: câmera parada da troca invisível, congelamento nas trocas, tremor seco, ricochete da rajada rebatida, esfera saindo do braço esticado, reação no PvP, `attack:inN` nas deixas e no combate aberto, gestos sem soco.
 
