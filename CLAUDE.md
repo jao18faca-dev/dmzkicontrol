@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.25.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.25.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -143,6 +143,7 @@ Recursos:
 - **4.25.1 — mocap no combate aberto.** `BossMoves.apply` vê o balanço (`swinging`, `swingTime <= 1`) de qualquer entidade de saga e toca um golpe (ignora se já houve ataque há ≤ 8 ticks, `LAST_ATTACK`). `OpenCombat.onHit`: `BossMoves.react` no acerto (rodízio) e `rx_stagger` na finalização.
 - **4.25.2 — sincronia das trocas.** `boss("attack:mc_cross")` escolhe o golpe do chefe (o servidor só balança; `localBossAnim` ignora `attack*`). No chefe o contato vem ~2 ticks antes que no jogador (sem a transição do GeckoLib). Troca invisível com saltos a cada 8 ticks (`RUSH` = 24): o servidor move o chefe 3 ticks antes, então o próximo salto só sai depois do contato. Zanzoken com chute: volta do chefe em +15.
 - **4.25.3 — jogador reage ao apanhar fora das cenas.** `ArmAnimDriver.hitReactions`: `hurtTime` no início, com um `Mob` a até 4 blocos, toca `rx_*` em rodízio (nada nas lutas: o roteiro cuida).
+- **4.25.4 — passo no golpe do chefe.** `BossMoves` também põe a posição do root (`root.position` do arquivo, sem conversão: o GeckoLib aplica `setPosX(valor)` direto; somada ao `getInitialSnapshot().getOffset*`).
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

@@ -36,8 +36,8 @@ public final class BossMoves {
     private static final String[] STRIKES = {"mc_jab", "mc_cross", "mc_hook", "mc_roundhouse", "mc_jab2", "mc_front_kick_l", "mc_cross2", "mc_roundhouse_l"};
     private static final String[] THRUSTS = {"mc_cross", "mc_jab2", "mc_cross2", "mc_jab"};
 
-    /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo. */
-    private record Clip(float length, Map<String, float[][]> rot) {}
+    /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo; e o passo do root (pixels). */
+    private record Clip(float length, Map<String, float[][]> rot, float[][] rootPos) {}
 
     private static final class Play {
         final Clip clip;
@@ -154,6 +154,17 @@ public final class BossMoves {
             b.setRotY(Mth.lerp(k, b.getRotY(), ry));
             b.setRotZ(Mth.lerp(k, b.getRotZ(), rz));
         }
+        // o passo do golpe (o corpo vai junto com o soco): posicao do root, sem conversao, como o GeckoLib faz
+        float[][] rp = pl.clip.rootPos();
+        CoreGeoBone root = processor.getBone("root");
+        if (rp != null && root != null) {
+            float[] v = sample(rp, t);
+            BoneSnapshot init = root.getInitialSnapshot();
+            root.setPosX(Mth.lerp(k, root.getPosX(), init.getOffsetX() + v[0]));
+            root.setPosY(Mth.lerp(k, root.getPosY(), init.getOffsetY() + v[1]));
+            root.setPosZ(Mth.lerp(k, root.getPosZ(), init.getOffsetZ() + v[2]));
+            root.markPositionAsChanged();
+        }
         for (String name : STRAIGHT) {
             CoreGeoBone b = processor.getBone(name);
             if (b == null) continue;
@@ -212,7 +223,18 @@ public final class BossMoves {
                     keys.sort((p, q) -> Float.compare(p[0], q[0]));
                     if (!keys.isEmpty()) rot.put(bone, keys.toArray(new float[0][]));
                 }
-                CLIPS.put(full.substring("dmzkicontrol.cs.".length()), new Clip(len, rot));
+                float[][] rootPos = null;
+                if (bones.has("root") && bones.getAsJsonObject("root").has("position") && bones.getAsJsonObject("root").get("position").isJsonObject()) {
+                    List<float[]> keys = new ArrayList<>();
+                    for (Map.Entry<String, JsonElement> k : bones.getAsJsonObject("root").getAsJsonObject("position").entrySet()) {
+                        JsonElement v = k.getValue();
+                        JsonArray arr = v.isJsonArray() ? v.getAsJsonArray() : v.getAsJsonObject().getAsJsonArray("vector");
+                        keys.add(new float[]{Float.parseFloat(k.getKey()), arr.get(0).getAsFloat(), arr.get(1).getAsFloat(), arr.get(2).getAsFloat()});
+                    }
+                    keys.sort((p, q) -> Float.compare(p[0], q[0]));
+                    if (!keys.isEmpty()) rootPos = keys.toArray(new float[0][]);
+                }
+                CLIPS.put(full.substring("dmzkicontrol.cs.".length()), new Clip(len, rot, rootPos));
             }
         } catch (Throwable t) {
             // arquivo diferente do esperado: o chefe segue com as animacoes do DMZ
