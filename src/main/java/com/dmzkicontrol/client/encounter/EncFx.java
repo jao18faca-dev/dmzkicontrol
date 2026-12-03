@@ -41,6 +41,8 @@ public final class EncFx {
         final int travel;
         /** Ponto onde o projetil trava a mira (pouco antes de chegar): quem desvia sai da frente e ele passa. */
         Vec3 aim;
+        /** Fim da rajada na chegada: 0 passa reto (desvio), 1 rebatida (sai de lado e para cima), 2 explodiu no alvo. */
+        int fate;
         final float size;
         final long seed;
 
@@ -71,8 +73,24 @@ public final class EncFx {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Fx f = new Fx(kind, src, dst, dur, size, mc.level.getGameTime());
+        if (src != null) settleBlasts(kind, src.getId(), f.start);
         FX.add(f);
         onStart(mc.level, f);
+    }
+
+    /**
+     * Rebatida ou explosao em quem uma rajada esta para atingir: a rajada para de atravessar o corpo. Com a
+     * faisca da defesa ela ricocheteia; com explosao/golpe ela some ali. Vale para todas as lutas.
+     */
+    private static void settleBlasts(String kind, int on, double now) {
+        int fate = kind.equals("deflect_spark") ? 1
+                : kind.equals("burst") || kind.equals("impact_star") || kind.equals("explosion") ? 2 : 0;
+        if (fate == 0) return;
+        for (Fx b : FX) {
+            if (b.dst != on || b.fate != 0 || !b.kind.equals("kiblast")) continue;
+            double age = now - b.start;
+            if (age >= b.travel - 4 && age <= b.travel + 2) b.fate = fate;
+        }
     }
 
     // ------------------------------------------------------------------ posicoes
@@ -98,6 +116,14 @@ public final class EncFx {
         Vec3 from = srcChest.add(forward(f.src).scale(0.8));
         Vec3 dir = to.subtract(from);
         if (dir.lengthSqr() < 1e-6) dir = forward(f.src);
+        if (kk > 1 && f.fate == 2) return null;
+        if (kk > 1 && f.fate == 1) {
+            // ricochete: sai para o lado (sorteado pela rajada) e para cima, rapido
+            Vec3 n = dir.normalize();
+            Vec3 side = new Vec3(-n.z, 0, n.x).scale((f.seed & 1) == 0 ? 1 : -1);
+            Vec3 out = side.scale(0.8).add(0, 0.7, 0).subtract(n.scale(0.25)).normalize();
+            return new Vec3[]{to.add(out.scale((kk - 1) * dir.length() * 1.3)), out};
+        }
         Vec3 p = kk <= 1 ? from.lerp(to, kk) : to.add(dir.normalize().scale((kk - 1) * dir.length()));
         return new Vec3[]{p, dir};
     }

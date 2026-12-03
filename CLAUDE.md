@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.5** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.6** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -155,6 +155,7 @@ Recursos:
 - **4.26.3 — congelamento nas trocas.** Contatos das trocas automáticas (defesa, choque, chute do zanzoken, gancho) com `impact(1)` (2 ticks). Fica de fora a troca invisível: o servidor segura o chefe no congelamento e o salto seguinte atrasaria.
 - **4.26.4 — tremor mais seco.** `EncHud.shakeOffset`: queda quadrática em 12 ticks (×1,25 no início), em vez de linear.
 - **4.26.5 — chefe defende a rajada do grupo.** `rangedSnippet` caso 1: `boss("block")` junto da explosão.
+- **4.26.6 — rajada rebatida ricocheteia.** `EncFx.settleBlasts`: `deflect_spark` em quem a rajada vai atingir (idade travel−4 a travel+2) faz ela sair de lado e para cima (`fate` 1); `burst`/`impact_star`/`explosion` faz ela sumir ali (`fate` 2). Antes passava reto pelo corpo por mais 10 ticks.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
