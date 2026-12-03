@@ -279,6 +279,87 @@ def swung():
     return keys
 MOVES["dbz_swung_loop"] = (0.3, swung())
 
+# ---------------------------------------------------------------- combate aberto (fora das cenas)
+# Golpes curtos que comecam e terminam na pose neutra: quando acabam o DMZ volta a animar sem tranco.
+N = P()
+
+MOVES["o_jab"] = (0.34, [
+    (0.00, N, "out"),
+    (0.05, P(waist=dict(r=[2, -10, 0]), head=dict(r=[-4, 0, 0]), left_arm=dict(r=[-40, -4, -8]),
+             right_arm=dict(r=[-58, 10, 12]), right_leg=dict(r=[10, 0, 3]), left_leg=dict(r=[-12, 0, -3])), "snap"),
+    (0.09, P(root=dict(p=[0, 0, -2]), waist=dict(r=[6, 24, 0]), head=dict(r=[-8, 0, 0]),
+             left_arm=dict(r=[-96, -4, -2], s=[1, 1.25, 1]), right_arm=dict(r=[-62, 12, 14]),
+             right_leg=dict(r=[14, 0, 3]), left_leg=dict(r=[-16, 0, -3])), "lin"),
+    (0.17, P(root=dict(p=[0, 0, -2.2]), waist=dict(r=[6, 25, 0]), head=dict(r=[-8, 0, 0]),
+             left_arm=dict(r=[-95, -4, -2]), right_arm=dict(r=[-62, 12, 14]),
+             right_leg=dict(r=[14, 0, 3]), left_leg=dict(r=[-16, 0, -3])), "io"),
+    (0.34, N, "io"),
+])
+
+MOVES["o_cross"] = (0.38, [
+    (0.00, N, "out"),
+    (0.06, P(waist=dict(r=[4, 24, 0]), right_arm=dict(r=[18, 8, 12]), left_arm=dict(r=[-70, -16, -8]),
+             right_leg=dict(r=[16, 0, 3]), left_leg=dict(r=[-14, 0, -3])), "snap"),
+    (0.10, P(root=dict(r=[6, 0, 0], p=[0, -0.5, -3]), waist=dict(r=[8, -30, 0]), head=dict(r=[-10, 0, 0]),
+             right_arm=dict(r=[-98, 4, 4], s=[1, 1.3, 1]), left_arm=dict(r=[-28, -10, -16]),
+             right_leg=dict(r=[24, 0, 3]), left_leg=dict(r=[-20, 0, -3])), "lin"),
+    (0.20, P(root=dict(r=[6, 0, 0], p=[0, -0.5, -3.3]), waist=dict(r=[8, -31, 0]), head=dict(r=[-10, 0, 0]),
+             right_arm=dict(r=[-97, 4, 4]), left_arm=dict(r=[-28, -10, -16]),
+             right_leg=dict(r=[24, 0, 3]), left_leg=dict(r=[-20, 0, -3])), "io"),
+    (0.38, N, "io"),
+])
+
+MOVES["o_hook"] = (0.40, [
+    (0.00, N, "out"),
+    (0.07, P(waist=dict(r=[2, -26, 0]), left_arm=dict(r=[-78, 0, -64]), right_arm=dict(r=[-60, 12, 12]),
+             right_leg=dict(r=[12, 0, 3]), left_leg=dict(r=[-14, 0, -3])), "snap"),
+    (0.11, P(root=dict(p=[0, 0, -2]), waist=dict(r=[6, 36, 0]), head=dict(r=[-6, 10, 0]),
+             left_arm=dict(r=[-96, 0, 12], s=[1, 1.2, 1]), right_arm=dict(r=[-56, 14, 16]),
+             right_leg=dict(r=[18, 0, 3]), left_leg=dict(r=[-18, 0, -3])), "lin"),
+    (0.21, P(root=dict(p=[0, 0, -2.2]), waist=dict(r=[6, 38, 0]), head=dict(r=[-6, 10, 0]),
+             left_arm=dict(r=[-95, 0, 14]), right_arm=dict(r=[-56, 14, 16]),
+             right_leg=dict(r=[18, 0, 3]), left_leg=dict(r=[-18, 0, -3])), "io"),
+    (0.40, N, "io"),
+])
+
+MOVES["o_kick"] = (0.48, [
+    (0.00, N, "out"),
+    (0.10, P(root=dict(r=[0, 0, -6], p=[0, 0.5, 0]), waist=dict(r=[0, 22, 0]),
+             right_arm=dict(r=[-20, 0, 30]), left_arm=dict(r=[-60, 0, -30]),
+             right_leg=dict(r=[-36, 0, 22]), left_leg=dict(r=[4, 0, -4])), "snap"),
+    (0.16, P(root=dict(r=[0, 0, -16], p=[0, 1, -2]), waist=dict(r=[0, -30, 0]), head=dict(r=[0, -10, 0]),
+             right_arm=dict(r=[10, 0, 40]), left_arm=dict(r=[-40, 0, -50]),
+             right_leg=dict(r=[-86, 0, 34], s=[1, 1.2, 1]), left_leg=dict(r=[8, 0, -6])), "lin"),
+    (0.28, P(root=dict(r=[0, 0, -17], p=[0, 1, -2.2]), waist=dict(r=[0, -31, 0]), head=dict(r=[0, -10, 0]),
+             right_arm=dict(r=[10, 0, 41]), left_arm=dict(r=[-40, 0, -51]),
+             right_leg=dict(r=[-85, 0, 34]), left_leg=dict(r=[8, 0, -6])), "io"),
+    (0.48, N, "io"),
+])
+
+MOVES["o_body"] = (0.44, [
+    (0.00, N, "out"),
+    (0.08, P(root=dict(p=[0, -2, 1]), waist=dict(r=[10, 32, 0]), right_arm=dict(r=[30, 10, 14]),
+             left_arm=dict(r=[-80, -18, -8]), right_leg=dict(r=[18, 0, 4]), left_leg=dict(r=[-20, 0, -4])), "snap"),
+    (0.13, P(root=dict(r=[8, 0, 0], p=[0, -2.6, -4]), waist=dict(r=[18, -28, 0]), head=dict(r=[-16, 0, 0]),
+             right_arm=dict(r=[-82, 0, 6], s=[1, 1.25, 1]), left_arm=dict(r=[30, -12, -20]),
+             right_leg=dict(r=[34, 0, 4]), left_leg=dict(r=[-26, 0, -6])), "lin"),
+    (0.24, P(root=dict(r=[8, 0, 0], p=[0, -2.7, -4.3]), waist=dict(r=[18, -29, 0]), head=dict(r=[-16, 0, 0]),
+             right_arm=dict(r=[-81, 0, 6]), left_arm=dict(r=[30, -12, -20]),
+             right_leg=dict(r=[34, 0, 4]), left_leg=dict(r=[-26, 0, -6])), "io"),
+    (0.44, N, "io"),
+])
+
+def neutral_ends(name, extra=0.12):
+    """Versao do golpe de cena que comeca e termina na pose neutra (para o combate aberto)."""
+    length, keys = MOVES[name]
+    keys = [(t, (N if p is GUARD else p), c) for t, p, c in keys]
+    keys[-1] = (keys[-1][0] + extra, N, keys[-1][2])
+    return (length + extra, keys)
+
+MOVES["o_hammer"] = neutral_ends("dbz_hammer")
+MOVES["o_flying_kick"] = neutral_ends("dbz_flying_kick")
+MOVES["o_uppercut"] = neutral_ends("dbz_rising_uppercut")
+
 # Defesa com um dedo (Beerus parando o golpe) - usado pelos jogadores so como "empurrado para tras"
 
 def export():

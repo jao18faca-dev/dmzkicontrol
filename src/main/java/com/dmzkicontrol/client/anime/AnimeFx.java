@@ -29,13 +29,19 @@ public final class AnimeFx {
     private AnimeFx() {}
 
     /** Hitstop no combate normal: quem bateu e quem apanhou, ate este tempo (tick + parcial). */
-    private static double openUntil = -1;
+    private static double openUntil = -1, openFrom = -1;
     private static int openA = -1, openB = -1;
 
     public static void openFreeze(Entity a, Entity b, int ticks) {
+        openFreeze(a, b, ticks, 0);
+    }
+
+    /** Congela depois de {@code delay} ticks (o golpe tocado no clique encosta um pouco depois). */
+    public static void openFreeze(Entity a, Entity b, int ticks, int delay) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        openUntil = mc.level.getGameTime() + ticks;
+        openFrom = mc.level.getGameTime() + delay;
+        openUntil = openFrom + ticks;
         openA = a == null ? -1 : a.getId();
         openB = b == null ? -1 : b.getId();
     }
@@ -43,19 +49,88 @@ public final class AnimeFx {
     private static boolean openStop(Entity e, float partial) {
         if (openUntil < 0 || (e.getId() != openA && e.getId() != openB)) return false;
         Minecraft mc = Minecraft.getInstance();
-        return mc.level != null && mc.level.getGameTime() + partial < openUntil;
+        if (mc.level == null) return false;
+        double t = mc.level.getGameTime() + partial;
+        return t >= openFrom && t < openUntil;
     }
 
     /** Quem leva o golpe: amassa e estica (forca 0..1.5). */
     public static void jolt(Entity e, float strength) {
+        jolt(e, strength, null);
+    }
+
+    /** Idem, tombando para longe de quem bateu. */
+    public static void jolt(Entity e, float strength, Entity from) {
         Minecraft mc = Minecraft.getInstance();
         if (e == null || mc.level == null) return;
-        JOLT.put(e.getId(), new double[]{mc.level.getGameTime(), Mth.clamp(strength, 0.1f, 1.5f)});
+        double dx = 0, dz = 0;
+        if (from != null && from != e) {
+            dx = e.getX() - from.getX();
+            dz = e.getZ() - from.getZ();
+            double l = Math.sqrt(dx * dx + dz * dz);
+            if (l > 1e-4) {
+                dx /= l;
+                dz /= l;
+            } else dx = dz = 0;
+        }
+        JOLT.put(e.getId(), new double[]{mc.level.getGameTime(), Mth.clamp(strength, 0.1f, 1.5f), dx, dz});
+    }
+
+    /** Curva do amassa-e-estica: sobe em 2 ticks, rebate e assenta em ~12. NaN = acabou. */
+    private static double joltK(double[] j, double now) {
+        double age = now - j[0];
+        if (age > 12 || age < 0) return Double.NaN;
+        double k = age < 2 ? age / 2.0 : Math.cos((age - 2) * 0.75) * Math.exp(-(age - 2) * 0.32);
+        return k * j[1];
+    }
+
+    private static final java.util.Set<Integer> PUSHED = new java.util.HashSet<>();
+
+    /**
+     * Mobs comuns (modelo do Minecraft, sem ossos do GeckoLib): o corpo inteiro amassa e tomba para tras no
+     * golpe, pelo PoseStack. Os bonecos do DMZ fazem isso pelos ossos.
+     */
+    public static void renderPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+        if (event.isCanceled() || JOLT.isEmpty()) return;
+        Entity e = event.getEntity();
+        if (event.getRenderer() instanceof software.bernie.geckolib.renderer.GeoRenderer<?>) return;
+        if (e instanceof net.minecraft.world.entity.player.Player) return; // jogador do DMZ: pelos ossos
+        double[] j = JOLT.get(e.getId());
+        if (j == null) return;
+        double k = joltK(j, e.level().getGameTime() + event.getPartialTick());
+        if (Double.isNaN(k)) return;
+        var ps = event.getPoseStack();
+        ps.pushPose();
+        PUSHED.add(e.getId());
+        float h = e.getBbHeight();
+        // tomba para longe de quem bateu (pivo nos pes)
+        if (j.length > 3 && (j[2] != 0 || j[3] != 0)) {
+            float ang = (float) Math.toRadians(20 * k);
+            ps.mulPose(new org.joml.Quaternionf().rotateAxis(ang, (float) j[3], 0f, (float) -j[2]));
+        }
+        ps.translate(0, h * 0.5, 0);
+        ps.scale((float) (1 + 0.16 * k), (float) (1 - 0.14 * k), (float) (1 + 0.16 * k));
+        ps.translate(0, -h * 0.5, 0);
+    }
+
+    public static void renderPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
+        if (PUSHED.remove(event.getEntity().getId())) event.getPoseStack().popPose();
     }
 
     public static void clear() {
         FROZEN.clear();
         JOLT.clear();
+    }
+
+    /** Tira golpes vencidos (os mobs comuns nao passam pelos ossos, entao a limpeza fica aqui). */
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            JOLT.clear();
+            return;
+        }
+        long now = mc.level.getGameTime();
+        JOLT.values().removeIf(j -> now - j[0] > 14);
     }
 
     private static boolean fighter(Entity e) {
@@ -109,16 +184,9 @@ public final class AnimeFx {
         if (JOLT.isEmpty()) return;
         double[] j = JOLT.get(e.getId());
         if (j == null) return;
-        double age = e.level().getGameTime() + partial - j[0];
-        if (age > 12) {
-            JOLT.remove(e.getId());
-            return;
-        }
         // amassa no impacto (2 ticks), estica passando do ponto e assenta com rebote
-        double k;
-        if (age < 2) k = age / 2.0;
-        else k = Math.cos((age - 2) * 0.75) * Math.exp(-(age - 2) * 0.32);
-        k *= j[1];
+        double k = joltK(j, e.level().getGameTime() + partial);
+        if (Double.isNaN(k)) return;
         CoreGeoBone body = processor.getBone("body");
         CoreGeoBone waist = processor.getBone("waist");
         CoreGeoBone head = processor.getBone("head");

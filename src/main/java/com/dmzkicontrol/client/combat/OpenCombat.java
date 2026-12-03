@@ -23,16 +23,39 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 public final class OpenCombat implements IGuiOverlay {
     public static final OpenCombat OVERLAY = new OpenCombat();
 
+    /** Sequencia (nome, ticks): jab, direto, gancho, chute giratorio, soco no estomago. Comecam e acabam neutros. */
     private static final String[] STRING = {
-            "dmzkicontrol.cs.combo_jab", "dmzkicontrol.cs.combo_hook", "dmzkicontrol.cs.dbz_dash_punch",
-            "dmzkicontrol.cs.combo_kick", "dmzkicontrol.cs.dbz_gut_punch"};
-    private static final String[] FINISH = {"dmzkicontrol.cs.dbz_hammer", "dmzkicontrol.cs.dbz_flying_kick", "dmzkicontrol.cs.double_axe"};
+            "dmzkicontrol.cs.o_jab", "dmzkicontrol.cs.o_cross", "dmzkicontrol.cs.o_hook",
+            "dmzkicontrol.cs.o_kick", "dmzkicontrol.cs.o_body"};
+    private static final int[] STRING_TICKS = {7, 8, 8, 10, 9};
+    private static final String[] FINISH = {"dmzkicontrol.cs.o_hammer", "dmzkicontrol.cs.o_flying_kick", "dmzkicontrol.cs.o_uppercut"};
+    private static final int[] FINISH_TICKS = {18, 16, 19};
 
     private static int combo;
     private static long comboAt = -100;
     private static int finishers;
+    /** Sequencia do jogador local: anda no clique (nao espera o servidor), assim o golpe sai na hora. */
+    private static int localStep;
+    private static long localAt = -100;
 
     private OpenCombat() {}
+
+    /** Botao de ataque fora das cenas: o golpe da vez sai na hora, acertando ou no vazio. */
+    public static void onAttackKey(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isAttack() || event.isCanceled()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.screen != null || mc.player.isSpectator()) return;
+        if (!com.dmzkicontrol.KiControlConfig.get().combat.impactFeel) return;
+        // quebrando bloco o braco do Minecraft continua o de sempre
+        if (mc.hitResult != null && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) return;
+        if (!mc.player.getMainHandItem().isEmpty() && !(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult)) return;
+        long now = mc.level.getGameTime();
+        if (now - localAt < 4) return; // deixa o golpe anterior encostar
+        if (now - localAt > 30) localStep = 0;
+        int i = localStep++ % STRING.length;
+        localAt = now;
+        ArmAnimDriver.play(mc.player, STRING[i], STRING_TICKS[i]);
+    }
 
     public static void onHit(ComboHitS2C m) {
         Minecraft mc = Minecraft.getInstance();
@@ -42,19 +65,28 @@ public final class OpenCombat implements IGuiOverlay {
         long now = mc.level.getGameTime();
         switch (m.kind()) {
             case ComboHitS2C.HIT -> {
-                if (atk instanceof AbstractClientPlayer p && m.index() > 0) ArmAnimDriver.play(p, STRING[(m.index() - 1) % STRING.length], 8);
-                AnimeFx.jolt(vic, 0.45f);
-                AnimeFx.openFreeze(atk, vic, 2);
+                // o jogador local ja tocou o golpe no clique; os outros tocam aqui
+                if (atk instanceof AbstractClientPlayer p && p != mc.player && m.index() > 0) {
+                    int i = (m.index() - 1) % STRING.length;
+                    ArmAnimDriver.play(p, STRING[i], STRING_TICKS[i]);
+                }
+                AnimeFx.jolt(vic, 0.6f, atk);
+                AnimeFx.openFreeze(atk, vic, 2, atk == mc.player ? 1 : 0);
             }
             case ComboHitS2C.FINISHER -> {
-                if (atk instanceof AbstractClientPlayer p) ArmAnimDriver.play(p, FINISH[finishers++ % FINISH.length], 12);
-                AnimeFx.jolt(vic, 1.25f);
-                AnimeFx.openFreeze(atk, vic, 5);
-                if (atk == mc.player) AnimeBackdrop.pulse(7);
+                int i = finishers++ % FINISH.length;
+                if (atk instanceof AbstractClientPlayer p) ArmAnimDriver.play(p, FINISH[i], FINISH_TICKS[i]);
+                if (atk == mc.player) {
+                    localStep = 0;
+                    localAt = now;
+                    AnimeBackdrop.pulse(8);
+                }
+                AnimeFx.jolt(vic, 1.4f, atk);
+                AnimeFx.openFreeze(atk, vic, 5, 3);
             }
             case ComboHitS2C.CLASH -> {
-                AnimeFx.jolt(atk, 0.7f);
-                AnimeFx.jolt(vic, 0.7f);
+                AnimeFx.jolt(atk, 0.7f, vic);
+                AnimeFx.jolt(vic, 0.7f, atk);
                 AnimeFx.openFreeze(atk, vic, 4);
             }
             default -> {

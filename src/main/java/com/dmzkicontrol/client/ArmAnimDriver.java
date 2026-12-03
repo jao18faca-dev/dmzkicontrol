@@ -165,9 +165,10 @@ public final class ArmAnimDriver {
                 boolean dmzAnim = !want.startsWith("dmzkicontrol.");
                 // golpes "dbz_" (feitos no Blockbench) entram como golpe; a guarda e a defesa ficam paradas
                 boolean dbz = want.startsWith("dmzkicontrol.cs.dbz_");
-                boolean dbzStrike = dbz && !want.endsWith("_guard") && !want.endsWith("_block") && !want.endsWith("_loop");
+                boolean dbzStrike = (dbz && !want.endsWith("_guard") && !want.endsWith("_block") && !want.endsWith("_loop"))
+                        || want.startsWith("dmzkicontrol.cs.o_");
                 boolean looping = DMZ_LOOPS.contains(want) || want.equals("dmzkicontrol.cs.dbz_guard") || (dbz && want.endsWith("_loop"))
-                        || (want.startsWith("dmzkicontrol.cs.") && !dbz && !ONE_SHOT.contains(want));
+                        || (want.startsWith("dmzkicontrol.cs.") && !dbz && !dbzStrike && !ONE_SHOT.contains(want));
                 boolean strike = ONE_SHOT.contains(want) || dbzStrike || (dmzAnim && !looping);
                 // nas lutas: pose de cena acompanha o ritmo lento do roteiro; golpe e desvio entram quase no
                 // tempo normal (lentos demais pareciam atrasados em relacao ao impacto)

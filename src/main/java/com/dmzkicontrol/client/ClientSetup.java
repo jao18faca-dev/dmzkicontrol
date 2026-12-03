@@ -188,6 +188,7 @@ public final class ClientSetup {
             CerealianEyeClient.clientTick();
             KiBowRenderer.clientTick();
             ArmAnimDriver.clientTick();
+            com.dmzkicontrol.client.anime.AnimeFx.tick();
             SealFxRenderer.clientTick();
             KiVision.clientTick();
             BubblesHud.clientTick();
@@ -243,6 +244,17 @@ public final class ClientSetup {
             com.dmzkicontrol.client.encounter.EncCamera.onRenderLiving(event);
         }
 
+        /** Amassa e tomba quem apanhou (mobs comuns); roda por ultimo para nao empilhar se outro cancelar. */
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void onRenderLivingJolt(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+            com.dmzkicontrol.client.anime.AnimeFx.renderPre(event);
+        }
+
+        @SubscribeEvent
+        public static void onRenderLivingJoltEnd(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
+            com.dmzkicontrol.client.anime.AnimeFx.renderPost(event);
+        }
+
         @SubscribeEvent
         public static void onGeoRender(software.bernie.geckolib.event.GeoRenderEvent.Entity.Pre event) {
             com.dmzkicontrol.client.body.BossPose.face(event.getEntity(), net.minecraft.client.Minecraft.getInstance().getFrameTime());
@@ -286,7 +298,10 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onInteract(InputEvent.InteractionKeyMappingTriggered event) {
             if (!CutsceneController.isActive() && !com.dmzkicontrol.client.scene.ScenePlayback.isLocalActive()
-                    && !com.dmzkicontrol.client.encounter.EncClient.active()) return;
+                    && !com.dmzkicontrol.client.encounter.EncClient.active()) {
+                com.dmzkicontrol.client.combat.OpenCombat.onAttackKey(event);
+                return;
+            }
             event.setCanceled(true);
             event.setSwingHand(false);
         }
