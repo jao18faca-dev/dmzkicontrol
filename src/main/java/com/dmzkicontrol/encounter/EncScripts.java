@@ -227,6 +227,24 @@ public final class EncScripts {
     }
 
     /**
+     * Combo em cadeia: {@code count} teclas sorteadas aparecem todas de uma vez para o mesmo jogador; cada acerto
+     * ja solta o golpe no ritmo. Errar quebra a cadeia: o chefe devolve e o resto some. A cadeia inteira termina
+     * num golpe que lanca o chefe.
+     */
+    static void chainCombo(Beat q, int seed, int t0, int count, int gap, float dmg) {
+        int turn = q.nextTurn();
+        int first = q.cues.size();
+        for (int i = 0; i < count; i++) {
+            Cue c = comboHit(q, seed + i, t0 + gap * i, Key.ATTACK, 4, dmg);
+            c.chain(t0, i, first, turn).lead(14 + gap * i);
+            if (i == count - 1) {
+                int contact = COMBO[(seed + i) % COMBO.length].contact();
+                c.onHit(contact, BOSS).fx("shockwave", 12).size(0.9f).impact(2).shake(2f).shove(1.8f);
+            }
+        }
+    }
+
+    /**
      * A luta anda: cada golpe que entra joga o chefe para outro ponto em volta da arena (de lado, para cima,
      * para tras), e o jogador vai atras numa arrancada para o proximo golpe. Os pontos seguem o angulo de ouro
      * num circulo de raio limitado, entao a troca gira pelo ceu sem fugir da arena. Golpe forte joga mais longe,
@@ -459,7 +477,7 @@ public final class EncScripts {
                 .shot(138, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 9f);
         // abre em rodizio e vira combo em equipe (cada um com um papel)
         Key[] combo = {Key.ATTACK, Key.JUMP, Key.LEFT, Key.ATTACK};
-        for (int i = 0; i < combo.length; i++) comboHit(q, i, 12 + 10 * i, combo[i], 4, 0.012f);
+        chainCombo(q, 0, 12, combo.length, 10, 0.012f);
         teamRound(q, 54, 1.5, 9, 2);
         Cue fin = q.cue(146, Mode.ALL, Key.ATTACK, 5).lead(20).syncDmg(0.09f).hurt(0.04f);
         fin.tell(-18, SELF).move(MoveKind.OFFSET, 0, 2.4, -0.6, 0.35f).pose("base.fly_idle", 18);
@@ -563,7 +581,7 @@ public final class EncScripts {
                 .shot(216, 0, "mid", 4.4, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 9f);
         // rodizio e duas rodadas de combo em equipe
         Key[] combo = {Key.ATTACK, Key.JUMP, Key.LEFT, Key.RIGHT};
-        for (int i = 0; i < combo.length; i++) comboHit(q, i, 10 + 10 * i, combo[i], 4, 0.004f);
+        chainCombo(q, 0, 10, combo.length, 10, 0.004f);
         teamRound(q, 52, 2.0, 26, 4);
         teamRound(q, 128, 2.0, 26, 7);
         Cue fin = q.cue(226, Mode.ALL, Key.ATTACK, 6).lead(20).syncDmg(0.02f).hurt(0.04f);
@@ -915,7 +933,7 @@ public final class EncScripts {
                 .shot(118, 0, "me", 0.22, 1.66, -0.8, "me", 0, 1.62, 0, 0.5f, -5f)
                 .shot(126, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 8f);
         Key[] combo = {Key.ATTACK, Key.LEFT, Key.JUMP};
-        for (int i = 0; i < combo.length; i++) comboHit(q, i, 10 + 10 * i, combo[i], 4, 0.012f);
+        chainCombo(q, 0, 10, combo.length, 10, 0.012f);
         rushVolley(q, 42, 1.0, 1);
         teamRound(q, 84, 1.0, 8, 3);
         hammerFinish(q, 138, 0.08f, 0);
@@ -1035,7 +1053,7 @@ public final class EncScripts {
                 .shot(142, 0, "me", 0.22, 1.66, -0.8, "me", 0, 1.62, 0, 0.5f, -6f)
                 .shot(150, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 9f);
         Key[] combo = {Key.ATTACK, Key.RIGHT, Key.JUMP};
-        for (int i = 0; i < combo.length; i++) comboHit(q, i, 10 + 10 * i, combo[i], 4, 0.01f);
+        chainCombo(q, 0, 10, combo.length, 10, 0.01f);
         teamRound(q, 42, 2.0, 9, 1);
         rushVolley(q, 110, 2.0, 4);
         hammerFinish(q, 160, 0.08f, 0);

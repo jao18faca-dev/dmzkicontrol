@@ -114,6 +114,8 @@ public final class EncounterDirector {
         byte[][] res;
         float[][] off;
         boolean[] resolved;
+        /** Cadeias cortadas nesta batida: papel * 10000 + id da cadeia. */
+        final java.util.Set<Integer> broken = new java.util.HashSet<>();
         // cabo de guerra / janela
         float progress = 0.5f;
         int[] mash;
@@ -606,6 +608,7 @@ public final class EncounterDirector {
         run.res = new byte[b.cues.size()][n];
         run.off = new float[b.cues.size()][n];
         run.resolved = new boolean[b.cues.size()];
+        run.broken.clear();
         run.mash = new int[n];
         run.progress = b.kind == Kind.MASH ? b.startProgress : 0.5f;
         run.mashDone = false;
@@ -740,6 +743,11 @@ public final class EncounterDirector {
                 if (ref < 0 || ref >= run.n()) yield cur;
                 yield run.local(run.players.get(ref).position()).add(m.x(), m.y(), m.z());
             }
+            case SENSE -> {
+                if (self < 0 || self >= run.n()) yield cur;
+                double[] o = EncScript.senseOffset(EncScript.senseKey(run.id, run.phaseIdx, run.beatIdx, m.ref()));
+                yield run.local(run.players.get(self).position()).add(o[0], o[1], o[2]);
+            }
             default -> cur;
         };
         run.bossTarget = target;
@@ -846,8 +854,14 @@ public final class EncounterDirector {
         int hits = 0;
         float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE, multSum = 0;
         for (int r : roles) {
+            // cadeia cortada por um erro antes: as deixas seguintes dela nao acontecem
+            if (c.chain >= 0 && run.broken.contains(r * 10000 + c.chain)) {
+                res[r] = RES_NONE;
+                continue;
+            }
             if (res[r] == RES_NONE) res[r] = RES_MISS;
             boolean hit = res[r] >= RES_HIT;
+            if (!hit && c.chain >= 0) run.broken.add(r * 10000 + c.chain);
             if (hit) {
                 hits++;
                 lo = Math.min(lo, run.off[c.index][r]);

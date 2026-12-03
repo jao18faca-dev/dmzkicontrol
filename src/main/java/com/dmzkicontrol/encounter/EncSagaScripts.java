@@ -23,6 +23,7 @@ import static com.dmzkicontrol.encounter.EncScripts.HURTS;
 import static com.dmzkicontrol.encounter.EncScripts.PUNCH;
 import static com.dmzkicontrol.encounter.EncScripts.ZANZOKEN;
 import static com.dmzkicontrol.encounter.EncScripts.closeIn;
+import static com.dmzkicontrol.encounter.EncScripts.chainCombo;
 import static com.dmzkicontrol.encounter.EncScripts.comboHit;
 import static com.dmzkicontrol.encounter.EncScripts.d;
 import static com.dmzkicontrol.encounter.EncScripts.dodge;
@@ -163,22 +164,30 @@ final class EncSagaScripts {
      * {@code wave}, cada choque solta uma onda de choque (os golpes que tremem o ceu).
      */
     static Beat speedDuel(Phase p, int len, Key[] keys, float dmg, boolean wave) {
-        Beat q = p.beat(Kind.PROMPT, len).caption(cap("speed"));
-        q.shot(0, 0, "group", 0, 2.6, 5.5, "group", 0, 1.2, -1, 1.05f)
-                .shot(len / 3, 12, "mid", 7, 2.0, 1, "group", 0, 1.3, 0, 1.0f, 5f)
-                .shot(len * 2 / 3, 10, "boss", -1.2, 1.6, -1.8, "group", 0, 1.3, 0, 0.95f, -4f);
-        int step = Math.max(14, (len - 24) / Math.max(1, keys.length));
-        for (int i = 0; i < keys.length; i++) {
-            Cue c = q.cue(16 + step * i, Mode.TURN, keys[i], 4).lead(14).dmg(dmg).hurt(0.04f);
-            c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.2, 1f).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1.2f);
-            c.tell(-3, BOSS).boss("attack");
+        // Sentir o ki: o chefe some num zanzoken e reaparece colado de um lado sorteado (esquerda, direita ou em
+        // cima). Nenhuma tecla na tela: um estalo na borda e o som entregam o lado, e e para la que se aperta.
+        Beat q = p.beat(Kind.PROMPT, len).caption(cap("sense"));
+        // por tras do ombro: esquerda/direita da tela batem com esquerda/direita da arena
+        q.shot(0, 0, "me", 0.9, 1.7, 3.6, "me", 0, 1.3, -4.0, 1.08f);
+        // cada aparicao precisa de ~34 ticks (some, estalo, aparece, reacao) e o fim volta o chefe ao lugar
+        int n = Math.max(2, Math.min(1 + (len - 50) / 34, Math.min(5, Math.max(2, keys.length))));
+        int step = Math.max(34, (len - 50) / Math.max(1, n - 1));
+        for (int i = 0; i < n; i++) {
+            Cue c = q.cue(28 + step * i, Mode.TURN, Key.ATTACK, 6).lead(12).dmg(dmg).hurt(0.04f).sense();
+            c.tell(-22, BOSS).fx("afterimage", 10).snd(ZANZOKEN, 0.9f, 1.0f);
+            c.tell(-21, BOSS).move(MoveKind.ABS, 0, p.lift + 30, -30, 1f);
+            c.tell(-5, BOSS).senseMove(c.index);
+            c.tell(-1, BOSS).boss("attack");
             boolean block = i % 2 == 0;
-            c.onHit(0, SELF).pose(block ? "base.block" : "dbz_dash_punch", 10).snd(d(block ? "block1" : "punch3"));
-            c.onHit(4, BOSS).fx(block ? "deflect_spark" : "impact_star", 7).size(wave ? 1.2f : 1f).impact(wave ? 2 : 1)
-                    .shake(wave ? 1.6f : 1f).boss(HURTS[i % HURTS.length]).shove(0.5f);
+            EncScript.Ev ans = c.onHit(0, SELF).pose(block ? "base.block" : "mc_cross", 10).snd(d(block ? "block1" : "punch3"));
+            if (!block) ans.move(MoveKind.CLOSE, 1.34, 0, 0, 0.9f);
+            c.onHit(block ? 3 : 5, BOSS).fx(block ? "deflect_spark" : "impact_star", 7).size(wave ? 1.2f : 1f).impact(wave ? 2 : 1)
+                    .shake(wave ? 1.6f : 1f).boss(HURTS[i % HURTS.length]).shove(0.7f);
             if (wave) c.onHit(4, SELF).fx("shockwave", 10).size(0.7f);
-            c.onMiss(0, SELF).pose("hit_recoil", 10).impact(1).shake(1.5f).snd(d("critic_punch1"));
+            c.onMiss(0, SELF).pose("hit_recoil", 12).fx("impact_star", 7).impact(1).shake(1.6f).snd(d("critic_punch1"));
         }
+        q.ev(len - 8, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.2f).move(MoveKind.ABS, 0, p.lift, 0, 1f);
+        q.ev(len - 8, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f);
         return q;
     }
 
@@ -327,9 +336,8 @@ final class EncSagaScripts {
                 .shot(26, 8, "mid", -3.4, 2.4, 1.2, "boss", 0, 1.5, 0, 0.9f, -5f);
         eyes(q, 142, -6f);
         q.shot(150, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 9f);
-        Key[][] sets = {{Key.ATTACK, Key.JUMP, Key.LEFT}, {Key.ATTACK, Key.RIGHT, Key.UP}, {Key.LEFT, Key.ATTACK, Key.DOWN}};
-        Key[] ks = sets[Math.floorMod(seed, sets.length)];
-        for (int i = 0; i < ks.length; i++) comboHit(q, seed + i, 10 + 10 * i, ks[i], 4, dmg);
+        // abre com a cadeia de 4 teclas sorteadas
+        chainCombo(q, seed, 8, 4, 8, dmg);
         rushVolley(q, 42, p.lift, seed + 3);
         teamRound(q, 84, p.lift, p.distance, seed + 5);
         hammerFinish(q, 158, dmg * 6, 0);

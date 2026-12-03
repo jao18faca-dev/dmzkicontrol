@@ -389,6 +389,8 @@ public final class EncClient {
             for (Ev ev : beat.evs) if (ev.t == tt) fire(ev, -1);
             if (beat.kind == Kind.PROMPT && S.variant == 0) {
                 for (Cue c : beat.cues) {
+                    // sentir o ki: um estalo do lado por onde o chefe vai aparecer (so quem responde ouve)
+                    if (c.sense && tt == c.t - SENSE_HINT && c.involves(S.myRole, S.n())) senseSound(c);
                     for (Ev ev : c.tell) {
                         if (c.t + ev.t != tt) continue;
                         int r = c.role(S.n());
@@ -418,7 +420,7 @@ public final class EncClient {
             // deixa perdida: avisa o servidor logo (nao espera a folga)
             if (S.variant == 0 && beat.kind == Kind.PROMPT) {
                 for (Cue c : beat.cues) {
-                    if (!c.involves(S.myRole, S.n()) || S.mine.containsKey(c.index)) continue;
+                    if (!c.involves(S.myRole, S.n()) || S.mine.containsKey(c.index) || chainBroken(c)) continue;
                     if (demo && t >= c.t - 2) answer(c, EncounterDirector.RES_PERFECT, -2f, now);
                     else if (t > c.t + window(c)) answer(c, EncounterDirector.RES_MISS, t - c.t, now);
                 }
@@ -455,11 +457,31 @@ public final class EncClient {
 
     /** Tecla que esta deixa pede para este jogador (DODGE vira esquerda/direita conforme a faixa). */
     public static Key need(Cue c) {
+        if (c.sense) return EncScript.senseKey(S.id, S.phaseIdx, S.beatIdx, c.index);
+        if (c.chain >= 0) return EncScript.chainKey(S.id, S.phaseIdx, S.beatIdx, c.chainFirst, c.chainPos);
         if (c.key != Key.DODGE) return c.key;
         double x = S.anchor == null ? 0 : S.anchor.x;
         if (x > 0.3) return Key.LEFT;
         if (x < -0.3) return Key.RIGHT;
         return S.hopSide > 0 ? Key.LEFT : Key.RIGHT;
+    }
+
+    /** Tecla de uma deixa como os colegas veem (a esquiva aparece como esquerda). */
+    public static Key shownKey(Cue c) {
+        if (c.sense) return EncScript.senseKey(S.id, S.phaseIdx, S.beatIdx, c.index);
+        if (c.chain >= 0) return EncScript.chainKey(S.id, S.phaseIdx, S.beatIdx, c.chainFirst, c.chainPos);
+        return c.key == Key.DODGE ? Key.LEFT : c.key;
+    }
+
+    /** Esta deixa e de uma cadeia que este jogador ja quebrou (errou uma antes dela). */
+    public static boolean chainBroken(Cue c) {
+        if (c.chain < 0 || S == null) return false;
+        for (Cue d : S.beat().cues) {
+            if (d.chain != c.chain || d.chainPos >= c.chainPos) continue;
+            Byte r = S.mine.get(d.index);
+            if (r != null && r < EncounterDirector.RES_HIT) return true;
+        }
+        return false;
     }
 
     private static void press(Key k) {
@@ -468,7 +490,7 @@ public final class EncClient {
         double t = now - S.start + 0.5;
         Cue best = null;
         for (Cue c : S.beat().cues) {
-            if (!c.involves(S.myRole, S.n()) || S.mine.containsKey(c.index)) continue;
+            if (!c.involves(S.myRole, S.n()) || S.mine.containsKey(c.index) || chainBroken(c)) continue;
             int w = window(c);
             if (t < c.t - w - 3 || t > c.t + w) continue;
             if (best == null || c.t < best.t) best = c;
@@ -700,6 +722,22 @@ public final class EncClient {
     public static void renderTickLock() {
         Minecraft mc = Minecraft.getInstance();
         if (active() && mc.player != null) faceBoss(mc.player);
+    }
+
+    /** Quanto antes da deixa o lado do chefe se denuncia (estalo na borda da tela e no som). */
+    public static final int SENSE_HINT = 10;
+
+    private static void senseSound(Cue c) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        double[] o = EncScript.senseOffset(need(c));
+        Vec3 p = mc.player.position().add(S.dir(o[0] * 1.6, o[1], o[2]));
+        try {
+            SoundEvent ev = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("dragonminez:zanzoken"));
+            if (ev != null) mc.level.playLocalSound(p.x, p.y + 1, p.z, ev, SoundSource.PLAYERS, 0.9f, 1.6f, false);
+        } catch (Exception ignored) {
+        }
+        mc.level.playLocalSound(p.x, p.y + 1, p.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.7f, false);
     }
 
     // ------------------------------------------------------------------ utilidades

@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.21.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.22.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -128,6 +128,10 @@ Recursos:
   - Câmera: `unblock` tira quem está entre a câmera e o alvo (cabelo do Raditz, jogador de costas); folga maior em `outOfBodies`; por trás do chefe fica bem de lado (ox ≥ 2,2); `aboveGround`; `hide` com folga para o cabelo.
   - Golpes: pausa embutida no contato encurtada (`dbz_moves.tighten`, 0,04 s; volta 0,2 s); mocap com preparação curta (contato em 4–7 ticks); hitstop 2/3/5.
   - `AnimeBackdrop.pulseRare`: fundo azul só no impacto 3, no máximo a cada 100 ticks.
+- **4.22.0 — QTEs novos e barra de vida do chefe.**
+  - Sentir o ki (`Cue.sense()`, `MoveKind.SENSE`, `EncSagaScripts.speedDuel`): lado sorteado por `EncScript.senseKey(id da luta, fase, batida, deixa)`, igual nos dois lados; dica `EncHud.senseEdge` + `EncClient.senseSound` 10 ticks antes.
+  - Combo em cadeia (`Cue.chain`, `EncScripts.chainCombo`): teclas por `EncScript.chainKey`; erro corta o resto (`Run.broken` no servidor, `EncClient.chainBroken` no cliente; deixa cortada volta `RES_NONE`).
+  - `EncHud.bossBar`: vida do chefe no topo, com marcas das fases.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -137,6 +141,7 @@ Recursos:
 - Cenas de transformação desligadas e nomes do menu radial.
 - 4.20: pausa da animação no hitstop, golpes de mocap (alcance e contato), reações.
 - 4.21: cortes secos, terços, efeitos de impacto novos, arena maior na troca de golpes.
+- 4.21.1/4.22: câmera sem cabelo/chão, golpes sem pausa embutida, Sentir o ki, Combo em cadeia, barra de vida.
 
 ## Limitações conhecidas
 - Só o Cell tem corpo com partes (a barriga afunda no soco).

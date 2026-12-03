@@ -185,6 +185,9 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
 - **Sem travar (4.20):** no congelamento do golpe (hitstop) a animação pausa junto com a câmera e continua do mesmo quadro, em vez de pular. O chefe também para no lugar durante o congelamento.
 - **Tela mais limpa (4.21):** golpe leve só treme e congela; golpe forte dá um clarão curto com linhas de foco; o quadro invertido e preto fica para o golpe que fecha a sequência (no máximo um a cada 4 segundos). O estouro do golpe ganhou onda e faíscas de anime, sem as nuvens e o corte de espada do Minecraft.
 - **Câmera mais viva (4.21):** corte seco quando o ângulo muda de verdade, alvo nos terços da tela (você de um lado, o chefe do outro) e a troca de golpes andando mais pela arena, com o chefe voando mais longe no golpe forte.
+- **Sentir o ki (4.22):** no duelo de velocidade o chefe some e reaparece colado em você, de um lado sorteado (esquerda, direita ou em cima). Não aparece tecla: um estalo de luz na borda da tela e o som entregam o lado, e você aperta para lá.
+- **Combo em cadeia (4.22):** 3 ou 4 teclas sorteadas aparecem de uma vez; cada acerto já solta o golpe no ritmo. Errar quebra a cadeia e o chefe devolve. A cadeia inteira termina num golpe que lança o chefe.
+- **Vida do chefe em destaque (4.22):** barra grossa no topo da tela, com o nome, a porcentagem, o pedaço perdido descendo em vermelho e marcas onde a luta muda de fase.
 - **Golpes mais rápidos (4.21.1):** o golpe sai logo depois do botão e não fica parado na pose; a câmera não entra mais no cabelo dos personagens nem no chão.
 - **Efeitos:** impact frames (tela invertida, quadro preto com linhas de impacto, clarão), câmera que congela um instante nos golpes fortes (hitstop) e entorta de leve, tela tremendo, faixas de cinema e sons do próprio DMZ.
 

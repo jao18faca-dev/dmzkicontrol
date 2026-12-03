@@ -48,7 +48,9 @@ public final class EncScript {
         /** Avanco do golpe: x blocos na direcao do chefe (volta com CLOSE). */
         LUNGE,
         /** Girado pelo chefe (pego pela perna): voltas em torno dele. x = raio, y = voltas, z = duracao em ticks. */
-        SWING
+        SWING,
+        /** Sentir o ki: o chefe reaparece do lado sorteado de quem responde a deixa {@code ref}. */
+        SENSE
     }
 
     public final String id;
@@ -149,6 +151,9 @@ public final class EncScript {
             return e;
         }
 
+        /** Proxima vez no rodizio (para dar uma sequencia inteira de deixas ao mesmo jogador). */
+        public int nextTurn() { return turns++; }
+
         public Cue cue(int t, Mode mode, Key key, int win) {
             Cue c = new Cue(cues.size(), t, mode, key, win);
             if (mode == Mode.TURN) c.turn = turns++;
@@ -237,6 +242,8 @@ public final class EncScript {
 
         /** O chefe segura pela perna e gira: {@code turns} voltas de raio {@code radius} em {@code ticks}, acelerando. */
         public Ev swing(double radius, double turns, int ticks) { this.move = new Move(MoveKind.SWING, radius, turns, ticks, 1f, 0); return this; }
+        /** Sentir o ki: o chefe reaparece colado em quem responde a deixa, do lado sorteado. */
+        public Ev senseMove(int cueIndex) { this.move = new Move(MoveKind.SENSE, 0, 0, 0, 1f, cueIndex); return this; }
         public Ev moveTo(int role, double x, double y, double z, float speed) { this.move = new Move(MoveKind.TO_ROLE, x, y, z, speed, role); return this; }
 
         public Ev dmg(float pct) { this.dmg = pct; return this; }
@@ -381,6 +388,21 @@ public final class EncScript {
 
         public Cue lead(int ticks) { this.lead = ticks; return this; }
 
+        /** Sentir o ki: a tecla e o lado por onde o chefe vai aparecer (sorteado na luta), sem icone na tela. */
+        public boolean sense;
+        /** Combo em cadeia: id da cadeia, posicao nela e a primeira deixa. Errar uma corta o resto da cadeia. */
+        public int chain = -1, chainPos, chainFirst;
+
+        public Cue sense() { this.sense = true; return this; }
+
+        public Cue chain(int id, int pos, int first, int turn) {
+            this.chain = id;
+            this.chainPos = pos;
+            this.chainFirst = first;
+            this.turn = turn;
+            return this;
+        }
+
         public Cue dmg(float pct) { this.dmg = pct; return this; }
 
         public Cue syncDmg(float pct) { this.syncDmg = pct; return this; }
@@ -434,6 +456,43 @@ public final class EncScript {
      */
     public static int stopTicks(int level) {
         return level >= 3 ? 5 : level == 2 ? 3 : level == 1 ? 2 : 0;
+    }
+
+    // ------------------------------------------------------------------ teclas sorteadas
+
+    private static final Key[] SENSE_KEYS = {Key.LEFT, Key.RIGHT, Key.UP};
+    private static final Key[] CHAIN_KEYS = {Key.LEFT, Key.RIGHT, Key.UP, Key.DOWN, Key.ATTACK, Key.JUMP};
+
+    /** Numero sorteado igual no servidor e no cliente (os dois sabem o id da luta). */
+    private static long roll(int runId, int phase, int beat, int cue) {
+        long h = runId * 0x9E3779B97F4A7C15L + phase * 1000003L + beat * 7919L + cue * 104729L + 12345L;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        h *= 0x94D049BB133111EBL;
+        h ^= h >>> 32;
+        return h & Long.MAX_VALUE;
+    }
+
+    /** Lado por onde o chefe aparece nesta deixa de sentir o ki. */
+    public static Key senseKey(int runId, int phase, int beat, int cue) {
+        return SENSE_KEYS[(int) (roll(runId, phase, beat, cue) % SENSE_KEYS.length)];
+    }
+
+    /** Tecla da posicao {@code pos} de uma cadeia (nunca a mesma duas vezes seguidas). */
+    public static Key chainKey(int runId, int phase, int beat, int first, int pos) {
+        int idx = (int) (roll(runId, phase, beat, first) % CHAIN_KEYS.length);
+        for (int j = 1; j <= pos; j++) idx = (idx + 1 + (int) (roll(runId, phase, beat, first + j) % (CHAIN_KEYS.length - 1))) % CHAIN_KEYS.length;
+        return CHAIN_KEYS[idx];
+    }
+
+    /** Onde o chefe reaparece em volta de quem sente o ki (arena: x direita, y cima, z para tras). */
+    public static double[] senseOffset(Key k) {
+        return switch (k) {
+            case LEFT -> new double[]{-2.6, 0.2, -0.8};
+            case RIGHT -> new double[]{2.6, 0.2, -0.8};
+            default -> new double[]{0, 2.7, -1.3};
+        };
     }
 
     // ------------------------------------------------------------------ arena

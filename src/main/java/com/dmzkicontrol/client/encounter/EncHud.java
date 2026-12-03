@@ -76,6 +76,8 @@ public final class EncHud implements IGuiOverlay {
         STAMPS.clear();
         impactLevel = 0;
         bigFrameAt = -1000;
+        shownHp = -1;
+        trailHp = -1;
         shakeAmp = 0;
     }
 
@@ -222,6 +224,8 @@ public final class EncHud implements IGuiOverlay {
         g.fill(0, 0, w, barH, 0xFF000000);
         g.fill(0, h - barH, w, h, 0xFF000000);
 
+        bossBar(g, s, partial, w, barH);
+
         // titulo da fase
         double ps = now - phaseAt;
         if (ps >= 0 && ps < 70 && s.phase.title != null) {
@@ -270,6 +274,52 @@ public final class EncHud implements IGuiOverlay {
         impactFrames(g, now, w, h);
     }
 
+    // ------------------------------------------------------------------ barra de vida do chefe
+
+    private static float shownHp = -1, trailHp = -1;
+    private static double trailAt;
+
+    /**
+     * Vida do chefe em destaque, logo abaixo da faixa de cinema: nome, barra grossa com a parte perdida
+     * descendo devagar em vermelho, e marcas nos pontos em que a luta muda de fase.
+     */
+    private static void bossBar(GuiGraphics g, EncClient.State s, float partial, int w, int barH) {
+        net.minecraft.world.entity.Entity e = s.boss();
+        if (!(e instanceof net.minecraft.world.entity.LivingEntity boss) || boss.getMaxHealth() <= 0) return;
+        float hp = Mth.clamp(boss.getHealth() / boss.getMaxHealth(), 0, 1);
+        double now = now(partial);
+        if (shownHp < 0) { shownHp = hp; trailHp = hp; }
+        if (hp < shownHp - 1e-4) trailAt = now;
+        shownHp += (hp - shownHp) * 0.5f;
+        // o pedaco perdido espera um instante e desce
+        if (now - trailAt > 12) trailHp += (shownHp - trailHp) * 0.12f;
+        if (trailHp < shownHp) trailHp = shownHp;
+
+        float bw = Math.min(w * 0.52f, 420f), bh = 9f;
+        float x0 = (w - bw) / 2f, y0 = barH + 16f;
+        // nome
+        DmzStyle.text(g, boss.getDisplayName(), x0, y0 - 11, 1.15f, 0f, 0xFFFFFF, 1f);
+        DmzStyle.text(g, Component.literal(Math.round(hp * 100) + "%"), x0 + bw, y0 - 11, 1.0f, 1f, GOLD, 1f);
+        int ix0 = Math.round(x0), iy0 = Math.round(y0), ix1 = Math.round(x0 + bw), iy1 = Math.round(y0 + bh);
+        // moldura e fundo
+        g.fill(ix0 - 2, iy0 - 2, ix1 + 2, iy1 + 2, 0xE0000000);
+        g.fill(ix0 - 1, iy0 - 1, ix1 + 1, iy1 + 1, 0xFF8C6A1E);
+        g.fill(ix0, iy0, ix1, iy1, 0xFF1A0E0E);
+        // perdido agora (vermelho) e vida (amarelo para laranja, como no anime)
+        int xt = ix0 + Math.round(bw * trailHp), xh = ix0 + Math.round(bw * shownHp);
+        g.fill(xh, iy0, xt, iy1, 0xFFE03A2E);
+        int top = hp > 0.5f ? 0xFFFFE15A : hp > 0.2f ? 0xFFFFA43A : 0xFFFF5A3A;
+        int bot = hp > 0.5f ? 0xFFE0A21E : hp > 0.2f ? 0xFFD8661A : 0xFFB8261A;
+        g.fillGradient(ix0, iy0, xh, iy1, top, bot);
+        g.fill(ix0, iy0, xh, iy0 + 2, 0x66FFFFFF);
+        // marcas das fases (onde a luta vira cena de novo)
+        for (var ph : s.script.phases) {
+            if (ph.chained || ph.at <= 0 || ph.at >= 1) continue;
+            int mx = ix0 + Math.round(bw * ph.at);
+            g.fill(mx - 1, iy0 - 3, mx + 1, iy1 + 3, 0xFFFFFFFF);
+        }
+    }
+
     // ------------------------------------------------------------------ deixas
 
     private static void prompts(GuiGraphics g, EncClient.State s, Beat beat, double t, int w, int h) {
@@ -280,6 +330,25 @@ public final class EncHud implements IGuiOverlay {
             if (t < c.t - c.lead || t > c.t + win + 8) continue;
             boolean mine = c.involves(s.myRole, s.n());
             Byte answered = s.mine.get(c.index);
+            if (mine && c.sense) {
+                // sentir o ki: nenhuma tecla na tela, so o estalo na borda do lado por onde ele vem
+                if (answered == null) senseEdge(g, EncClient.need(c), t - (c.t - EncClient.SENSE_HINT), w, h);
+                continue;
+            }
+            if (mine && c.chain >= 0) {
+                // combo em cadeia: as teclas todas em fila; a quebrada some
+                if (EncClient.chainBroken(c)) continue;
+                if (answered != null && now(0) - s.mineAt.get(c.index) > 6) continue;
+                int len = 0;
+                for (Cue d : beat.cues) if (d.chain == c.chain) len++;
+                float cx = w / 2f + (c.chainPos - (len - 1) / 2f) * 50f, cy = h * 0.70f;
+                boolean next = answered == null;
+                for (Cue d : beat.cues) {
+                    if (d.chain == c.chain && d.chainPos < c.chainPos && !s.mine.containsKey(d.index)) next = false;
+                }
+                drawCue(g, c, EncClient.need(c), t, win, cx, cy, next ? 1f : 0.8f, answered, ROLE_COLORS[s.myRole % 4]);
+                continue;
+            }
             if (mine) {
                 if (answered != null && now(0) - s.mineAt.get(c.index) > 6) continue;
                 float cx = w / 2f + slot * 60f, cy = h * 0.68f;
@@ -292,9 +361,42 @@ public final class EncHud implements IGuiOverlay {
                 if (res != null && now(0) - s.resultAt.get(c.index) > 6) continue;
                 float side = EncScript.laneX(r, s.n()) >= EncScript.laneX(s.myRole, s.n()) ? 1 : -1;
                 float cx = w / 2f + side * w * 0.22f, cy = h * 0.64f;
-                drawCue(g, c, c.key == Key.DODGE ? Key.LEFT : c.key, t, win, cx, cy, 0.65f, res, ROLE_COLORS[r % 4]);
+                if (c.sense) continue;
+                // cadeia do colega: so a tecla da vez (todas juntas ficariam umas em cima das outras)
+                if (c.chain >= 0 && t < c.t - 12) continue;
+                drawCue(g, c, EncClient.shownKey(c), t, win, cx, cy, 0.65f, res, ROLE_COLORS[r % 4]);
                 DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.turn_of", EncClient.nameOf(r)), cx, cy + 26, 0.8f, 0.5f, ROLE_COLORS[r % 4], 0.9f);
             }
+        }
+    }
+
+    /**
+     * Estalo de ki na borda da tela: uma faixa de luz que pisca e cresce do lado por onde o chefe vai aparecer
+     * (esquerda, direita ou em cima), mais forte no instante de apertar.
+     */
+    private static void senseEdge(GuiGraphics g, Key side, double age, int w, int h) {
+        if (age < 0 || age > EncClient.SENSE_HINT + 10) return;
+        float k = (float) Mth.clamp(age / EncClient.SENSE_HINT, 0, 1);
+        float flick = (float) (0.75 + 0.25 * Math.sin(age * 3.1));
+        float a = (0.25f + 0.6f * k) * flick * (float) Mth.clamp((EncClient.SENSE_HINT + 10 - age) / 4.0, 0, 1);
+        int depth = Math.round((side == Key.UP ? h : w) * (0.05f + 0.07f * k));
+        int strips = 10;
+        for (int i = 0; i < strips; i++) {
+            float al = a * (1 - i / (float) strips);
+            int c = DmzStyle.argb(al * al, 0xCFEFFF);
+            int d0 = depth * i / strips, d1 = depth * (i + 1) / strips;
+            switch (side) {
+                case LEFT -> g.fill(d0, 0, d1, h, c);
+                case RIGHT -> g.fill(w - d1, 0, w - d0, h, c);
+                default -> g.fill(0, d0, w, d1, c);
+            }
+        }
+        // risco claro no meio da borda, como o brilho do ki chegando
+        int c = DmzStyle.argb(Math.min(1f, a * 1.3f), 0xFFFFFF);
+        switch (side) {
+            case LEFT -> g.fill(0, h / 2 - (int) (h * 0.18f * k), 3, h / 2 + (int) (h * 0.18f * k), c);
+            case RIGHT -> g.fill(w - 3, h / 2 - (int) (h * 0.18f * k), w, h / 2 + (int) (h * 0.18f * k), c);
+            default -> g.fill(w / 2 - (int) (w * 0.18f * k), 0, w / 2 + (int) (w * 0.18f * k), 3, c);
         }
     }
 
