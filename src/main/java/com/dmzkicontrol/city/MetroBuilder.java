@@ -357,7 +357,7 @@ public final class MetroBuilder {
                         for (int gz = gz0; gz <= gz1; gz++) {
                             if (di.placed.get(gx * gridN + gz)) continue;
                             int bx = di.x0 + gx * TILE + 8, bz = di.z0 + gz * TILE + 8;
-                            if (!level.hasChunk(bx >> 4, bz >> 4)) continue;
+                            if (!tileLoaded(level, di.x0 + gx * TILE, di.z0 + gz * TILE)) continue;
                             long dd = (long) (bx - px) * (bx - px) + (long) (bz - pz) * (bz - pz);
                             if (dd < bestD) {
                                 bestD = dd;
@@ -378,7 +378,7 @@ public final class MetroBuilder {
                             for (int gz = gz0; gz <= gz1; gz++) {
                                 if (di.placed.get(gx * gridN + gz)) continue;
                                 int bx = di.x0 + gx * TILE + 8, bz = di.z0 + gz * TILE + 8;
-                                if (!level.hasChunk(bx >> 4, bz >> 4)) continue;
+                                if (!tileLoaded(level, di.x0 + gx * TILE, di.z0 + gz * TILE)) continue;
                                 long dd = (long) (bx - px) * (bx - px) + (long) (bz - pz) * (bz - pz);
                                 if (dd < bestD) {
                                     bestD = dd;
@@ -391,6 +391,15 @@ public final class MetroBuilder {
                 }
             }
         }
+    }
+
+    /**
+     * O pedaco de 16x16 nem sempre cai alinhado com os pedacos de mundo: pode pegar ate 4 deles. So constroi com
+     * todos carregados (senao o jogo teria que gerar terreno na hora, travando o servidor).
+     */
+    private static boolean tileLoaded(ServerLevel level, int x0, int z0) {
+        int ax = x0 >> 4, az = z0 >> 4, bx = (x0 + TILE - 1) >> 4, bz = (z0 + TILE - 1) >> 4;
+        return level.hasChunk(ax, az) && level.hasChunk(bx, az) && level.hasChunk(ax, bz) && level.hasChunk(bx, bz);
     }
 
     /** Pedaco da grade original que cai nesta celula, com o giro do bairro. */

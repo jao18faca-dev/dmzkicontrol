@@ -383,23 +383,9 @@ public final class DroneTraining {
         if (s.cleared <= 0) return 0;
         StatsData d = StatsProvider.get(StatsCapability.INSTANCE, sp).resolve().orElse(null);
         if (d == null) return 0;
-        double cost;
-        try {
-            cost = d.getSingleStatCost(d.getTpCostTotalStats());
-        } catch (Throwable t) {
-            cost = 50;
-        }
-        if (cost <= 0 || cost == Integer.MAX_VALUE) cost = 50;
         double points = 0.35 * s.cleared + (win ? 1.5 : 0);
         double grav = Mth.clamp(Math.sqrt(s.gravity / 10.0), 1.0, 4.0);
-        double tp = cost * points * grav;
-        try {
-            tp *= d.getTpSourceMultiplier(TpSource.TRAINING);
-        } catch (Throwable ignored) {
-        }
-        long amount = Math.max(1, Math.round(tp));
-        d.getResources().addTrainingPoints((float) amount);
-        return amount;
+        return TrainingKit.reward(sp, points * grav);
     }
 
     @SubscribeEvent

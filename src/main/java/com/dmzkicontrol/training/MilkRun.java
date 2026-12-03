@@ -162,7 +162,7 @@ public final class MilkRun {
         // o casco: lentidao renovada sem bolinhas na tela
         if (now % 20 == 0) sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, amp(s), false, false, true));
         // sem voar e sem teletransporte
-        if (s.last != null && sp.position().distanceTo(s.last) > 9) {
+        if (sp.isPassenger() || (s.last != null && sp.position().distanceTo(s.last) > 9)) {
             end(sp, s, "teleport");
             return;
         }

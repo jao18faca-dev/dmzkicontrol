@@ -44,6 +44,11 @@ public final class TrainingKit {
         }
         long amount = Math.max(1, Math.round(tp));
         d.getResources().addTrainingPoints((float) amount);
+        // o TP novo aparece na hora no menu do DMZ (sem esperar a proxima sincronia)
+        try {
+            com.dragonminez.common.network.NetworkHandler.sendToTrackingEntityAndSelf(new com.dragonminez.common.network.S2C.ProgressionSyncS2C(sp), sp);
+        } catch (Throwable ignored) {
+        }
         return amount;
     }
 

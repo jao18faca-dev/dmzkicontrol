@@ -250,6 +250,16 @@ public final class ClientSetup {
             com.dmzkicontrol.client.anime.AnimeFx.renderPre(event);
         }
 
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void onGeoRenderJolt(software.bernie.geckolib.event.GeoRenderEvent.Entity.Pre event) {
+            com.dmzkicontrol.client.anime.AnimeFx.geoPre(event);
+        }
+
+        @SubscribeEvent
+        public static void onGeoRenderJoltEnd(software.bernie.geckolib.event.GeoRenderEvent.Entity.Post event) {
+            com.dmzkicontrol.client.anime.AnimeFx.geoPost(event);
+        }
+
         @SubscribeEvent
         public static void onRenderLivingJoltEnd(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
             com.dmzkicontrol.client.anime.AnimeFx.renderPost(event);

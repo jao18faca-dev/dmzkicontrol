@@ -84,42 +84,65 @@ public final class AnimeFx {
         return k * j[1];
     }
 
-    private static final java.util.Set<Integer> PUSHED = new java.util.HashSet<>();
-
-    /**
-     * Mobs comuns (modelo do Minecraft, sem ossos do GeckoLib): o corpo inteiro amassa e tomba para tras no
-     * golpe, pelo PoseStack. Os bonecos do DMZ fazem isso pelos ossos.
-     */
+    /** Mob comum (modelo do Minecraft): amassa e tomba pelo PoseStack. */
     public static void renderPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
-        if (event.isCanceled() || JOLT.isEmpty()) return;
-        Entity e = event.getEntity();
-        if (event.getRenderer() instanceof software.bernie.geckolib.renderer.GeoRenderer<?>) return;
-        if (e instanceof net.minecraft.world.entity.player.Player) return; // jogador do DMZ: pelos ossos
-        double[] j = JOLT.get(e.getId());
-        if (j == null) return;
-        double k = joltK(j, e.level().getGameTime() + event.getPartialTick());
-        if (Double.isNaN(k)) return;
-        var ps = event.getPoseStack();
-        ps.pushPose();
-        PUSHED.add(e.getId());
-        float h = e.getBbHeight();
-        // tomba para longe de quem bateu (pivo nos pes)
-        if (j.length > 3 && (j[2] != 0 || j[3] != 0)) {
-            float ang = (float) Math.toRadians(20 * k);
-            ps.mulPose(new org.joml.Quaternionf().rotateAxis(ang, (float) j[3], 0f, (float) -j[2]));
-        }
-        ps.translate(0, h * 0.5, 0);
-        ps.scale((float) (1 + 0.16 * k), (float) (1 - 0.14 * k), (float) (1 + 0.16 * k));
-        ps.translate(0, -h * 0.5, 0);
+        if (event.isCanceled()) return;
+        push(event.getEntity(), event.getPoseStack(), event.getPartialTick(), 1);
     }
 
     public static void renderPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
-        if (PUSHED.remove(event.getEntity().getId())) event.getPoseStack().popPose();
+        pop(event.getEntity(), event.getPoseStack(), 1);
+    }
+
+    /** Bonecos do GeckoLib (jogadores e chefes do DMZ, mobs de outros mods): o mesmo, antes dos ossos girarem. */
+    public static void geoPre(software.bernie.geckolib.event.GeoRenderEvent.Entity.Pre event) {
+        if (event.isCanceled()) return;
+        push(event.getEntity(), event.getPoseStack(), event.getPartialTick(), 2);
+    }
+
+    public static void geoPost(software.bernie.geckolib.event.GeoRenderEvent.Entity.Post event) {
+        pop(event.getEntity(), event.getPoseStack(), 2);
+    }
+
+    /** entidade -> qual evento empilhou (um so por desenho, mesmo que os dois eventos venham). */
+    private static final Map<Integer, Integer> PUSHED = new HashMap<>();
+
+    private static void push(Entity e, com.mojang.blaze3d.vertex.PoseStack ps, float partial, int kind) {
+        if (e == null || JOLT.isEmpty() || PUSHED.containsKey(e.getId())) return;
+        double[] j = JOLT.get(e.getId());
+        if (j == null) return;
+        // o proprio corpo visto de dentro (primeira pessoa) nao amassa
+        Minecraft mc = Minecraft.getInstance();
+        if (e == mc.player && mc.options.getCameraType().isFirstPerson()) return;
+        double k = joltK(j, e.level().getGameTime() + partial);
+        if (Double.isNaN(k)) return;
+        ps.pushPose();
+        PUSHED.put(e.getId(), kind);
+        float h = e.getBbHeight();
+        // tomba para longe de quem bateu (pivo nos pes)
+        if (j.length > 3 && (j[2] != 0 || j[3] != 0)) {
+            float ang = (float) Math.toRadians(18 * k);
+            ps.mulPose(new org.joml.Quaternionf().rotateAxis(ang, (float) j[3], 0f, (float) -j[2]));
+        }
+        // amassa (achata e alarga) em volta do meio do corpo
+        ps.translate(0, h * 0.5, 0);
+        ps.scale((float) (1 + 0.14 * k), (float) (1 - 0.12 * k), (float) (1 + 0.14 * k));
+        ps.translate(0, -h * 0.5, 0);
+    }
+
+    private static void pop(Entity e, com.mojang.blaze3d.vertex.PoseStack ps, int kind) {
+        if (e == null) return;
+        Integer k = PUSHED.get(e.getId());
+        if (k != null && k == kind) {
+            PUSHED.remove(e.getId());
+            ps.popPose();
+        }
     }
 
     public static void clear() {
         FROZEN.clear();
         JOLT.clear();
+        PUSHED.clear();
     }
 
     /** Tira golpes vencidos (os mobs comuns nao passam pelos ossos, entao a limpeza fica aqui). */
@@ -187,15 +210,8 @@ public final class AnimeFx {
         // amassa no impacto (2 ticks), estica passando do ponto e assenta com rebote
         double k = joltK(j, e.level().getGameTime() + partial);
         if (Double.isNaN(k)) return;
-        CoreGeoBone body = processor.getBone("body");
-        CoreGeoBone waist = processor.getBone("waist");
+        // o corpo amassa pelo PoseStack (geoPre); aqui so a cabeca, que precisa do osso
         CoreGeoBone head = processor.getBone("head");
-        CoreGeoBone torso = body != null ? body : waist;
-        if (torso != null) {
-            torso.setScaleX(torso.getScaleX() * (float) (1 + 0.14 * k));
-            torso.setScaleZ(torso.getScaleZ() * (float) (1 + 0.14 * k));
-            torso.setScaleY(torso.getScaleY() * (float) (1 - 0.12 * k));
-        }
         // cabeca chicoteia para tras (X do GeckoLib e invertido: positivo = para tras)
         if (head != null) head.setRotX(head.getRotX() + (float) Math.toRadians(16 * k));
     }

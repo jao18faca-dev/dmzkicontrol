@@ -298,21 +298,7 @@ public final class BubblesTraining {
         if (d == null) return 0;
         double points = c.rewardStatPoints == null || c.rewardStatPoints.isEmpty() ? 1.0
                 : c.rewardStatPoints.get(Mth.clamp(level - 1, 0, c.rewardStatPoints.size() - 1));
-        double cost;
-        try {
-            cost = d.getSingleStatCost(d.getTpCostTotalStats());
-        } catch (Throwable t) {
-            cost = 50;
-        }
-        if (cost <= 0 || cost == Integer.MAX_VALUE) cost = 50;
-        double tp = cost * points * (first ? c.firstClearMultiplier : 1.0);
-        try {
-            tp *= d.getTpSourceMultiplier(TpSource.TRAINING);
-        } catch (Throwable ignored) {
-        }
-        long amount = Math.max(1, Math.round(tp));
-        d.getResources().addTrainingPoints((float) amount);
-        return amount;
+        return com.dmzkicontrol.training.TrainingKit.reward(sp, points * (first ? c.firstClearMultiplier : 1.0));
     }
 
     @SubscribeEvent

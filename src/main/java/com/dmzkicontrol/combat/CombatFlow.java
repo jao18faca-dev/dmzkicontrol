@@ -96,7 +96,9 @@ public final class CombatFlow {
         Vec3 dir = v.lengthSqr() > 1e-4 ? v.normalize() : sp.getLookAngle();
         Vec3 ahead = target.position().add(v.scale(3)).add(dir.scale(1.6));
         Vec3 from = sp.position();
-        sp.teleportTo(ahead.x, Math.max(ahead.y, target.getY() - 0.2), ahead.z);
+        Vec3 spot = safeSpot(sp, new Vec3(ahead.x, Math.max(ahead.y, target.getY() - 0.2), ahead.z));
+        if (spot == null) return; // so parede ou chao na frente dele: segue o dash normal
+        sp.teleportTo(spot.x, spot.y, spot.z);
         face(sp, target);
         target.setDeltaMovement(target.getDeltaMovement().scale(0.15));
         target.hurtMarked = true;
@@ -112,73 +114,120 @@ public final class CombatFlow {
         fx(sp, CombatFxS2C.CHASE);
     }
 
+    /** Contra-ataque do chefe depois de sumir: nao pode virar choque de golpes. */
+    private static boolean countering;
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onAttacked(LivingAttackEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide()) return;
+        if (victim.level().isClientSide() || event.isCanceled()) return;
         DamageSource src = event.getSource();
         Entity attacker = src.getEntity();
         if (!(attacker instanceof LivingEntity la) || attacker == victim) return;
+        long now = victim.level().getGameTime();
+        boolean melee = src.getDirectEntity() == attacker;
 
         // choque de golpes: os dois bateram ao mesmo tempo (o outro acertou este ha menos de 5 ticks)
-        boolean melee = src.getDirectEntity() == attacker;
-        if (melee && cfg().impactFeel && (victim instanceof ServerPlayer || attacker instanceof ServerPlayer) && !locked(victim) && !locked(attacker)) {
-            long now = victim.level().getGameTime();
+        boolean feel = melee && !countering && cfg().impactFeel && (victim instanceof ServerPlayer || attacker instanceof ServerPlayer)
+                && !locked(victim) && !locked(attacker);
+        if (feel) {
             long[] other = LAST_MELEE.get(victim.getId());
             long pair = Math.min(victim.getId(), attacker.getId()) * 1_000_003L + Math.max(victim.getId(), attacker.getId());
             Long lastClash = CLASHED.get(pair);
             if (other != null && other[0] == attacker.getId() && now - other[1] <= 5 && (lastClash == null || now - lastClash > 30)) {
                 event.setCanceled(true);
+                LAST_MELEE.remove(victim.getId());
                 CLASHED.put(pair, now);
                 clash((ServerLevel) victim.level(), la, victim);
                 return;
             }
-            LAST_MELEE.put(attacker.getId(), new long[]{victim.getId(), now});
         }
 
         // jogador com dash na hora certa: zanzoken
         if (victim instanceof ServerPlayer sp && cfg().vanishDodge && !EncounterDirector.isLocked(sp)) {
             State s = st(sp);
-            long now = sp.level().getGameTime();
             if (now - s.lastDash <= cfg().vanishWindowTicks && now - s.lastVanish >= cfg().vanishCooldownSeconds * 20) {
-                event.setCanceled(true);
-                s.lastVanish = now;
-                Vec3 from = sp.position();
-                Vec3 back = la.position().subtract(la.getLookAngle().multiply(1, 0, 1).normalize().scale(1.7));
-                sp.teleportTo(back.x, la.getY(), back.z);
-                face(sp, la);
-                s.bonusTarget = la.getId();
-                s.bonusUntil = now + 30;
-                afterimage((ServerLevel) sp.level(), from);
-                play(sp, "dragonminez:zanzoken", 1f, 1.0f);
-                fx(sp, CombatFxS2C.VANISH);
-                return;
+                Vec3 back = safeSpot(sp, behind(la, 1.7, la.getY()));
+                if (back != null) {
+                    event.setCanceled(true);
+                    s.lastVanish = now;
+                    Vec3 from = sp.position();
+                    sp.teleportTo(back.x, back.y, back.z);
+                    face(sp, la);
+                    s.bonusTarget = la.getId();
+                    s.bonusUntil = now + 30;
+                    afterimage((ServerLevel) sp.level(), from);
+                    play(sp, "dragonminez:zanzoken", 1f, 1.0f);
+                    fx(sp, CombatFxS2C.VANISH);
+                    return;
+                }
             }
         }
 
         // chefe da historia somindo de um golpe corpo a corpo e contra-atacando
-        if (cfg().bossVanish && victim instanceof DBSagasEntity && attacker instanceof ServerPlayer sp && src.getDirectEntity() == sp
+        if (cfg().bossVanish && victim instanceof DBSagasEntity && attacker instanceof ServerPlayer sp && melee
                 && !EncounterDirector.isLocked(sp)) {
-            long now = victim.level().getGameTime();
             Long last = BOSS_VANISH.get(victim.getId());
             if ((last == null || now - last > 60) && victim.getRandom().nextDouble() < cfg().bossVanishChance) {
-                event.setCanceled(true);
-                BOSS_VANISH.put(victim.getId(), now);
-                Vec3 from = victim.position();
-                Vec3 back = sp.position().subtract(sp.getLookAngle().multiply(1, 0, 1).normalize().scale(1.6));
-                victim.teleportTo(back.x, sp.getY(), back.z);
-                face(victim, sp);
-                afterimage((ServerLevel) victim.level(), from);
-                play(victim, "dragonminez:zanzoken", 1f, 0.85f);
-                if (victim instanceof net.minecraft.world.entity.Mob mob) {
-                    mob.setTarget(sp);
-                    mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-                    mob.doHurtTarget(sp);
+                Vec3 back = safeSpot(victim, behind(sp, 1.6, sp.getY()));
+                if (back != null) {
+                    event.setCanceled(true);
+                    BOSS_VANISH.put(victim.getId(), now);
+                    Vec3 from = victim.position();
+                    victim.teleportTo(back.x, back.y, back.z);
+                    face(victim, sp);
+                    afterimage((ServerLevel) victim.level(), from);
+                    play(victim, "dragonminez:zanzoken", 1f, 0.85f);
+                    if (victim instanceof net.minecraft.world.entity.Mob mob) {
+                        mob.setTarget(sp);
+                        mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+                        countering = true;
+                        try {
+                            mob.doHurtTarget(sp);
+                        } finally {
+                            countering = false;
+                        }
+                    }
+                    fx(sp, CombatFxS2C.ENEMY_VANISH);
+                    return;
                 }
-                fx(sp, CombatFxS2C.ENEMY_VANISH);
             }
         }
+
+        // golpe que entrou: guarda para o choque (so agora, depois de saber que nao sumiu ninguem)
+        if (feel) LAST_MELEE.put(attacker.getId(), new long[]{victim.getId(), now});
     }
+
+    /** Ponto atras de quem olha (no chao dele), ou null se ali so tem bloco. */
+    private static Vec3 behind(LivingEntity who, double dist, double y) {
+        Vec3 look = who.getLookAngle().multiply(1, 0, 1);
+        if (look.lengthSqr() < 1e-4) look = Vec3.directionFromRotation(0, who.getYRot());
+        Vec3 p = who.position().subtract(look.normalize().scale(dist));
+        return new Vec3(p.x, y, p.z);
+    }
+
+    /** O mesmo lugar ou ate 2 blocos acima, onde o corpo cabe; null se nao couber (nao entra em parede). */
+    private static Vec3 safeSpot(Entity e, Vec3 want) {
+        for (int up = 0; up <= 2; up++) {
+            Vec3 at = want.add(0, up, 0);
+            if (e.level().noCollision(e, e.getBoundingBox().move(at.subtract(e.position())))) return at;
+        }
+        return null;
+    }
+
+    /** Limpa os registros de golpes velhos (ids de entidades que ja sumiram). */
+    @SubscribeEvent
+    public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END || ++pruneClock % 200 != 0) return;
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        long now = server.overworld().getGameTime();
+        LAST_MELEE.values().removeIf(v -> Math.abs(now - v[1]) > 100);
+        CLASHED.values().removeIf(v -> Math.abs(now - v) > 200);
+        BOSS_VANISH.values().removeIf(v -> Math.abs(now - v) > 200);
+    }
+
+    private static int pruneClock;
 
     // ------------------------------------------------------------ combo e golpe pesado
 

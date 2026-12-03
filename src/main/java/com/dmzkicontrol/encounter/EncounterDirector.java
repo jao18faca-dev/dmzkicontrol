@@ -120,7 +120,7 @@ public final class EncounterDirector {
         int[] charge;
         byte[] charged;
         long allDoneAt = -1;
-        final float[] mult;
+        float[] mult;
         final List<Object[]> scheduled = new ArrayList<>();
 
         Run(int id, EncScript script, int phaseIdx, ServerLevel level, LivingEntity boss, List<ServerPlayer> players, Vec3 origin, double fx, double fz) {
@@ -438,11 +438,7 @@ public final class EncounterDirector {
             finish(run, true);
             return;
         }
-        run.players.removeIf(p -> !p.isAlive() || p.hasDisconnected() || p.level() != run.level);
-        if (run.players.isEmpty()) {
-            finish(run, true);
-            return;
-        }
+        if (dropGone(run)) return;
         long now = run.level.getGameTime();
         int t = (int) (now - run.beatStart);
         Beat beat = run.beat();
@@ -509,6 +505,45 @@ public final class EncounterDirector {
             default -> {}
         }
         if (over) advance(run);
+    }
+
+    /**
+     * Tira da cena quem morreu, saiu ou mudou de dimensao. Os papeis seguintes descem uma posicao, entao as
+     * tabelas por papel (forca, resultados) sao refeitas e a batida atual recomeca com o grupo novo.
+     * @return true se a cena acabou (ninguem sobrou)
+     */
+    private static boolean dropGone(Run run) {
+        List<Integer> gone = new ArrayList<>();
+        for (int i = 0; i < run.players.size(); i++) {
+            ServerPlayer p = run.players.get(i);
+            if (!p.isAlive() || p.hasDisconnected() || p.level() != run.level) gone.add(i);
+        }
+        if (gone.isEmpty()) return false;
+        float[] mult = new float[run.players.size() - gone.size()];
+        List<ServerPlayer> keep = new ArrayList<>();
+        for (int i = 0, j = 0; i < run.players.size(); i++) {
+            ServerPlayer p = run.players.get(i);
+            if (gone.contains(i)) {
+                // quem so trocou de dimensao continua vivo: devolve a gravidade (os desconectados voltam no login)
+                if (!p.hasDisconnected()) restorePlayer(p);
+                // avisa o cliente dele que a cena acabou
+                if (!p.hasDisconnected()) KiControlNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), stateMsg(run, true));
+                continue;
+            }
+            keep.add(p);
+            mult[j++] = run.mult[i];
+        }
+        run.players.clear();
+        run.players.addAll(keep);
+        if (run.players.isEmpty()) {
+            finish(run, true);
+            return true;
+        }
+        run.mult = mult;
+        run.scheduled.clear();
+        KiControlMod.LOGGER.info("[Lutas] {}: {} jogador(es) sairam da cena; segue com {}.", run.script.id, gone.size(), run.players.size());
+        beginBeat(run, run.beatIdx, run.variant);
+        return true;
     }
 
     private static void advance(Run run) {
@@ -919,10 +954,14 @@ public final class EncounterDirector {
     // ------------------------------------------------------------------ rede
 
     private static void sendState(Run run, boolean end) {
+        send(run, stateMsg(run, end));
+    }
+
+    private static EncStateS2C stateMsg(Run run, boolean end) {
         int[] ids = new int[run.players.size()];
         for (int i = 0; i < ids.length; i++) ids[i] = run.players.get(i).getId();
-        send(run, new EncStateS2C(run.id, run.script.id, run.phaseIdx, run.beatIdx, run.variant, run.beatStart,
-                run.origin.x, run.origin.y, run.origin.z, (float) run.fx, (float) run.fz, run.boss.getId(), ids, end));
+        return new EncStateS2C(run.id, run.script.id, run.phaseIdx, run.beatIdx, run.variant, run.beatStart,
+                run.origin.x, run.origin.y, run.origin.z, (float) run.fx, (float) run.fz, run.boss.getId(), ids, end);
     }
 
     private static void send(Run run, Object msg) {
