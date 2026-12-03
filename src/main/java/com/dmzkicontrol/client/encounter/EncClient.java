@@ -553,6 +553,8 @@ public final class EncClient {
                 }
                 // nome com ponto = animacao do proprio DMZ (base., combat., ki., skp., evs.); senao, pose nossa
                 ArmAnimDriver.play(acp, pose.contains(".") ? pose : "dmzkicontrol.cs." + pose, ev.poseTicks);
+                if (pose.startsWith("mc_") || (pose.startsWith("dbz_") && !pose.endsWith("_loop") && !pose.endsWith("_guard")))
+                    com.dmzkicontrol.client.body.BossMoves.whoosh(acp);
             }
             if (ev.snd != null && e != null && !(once && soundDone)) {
                 playAt(e, ev.snd, ev.vol, ev.pitch);

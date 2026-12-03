@@ -76,8 +76,8 @@ public final class BossMoves {
         else whoosh(boss);
     }
 
-    /** Vento do golpe saindo (nosso, sintetizado): o soco do chefe nao chega mudo ate o impacto. */
-    private static void whoosh(Entity boss) {
+    /** Vento do golpe saindo (nosso, sintetizado): o soco nao chega mudo ate o impacto (chefe e jogador). */
+    public static void whoosh(Entity boss) {
         try {
             net.minecraft.sounds.SoundEvent ev = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("dmzkicontrol", "enc.dash"));
             boss.level().playLocalSound(boss.getX(), boss.getY() + boss.getBbHeight() * 0.6, boss.getZ(), ev,

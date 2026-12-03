@@ -55,6 +55,7 @@ public final class OpenCombat implements IGuiOverlay {
         int i = localStep++ % STRING.length;
         localAt = now;
         ArmAnimDriver.play(mc.player, STRING[i], STRING_TICKS[i]);
+        com.dmzkicontrol.client.body.BossMoves.whoosh(mc.player);
     }
 
     public static void onHit(ComboHitS2C m) {
