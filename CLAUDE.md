@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.18** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.19** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -168,6 +168,7 @@ Recursos:
 - **4.26.16 — rajada do jogador sai do braço.** `kiblast` de jogador em ev com `pose` (e `fxDur` ≥ 6) também aparece 2 ticks depois (transição da pose), chegando na mesma hora.
 - **4.26.17 — tremor sem repique.** `EncHud.shake` calcula a sobra com a mesma queda quadrática do `shakeOffset` (estava linear: um tremor fraco no meio de um forte fazia a tela tremer mais de novo).
 - **4.26.18 — guarda antes do golpe nas trocas.** `meleeSnippet` casos 0 e padrão: `base.block` 2 ticks antes da faísca (a pose leva 2 de transição).
+- **4.26.19 — reação do chefe estala.** `BossMoves.Play.snap`: clipes `rx_*` entram em 1 tick (golpes continuam em 2).
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -182,7 +183,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
-- 4.26.2–4.26.18: câmera parada da troca invisível, congelamento nas trocas, tremor seco, ricochete da rajada rebatida, esfera saindo do braço esticado, reação no PvP, `attack:inN` nas deixas e no combate aberto, gestos sem soco.
+- 4.26.2–4.26.19: câmera parada da troca invisível, congelamento nas trocas, tremor seco, ricochete da rajada rebatida, esfera saindo do braço esticado, reação no PvP, `attack:inN` nas deixas e no combate aberto, gestos sem soco.
 
 ## Limitações conhecidas
 - Só o Cell tem corpo com partes (a barriga afunda no soco).

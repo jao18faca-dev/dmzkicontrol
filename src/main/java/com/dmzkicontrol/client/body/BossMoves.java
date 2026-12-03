@@ -46,11 +46,14 @@ public final class BossMoves {
     private static final class Play {
         final Clip clip;
         final double start;
+        /** Reacao (rx_): entra em 1 tick, a pancada estala; golpe entra em 2. */
+        final boolean snap;
         double paused, last = -1;
 
-        Play(Clip clip, double start) {
+        Play(Clip clip, double start, boolean snap) {
             this.clip = clip;
             this.start = start;
+            this.snap = snap;
         }
     }
 
@@ -144,7 +147,7 @@ public final class BossMoves {
         double now = mc.level.getGameTime() + mc.getFrameTime();
         // quem nao e chefe do DMZ nunca chega no apply: limpa os antigos
         PLAYS.values().removeIf(p -> now - p.start > 200 || now < p.start - 40);
-        PLAYS.put(boss.getId(), new Play(c, now));
+        PLAYS.put(boss.getId(), new Play(c, now, name.startsWith("rx_")));
         return true;
     }
 
@@ -189,7 +192,7 @@ public final class BossMoves {
             return;
         }
         if (age < 0) age = 0;
-        float k = (float) Math.min(Mth.clamp(age / 2.0, 0, 1), Mth.clamp((total - age) / 3.0, 0, 1));
+        float k = (float) Math.min(Mth.clamp(age / (pl.snap ? 1.0 : 2.0), 0, 1), Mth.clamp((total - age) / 3.0, 0, 1));
         double t = age / 20.0;
         for (String name : BONES) {
             CoreGeoBone b = processor.getBone(name);
