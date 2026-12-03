@@ -826,7 +826,7 @@ public final class EncScripts {
         b.ev(14, 0).pose("dbz_swung_loop", 40).impact(1).shake(1.5f).snd(d("block3"));
         b.ev(16, 0).swing(1.3, 2.5, 30).fx("speedlines", 30);
         b.ev(30, 0).snd(d("tp_short"), 0.8f, 0.7f);
-        b.ev(44, BOSS).boss("attack").shake(2f);
+        b.ev(44, BOSS).boss("attack:dmz").shake(2f);
         // com 2 ou mais: arremessa um no outro; o resto toma a onda de choque
         b.ev(46, 0).pose("base.flyback", 30).moveTo(1, 0, 0, 0, 0.5f).snd(d("knockback_character")).n(2, 4);
         b.ev(52, 1).impact(3).shake(3.5f).fx("impact_star", 10).size(1.4f).snd(d("critic_punch1")).n(2, 4);
