@@ -132,20 +132,60 @@ public final class EncScripts {
             int dur = e.pose != null && !rests(e.pose) ? Math.min(e.poseTicks, 30) : e.fx != null ? Math.min(e.fxDur, 20) : 8;
             mark(busy, e.t - 2, e.t + dur);
         }
+        java.util.List<EncScript.Shot> orig = new java.util.ArrayList<>(b.shots);
         int t = 4, k = 0;
         while (t < b.len - 8) {
             if (busy[t]) { t++; continue; }
             int g0 = t;
             while (t < b.len - 6 && !busy[t]) t++;
+            int cutFrom = -1;
             for (int at = g0 + 2; at + SNIP <= t - 2; at += SNIP) {
-                if (melee) meleeSnippet(b, at, k++);
-                else rangedSnippet(b, at, k++);
+                int kind = melee ? k % 5 : k % 3;
+                if (melee) meleeSnippet(b, at, k);
+                else rangedSnippet(b, at, k);
+                // corte de camera para a troca (de perfil, como no anime) e volta ao plano do roteiro no fim
+                if (!orig.isEmpty() && !shotInside(orig, at - 2, at + SNIP + 2)) {
+                    snippetShot(b, at, melee, kind, k);
+                    if (cutFrom < 0) cutFrom = at;
+                    boolean more = at + 2 * SNIP <= t - 2 && !shotInside(orig, at + SNIP - 2, at + 2 * SNIP + 2);
+                    if (!more) {
+                        EncScript.Shot back = activeShot(orig, at + SNIP);
+                        if (back != null) b.addShot(new EncScript.Shot(at + SNIP, 0, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
+                        cutFrom = -1;
+                    }
+                }
+                k++;
             }
         }
     }
 
+    private static boolean shotInside(java.util.List<EncScript.Shot> shots, int a, int b) {
+        for (EncScript.Shot sh : shots) if (sh.t() > a && sh.t() < b) return true;
+        return false;
+    }
+
+    private static EncScript.Shot activeShot(java.util.List<EncScript.Shot> shots, int t) {
+        EncScript.Shot cur = null;
+        for (EncScript.Shot sh : shots) if (sh.t() <= t) cur = sh;
+        return cur;
+    }
+
+    /** Plano da troca automatica: de perfil (os dois no quadro), baixo no choque, aberto na troca invisivel. */
+    private static void snippetShot(Beat b, int at, boolean melee, int kind, int k) {
+        double side = k % 2 == 0 ? 1 : -1;
+        if (!melee) {
+            b.shot(at, 0, "mid", side * 5.5, 1.8, 1.5, "mid", 0, 1.4, 0, 1.0f);
+            return;
+        }
+        switch (kind) {
+            case 1 -> b.shot(at, 0, "mid", side * 3.0, 0.3, 0.8, "mid", 0, 1.6, 0, 0.95f, (float) (side * 6));
+            case 4 -> b.shot(at, 0, "mid", side * 7.0, 3.0, 3.0, "mid", 0, 1.2, 0, 1.05f);
+            default -> b.shot(at, 0, "mid", side * 4.2, 1.3, 0.4, "mid", 0, 1.4, 0, 0.95f);
+        }
+    }
+
     private static void meleeSnippet(Beat b, int at, int k) {
-        switch (k % 4) {
+        switch (k % 5) {
             case 0 -> {
                 // jab e direto: o chefe defende e devolve, o grupo segura
                 b.ev(at, ALL).pose("mc_jab", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
@@ -169,6 +209,20 @@ public final class EncScripts {
                 b.ev(at + 4, ALL).pose("mc_roundhouse", 12);
                 b.ev(at + 10, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f);
                 b.ev(at + 13, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
+            }
+            case 4 -> {
+                // troca invisivel: os dois somem e so aparecem nos choques, cada um num ponto do ceu
+                double s = (k / 5) % 2 == 0 ? 1 : -1;
+                double[][] hops = {{2.6 * s, 1.2, -0.8}, {-5.0 * s, -0.4, 0.6}, {2.4 * s, -0.8, 0.2}};
+                String[] strikes = {"mc_cross", "mc_jab", "mc_roundhouse"};
+                for (int i = 0; i < 3; i++) {
+                    int t = at + i * 5;
+                    b.ev(t, BOSS).fx("afterimage", 6).move(MoveKind.OFFSET, hops[i][0], hops[i][1], hops[i][2], 1f);
+                    b.ev(t, ALL).snd(ZANZOKEN, 0.5f, 1.2f + i * 0.1f);
+                    b.ev(t + 1, ALL).fx("afterimage", 6).move(MoveKind.CLOSE, 1.45, 0, 0, 1f);
+                    b.ev(t + 1, ALL).pose(strikes[i], 8);
+                    b.ev(t + 3, BOSS).fx("shockwave", 8).size(0.5f).shake(0.5f).snd(d("critic_punch1"), 0.7f, 1.1f + i * 0.1f);
+                }
             }
             default -> {
                 // o chefe ataca, o grupo defende escorregando para tras e devolve um gancho

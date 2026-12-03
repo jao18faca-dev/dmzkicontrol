@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.23.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.23.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -136,6 +136,7 @@ Recursos:
   - `EncScripts.choreograph` (no `add()`, depois do `flyDash`): nos buracos das batidas PROMPT (sem aviso, golpe ou reação marcados) entram trocas de 16 ticks só visuais. Perto do chefe (`meleeSnippet`): jab defendido, choque de punhos, zanzoken com chute, chefe ataca e grupo devolve. Longe (`rangedSnippet`): rajadas.
   - Balanço parado: `EncClient.sway` e `EncounterDirector.bossSway` circulam o lugar depois de 14 ticks sem ordem de movimento (`lastMoveAt`/`lastBossMove`, zerados a cada batida).
   - Sentir o ki mostra a tecla na borda nos últimos 10 ticks.
+- **4.23.1 — troca invisível e cortes nas trocas.** `meleeSnippet` caso 4: três saltos `OFFSET` que somam zero, choque em cada ponto. `snippetShot` corta para um plano de perfil (`mid`) se não há plano do roteiro dentro da troca, e volta copiando o plano ativo (`activeShot`). `Beat.addShot` ficou público.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

@@ -138,7 +138,7 @@ public final class EncScript {
         }
 
         /** Mantem os planos em ordem de tempo (as rodadas de combo em equipe acrescentam planos no meio). */
-        private Beat addShot(Shot sh) {
+        public Beat addShot(Shot sh) {
             int i = shots.size();
             while (i > 0 && shots.get(i - 1).t() > sh.t()) i--;
             shots.add(i, sh);
