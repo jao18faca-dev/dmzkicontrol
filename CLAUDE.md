@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.25.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.25.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -141,6 +141,7 @@ Recursos:
 - **4.24.0 — golpes e reações novos.** Mocap: `mc_jab2` (141_14, 1,27 s), `mc_front_kick_l` (141_14, 2,84 s), `mc_roundhouse_l` (135_11, 10,82 s), contato 4/8/7; o uppercut esquerdo (143_23) foi descartado na prévia. Reações à mão: `rx_ribs_right`/`rx_ribs_left` (dobra de lado) e `rx_chin` (cabeça para trás, ponta dos pés), no rodízio `LIGHT`. Trocas automáticas alternam os lados.
 - **4.25.0 — chefe com golpes e reações de mocap.** `client/body/BossMoves`: lê as rotações `mc_*`/`rx_*` do `cutscene.animation.json` e põe nos ossos do chefe depois do DMZ (`DmzSagaBodyMixin`, antes do `AnimeFx`). Todos os 378 modelos de saga têm root > waist > head/braços e pernas no root, como o jogador. Conversão igual à do GeckoLib (`BakedAnimationsAdapter`): graus → rad, X e Y invertidos, somado ao `getInitialSnapshot`. Entra em 2 ticks, sai em 3, pausa no congelamento. `attack` → rodízio `STRIKES` (só socos se tem fx junto); `hurt_left/right/top/top2` → `rx_head_left/right`, `rx_chin`, `rx_gut` no lugar da reação do DMZ (`hurt_down` continua do DMZ).
 - **4.25.1 — mocap no combate aberto.** `BossMoves.apply` vê o balanço (`swinging`, `swingTime <= 1`) de qualquer entidade de saga e toca um golpe (ignora se já houve ataque há ≤ 8 ticks, `LAST_ATTACK`). `OpenCombat.onHit`: `BossMoves.react` no acerto (rodízio) e `rx_stagger` na finalização.
+- **4.25.2 — sincronia das trocas.** `boss("attack:mc_cross")` escolhe o golpe do chefe (o servidor só balança; `localBossAnim` ignora `attack*`). No chefe o contato vem ~2 ticks antes que no jogador (sem a transição do GeckoLib). Troca invisível com saltos a cada 8 ticks (`RUSH` = 24): o servidor move o chefe 3 ticks antes, então o próximo salto só sai depois do contato. Zanzoken com chute: volta do chefe em +15.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

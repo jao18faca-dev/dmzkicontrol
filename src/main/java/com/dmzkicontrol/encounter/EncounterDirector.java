@@ -810,7 +810,8 @@ public final class EncounterDirector {
     private static void bossAnim(Run run, String anim) {
         LivingEntity b = run.boss;
         try {
-            switch (anim) {
+            // "attack:mc_cross" = golpe escolhido pelo roteiro (o cliente toca o golpe; o balanco serve a quem so assiste)
+            switch (anim.startsWith("attack") ? "attack" : anim) {
                 case "attack" -> b.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
                 case "reset" -> {
                     // levanta do chao: sai de "nocauteado" e volta a pose normal

@@ -565,8 +565,10 @@ public final class EncClient {
             if (ev.move != null && role >= 0 && role == S.myRole) moveMine(ev.move, self);
             // reacao do chefe na hora do contato, aqui mesmo (vinda do servidor ela chegava atrasada)
             // ataque do chefe: soco ou chute de verdade (mocap) no lugar do balanco de braco
-            if (role < 0 && "attack".equals(ev.bossAnim) && e != null) {
-                com.dmzkicontrol.client.body.BossMoves.attack(e, ev.fx != null);
+            if (role < 0 && ev.bossAnim != null && ev.bossAnim.startsWith("attack") && e != null) {
+                int c = ev.bossAnim.indexOf(':');
+                if (c > 0) com.dmzkicontrol.client.body.BossMoves.attack(e, ev.bossAnim.substring(c + 1));
+                else com.dmzkicontrol.client.body.BossMoves.attack(e, ev.fx != null);
             }
             if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim) && e instanceof software.bernie.geckolib.animatable.GeoEntity geo
                     && !com.dmzkicontrol.client.body.BossMoves.hurt(e, ev.bossAnim)) {
@@ -588,7 +590,7 @@ public final class EncClient {
 
     /** Reacoes de golpe do chefe que cada cliente toca sozinho, no tempo dele (o servidor nao manda mais essas). */
     public static boolean localBossAnim(String anim) {
-        return anim != null && !anim.equals("attack") && !anim.equals("reset") && !anim.startsWith("charge_");
+        return anim != null && !anim.startsWith("attack") && !anim.equals("reset") && !anim.startsWith("charge_");
     }
 
     private static List<Integer> targets(int who, int self, int n) {

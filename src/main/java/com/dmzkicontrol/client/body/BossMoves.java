@@ -68,6 +68,13 @@ public final class BossMoves {
         play(boss, set[turn++ % set.length]);
     }
 
+    /** Golpe escolhido pelo roteiro (casa o contato com a defesa ou o choque do jogador). */
+    public static void attack(Entity boss, String strike) {
+        if (boss == null) return;
+        LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
+        if (!play(boss, strike)) attack(boss, false);
+    }
+
     /** Apanhou no combate aberto: reacao do rodizio (ou a pancada forte no golpe final). */
     public static void react(Entity e, boolean heavy) {
         play(e, heavy ? "rx_stagger" : LIGHT[reactTurn++ % LIGHT.length]);

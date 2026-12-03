@@ -93,6 +93,8 @@ public final class EncScripts {
 
     /** Tamanho de cada troca automatica de golpes (ticks). */
     private static final int SNIP = 16;
+    /** Troca invisivel: tres choques, 8 ticks cada (o chefe sai 3 ticks antes no servidor; espera o contato). */
+    private static final int RUSH = 24;
 
     /**
      * A luta nao para entre uma tecla e outra: nos buracos das batidas de deixas (ninguem com golpe, reacao ou
@@ -139,22 +141,29 @@ public final class EncScripts {
             int g0 = t;
             while (t < b.len - 6 && !busy[t]) t++;
             int cutFrom = -1;
-            for (int at = g0 + 2; at + SNIP <= t - 2; at += SNIP) {
+            for (int at = g0 + 2; at + SNIP <= t - 2; ) {
                 int kind = melee ? k % 5 : k % 3;
+                // a troca invisivel e mais longa: so entra se couber no buraco
+                if (melee && kind == 4 && at + RUSH > t - 2) {
+                    k++;
+                    kind = k % 5;
+                }
+                int len = melee && kind == 4 ? RUSH : SNIP;
                 if (melee) meleeSnippet(b, at, k);
                 else rangedSnippet(b, at, k);
                 // corte de camera para a troca (de perfil, como no anime) e volta ao plano do roteiro no fim
-                if (!orig.isEmpty() && !shotInside(orig, at - 2, at + SNIP + 2)) {
+                if (!orig.isEmpty() && !shotInside(orig, at - 2, at + len + 2)) {
                     snippetShot(b, at, melee, kind, k);
                     if (cutFrom < 0) cutFrom = at;
-                    boolean more = at + 2 * SNIP <= t - 2 && !shotInside(orig, at + SNIP - 2, at + 2 * SNIP + 2);
+                    boolean more = at + len + SNIP <= t - 2 && !shotInside(orig, at + len - 2, at + len + SNIP + 2);
                     if (!more) {
-                        EncScript.Shot back = activeShot(orig, at + SNIP);
-                        if (back != null) b.addShot(new EncScript.Shot(at + SNIP, 0, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
+                        EncScript.Shot back = activeShot(orig, at + len);
+                        if (back != null) b.addShot(new EncScript.Shot(at + len, 0, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
                         cutFrom = -1;
                     }
                 }
                 k++;
+                at += len;
             }
         }
     }
@@ -190,14 +199,14 @@ public final class EncScripts {
                 // jab e direto: o chefe defende e devolve, o grupo segura
                 b.ev(at, ALL).pose((k / 5) % 2 == 0 ? "mc_jab" : "mc_jab2", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
                 b.ev(at + 4, BOSS).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.8f, 1.2f).shake(0.3f);
-                b.ev(at + 8, BOSS).boss("attack");
-                b.ev(at + 10, ALL).pose("base.block", 8).snd(d("block2"), 0.8f, 1.1f);
-                b.ev(at + 11, ALL).fx("deflect_spark", 6).size(0.6f);
+                // o direto do chefe encosta ~3 ticks depois (sem a transicao de 2 do jogador)
+                b.ev(at + 8, BOSS).boss("attack:mc_cross");
+                b.ev(at + 11, ALL).pose("base.block", 8).fx("deflect_spark", 6).size(0.6f).snd(d("block2"), 0.8f, 1.1f);
             }
             case 1 -> {
                 // choque de punhos: os dois socam ao mesmo tempo e a onda empurra os dois
                 b.ev(at, ALL).pose("mc_cross", 9).move(MoveKind.CLOSE, 1.5, 0, 0, 0.85f);
-                b.ev(at + 2, BOSS).boss("attack");
+                b.ev(at + 2, BOSS).boss("attack:mc_cross");
                 b.ev(at + 5, BOSS).fx("shockwave", 10).size(0.6f).shake(0.8f).snd(d("critic_punch1"), 0.8f, 1.2f).shove(0.5f);
                 b.ev(at + 6, ALL).move(MoveKind.OFFSET, 0, 0.2, 0.9, 0.4f);
             }
@@ -207,28 +216,32 @@ public final class EncScripts {
                 b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.OFFSET, side, 0.6, 0, 1f);
                 b.ev(at + 3, ALL).fx("afterimage", 8).move(MoveKind.CLOSE, 1.4, 0, 0, 1f);
                 b.ev(at + 4, ALL).pose(side > 0 ? "mc_roundhouse" : "mc_roundhouse_l", 12);
-                b.ev(at + 10, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f);
-                b.ev(at + 13, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
+                b.ev(at + 11, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f);
+                // o servidor move o chefe 3 ticks antes: volta so depois do chute encostar
+                b.ev(at + 15, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
             }
             case 4 -> {
                 // troca invisivel: os dois somem e so aparecem nos choques, cada um num ponto do ceu
                 double s = (k / 5) % 2 == 0 ? 1 : -1;
                 double[][] hops = {{2.6 * s, 1.2, -0.8}, {-5.0 * s, -0.4, 0.6}, {2.4 * s, -0.8, 0.2}};
-                String[] strikes = {"mc_cross", "mc_jab2", s > 0 ? "mc_roundhouse_l" : "mc_front_kick_l"};
+                // socos de contato rapido (4 ticks); o chefe solta o dele junto e os punhos se chocam
+                String[] strikes = {"mc_jab", "mc_jab2", "mc_hook"};
+                String[] his = {"attack:mc_jab2", "attack:mc_jab", "attack:mc_cross"};
                 for (int i = 0; i < 3; i++) {
-                    int t = at + i * 5;
+                    int t = at + i * 8;
                     b.ev(t, BOSS).fx("afterimage", 6).move(MoveKind.OFFSET, hops[i][0], hops[i][1], hops[i][2], 1f);
                     b.ev(t, ALL).snd(ZANZOKEN, 0.5f, 1.2f + i * 0.1f);
                     b.ev(t + 1, ALL).fx("afterimage", 6).move(MoveKind.CLOSE, 1.45, 0, 0, 1f);
                     b.ev(t + 1, ALL).pose(strikes[i], 8);
-                    b.ev(t + 3, BOSS).fx("shockwave", 8).size(0.5f).shake(0.5f).snd(d("critic_punch1"), 0.7f, 1.1f + i * 0.1f);
+                    b.ev(t + 2, BOSS).boss(his[i]);
+                    b.ev(t + 5, BOSS).fx("shockwave", 8).size(0.5f).shake(0.5f).snd(d("critic_punch1"), 0.7f, 1.1f + i * 0.1f);
                 }
             }
             default -> {
                 // o chefe ataca, o grupo defende escorregando para tras e devolve um gancho
-                b.ev(at, BOSS).boss("attack").snd(d("punch2"), 0.8f, 0.9f);
-                b.ev(at + 3, ALL).pose("base.block", 9).fx("deflect_spark", 6).size(0.7f).shake(0.6f).move(MoveKind.OFFSET, 0, 0, 0.8, 0.5f);
-                b.ev(at + 10, ALL).pose("mc_hook", 8).move(MoveKind.CLOSE, 1.3, 0, 0, 0.85f);
+                b.ev(at, BOSS).boss("attack:mc_hook").snd(d("punch2"), 0.8f, 0.9f);
+                b.ev(at + 2, ALL).pose("base.block", 9).fx("deflect_spark", 6).size(0.7f).shake(0.6f).move(MoveKind.OFFSET, 0, 0, 0.8, 0.5f);
+                b.ev(at + 9, ALL).pose("mc_hook", 8).move(MoveKind.CLOSE, 1.3, 0, 0, 0.85f);
                 b.ev(at + 13, BOSS).fx("impact_star", 5).size(0.5f).snd(PUNCH[k % PUNCH.length], 0.8f, 1.1f).boss(HURTS[k % HURTS.length]).shove(0.3f);
             }
         }
@@ -238,7 +251,7 @@ public final class EncScripts {
         switch (k % 3) {
             case 0 -> {
                 // ele atira, o grupo rebate
-                b.ev(at, BOSS).boss("attack").fx("kiblast", 8, ALL).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.2f);
+                b.ev(at, BOSS).boss("attack:mc_cross").fx("kiblast", 8, ALL).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.2f);
                 b.ev(at + 7, ALL).pose("deflect", 8).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
             }
             case 1 -> {
