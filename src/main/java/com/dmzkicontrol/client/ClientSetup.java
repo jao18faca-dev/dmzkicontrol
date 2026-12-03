@@ -218,6 +218,7 @@ public final class ClientSetup {
             com.dmzkicontrol.client.training.TrainingFx.render(event);
             com.dmzkicontrol.client.encounter.EncBeams.render(event);
             com.dmzkicontrol.client.encounter.EncFx.render(event);
+            com.dmzkicontrol.client.encounter.EncRocks.render(event);
         }
 
         /** Visao de ki: o mundo apaga em volta (neblina escura de poucos blocos). */

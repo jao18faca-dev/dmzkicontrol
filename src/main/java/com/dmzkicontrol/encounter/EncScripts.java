@@ -850,26 +850,8 @@ public final class EncScripts {
         dash.ev(6, BOSS).text("enc.dmzkicontrol.frieza.come_here");
         dash.ev(8, ALL).pose("base.fly_idle", 18).text("enc.dmzkicontrol.cap.counter").impact(1);
 
-        q = p.beat(Kind.PROMPT, 176).caption("enc.dmzkicontrol.cap.combo");
-        q.shot(0, 0, "mid", 3.6, 1.6, 0.4, "mid", 0, 1.4, 0, 0.95f)
-                .shot(28, 8, "mid", -3.4, 2.4, 1.2, "boss", 0, 1.5, 0, 0.9f)
-                // close nos olhos antes do golpe final, depois camera baixa e torta para o martelo
-                .shot(128, 0, "me", 0.22, 1.66, -0.8, "me", 0, 1.62, 0, 0.5f, -6f)
-                .shot(138, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 9f);
-        // abre em rodizio e vira combo em equipe (cada um com um papel)
-        Key[] combo = {Key.ATTACK, Key.JUMP, Key.LEFT, Key.ATTACK};
-        chainCombo(q, 0, 12, combo.length, 10, 0.012f);
-        teamRound(q, 54, 1.5, 9, 2);
-        Cue fin = q.cue(146, Mode.ALL, Key.ATTACK, 5).lead(20).syncDmg(0.09f).hurt(0.04f);
-        fin.tell(-18, SELF).move(MoveKind.OFFSET, 0, 2.4, -0.6, 0.35f).pose("base.fly_idle", 18);
-        fin.onHit(0, SELF).pose("dbz_hammer", 14).move(MoveKind.CLOSE, HAMMER_REACH, HAMMER_UP, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.3f);
-        fin.onHit(HAMMER_CONTACT, SELF).snd(d("critic_punch2"), 1f, 0.8f);
-        fin.onSync(HAMMER_CONTACT, BOSS).fx("impact_star", 12).size(1.8f).impact(3).shake(4f).move(MoveKind.ABS, 0, 0, -4.0, 0.55f).snd(d("ki_explosion_impact")).boss("hurt_down");
-        fin.onSync(HAMMER_CONTACT + 6, BOSS).fx("crater", 30).size(1.4f);
-        fin.onPartial(HAMMER_CONTACT, BOSS).fx("impact_star", 9).size(1.3f).impact(2).shake(2.5f).move(MoveKind.ABS, 0, 0.5, -2.5, 0.4f).boss("hurt_top");
-        fin.onHit(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
-        fin.onMiss(0, SELF).pose("hit_recoil", 14).impact(1).snd(d("block3"));
-        fin.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+        // o grupo segura os golpes dele na mao aberta e dobra o Freeza com o soco no estomago
+        EncFinales.friezaFullPowerCatch(p);
 
         a = p.beat(Kind.CINE, 44);
         a.shot(0, 0, "boss", 1.2, 0.6, -2.6, "boss", 0, 1.0, 0, 0.8f)
@@ -955,26 +937,8 @@ public final class EncScripts {
         arrive.ev(10, BOSS).boss("attack:in2");
         arrive.ev(12, ALL).impact(1).shake(1.2f).snd(d("block2"));
 
-        q = p.beat(Kind.PROMPT, 260).caption("enc.dmzkicontrol.cap.combo");
-        q.shot(0, 0, "mid", 4, 1.6, 0.6, "mid", 0, 1.5, 0, 0.95f)
-                .shot(26, 8, "mid", -4, 2.4, 1.4, "boss", 0, 1.6, 0, 0.9f, -5f)
-                .shot(206, 0, "me", 0.22, 1.66, -0.8, "me", 0, 1.62, 0, 0.5f, -6f)
-                .shot(216, 0, "mid", 4.4, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 9f);
-        // rodizio e duas rodadas de combo em equipe
-        Key[] combo = {Key.ATTACK, Key.JUMP, Key.LEFT, Key.RIGHT};
-        chainCombo(q, 0, 10, combo.length, 10, 0.004f);
-        teamRound(q, 52, 2.0, 26, 4);
-        teamRound(q, 128, 2.0, 26, 7);
-        Cue fin = q.cue(226, Mode.ALL, Key.ATTACK, 6).lead(20).syncDmg(0.02f).hurt(0.04f);
-        fin.tell(-18, SELF).move(MoveKind.OFFSET, 0, 2.4, -0.6, 0.35f).pose("base.fly_idle", 18);
-        fin.onHit(0, SELF).pose("dbz_hammer", 14).move(MoveKind.CLOSE, HAMMER_REACH, HAMMER_UP, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1.3f);
-        fin.onHit(HAMMER_CONTACT, SELF).snd(d("critic_punch2"), 1f, 0.8f);
-        fin.onSync(HAMMER_CONTACT, BOSS).fx("impact_star", 12).size(1.8f).impact(3).shake(4.5f).move(MoveKind.ABS, 0, 0, 0, 0.55f).snd(d("ki_explosion_impact")).boss("hurt_down");
-        fin.onSync(HAMMER_CONTACT + 6, BOSS).fx("crater", 34).size(1.5f);
-        fin.onPartial(HAMMER_CONTACT, BOSS).fx("impact_star", 9).size(1.3f).impact(2).shake(2.5f).move(MoveKind.ABS, 0, 0.6, 0, 0.4f).boss("hurt_top");
-        fin.onHit(14, SELF).move(MoveKind.LANE, 0, 0, -20, 0.3f);
-        fin.onMiss(0, SELF).pose("hit_recoil", 14).impact(1).snd(d("block3"));
-        fin.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, -20, 0.3f);
+        // o Gohan nem sai do lugar: segura tudo, chuta o rosto e crava o Cell no chao
+        EncFinales.cellGohanStill(p);
 
         Beat a = p.beat(Kind.CINE, 50);
         a.shot(0, 0, "boss", 1.4, 0.5, 2.4, "boss", 0, 1.2, 0, 0.8f, 4f)
@@ -1343,10 +1307,8 @@ public final class EncScripts {
         }
 
         closeIn(p, 20);
-        q = p.beat(Kind.PROMPT, 120).caption("enc.dmzkicontrol.cap.combo");
-        q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f);
-        rushVolley(q, 8, 1.5, 2);
-        teamRound(q, 50, 1.5, 7, 5);
+        // choques de punho e o soco cruzado
+        EncFinales.vegetaCrossCounter(p);
         EncSagaScripts.rage(p, false, 2);
 
         // Kamehameha contra Galick Ho
@@ -1415,16 +1377,8 @@ public final class EncScripts {
 
         // a absorcao: ele agarra um e tenta engolir; quem foi pego se solta
         EncSagaScripts.drain(p, 170);
-        closeIn(p, 22);
-        q = p.beat(Kind.PROMPT, 176).caption("enc.dmzkicontrol.cap.combo");
-        q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f)
-                .shot(142, 0, "me", 0.22, 1.66, -0.8, "me", 0, 1.62, 0, 0.5f, -6f)
-                .shot(150, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 9f);
-        Key[] combo = {Key.ATTACK, Key.RIGHT, Key.JUMP};
-        chainCombo(q, 0, 10, combo.length, 10, 0.01f);
-        teamRound(q, 42, 2.0, 9, 1);
-        rushVolley(q, 110, 2.0, 4);
-        hammerFinish(q, 160, 0.08f, 0);
+        // o braco que estica de longe e o chute que joga ele contra o chao
+        EncFinales.superBuuStretch(p);
 
         Beat a = p.beat(Kind.CINE, 40);
         a.shot(0, 0, "boss", 1.4, 0.5, 2.4, "boss", 0, 1.2, 0, 0.8f, 4f);
@@ -1472,18 +1426,8 @@ public final class EncScripts {
         q.ev(136, BOSS).move(MoveKind.ABS, 0, 0.5, 0, 0.3f);
         EncSagaScripts.blindHits(p, 110, new Key[]{Key.DODGE, Key.ATTACK, Key.DODGE, Key.UP, Key.ATTACK}, 11, 0.05f);
 
-        closeIn(p, 20);
-        q = p.beat(Kind.PROMPT, 150).caption("enc.dmzkicontrol.cap.combo");
-        q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f)
-                .shot(118, 0, "me", 0.22, 1.66, -0.8, "me", 0, 1.62, 0, 0.5f, -5f)
-                .shot(126, 0, "mid", 4.2, 0.2, 1.2, "boss", 0, 2.0, 0, 1.05f, 8f);
-        rushVolley(q, 8, 0.5, 6);
-        teamRound(q, 54, 0.5, 8, 2);
-        hammerFinish(q, 136, 0.07f, 0);
-        Beat a = p.beat(Kind.CINE, 30);
-        a.shot(0, 0, "boss", 1.4, 0.5, 2.4, "boss", 0, 1.2, 0, 0.8f, 4f);
-        a.ev(6, BOSS).fx("crater", 22).size(1f).shake(1.2f);
-        a.ev(18, BOSS).move(MoveKind.ABS, 0, 0.5, 0, 0.12f);
+        // ricocheteia como uma bola; o chute de machado espalha ele, e ele se refaz
+        EncFinales.kidBuuBounce(p);
 
         // ---------- fase 2: a Genki Dama
         p = s.phase(0.20f, "enc.dmzkicontrol.title.spirit_bomb").distance(14).lift(0.5);
@@ -1593,10 +1537,8 @@ public final class EncScripts {
 
         EncSagaScripts.blindHits(p, 110, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK, Key.DODGE, Key.ATTACK}, 10, 0.06f);
         closeIn(p, 18);
-        q = p.beat(Kind.PROMPT, 112).caption("enc.dmzkicontrol.cap.combo");
-        q.shot(0, 0, "mid", 3.6, 1.5, 0.6, "mid", 0, 1.4, 0, 0.95f);
-        rushVolley(q, 6, 2.0, 3);
-        teamRound(q, 46, 2.0, 7, 6);
+        // a voadora para num dedo; o segundo golpe, com raiva, encosta
+        EncFinales.beerusFinger(p);
 
         // ---------- fase 2: a Esfera da Destruicao
         p = s.phase(0.20f, "enc.dmzkicontrol.title.hakai").distance(12).lift(2.5);

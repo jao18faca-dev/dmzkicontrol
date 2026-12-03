@@ -750,4 +750,188 @@ final class EncFinales {
         lose.ev(10, ALL).pose("base.flyback", 26).fx("burst", 12).size(1.4f).impact(3).shake(4f).move(MoveKind.OFFSET, 0, 1, 6, 0.35f);
         lose.ev(38, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 10);
     }
+
+    // ================================================================== as lutas originais (Freeza 100%, Cell, Vegeta Majin, Boo, Beerus)
+
+    /** Bloqueio com a mao aberta: o golpe do chefe para na palma (TURN, ATTACK). */
+    private static Cue catchHit(Beat q, int t, int i) {
+        Cue c = q.cue(t, Mode.TURN, Key.ATTACK, 4).lead(12).hurt(0.05f);
+        c.tell(-10, BOSS).moveTo(SELF, 0, 0, -1.4, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1f + i * 0.08f);
+        c.tell(-3, BOSS).boss("attack:in3");
+        c.onHit(0, SELF).pose("base.block", 10).fx("deflect_spark", 8).size(0.9f).impact(1).shake(1.2f).snd(d("block2"), 1f, 1f + i * 0.05f);
+        c.onMiss(0, SELF).pose("base.flyback", 14).fx("impact_star", 8).impact(2).shake(2f).move(MoveKind.OFFSET, 0, 0.6, 3, 0.4f).snd(d("critic_punch1"));
+        c.onMiss(14, SELF).move(MoveKind.CLOSE, 0, 0, 0, 0.35f);
+        return c;
+    }
+
+    /**
+     * Freeza 100%: ele ataca com tudo e o grupo segura cada golpe na mao aberta; no ultimo, devolve o giro com as
+     * costas do punho e o soco no estomago que dobra o Freeza.
+     */
+    static void friezaFullPowerCatch(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 150).caption(cap("counter"));
+        q.shot(0, 0, "mid", 4.0, 1.4, 0.6, "mid", 0, 1.5, 0, 0.95f, 4f)
+                .shot(70, 0, "boss", 1.6, 1.2, 1.6, "boss", 0, 1.5, 0, 0.75f, -5f)
+                .shot(104, 0, "boss", 1.7, 0.5, 1.3, "boss", 0, 1.1, 0, 0.72f, 7f);
+        for (int i = 0; i < 3; i++) catchHit(q, 20 + i * 16, i);
+        Cue a = together(q, 76, Key.LEFT, 0.06f);
+        a.onHit(0, SELF).pose("sx_spin_backfist", 13).move(MoveKind.CLOSE, 1.4, 0, 0, 0.9f);
+        a.onSync(7, BOSS).fx("impact_star", 12).size(1.5f).impact(2).shake(2.5f).boss("hurt_right").snd(d("critic_punch1"), 1f, 1f);
+        a.onPartial(7, BOSS).fx("impact_star", 8).size(1f).impact(1).boss("hurt_right");
+        miss(a);
+        Cue g = together(q, 110, Key.ATTACK, 0.09f);
+        g.onHit(0, SELF).pose("dbz_gut_punch", 30).fx("afterimage", 8).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1f);
+        g.onSync(6, BOSS).fx("impact_star", 16).size(2.2f).impact(3).shake(4.5f).boss("hurt_down").snd(d("critic_punch2"), 1.3f, 0.6f);
+        g.onSync(8, BOSS).fx("blast_behind", 16).size(1.4f);
+        g.onSync(18, BOSS).move(MoveKind.ABS, 0, p.lift, -4.0, 0.3f);
+        g.onPartial(6, BOSS).fx("impact_star", 10).size(1.4f).impact(2).shake(2.5f).boss("hurt_down");
+        miss(g);
+        q.ev(136, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+    }
+
+    /**
+     * Cell Perfeito x Gohan Super Saiyajin 2: o Cell bate e o Gohan nem sai do lugar (segura tudo), depois o chute
+     * no rosto e o chute de machado que crava o Cell no chao.
+     */
+    static void cellGohanStill(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 170).caption(cap("counter"));
+        q.shot(0, 0, "me", 0.9, 1.7, 3.0, "boss", 0, 1.4, 0, 1.0f)
+                .shot(66, 0, "boss", 1.6, 1.0, 1.8, "me", 0, 1.5, 0, 0.75f, -5f)
+                .shot(110, 0, "mid", 4.8, 1.6, 0.6, "mid", 0, 2.0, 0, 1.0f, 4f);
+        for (int i = 0; i < 4; i++) catchHit(q, 20 + i * 14, i);
+        Cue k = together(q, 92, Key.ATTACK, 0.01f);
+        k.onHit(0, SELF).pose("sx_spin_heel", 14).move(MoveKind.CLOSE, 1.5, 0, 0, 0.9f);
+        k.onSync(7, BOSS).fx("impact_star", 14).size(1.8f).impact(3).shake(3.5f).boss("hurt_left")
+                .move(MoveKind.ABS, 0, p.lift + 3, -1, 0.35f).snd(d("critic_punch2"), 1.1f, 0.9f);
+        k.onPartial(7, BOSS).fx("impact_star", 9).size(1.2f).impact(2).boss("hurt_left");
+        miss(k);
+        Cue d2 = together(q, 128, Key.DOWN, 0.02f);
+        d2.tell(-14, SELF).move(MoveKind.OFFSET, 0, 3.2, 0, 0.4f).pose("base.fly_idle", 14);
+        d2.onHit(0, SELF).pose("sx_axe_kick", 16).fx("afterimage", 8).move(MoveKind.CLOSE, 1.5, 1.2, 0, 1f).snd(ZANZOKEN, 0.8f, 1.3f);
+        d2.onSync(8, BOSS).fx("impact_star", 14).size(1.9f).impact(3).shake(4.5f).boss("hurt_down")
+                .move(MoveKind.ABS, 0, 0, 0, 0.6f).snd(d("ki_explosion_impact"), 1.1f, 0.8f);
+        d2.onSync(14, BOSS).fx("crater", 34).size(1.5f);
+        d2.onPartial(8, BOSS).fx("impact_star", 9).size(1.3f).impact(2).boss("hurt_top").move(MoveKind.ABS, 0, 0.6, 0, 0.4f);
+        d2.onHit(16, SELF).move(MoveKind.LANE, 0, 0, -20, 0.3f);
+        d2.onMiss(0, SELF).pose("hit_recoil", 14).impact(1).snd(d("block3"));
+        d2.onMiss(14, SELF).move(MoveKind.LANE, 0, 0, -20, 0.3f);
+    }
+
+    /**
+     * Vegeta Majin x Goku: dois choques de punho que tremem o ceu e o soco cruzado, cada um acertando o rosto do
+     * outro ao mesmo tempo.
+     */
+    static void vegetaCrossCounter(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 120).caption(cap("fist_clash"));
+        q.shot(0, 0, "mid", 3.4, 0.4, 0.8, "mid", 0, 1.6, 0, 0.95f, 6f)
+                .shot(66, 0, "mid", -3.6, 1.2, 0.6, "mid", 0, 1.6, 0, 0.9f, -5f);
+        for (int i = 0; i < 2; i++) {
+            Cue c = q.cue(20 + i * 22, Mode.TURN, Key.ATTACK, 4).lead(12).dmg(0.01f).hurt(0.03f);
+            c.tell(-3, BOSS).boss("attack:in3");
+            c.onHit(0, SELF).pose(i == 0 ? "mc_cross" : "mc_cross2", 9).move(MoveKind.CLOSE, 1.5, 0, 0, 0.9f);
+            c.onHit(5, BOSS).fx("fist_clash", 12).size(0.9f).impact(2).shake(2.5f).snd(d("critic_punch1"), 1f, 0.9f).shove(0.4f);
+            c.onHit(6, SELF).fx("shockwave", 12).size(1f);
+            c.onHit(8, SELF).move(MoveKind.OFFSET, 0, 0.2, 0.9, 0.4f);
+            c.onMiss(0, SELF).pose("hit_recoil", 12).fx("impact_star", 8).impact(2).shake(2f).snd(d("critic_punch1"));
+        }
+        // soco cruzado: os dois encostam no mesmo quadro
+        Cue x = together(q, 80, Key.ATTACK, 0.06f);
+        x.tell(2, BOSS).boss("attack:mc_cross");
+        x.onHit(0, SELF).pose("mc_cross", 12).move(MoveKind.CLOSE, 1.34, 0, 0, 0.9f);
+        x.onHit(6, SELF).pose("rx_head_left", 14).fx("impact_star", 10).size(1.2f).snd(d("critic_punch2"), 1f, 0.8f);
+        x.onSync(5, BOSS).fx("impact_star", 14).size(1.8f).impact(3).shake(4f).boss("hurt_right").shove(0.8f).snd(d("critic_punch2"), 1.2f, 0.7f);
+        x.onPartial(5, BOSS).fx("impact_star", 9).size(1.1f).impact(2).boss("hurt_right");
+        x.onMiss(0, SELF).pose("hit_recoil", 12).impact(2).shake(2f).snd(d("critic_punch1"));
+        q.ev(104, ALL).move(MoveKind.OFFSET, 0, 0.2, 1.2, 0.35f).pose("dbz_guard", 14);
+    }
+
+    /**
+     * Super Boo: o braco estica de longe para agarrar (sobe ou sai de lado), e o chute do grupo joga ele para
+     * longe, contra o chao.
+     */
+    static void superBuuStretch(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 130).caption(cap("dodge"));
+        q.shot(0, 0, "mid", 6.0, 1.4, 1.2, "mid", 0, 1.6, 0, 1.0f, 4f)
+                .shot(80, 0, "boss", 1.6, 1.0, 1.6, "boss", 0, 1.6, 0, 0.75f, -5f);
+        Key[] ks = {Key.UP, Key.DODGE, Key.UP};
+        for (int i = 0; i < ks.length; i++) {
+            Cue c = q.cue(22 + i * 18, Mode.TURN, ks[i], 4).lead(12).hurt(0.05f);
+            c.tell(-6, BOSS).boss("attack:bx_palm");
+            c.tell(-3, BOSS).fx("speedlines", 6);
+            if (ks[i] == Key.UP) {
+                c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN);
+                c.onHit(12, SELF).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+            } else dodge(c, MoveKind.MIRROR);
+            c.onMiss(0, SELF).pose("tremble", 12).fx("impact_star", 8).impact(2).shake(2f).snd(d("block3"));
+        }
+        Cue k = together(q, 90, Key.ATTACK, 0.08f);
+        k.onHit(0, SELF).pose("sx_dropkick", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1.2f);
+        k.onSync(6, BOSS).fx("impact_star", 16).size(2.1f).impact(3).shake(4.5f).boss("hurt_top")
+                .move(MoveKind.ABS, 0, 0, -8, 0.5f).snd(d("critic_punch2"), 1.2f, 0.7f);
+        k.onSync(14, BOSS).fx("crater", 40).size(1.8f).shake(3f).snd(d("ki_explosion_impact"), 1f, 0.6f);
+        k.onPartial(6, BOSS).fx("impact_star", 10).size(1.3f).impact(2).boss("hurt_top").shove(1f);
+        miss(k);
+        q.ev(116, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+    }
+
+    /**
+     * Kid Boo: ricocheteia de um lado para o outro como uma bola, cada passagem um desvio; no fim o chute de
+     * machado acerta e ele se espalha e se refaz.
+     */
+    static void kidBuuBounce(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 140).caption(cap("instinct"));
+        q.shot(0, 0, "group", 0.4, 1.6, 4.0, "group", 0, 1.4, 0, 1.0f, 3f)
+                .shot(80, 0, "mid", 5.0, 1.4, 1.0, "mid", 0, 1.6, 0, 1.0f, -4f);
+        Key[] ks = {Key.DODGE, Key.UP, Key.DODGE, Key.DODGE};
+        for (int i = 0; i < ks.length; i++) {
+            Cue c = q.cue(18 + i * 14, Mode.TURN, ks[i], 4).lead(9).hurt(0.04f);
+            c.tell(-6, BOSS).fx("afterimage", 6).moveTo(SELF, i % 2 == 0 ? 2.5 : -2.5, 0.5, -1.0, 1f).snd(ZANZOKEN, 0.6f, 1.3f);
+            c.tell(-2, BOSS).boss("attack:in2").fx("speedlines", 6);
+            if (ks[i] == Key.UP) {
+                c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.6, 0, 0.9f).fx("afterimage", 8).snd(ZANZOKEN);
+                c.onHit(10, SELF).move(MoveKind.LANE, 0, 0, 0, 0.35f);
+            } else dodge(c, MoveKind.HOP);
+            c.onMiss(0, SELF).pose("hit_recoil", 12).fx("impact_star", 8).impact(2).shake(2f).snd(d("critic_punch1"));
+        }
+        q.ev(76, BOSS).move(MoveKind.ABS, 0, p.lift, 0, 0.5f);
+        Cue k = together(q, 100, Key.DOWN, 0.07f);
+        k.tell(-14, SELF).move(MoveKind.OFFSET, 0, 2.6, 0, 0.4f).pose("base.fly_idle", 14);
+        k.onHit(0, SELF).pose("sx_axe_kick", 16).fx("afterimage", 8).move(MoveKind.CLOSE, 1.5, 1.2, 0, 1f).snd(ZANZOKEN, 0.8f, 1.3f);
+        k.onSync(8, BOSS).fx("burst", 16).size(2f).impact(3).shake(4.5f).boss("knocked_out").snd(d("ki_explosion_impact"), 1.1f, 0.8f);
+        k.onSync(10, BOSS).fx("crater", 30).size(1.3f);
+        k.onPartial(8, BOSS).fx("impact_star", 10).size(1.2f).impact(2).boss("hurt_down");
+        miss(k);
+        q.ev(124, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+        // ele se espalha e se refaz, rindo
+        Beat r = p.beat(Kind.CINE, 36);
+        r.shot(0, 0, "boss", 1.2, 1.0, 2.4, "boss", 0, 1.2, 0, 0.8f, 4f);
+        r.ev(2, BOSS).fx("charge", 24).size(1f).snd(d("ki_charge_loop"), 0.7f, 1.6f);
+        r.ev(8, BOSS).boss("reset");
+        r.ev(18, BOSS).boss("attack:bx_double_arms").fx("aura_burst", 12).size(0.9f).shake(1.2f);
+    }
+
+    /**
+     * Beerus: a voadora do grupo para num dedo dele e volta com um peteleco; na segunda vez o soco cheio de raiva
+     * encosta, e ele mal se mexe.
+     */
+    static void beerusFinger(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 120).caption(cap("counter"));
+        q.shot(0, 0, "mid", 4.0, 1.2, 0.6, "mid", 0, 1.6, 0, 0.95f, 4f)
+                .shot(60, 0, "boss", 1.4, 1.2, 1.4, "boss", 0, 1.6, 0, 0.7f, -6f);
+        Cue a = together(q, 24, Key.ATTACK, 0.02f);
+        a.onHit(0, SELF).pose("sx_dropkick", 14).fx("afterimage", 8).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 1.2f);
+        a.tell(5, BOSS).boss("attack:bx_finger_stop");
+        a.onHit(6, SELF).fx("deflect_spark", 8).size(0.5f).impact(2).shake(1f).snd(d("block1"), 1f, 1.6f);
+        a.onHit(9, SELF).pose("base.flyback", 16).move(MoveKind.OFFSET, 0, 0.5, 3.0, 0.5f).snd(d("knockback_character"), 0.7f, 1.2f);
+        a.onHit(26, SELF).move(MoveKind.CLOSE, 0, 0, 0, 0.4f);
+        a.onMiss(0, SELF).pose("hit_recoil", 12).impact(1);
+        q.ev(54, ALL).fx("rage", 30).pose("evs.rage_scream", 12).shake(1.5f).snd(d("aura_start"), 1f, 1.2f);
+        Cue g = together(q, 82, Key.ATTACK, 0.08f);
+        g.onHit(0, SELF).pose("mc_cross2", 12).fx("afterimage", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 1f).snd(ZANZOKEN, 0.8f, 0.9f);
+        g.onSync(5, BOSS).fx("impact_star", 14).size(1.6f).impact(3).shake(3.5f).boss("hurt_right").snd(d("critic_punch2"), 1.1f, 0.8f);
+        g.onSync(7, BOSS).fx("shockwave", 16).size(1.6f);
+        g.onPartial(5, BOSS).fx("impact_star", 9).size(1f).impact(2).boss("hurt_right");
+        miss(g);
+        q.ev(104, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+    }
 }

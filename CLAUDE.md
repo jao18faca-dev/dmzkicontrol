@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.29.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.30.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -176,13 +176,16 @@ Recursos:
   - Clipes novos `tools/animation/signature_moves.py`: jogador `sx_flip_kick` (contato 20), `sx_spin_heel` 7, `sx_dropkick` 6, `sx_spin_backfist` 7, `sx_axe_kick` 8 (já com +2); chefe `bx_*` (contato em `BossMoves.CONTACT`).
   - `BossMoves`: `attack:inN` aceita contato −1..+4 e começa adiantado (`skip`, mistura pelo `born`); gigante troca `mc_*` por `bx_swat`/`bx_stomp`; cauda procedural (`tail`, onda no `bx_tail_whip`), boca do Oozaru (`jaw`, `boca1`/`boca2`), passo do root × pivô da cintura/12.
   - `stomps(..., move, contact)`: Oozaru/Cell Max `bx_stomp`, Nappa `bx_two_fingers`. Intro do Oozaru e do Cell Max com `bx_roar`. COMBO com `sx_*`.
-- **4.28.0 — cada luta termina como no anime.** `encounter/EncFinales`: uma finalização por chefe no lugar de `combo()` (cadeia + rajada + rodada + martelo, igual em todas): `raditzHeadbutt`, `nappaKaioken`, `vegetaKaioken`, `ozaruCrush` (antes do Kienzan) + `ozaruFall`, `ginyuPoses`, `friezaTail`, `gohanBarrage` (3ª forma, no lugar da fúria), `friezaKienzanTail` (2ª forma, no lugar da fúria e do combo), `friezaSuperSaiyan` (forma final, `sx_flip_kick`), `cellSolarFlare`, `daburaSword`, `buuRubber`, `friezaBetrayal`, `hitDeathBlow`, `blackScythe`, `zamasuImmortal`, `brolyEraser`, `moroPlanet`, `gasEndure`, `granolahSniper`, `gammaHero`, `cellMaxHold`. `rage(p, dent, variante)`: 4 trincas de golpes (`RAGE`). `BossStyle.intro`: gesto do chefe na abertura (posto em `choreograph`). Ainda com o kit antigo: Freeza 100%, Cell Perfeito/Super Perfeito, Vegeta Majin, Super Boo, Kid Boo, Beerus (cada um já tem cenas próprias).
+- **4.28.0 — cada luta termina como no anime.** `encounter/EncFinales`: uma finalização por chefe no lugar de `combo()` (cadeia + rajada + rodada + martelo, igual em todas): `raditzHeadbutt`, `nappaKaioken`, `vegetaKaioken`, `ozaruCrush` (antes do Kienzan) + `ozaruFall`, `ginyuPoses`, `friezaTail`, `gohanBarrage` (3ª forma, no lugar da fúria), `friezaKienzanTail` (2ª forma, no lugar da fúria e do combo), `friezaSuperSaiyan` (forma final, `sx_flip_kick`), `cellSolarFlare`, `daburaSword`, `buuRubber`, `friezaBetrayal`, `hitDeathBlow`, `blackScythe`, `zamasuImmortal`, `brolyEraser`, `moroPlanet`, `gasEndure`, `granolahSniper`, `gammaHero`, `cellMaxHold`. `rage(p, dent, variante)`: 4 trincas de golpes (`RAGE`). `BossStyle.intro`: gesto do chefe na abertura (posto em `choreograph`). (As lutas antigas restantes ganharam finalização própria na 4.30.0.)
 
 - **4.29.0 — viagens da história e história bem difícil.**
   - `story/StoryTrips`, ligado aos prazos (`StoryDeadlines.start`/`arrive`): ano dos Saiyajins no Planeta do Kaio (otherworld, topo do planeta); viagem a Namekusei na sala de gravidade da nave (overworld, piso em (24000, 296, 24000), raio 7, `gravity_device` do DMZ no meio, energia reposta a cada segundo pela capability FE); na chegada: cratera, Namekusei, Arena do Cell, Torneio (`StoryStages.sendTo`). O inimigo segurado vem 50 ticks depois do pouso (`RESUMMON`).
   - Namekusei explode: `saga_frieza_fp` vencido em Namek → relógio de `namekExplosionSeconds` (HUD `namek_blast`, `storyDays` 0 = mm:ss), explosões em volta; no fim, Palácio de Kami. Sair do planeta antes cancela.
   - Prazo novo `golden_frieza` (4 meses depois do Beerus, segura `dmzsparking:saga_rof_*`; "*" no fim do alvo = prefixo). `story.deadlineDays` por prazo. Spopovitch luta no Torneio.
   - História mais difícil: chefes 3× vida, 2× dano (migração `configVersion` 13, só se estava no padrão antigo 1,8/1,5).
+- **4.30.0 — finalizações das lutas antigas e pilares que quebram.**
+  - `EncFinales` no lugar do kit antigo (cadeia/rodada/rajada/martelo): `friezaFullPowerCatch` (Freeza 100%: segura 3 golpes, backfist giratório e soco no estômago), `cellGohanStill` (Cell Perfeito: Gohan segura 4 golpes sem se mexer, chute giratório e machado até o chão), `vegetaCrossCounter` (Vegeta Majin: 2 choques de punho e o cruzado ao mesmo tempo), `superBuuStretch` (braço esticado desviado, voadora que crava ele longe), `kidBuuBounce` (ricocheteia 4 vezes, machado, ele se refaz), `beerusFinger` (voadora parada no dedo e devolvida, fúria e o soco). `catchHit(q, t, i)`: chefe teleporta com `attack:in3`, guarda e faísca. O Cell Super Perfeito já não usava o kit.
+  - `client/encounter/EncRocks`: pilares de pedra só desenhados (`renderSingleBlock`, AFTER_PARTICLES) atrás de cada raia (z = distância + 3–3,8, mais um em + 5,5) e atrás do chefe (z −3,6, −6,5, −7; não no gigante), no chão debaixo do ponto (até 18 blocos abaixo de origem + 4; nada se o espaço estiver tapado). Material pelo chão (areia → arenito, terracota, netherrack…; resto pedra com andesito; topo de grama/neve). Lutador a 0,4–4,5 blocos/tick (acima é zanzoken) que cruza um pilar quebra ele: pedaços com gravidade e quique, poeira do bloco, som de quebra + explosão baixa, `EncHud.shake(1.6)`. Arremessado por dentro de terreno de verdade solta poeira e pedras (o bloco fica). Pilar some se a câmera está a menos de raio + 2,6 dele. Config `encounters.arenaRocks`.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -197,6 +200,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.30.0: finalizações do Freeza 100%, Cell Perfeito, Vegeta Majin, Super Boo, Kid Boo e Bills; pilares da arena (lugar, material, quebra, câmera dentro do pilar).
 - 4.29.0: viagens (Kaio, nave, pouso em Namek, explosão de Namek, Arena, Torneio), carga do aparelho de gravidade na nave, prazo do Freeza Dourado, chefes 3×/2×.
 - 4.28.0: finalizações por chefe (todas as 23 + Freeza 2ª forma e forma final), variantes da fúria, gesto de abertura.
 - 4.27.0: lances do anime por chefe, cauda e boca procedurais, golpes `sx_*` (mortais, voadora), gigante sem soco.

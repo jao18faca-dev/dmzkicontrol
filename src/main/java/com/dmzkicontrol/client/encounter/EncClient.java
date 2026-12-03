@@ -209,6 +209,7 @@ public final class EncClient {
             S.phaseStart = m.start();
             SCHEDULED.clear();
             EncFx.clear();
+            EncRocks.clear();
         }
         boolean newPhase = !fresh && S.phaseIdx != m.phase();
         if (newPhase) {
@@ -339,6 +340,7 @@ public final class EncClient {
         com.dmzkicontrol.client.anime.AnimeBackdrop.clear();
         EncSpirit.clear();
         EncFx.clear();
+        EncRocks.clear();
         EncHud.reset();
     }
 
@@ -450,6 +452,7 @@ public final class EncClient {
         }
         S.progressShown += (S.progress - S.progressShown) * 0.35f;
         EncFx.tick(S);
+        EncRocks.tick(S);
         EncHud.tick(S);
     }
 
