@@ -258,7 +258,7 @@ public final class EncScripts {
             case 1 -> {
                 // o grupo devolve uma rajada
                 b.ev(at, ALL).pose("dbz_ki_volley_loop", 12).fx("kiblast", 8, BOSS).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.0f);
-                b.ev(at + 8, BOSS).fx("burst", 8).size(0.4f).shake(0.4f);
+                b.ev(at + 8, BOSS).fx("burst", 8).size(0.4f).shake(0.4f).boss("block");
             }
             case 3 -> {
                 // duas rajadas: a primeira o grupo desvia no zanzoken, a segunda rebate
