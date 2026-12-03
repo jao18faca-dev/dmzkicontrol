@@ -113,7 +113,10 @@ public final class EncHud implements IGuiOverlay {
 
     public static void shake(float amp) {
         double since = now(0) - shakeAt;
-        float left = shakeAmp * (float) Math.max(0, 1 - since / 12.0);
+        // o que ainda sobra do tremor (mesma queda quadratica do shakeOffset): um tremor fraco no meio de um forte
+        // nao pode fazer a tela voltar a tremer mais
+        double u = Math.max(0, 1 - since / 12.0);
+        float left = shakeAmp * (float) (u * u);
         shakeAmp = Math.max(left, amp);
         shakeAt = now(0);
     }
