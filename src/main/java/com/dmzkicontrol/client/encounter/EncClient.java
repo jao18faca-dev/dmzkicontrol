@@ -334,6 +334,7 @@ public final class EncClient {
         EncBeams.clear();
         com.dmzkicontrol.client.body.BodyDent.clear();
         com.dmzkicontrol.client.body.BossPose.clear();
+        com.dmzkicontrol.client.body.BossMoves.clear();
         com.dmzkicontrol.client.anime.AnimeFx.clear();
         com.dmzkicontrol.client.anime.AnimeBackdrop.clear();
         EncSpirit.clear();
@@ -563,7 +564,12 @@ public final class EncClient {
             }
             if (ev.move != null && role >= 0 && role == S.myRole) moveMine(ev.move, self);
             // reacao do chefe na hora do contato, aqui mesmo (vinda do servidor ela chegava atrasada)
-            if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim) && e instanceof software.bernie.geckolib.animatable.GeoEntity geo) {
+            // ataque do chefe: soco ou chute de verdade (mocap) no lugar do balanco de braco
+            if (role < 0 && "attack".equals(ev.bossAnim) && e != null) {
+                com.dmzkicontrol.client.body.BossMoves.attack(e, ev.fx != null);
+            }
+            if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim) && e instanceof software.bernie.geckolib.animatable.GeoEntity geo
+                    && !com.dmzkicontrol.client.body.BossMoves.hurt(e, ev.bossAnim)) {
                 try {
                     geo.triggerAnim("hurt_controller", ev.bossAnim);
                 } catch (Throwable ignored) {

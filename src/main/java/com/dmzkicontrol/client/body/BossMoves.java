@@ -1,0 +1,194 @@
+package com.dmzkicontrol.client.body;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import software.bernie.geckolib.core.animatable.model.CoreGeoBone;
+import software.bernie.geckolib.core.animation.AnimationProcessor;
+import software.bernie.geckolib.core.state.BoneSnapshot;
+
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * O chefe soca, chuta e apanha com os mesmos golpes de captura de movimento (mc_*) e reacoes feitas a mao (rx_*)
+ * do jogador. Os chefes do DMZ e do Sparking tem os mesmos ossos do boneco do jogador (root > waist > cabeca e
+ * bracos; pernas no root), entao a animacao e lida do nosso arquivo e posta por cima da do DMZ, so enquanto dura.
+ * Antes o ataque do chefe era um balanco de braco so.
+ */
+public final class BossMoves {
+    private static final ResourceLocation FILE = new ResourceLocation("dmzkicontrol", "animations/cutscene.animation.json");
+    private static final String[] BONES = {"root", "waist", "head", "right_arm", "left_arm", "right_leg", "left_leg"};
+    /** Cotovelo e joelho do chefe ficam retos no golpe (a animacao do DMZ podia deixar dobrados no meio do soco). */
+    private static final String[] STRAIGHT = {"right_forearm", "left_forearm", "right_knee", "left_knee"};
+
+    /** Golpes do chefe em rodizio (soco e chute) e so socos para quando ele atira ki. */
+    private static final String[] STRIKES = {"mc_jab", "mc_cross", "mc_hook", "mc_roundhouse", "mc_jab2", "mc_front_kick_l", "mc_cross2", "mc_roundhouse_l"};
+    private static final String[] THRUSTS = {"mc_cross", "mc_jab2", "mc_cross2", "mc_jab"};
+
+    /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo. */
+    private record Clip(float length, Map<String, float[][]> rot) {}
+
+    private static final class Play {
+        final Clip clip;
+        final double start;
+        double paused, last = -1;
+
+        Play(Clip clip, double start) {
+            this.clip = clip;
+            this.start = start;
+        }
+    }
+
+    private static final Map<String, Clip> CLIPS = new HashMap<>();
+    private static final Map<Integer, Play> PLAYS = new HashMap<>();
+    private static boolean loaded;
+    private static int turn;
+
+    private BossMoves() {}
+
+    /** Ataque do chefe: um golpe do rodizio (so soco quando sai uma rajada de ki junto). */
+    public static void attack(Entity boss, boolean ranged) {
+        String[] set = ranged ? THRUSTS : STRIKES;
+        play(boss, set[turn++ % set.length]);
+    }
+
+    /** Reacao do DMZ ("hurt_left", "hurt_right", "hurt_top"...) trocada pela nossa, mais viva. */
+    public static boolean hurt(Entity boss, String dmzAnim) {
+        String rx = switch (dmzAnim) {
+            case "hurt_left" -> "rx_head_left";
+            case "hurt_right" -> "rx_head_right";
+            case "hurt_top" -> "rx_chin";
+            case "hurt_top2" -> "rx_gut";
+            default -> null;
+        };
+        if (rx == null) return false;
+        return play(boss, rx);
+    }
+
+    public static boolean play(Entity boss, String name) {
+        Minecraft mc = Minecraft.getInstance();
+        if (boss == null || mc.level == null) return false;
+        Clip c = clip(name);
+        if (c == null) return false;
+        PLAYS.put(boss.getId(), new Play(c, mc.level.getGameTime() + mc.getFrameTime()));
+        return true;
+    }
+
+    public static void clear() {
+        PLAYS.clear();
+    }
+
+    /** Depois das animacoes do DMZ: poe o golpe nos ossos, misturando na entrada e na saida. */
+    public static void apply(Entity e, AnimationProcessor<?> processor, float partial) {
+        if (PLAYS.isEmpty() || e == null) return;
+        Play pl = PLAYS.get(e.getId());
+        if (pl == null) return;
+        double raw = e.level().getGameTime() + partial;
+        // congelamento do impacto: o golpe para junto com o quadro
+        boolean stop;
+        try {
+            stop = com.dmzkicontrol.client.anime.AnimeFx.stopped(e, partial);
+        } catch (Throwable t) {
+            stop = false;
+        }
+        if (pl.last >= 0 && stop) pl.paused += Math.max(0, raw - pl.last);
+        pl.last = raw;
+        double age = raw - pl.start - pl.paused;
+        double total = pl.clip.length() * 20.0;
+        if (age >= total || age < -40) {
+            PLAYS.remove(e.getId());
+            return;
+        }
+        if (age < 0) age = 0;
+        float k = (float) Math.min(Mth.clamp(age / 2.0, 0, 1), Mth.clamp((total - age) / 3.0, 0, 1));
+        double t = age / 20.0;
+        for (String name : BONES) {
+            CoreGeoBone b = processor.getBone(name);
+            float[][] keys = pl.clip.rot().get(name);
+            if (b == null || keys == null) continue;
+            float[] v = sample(keys, t);
+            BoneSnapshot init = b.getInitialSnapshot();
+            // mesma conversao do GeckoLib: graus para radianos, X e Y invertidos
+            float rx = init.getRotX() + (float) Math.toRadians(-v[0]);
+            float ry = init.getRotY() + (float) Math.toRadians(-v[1]);
+            float rz = init.getRotZ() + (float) Math.toRadians(v[2]);
+            b.setRotX(Mth.lerp(k, b.getRotX(), rx));
+            b.setRotY(Mth.lerp(k, b.getRotY(), ry));
+            b.setRotZ(Mth.lerp(k, b.getRotZ(), rz));
+        }
+        for (String name : STRAIGHT) {
+            CoreGeoBone b = processor.getBone(name);
+            if (b == null) continue;
+            BoneSnapshot init = b.getInitialSnapshot();
+            b.setRotX(Mth.lerp(k, b.getRotX(), init.getRotX()));
+            b.setRotY(Mth.lerp(k, b.getRotY(), init.getRotY()));
+            b.setRotZ(Mth.lerp(k, b.getRotZ(), init.getRotZ()));
+        }
+    }
+
+    private static float[] sample(float[][] keys, double t) {
+        if (t <= keys[0][0]) return new float[]{keys[0][1], keys[0][2], keys[0][3]};
+        for (int i = 1; i < keys.length; i++) {
+            if (keys[i][0] >= t) {
+                float[] a = keys[i - 1], b = keys[i];
+                float u = (float) ((t - a[0]) / Math.max(1e-4, b[0] - a[0]));
+                return new float[]{Mth.lerp(u, a[1], b[1]), Mth.lerp(u, a[2], b[2]), Mth.lerp(u, a[3], b[3])};
+            }
+        }
+        float[] l = keys[keys.length - 1];
+        return new float[]{l[1], l[2], l[3]};
+    }
+
+    private static Clip clip(String name) {
+        if (!loaded) load();
+        return CLIPS.get(name);
+    }
+
+    /** Le so as rotacoes dos golpes mc_* e reacoes rx_* do nosso arquivo de animacoes. */
+    private static void load() {
+        loaded = true;
+        try {
+            Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(FILE);
+            if (res.isEmpty()) return;
+            JsonObject anims;
+            try (Reader r = res.get().openAsReader()) {
+                anims = JsonParser.parseReader(r).getAsJsonObject().getAsJsonObject("animations");
+            }
+            for (Map.Entry<String, JsonElement> a : anims.entrySet()) {
+                String full = a.getKey();
+                if (!full.startsWith("dmzkicontrol.cs.mc_") && !full.startsWith("dmzkicontrol.cs.rx_")) continue;
+                JsonObject o = a.getValue().getAsJsonObject();
+                float len = o.has("animation_length") ? o.get("animation_length").getAsFloat() : 0.5f;
+                Map<String, float[][]> rot = new HashMap<>();
+                JsonObject bones = o.getAsJsonObject("bones");
+                for (String bone : BONES) {
+                    if (!bones.has(bone)) continue;
+                    JsonObject bo = bones.getAsJsonObject(bone);
+                    if (!bo.has("rotation") || !bo.get("rotation").isJsonObject()) continue;
+                    List<float[]> keys = new ArrayList<>();
+                    for (Map.Entry<String, JsonElement> k : bo.getAsJsonObject("rotation").entrySet()) {
+                        JsonElement v = k.getValue();
+                        JsonArray arr = v.isJsonArray() ? v.getAsJsonArray() : v.getAsJsonObject().getAsJsonArray("vector");
+                        keys.add(new float[]{Float.parseFloat(k.getKey()), arr.get(0).getAsFloat(), arr.get(1).getAsFloat(), arr.get(2).getAsFloat()});
+                    }
+                    keys.sort((p, q) -> Float.compare(p[0], q[0]));
+                    if (!keys.isEmpty()) rot.put(bone, keys.toArray(new float[0][]));
+                }
+                CLIPS.put(full.substring("dmzkicontrol.cs.".length()), new Clip(len, rot));
+            }
+        } catch (Throwable t) {
+            // arquivo diferente do esperado: o chefe segue com as animacoes do DMZ
+        }
+    }
+}
