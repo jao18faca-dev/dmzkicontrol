@@ -98,6 +98,8 @@ public final class BossMoves {
             case "hurt_right" -> "rx_head_right";
             case "hurt_top" -> "rx_chin";
             case "hurt_top2" -> "rx_gut";
+            // defesa do chefe nas trocas: bracos cruzados e o corpo escorrega para tras
+            case "block" -> "rx_block_push";
             default -> null;
         };
         if (rx == null) return false;

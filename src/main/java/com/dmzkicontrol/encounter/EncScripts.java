@@ -142,7 +142,7 @@ public final class EncScripts {
             while (t < b.len - 6 && !busy[t]) t++;
             int cutFrom = -1;
             for (int at = g0 + 2; at + SNIP <= t - 2; ) {
-                int kind = melee ? k % 5 : k % 3;
+                int kind = melee ? k % 5 : k % 4;
                 // a troca invisivel e mais longa: so entra se couber no buraco
                 if (melee && kind == 4 && at + RUSH > t - 2) {
                     k++;
@@ -198,6 +198,7 @@ public final class EncScripts {
             case 0 -> {
                 // jab e direto: o chefe defende e devolve, o grupo segura
                 b.ev(at, ALL).pose((k / 5) % 2 == 0 ? "mc_jab" : "mc_jab2", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
+                b.ev(at + 3, BOSS).boss("block");
                 b.ev(at + 4, BOSS).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.8f, 1.2f).shake(0.3f);
                 // o direto do chefe encosta ~3 ticks depois (sem a transicao de 2 do jogador)
                 b.ev(at + 8, BOSS).boss("attack:mc_cross");
@@ -216,6 +217,7 @@ public final class EncScripts {
                 b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.OFFSET, side, 0.6, 0, 1f);
                 b.ev(at + 3, ALL).fx("afterimage", 8).move(MoveKind.CLOSE, 1.4, 0, 0, 1f);
                 b.ev(at + 4, ALL).pose(side > 0 ? "mc_roundhouse" : "mc_roundhouse_l", 12);
+                b.ev(at + 10, BOSS).boss("block");
                 b.ev(at + 11, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f);
                 // o servidor move o chefe 3 ticks antes: volta so depois do chute encostar
                 b.ev(at + 15, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
@@ -248,7 +250,7 @@ public final class EncScripts {
     }
 
     private static void rangedSnippet(Beat b, int at, int k) {
-        switch (k % 3) {
+        switch (k % 4) {
             case 0 -> {
                 // ele atira, o grupo rebate
                 b.ev(at, BOSS).boss("attack:mc_cross").fx("kiblast", 8, ALL).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.2f);
@@ -259,9 +261,16 @@ public final class EncScripts {
                 b.ev(at, ALL).pose("dbz_ki_volley_loop", 12).fx("kiblast", 8, BOSS).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.0f);
                 b.ev(at + 8, BOSS).fx("burst", 8).size(0.4f).shake(0.4f);
             }
+            case 3 -> {
+                // duas rajadas: a primeira o grupo desvia no zanzoken, a segunda rebate
+                b.ev(at, BOSS).boss("attack:mc_cross").fx("kiblast", 8, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.3f);
+                b.ev(at + 6, ALL).pose("dodge", 9).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.3f);
+                b.ev(at + 8, BOSS).boss("attack:mc_jab2").fx("kiblast", 8, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.4f);
+                b.ev(at + 14, ALL).pose("deflect", 8).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
+            }
             default -> {
                 // o chefe some para o lado e volta, medindo o grupo
-                double side = (k / 3) % 2 == 0 ? 2.2 : -2.2;
+                double side = (k / 4) % 2 == 0 ? 2.2 : -2.2;
                 b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.2f).move(MoveKind.OFFSET, side, 0.8, 0, 1f);
                 b.ev(at + 9, BOSS).fx("afterimage", 8).move(MoveKind.OFFSET, -side, -0.8, 0, 1f);
             }
