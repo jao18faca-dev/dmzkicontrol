@@ -252,8 +252,12 @@ public final class EncScripts {
         switch (k % 4) {
             case 0 -> {
                 // ele atira, o grupo rebate
-                b.ev(at, BOSS).boss("attack:mc_cross").fx("kiblast", 8, ALL).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.2f);
-                b.ev(at + 7, ALL).pose("deflect", 8).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
+                // a esfera sai com o braco esticado (o direto do chefe encosta no 3o tick) e chega em +9
+                b.ev(at, BOSS).boss("attack:mc_cross");
+                b.ev(at + 2, BOSS).fx("kiblast", 7, ALL).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.2f);
+                // o tapa do "deflect" sai 5 ticks depois da pose (3 do quadro + 2 de transicao), junto da faisca
+                b.ev(at + 3, ALL).pose("deflect", 10);
+                b.ev(at + 8, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
             }
             case 1 -> {
                 // o grupo devolve uma rajada
@@ -262,10 +266,13 @@ public final class EncScripts {
             }
             case 3 -> {
                 // duas rajadas: a primeira o grupo desvia no zanzoken, a segunda rebate
-                b.ev(at, BOSS).boss("attack:mc_cross").fx("kiblast", 8, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.3f);
+                b.ev(at, BOSS).boss("attack:mc_cross");
+                b.ev(at + 2, BOSS).fx("kiblast", 6, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.3f);
                 b.ev(at + 6, ALL).pose("dodge", 9).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.3f);
-                b.ev(at + 8, BOSS).boss("attack:mc_jab2").fx("kiblast", 8, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.4f);
-                b.ev(at + 14, ALL).pose("deflect", 8).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
+                b.ev(at + 8, BOSS).boss("attack:mc_jab2");
+                b.ev(at + 10, BOSS).fx("kiblast", 6, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.4f);
+                b.ev(at + 10, ALL).pose("deflect", 10);
+                b.ev(at + 15, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
             }
             default -> {
                 // o chefe some para o lado e volta, medindo o grupo
