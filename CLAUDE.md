@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.20.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.21.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -119,6 +119,11 @@ Recursos:
   - Hitstop pausa a animação em vez de congelar a pose; jolt rígido sem quique; sem escala nos ossos.
   - `slowMotion` padrão 1.0 (migração no `configVersion` 12).
   - Socos e chutes de mocap (`mc_*`) no `COMBO`; reações `rx_*` trocam `hit_recoil`, `base.flyback` de pancada e `base.block` curto (`EncScripts.reactions`).
+- **4.21.0 — luta mais limpa e dinâmica (todas as lutas).**
+  - `EncHud.impactFrames`: nível 1 sem clarão; nível 2 clarão curto e linhas de foco; quadro invertido/preto no máximo a cada 80 ticks.
+  - `EncFx`: `impact_star` com clarão, onda e faíscas desenhadas; sem nuvem/`SWEEP_ATTACK`/`FLASH` do vanilla no golpe e no zanzoken.
+  - `EncCamera`: `blend` 0 com ângulo > 35° ou câmera > 3,5 blocos vira corte seco (resto desliza no mínimo 8 ticks); alvo nos terços (`thirds`).
+  - `EncScripts.spot`: círculo 3,4 × 1,9 e golpe forte ×2,1.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -127,6 +132,7 @@ Recursos:
 - As 23 lutas novas e as melhoradas: tempos, enquadramentos, tamanho dos chefes.
 - Cenas de transformação desligadas e nomes do menu radial.
 - 4.20: pausa da animação no hitstop, golpes de mocap (alcance e contato), reações.
+- 4.21: cortes secos, terços, efeitos de impacto novos, arena maior na troca de golpes.
 
 ## Limitações conhecidas
 - Só o Cell tem corpo com partes (a barriga afunda no soco).

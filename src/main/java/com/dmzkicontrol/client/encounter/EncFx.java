@@ -174,12 +174,12 @@ public final class EncFx {
             case "gut_dent" -> com.dmzkicontrol.client.body.BodyDent.hit(ent(f.src), f.size, f.dur);
             case "grab" -> com.dmzkicontrol.client.body.BossPose.grab(ent(f.src), ent(f.dst), f.dur);
             case "afterimage" -> {
-                for (int i = 0; i < 14; i++) level.addParticle(ParticleTypes.CLOUD, c.x + r.nextGaussian() * 0.3, c.y + r.nextGaussian() * 0.6, c.z + r.nextGaussian() * 0.3, 0, 0.02, 0);
-                level.addParticle(ParticleTypes.FLASH, c.x, c.y, c.z, 0, 0, 0);
+                // zanzoken limpo: so as faixas desenhadas e duas faiscas; nuvem e clarao do Minecraft sujavam a tela
+                for (int i = 0; i < 2; i++) level.addParticle(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, r.nextGaussian() * 0.2, r.nextGaussian() * 0.2, r.nextGaussian() * 0.2);
             }
             case "burst" -> {
                 level.addParticle(f.size > 1 ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, c.x, c.y, c.z, 0, 0, 0);
-                for (int i = 0; i < 16; i++) level.addParticle(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5);
+                for (int i = 0; i < 6; i++) level.addParticle(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5);
             }
             case "spirit" -> {
                 EncClient.State st = EncClient.state();
@@ -200,23 +200,16 @@ public final class EncFx {
                 for (int i = 0; i < 40; i++) level.addParticle(ParticleTypes.END_ROD, c.x, c.y, c.z, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5);
             }
             case "impact_star" -> {
-                for (int i = 0; i < 18; i++) level.addParticle(ParticleTypes.CRIT, c.x, c.y, c.z, r.nextGaussian() * 0.8, r.nextGaussian() * 0.8, r.nextGaussian() * 0.8);
-                for (int i = 0; i < 6; i++) level.addParticle(ParticleTypes.CLOUD, c.x, c.y, c.z, r.nextGaussian() * 0.25, r.nextGaussian() * 0.25, r.nextGaussian() * 0.25);
+                // o estouro e desenhado (estrela, onda e faiscas); aqui so umas lascas que voam
+                for (int i = 0; i < 5; i++) level.addParticle(ParticleTypes.CRIT, c.x, c.y, c.z, r.nextGaussian() * 0.7, r.nextGaussian() * 0.7, r.nextGaussian() * 0.7);
             }
             case "hit_spark", "deflect_spark" -> {
-                for (int i = 0; i < 14; i++) level.addParticle(ParticleTypes.CRIT, c.x, c.y, c.z, r.nextGaussian() * 0.6, r.nextGaussian() * 0.6, r.nextGaussian() * 0.6);
-                level.addParticle(ParticleTypes.SWEEP_ATTACK, c.x, c.y, c.z, 0, 0, 0);
+                for (int i = 0; i < 4; i++) level.addParticle(ParticleTypes.CRIT, c.x, c.y, c.z, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5);
             }
             case "cut" -> {
                 for (int i = 0; i < 10; i++) level.addParticle(ParticleTypes.CRIT, c.x, c.y, c.z, r.nextGaussian() * 0.4, r.nextGaussian() * 0.4, r.nextGaussian() * 0.4);
             }
             case "crater" -> crater(level, feet(f.src, f.srcSnap, 0), f.size, r);
-            case "shockwave" -> {
-                for (int i = 0; i < 30; i++) {
-                    double a = i / 30.0 * Math.PI * 2;
-                    level.addParticle(ParticleTypes.CLOUD, c.x, c.y, c.z, Math.cos(a) * 0.6, 0, Math.sin(a) * 0.6);
-                }
-            }
             case "aura_burst", "power_burst" -> {
                 level.addParticle(ParticleTypes.FLASH, c.x, c.y, c.z, 0, 0, 0);
                 for (int i = 0; i < 40; i++) level.addParticle(ParticleTypes.END_ROD, c.x, c.y - 0.6, c.z, r.nextGaussian() * 0.35, r.nextDouble() * 0.6, r.nextGaussian() * 0.35);
@@ -463,13 +456,17 @@ public final class EncFx {
                     if (be != null && u > 0.55) be.setInvisible(true);
                 }
                 case "impact_star" -> {
-                    // estrela de impacto de manga: estoura grande em 2 ticks, segura e some
-                    double pop = u < 0.25 ? 0.55 + 0.75 * easeOut(u / 0.25) : 1.3 - 0.15 * (u - 0.25);
-                    float a = (float) (u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4);
+                    // estouro de anime: clarao branco no contato, estrela que abre rapido e some, onda virada para
+                    // a camera e faiscas retas saindo do ponto do golpe
+                    double pop = u < 0.2 ? 0.55 + 0.75 * easeOut(u / 0.2) : 1.3 - 0.2 * (u - 0.2);
+                    float a = (float) (u < 0.35 ? 1 : Math.max(0, 1 - (u - 0.35) / 0.45));
                     Vec3 p = c.add(forward(f.src).scale(0.45));
-                    spiky(r, p, 0.95 * pop * sz, new float[]{1f, 0.25f, 0.1f}, a, f.seed, 11);
-                    spiky(r, p, 0.6 * pop * sz, new float[]{1f, 0.75f, 0.2f}, a, f.seed + 7, 9);
+                    if (age < 2.5) glow(r, p, (0.9 + 0.5 * age) * sz, new float[]{1f, 1f, 1f}, (float) (1 - age / 2.5));
+                    spiky(r, p, 0.95 * pop * sz, new float[]{1f, 0.35f, 0.12f}, a * 0.85f, f.seed, 11);
+                    spiky(r, p, 0.6 * pop * sz, new float[]{1f, 0.85f, 0.35f}, a, f.seed + 7, 9);
                     glow(r, p, 0.3 * pop * sz, new float[]{1f, 1f, 0.95f}, a);
+                    ring(r, p, (0.4 + 1.9 * easeOut(Math.min(1, u * 1.6))) * sz, 0.07 * sz, new float[]{1f, 0.95f, 0.85f}, (float) Math.max(0, 1 - u * 1.6), r.cam.subtract(p));
+                    sparks(r, p, sz, u, f.seed);
                 }
                 case "hit_spark", "deflect_spark" -> {
                     float[] col = f.kind.equals("hit_spark") ? new float[]{1f, 0.95f, 0.7f} : new float[]{1f, 0.5f, 0.95f};
@@ -1078,6 +1075,20 @@ public final class EncFx {
             pts[i] = c.add(r.L.scale(Math.cos(ang) * rr)).add(r.U.scale(Math.sin(ang) * rr));
         }
         for (int i = 0; i < n; i++) quad(r, c, c, pts[(i + 1) % n], pts[i], col, a, a, a * 0.9f, a * 0.9f);
+    }
+
+    /** Faiscas retas que saem do ponto do golpe e encolhem (o "risco" de impacto do anime). */
+    private static void sparks(R r, Vec3 c, double sz, double u, long seed) {
+        if (u > 0.6) return;
+        RandomSource rand = RandomSource.create(seed * 31 + 5);
+        double k = u / 0.6;
+        for (int i = 0; i < 8; i++) {
+            double ang = i * Math.PI * 2 / 8 + (rand.nextDouble() - 0.5) * 0.6;
+            Vec3 d = r.L.scale(Math.cos(ang)).add(r.U.scale(Math.sin(ang)));
+            double len = (0.5 + rand.nextDouble() * 0.6) * sz;
+            Vec3 a = c.add(d.scale((0.3 + 1.6 * easeOut(k)) * sz)), b = a.add(d.scale(len * (1 - k)));
+            streak(r, a, b, 0.035 * sz, new float[]{1f, 0.95f, 0.8f}, (float) (1 - k), 0f);
+        }
     }
 
     private static void star(R r, Vec3 c, double rad, float[] col, float a, long seed) {

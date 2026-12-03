@@ -17,7 +17,7 @@ import java.lang.reflect.Method;
 
 /**
  * Camera da luta: cada cena tem enquadramentos (de onde, para onde, zoom) presos aos personagens, com transicao
- * suave ou corte seco. Afasta sozinha quando tem mais jogadores na cena, cresce com chefes grandes e treme nos impactos.
+ * suave ou corte seco (blend 0 e angulo bem diferente), e o alvo nos tercos da tela. Afasta sozinha quando tem mais jogadores na cena, cresce com chefes grandes e treme nos impactos.
  */
 public final class EncCamera {
     private static Method setPosition;
@@ -28,6 +28,9 @@ public final class EncCamera {
     private static float carryFov = 1f;
     private static int beatKey = Integer.MIN_VALUE;
     private static EncClient.State carryState;
+    /** Decisao de corte seco do enquadramento atual (tomada uma vez por troca). */
+    private static int cutKey = Integer.MIN_VALUE;
+    private static boolean cutShot;
 
     private EncCamera() {}
 
@@ -124,37 +127,43 @@ public final class EncCamera {
         while (i + 1 < beat.shots.size() && beat.shots.get(i + 1).t() <= t) i++;
         Shot cur = beat.shots.get(i);
         double curEnd = i + 1 < beat.shots.size() ? beat.shots.get(i + 1).t() : beat.len;
-        Vec3 at = look(s, cur, partial);
-        Vec3 eye = drift(eye(s, cur, partial), at, i, (t - cur.t()) / Math.max(1, curEnd - cur.t()));
+        Vec3[] fr = frame(s, cur, i, partial, (t - cur.t()) / Math.max(1, curEnd - cur.t()));
+        Vec3 eye = fr[0], at = fr[1];
         float fov = cur.fov(), roll = cur.roll();
-        // sem corte seco: toda troca de enquadramento desliza (no minimo meio segundo), com aceleracao suave
-        double blend = Math.max(cur.blend(), 10);
+        int key = s.phaseIdx * 10000 + s.beatIdx * 10 + s.variant;
         if (i > 0) {
-            double u = Mth.clamp((t - cur.t()) / blend, 0, 1);
-            u = u * u * u * (u * (u * 6 - 15) + 10);
             Shot prev = beat.shots.get(i - 1);
-            Vec3 pAt = look(s, prev, partial);
             // o enquadramento anterior continua de onde o movimento dele parou
-            Vec3 pEye = drift(eye(s, prev, partial), pAt, i - 1, 1.0);
-            eye = pEye.lerp(eye, u);
-            at = pAt.lerp(at, u);
+            Vec3[] pf = frame(s, prev, i - 1, partial, 1.0);
+            // corte seco como no anime quando o roteiro pede (blend 0) e o angulo muda de verdade; mudanca pequena
+            // desliza, porque um corte para quase o mesmo lugar parece pulo de imagem
+            int ck = key * 64 + i;
+            if (ck != cutKey) {
+                cutKey = ck;
+                cutShot = cur.blend() == 0 && bigChange(pf[0], pf[1], eye, at);
+            }
+            double u = cutShot ? 1 : Mth.clamp((t - cur.t()) / Math.max(cur.blend(), 8), 0, 1);
+            u = u * u * u * (u * (u * 6 - 15) + 10);
+            eye = pf[0].lerp(eye, u);
+            at = pf[1].lerp(at, u);
             fov = Mth.lerp((float) u, prev.fov(), fov);
             roll = Mth.lerp((float) u, prev.roll(), roll);
         }
-        // troca de batida tambem desliza a partir de onde a camera estava (antes cortava seco)
-        int key = s.phaseIdx * 10000 + s.beatIdx * 10 + s.variant;
+        // troca de batida desliza a partir de onde a camera estava, ou corta seco se o roteiro pede e o angulo muda
         if (s != carryState) {
             // cena nova: comeca do primeiro enquadramento, sem herdar a camera da luta anterior
             carryState = s;
             beatKey = key;
             carryEye = null;
             lastEye = null;
+            cutKey = Integer.MIN_VALUE;
         }
         if (key != beatKey) {
             beatKey = key;
             carryEye = lastEye;
             carryAt = lastAt;
             carryFov = lastFov;
+            if (carryEye != null && i == 0 && cur.blend() == 0 && bigChange(carryEye, carryAt, eye, at)) carryEye = null;
         }
         if (carryEye != null && t < 10) {
             double u = Mth.clamp(t / 10.0, 0, 1);
@@ -205,6 +214,39 @@ public final class EncCamera {
         event.setPitch(pitch + sh[1]);
         event.setRoll(roll + sh[2]);
         lastFov = fov;
+    }
+
+    /** Olho e alvo de um enquadramento, com o alvo fora do centro e o movimento lento da camera viva. */
+    private static Vec3[] frame(EncClient.State s, Shot sh, int idx, float partial, double progress) {
+        Vec3 e = eye(s, sh, partial);
+        Vec3 at = thirds(s, sh, e, look(s, sh, partial), partial, idx);
+        return new Vec3[]{drift(e, at, idx, progress), at};
+    }
+
+    /**
+     * Regra dos tercos: o alvo sai do meio da tela para o lado oposto de quem esta em primeiro plano (o jogador
+     * de um lado, o chefe do outro), em vez de tudo centralizado. Close de rosto e plano dos dois juntos ficam
+     * no centro.
+     */
+    private static Vec3 thirds(EncClient.State s, Shot sh, Vec3 eye, Vec3 at, float partial, int idx) {
+        if (sh.at().equals(sh.from()) || sh.at().equals("mid")) return at;
+        Vec3 d = at.subtract(eye);
+        double dist = d.length();
+        if (dist < 2.5) return at;
+        Vec3 right = new Vec3(-d.z, 0, d.x);
+        if (right.lengthSqr() < 1e-6) return at;
+        right = right.normalize();
+        double k = anchor(s, sh.from(), partial).subtract(at).dot(right);
+        double side = Math.abs(k) > 0.4 ? Math.signum(k) : (idx % 2 == 0 ? 1 : -1);
+        return at.add(right.scale(side * Math.min(dist * 0.11, 1.6)));
+    }
+
+    /** Troca grande de enquadramento (angulo do olhar ou posicao da camera): vale um corte seco. */
+    private static boolean bigChange(Vec3 e0, Vec3 a0, Vec3 e1, Vec3 a1) {
+        Vec3 d0 = a0.subtract(e0), d1 = a1.subtract(e1);
+        if (d0.lengthSqr() < 1e-6 || d1.lengthSqr() < 1e-6) return false;
+        double cos = d0.normalize().dot(d1.normalize());
+        return cos < Math.cos(Math.toRadians(35)) || e0.distanceTo(e1) > 3.5;
     }
 
     /**

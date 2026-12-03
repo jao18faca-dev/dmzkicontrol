@@ -183,6 +183,8 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
 - **Socos e chutes de verdade (4.20):** jab, direto, gancho, uppercut, chute frontal e chute circular feitos a partir de captura de movimento de lutadores reais, com o exagero do anime, misturados aos golpes do Blockbench. O som, a faísca e a reação do chefe saem no quadro em que o punho encosta.
 - **Reações (4.20):** quem apanha vira a cabeça para um lado ou para o outro, dobra no estômago, cambaleia com rajada, tomba para trás quando é arremessado e escorrega para trás quando defende. Duas pancadas seguidas não saem iguais.
 - **Sem travar (4.20):** no congelamento do golpe (hitstop) a animação pausa junto com a câmera e continua do mesmo quadro, em vez de pular. O chefe também para no lugar durante o congelamento.
+- **Tela mais limpa (4.21):** golpe leve só treme e congela; golpe forte dá um clarão curto com linhas de foco; o quadro invertido e preto fica para o golpe que fecha a sequência (no máximo um a cada 4 segundos). O estouro do golpe ganhou onda e faíscas de anime, sem as nuvens e o corte de espada do Minecraft.
+- **Câmera mais viva (4.21):** corte seco quando o ângulo muda de verdade, alvo nos terços da tela (você de um lado, o chefe do outro) e a troca de golpes andando mais pela arena, com o chefe voando mais longe no golpe forte.
 - **Efeitos:** impact frames (tela invertida, quadro preto com linhas de impacto, clarão), câmera que congela um instante nos golpes fortes (hitstop) e entorta de leve, tela tremendo, faixas de cinema e sons do próprio DMZ.
 
 Cenas:

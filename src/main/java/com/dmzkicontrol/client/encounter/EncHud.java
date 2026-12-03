@@ -50,6 +50,8 @@ public final class EncHud implements IGuiOverlay {
     private static final List<Sfx> SFX = new ArrayList<>();
     private static final List<Stamp> STAMPS = new ArrayList<>();
     private static int impactLevel;
+    /** Quando foi o ultimo quadro de impacto completo (invertido/preto). */
+    private static double bigFrameAt = -1000;
     private static double impactAt = -100;
     private static float shakeAmp;
     private static double shakeAt;
@@ -73,6 +75,7 @@ public final class EncHud implements IGuiOverlay {
         SFX.clear();
         STAMPS.clear();
         impactLevel = 0;
+        bigFrameAt = -1000;
         shakeAmp = 0;
     }
 
@@ -446,18 +449,26 @@ public final class EncHud implements IGuiOverlay {
 
     // ------------------------------------------------------------------ impact frames
 
+    /**
+     * Tela limpa: golpe leve so treme e congela (o estouro fica no lugar do golpe); golpe forte da um clarao curto
+     * e linhas de foco; o quadro invertido/preto do anime fica para o golpe que fecha a sequencia, no maximo um a
+     * cada 4 segundos (antes piscava a tela inteira a cada soco).
+     */
     private static void impactFrames(GuiGraphics g, double now, int w, int h) {
         double since = now - impactAt;
         if (impactLevel <= 0 || since < 0 || since > 14) return;
         int seed = (int) impactAt;
-        switch (impactLevel) {
+        int level = impactLevel;
+        if (level >= 3) {
+            if (bigFrameAt != impactAt && impactAt - bigFrameAt < 80) level = 2;
+            else bigFrameAt = impactAt;
+        }
+        switch (level) {
             case 1 -> {
-                if (since < 3) g.fill(0, 0, w, h, DmzStyle.argb((float) (0.45 * (1 - since / 3.0)), 0xFFFFFF));
             }
             case 2 -> {
-                if (since < 1.5) invert(g, w, h);
-                else if (since < 6) g.fill(0, 0, w, h, DmzStyle.argb((float) (0.5 * (1 - (since - 1.5) / 4.5)), 0xFFFFFF));
-                if (since < 8) SceneOverlay.focusLines(g, w, h, (float) (1 - since / 8.0), seed, 0xFFFFFF);
+                if (since < 2) g.fill(0, 0, w, h, DmzStyle.argb((float) (0.28 * (1 - since / 2.0)), 0xFFFFFF));
+                if (since < 7) SceneOverlay.focusLines(g, w, h, (float) (0.7 * (1 - since / 7.0)), seed, 0xFFFFFF);
             }
             default -> {
                 if (since < 1.2) invert(g, w, h);

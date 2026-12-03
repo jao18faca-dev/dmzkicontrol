@@ -240,7 +240,7 @@ public final class EncScripts {
 
     static void travel(Cue c, int i, int contact, boolean heavy) {
         double[] a = spot(i), b = spot(i + 1);
-        double k = heavy ? 1.7 : 1.0;
+        double k = heavy ? 2.1 : 1.0;
         c.onHit(contact + 1, BOSS).move(MoveKind.OFFSET, (b[0] - a[0]) * k, b[1] - a[1], (b[2] - a[2]) * k, heavy ? 0.32f : 0.24f);
         if (heavy) {
             c.onHit(contact + 3, SELF).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f);
@@ -248,10 +248,10 @@ public final class EncScripts {
         }
     }
 
-    /** Ponto i da troca de golpes: angulo de ouro num circulo de 2,6 blocos, subindo e descendo. */
+    /** Ponto i da troca de golpes: angulo de ouro num circulo de 3,4 blocos, subindo e descendo (a luta anda pela arena). */
     static double[] spot(int i) {
         double ang = Math.toRadians(i * 137.5);
-        return new double[]{Math.sin(ang) * 2.6, 0.9 * Math.sin(i * 1.7), Math.cos(ang) * 1.4};
+        return new double[]{Math.sin(ang) * 3.4, 1.2 * Math.sin(i * 1.7), Math.cos(ang) * 1.9};
     }
 
     // ------------------------------------------------------------------ combo em equipe
