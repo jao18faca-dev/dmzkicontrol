@@ -69,10 +69,11 @@ public final class BossMoves {
         if (play(boss, set[turn++ % set.length])) whoosh(boss);
     }
 
-    /** Golpe escolhido pelo roteiro (casa o contato com a defesa ou o choque do jogador). */
+    /** Golpe escolhido pelo roteiro (casa o contato com a defesa ou o choque do jogador). "dmz" = fica o do DMZ. */
     public static void attack(Entity boss, String strike) {
         if (boss == null) return;
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
+        if ("dmz".equals(strike)) return;
         if (!play(boss, strike)) attack(boss, false);
         else whoosh(boss);
     }

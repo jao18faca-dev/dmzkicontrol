@@ -812,7 +812,7 @@ public final class EncScripts {
                 .shot(54, 0, "mid", 9, 3, 2, "group", 0, 2, 1, 1.05f)
                 .shot(88, 0, "boss", 0.4, 0.9, 1.2, "group", 0, 1.4, 0, 1.1f, 6f);
         b.ev(4, BOSS).fx("afterimage", 12).snd(ZANZOKEN).moveTo(0, 0, 0, 1.6, 1f);
-        b.ev(12, BOSS).boss("attack");
+        b.ev(12, BOSS).boss("attack:dmz");
         // o Cell estica o braco, agarra o pe e gira o corpo inteiro junto
         b.ev(13, BOSS).fx("grab", 34, 0);
         b.ev(14, 0).pose("dbz_swung_loop", 40).impact(1).shake(1.5f).snd(d("block3"));
@@ -859,7 +859,7 @@ public final class EncScripts {
         Beat rg = p.beat(Kind.CINE, 36);
         rg.shot(0, 0, "boss", 0.5, 1.0, 2.0, "boss", 0, 1.7, 0, 0.6f, -5f)
                 .shot(16, 0, "group", 0.4, 1.0, 2.4, "group", 0, 1.5, 0, 0.7f, 4f);
-        rg.ev(0, BOSS).boss("attack").snd(d("aura_start"), 0.8f, 0.6f);
+        rg.ev(0, BOSS).boss("attack:dmz").snd(d("aura_start"), 0.8f, 0.6f);
         rg.ev(16, ALL).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.9f).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).pose("dbz_guard", 20);
         rg.ev(17, ALL).fx("rage", 20);
 
@@ -1438,7 +1438,7 @@ public final class EncScripts {
                 .shot(76, 8, "mid", 10, 2, 0, "mid", 0, 3, 0, 1.15f);
         b.ev(0, BOSS).fx("hakai", 90).size(1.2f).snd(d("ki_explosion_charge"), 1.2f, 0.6f).boss("charge_on");
         b.ev(40, ALL).pose("ki.kameha_cast", 50).fx("kame_charge", 50).snd(d("ki_kame_charge"));
-        b.ev(60, BOSS).shake(2f).boss("attack");
+        b.ev(60, BOSS).shake(2f).boss("attack:mc_cross");
         Beat m = p.beat(Kind.MASH, 240).caption("enc.dmzkicontrol.cap.mash").tug(0.011f, 0.042f).start(0.4f)
                 .surge(70, 100).surge(160, 196).finisher();
         m.shot(0, 0, "mid", 10, 1.6, 0, "mid", 0, 2.4, 0, 1.05f)

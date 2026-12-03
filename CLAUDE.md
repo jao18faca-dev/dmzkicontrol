@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.26.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -150,6 +150,7 @@ Recursos:
 - **4.25.8 — chefe defende nas trocas e troca nova a distância.** `boss("block")` → `rx_block_push` no chefe (`BossMoves.hurt`). `rangedSnippet` caso 3: duas rajadas, a primeira desviada no zanzoken (`dodge`), a segunda rebatida.
 - **4.25.9 — chefe defende em todas as lutas.** `EncScripts.react`: ev do chefe com `deflect_spark` e sem `bossAnim` ganha `boss("block")`.
 - **4.26.0 — mais golpes de mocap.** `mc_uppercut2` (90_16, 2,72 s; uppercut de corpo inteiro, contato 6 pela prévia), `mc_hook_l` (14_01, 24,24 s; contato 5), `mc_uppercut_l` (14_01, 19,79 s; contato 4). No `COMBO` e no rodízio do chefe.
+- **4.26.1 — gestos do chefe.** `boss("attack:dmz")` mantém o balanço do DMZ (sem mocap): pisada do gigante, grito de poder (`aura_start`), explosão de ki ao carregar e a pegada pela perna. Lançar Hakai e Makankosappo: `attack:mc_cross`/`mc_cross2`.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.

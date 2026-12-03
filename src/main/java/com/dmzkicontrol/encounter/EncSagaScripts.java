@@ -227,7 +227,7 @@ final class EncSagaScripts {
                 .shot(38, 10, "boss", 5.5, 1.2, 4.0, "boss", 0, 1.8, 0, 1.0f, 6f)
                 .shot(54, 0, "mid", 9, 3, 2, "group", 0, 2, 1, 1.05f);
         b.ev(4, BOSS).fx("afterimage", 12).snd(ZANZOKEN).moveTo(0, 0, 0, 1.6, 1f);
-        b.ev(12, BOSS).boss("attack");
+        b.ev(12, BOSS).boss("attack:dmz");
         b.ev(13, BOSS).fx("grab", 34, 0);
         b.ev(14, 0).pose("dbz_swung_loop", 40).impact(1).shake(1.5f).snd(d("block3"));
         b.ev(16, 0).swing(radius, turns, 30).fx("speedlines", 30);
@@ -289,7 +289,7 @@ final class EncSagaScripts {
         Beat rg = p.beat(Kind.CINE, 36);
         rg.shot(0, 0, "boss", 0.5, 1.0, 2.0, "boss", 0, 1.7, 0, 0.6f, -5f)
                 .shot(16, 0, "group", 0.4, 1.0, 2.4, "group", 0, 1.5, 0, 0.7f, 4f);
-        rg.ev(0, BOSS).boss("attack").snd(d("aura_start"), 0.8f, 0.6f);
+        rg.ev(0, BOSS).boss("attack:dmz").snd(d("aura_start"), 0.8f, 0.6f);
         rg.ev(16, ALL).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.9f).move(MoveKind.CLOSE, 1.74, 0, 0, 1f).pose("dbz_guard", 20);
         rg.ev(17, ALL).fx("rage", 20);
 
@@ -421,7 +421,7 @@ final class EncSagaScripts {
                 .shot(76, 8, "mid", p.distance, 2, 0, "mid", 0, 3, 0, 1.15f);
         b.ev(0, BOSS).fx("hakai", 90).size(size).snd(d("ki_explosion_charge"), 1.2f, 0.6f).boss("charge_on");
         b.ev(40, ALL).pose("ki.kameha_cast", 50).fx("kame_charge", 50).snd(d("ki_kame_charge"));
-        b.ev(60, BOSS).shake(2f).boss("attack");
+        b.ev(60, BOSS).shake(2f).boss("attack:mc_cross");
         Beat m = p.beat(Kind.MASH, 220).caption(cap("mash")).tug(0.011f, 0.042f).start(0.4f).surge(70, 100).surge(150, 186);
         if (finisher) m.finisher();
         m.shot(0, 0, "mid", p.distance, 1.6, 0, "mid", 0, 2.4, 0, 1.05f)
@@ -457,7 +457,8 @@ final class EncSagaScripts {
                 .shot(len / 2, 12, "mid", 9, 1.0, 1, "mid", 0, 2, 0, 1.1f, -4f);
         for (int i = 0; i < ts.length; i++) {
             Cue c = q.cue(ts[i], Mode.EACH, Key.UP, 5).lead(16).hurt(0.05f);
-            c.tell(-14, BOSS).boss("attack").snd(d("ki_explosion_charge"), 0.6f, 0.5f);
+            // pisada: fica o movimento do proprio DMZ (um soco de mocap aqui sairia no ar)
+            c.tell(-14, BOSS).boss("attack:dmz").snd(d("ki_explosion_charge"), 0.6f, 0.5f);
             c.tell(-2, BOSS).shake(1.5f).fx("shockwave", 12).size(1.4f);
             c.onHit(0, SELF).pose("float_spread", 12).move(MoveKind.OFFSET, 0, 2.6, 0, 0.8f).fx("afterimage", 10).snd(ZANZOKEN);
             c.onHit(2, SELF).fx("crater", 24).size(1.1f).snd(d("ki_explosion_impact"), 0.7f, 0.8f);
@@ -487,7 +488,7 @@ final class EncSagaScripts {
             b.ev(10, OTHERS).pose("dbz_makanko_charge_loop", 60).fx("makanko_charge", 60).size(0.7f).n(3, 4);
         }
         b.ev(10, 0).pose("dbz_makanko_charge_loop", 60).fx("makanko_charge", 60).size(0.8f).snd(d("ki_charge_loop"), 0.8f, 1.2f).n(1, 1);
-        b.ev(30, BOSS).boss("attack").shake(1f);
+        b.ev(30, BOSS).boss("attack:mc_cross").shake(1f);
 
         Beat m = p.beat(Kind.MASH, 200).caption(cap(hold ? "hold" : "mash")).tug(0.011f, 0.045f).start(0.45f).surge(60, 92).surge(130, 166);
         if (finisher) m.finisher();
@@ -497,8 +498,8 @@ final class EncSagaScripts {
         m.ev(0, 1).fx("makanko_charge", 200).size(1f).n(2, 4);
         m.ev(0, OTHERS).fx("makanko_charge", 200).size(0.8f).n(3, 4);
         m.ev(0, 0).fx("makanko_charge", 200).size(1f).n(1, 1);
-        m.ev(60, BOSS).boss("attack").shake(2f);
-        m.ev(130, BOSS).boss("attack").shake(2.6f);
+        m.ev(60, BOSS).boss("attack:mc_cross").shake(2f);
+        m.ev(130, BOSS).boss("attack:mc_cross2").shake(2.6f);
         Beat win = m.onWin(80, finisher ? 0f : 0.15f);
         win.shot(0, 0, "mid", 5.5, 1.4, 1.0, "mid", 0, 1.5, 0, 1.0f, 5f);
         face(win, 14, 0, faceH, -6f);
@@ -587,7 +588,7 @@ final class EncSagaScripts {
         b.shot(0, 0, "group", 0, 0.2, 4, "boss", 0, 3, 0, 1.15f, 4f)
                 .shot(24, 0, "boss", 0.6, 3.2, 3.0, "boss", 0, 3.2, 0, 0.7f, -4f)
                 .shot(42, 8, "mid", 12, 2, 2, "boss", 0, 2, 0, 1.15f);
-        b.ev(0, BOSS).boss("attack").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.4f);
+        b.ev(0, BOSS).boss("attack:dmz").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.4f);
         b.ev(24, BOSS).fx("rage", 30).shake(2f);
         b.ev(42, ALL).pose("dbz_guard", 18);
         stomps(p, 140, new int[]{26, 52, 78, 104, 126});
@@ -1101,7 +1102,7 @@ final class EncSagaScripts {
         b.shot(0, 0, "group", 0, 0.2, 4, "boss", 0, 3, 0, 1.15f, 4f)
                 .shot(24, 0, "boss", 0.6, 3.4, 3.2, "boss", 0, 3.4, 0, 0.7f, -4f)
                 .shot(42, 8, "mid", 14, 2, 2, "boss", 0, 2, 0, 1.15f);
-        b.ev(0, BOSS).boss("attack").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.3f);
+        b.ev(0, BOSS).boss("attack:dmz").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.3f);
         b.ev(24, BOSS).fx("rage", 30).shake(2.5f);
         b.ev(42, ALL).pose("dbz_guard", 18);
         stomps(p, 150, new int[]{24, 50, 76, 102, 128});
