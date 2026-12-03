@@ -206,5 +206,31 @@ public final class ArmAnimDriver {
         for (AbstractClientPlayer p : mc.level.players()) attach(p);
         long now = mc.level.getGameTime();
         REQUESTS.entrySet().removeIf(en -> now > (long) en.getValue()[1] + 1);
+        hitReactions(mc, now);
+    }
+
+    /** Reacoes de quem apanha no combate aberto, em rodizio (cabeca, estomago, costelas, queixo). */
+    private static final String[] HIT_RX = {"rx_head_right", "rx_gut", "rx_head_left", "rx_ribs_right", "rx_chin", "rx_ribs_left"};
+    private static final int[] HIT_RX_TICKS = {12, 15, 12, 14, 15, 14};
+    private static final Map<Integer, Long> LAST_HIT = new HashMap<>();
+    private static int hitTurn;
+
+    /**
+     * Fora das cenas o jogador so piscava vermelho ao apanhar de um inimigo: agora o corpo reage ao golpe.
+     * So quando ha um inimigo colado (queda, fogo e afins continuam sem reacao); nas lutas o roteiro cuida.
+     */
+    private static void hitReactions(Minecraft mc, long now) {
+        if (com.dmzkicontrol.client.encounter.EncClient.active()) return;
+        for (AbstractClientPlayer p : mc.level.players()) {
+            if (p.hurtDuration <= 0 || p.hurtTime < p.hurtDuration - 1) continue;
+            Long last = LAST_HIT.get(p.getId());
+            if (last != null && now - last < 4 && now >= last) continue;
+            LAST_HIT.put(p.getId(), now);
+            boolean foe = !mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(4.0)).isEmpty();
+            if (!foe) continue;
+            int i = hitTurn++ % HIT_RX.length;
+            play(p, "dmzkicontrol.cs." + HIT_RX[i], HIT_RX_TICKS[i]);
+        }
+        if (LAST_HIT.size() > 64) LAST_HIT.clear();
     }
 }
