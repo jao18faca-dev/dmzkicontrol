@@ -198,7 +198,6 @@ public final class EncScripts {
             case 0 -> {
                 // jab e direto: o chefe defende e devolve, o grupo segura
                 b.ev(at, ALL).pose((k / 5) % 2 == 0 ? "mc_jab" : "mc_jab2", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
-                b.ev(at + 3, BOSS).boss("block");
                 b.ev(at + 4, BOSS).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.8f, 1.2f).shake(0.3f);
                 // o direto do chefe encosta ~3 ticks depois (sem a transicao de 2 do jogador)
                 b.ev(at + 8, BOSS).boss("attack:mc_cross");
@@ -217,7 +216,6 @@ public final class EncScripts {
                 b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.OFFSET, side, 0.6, 0, 1f);
                 b.ev(at + 3, ALL).fx("afterimage", 8).move(MoveKind.CLOSE, 1.4, 0, 0, 1f);
                 b.ev(at + 4, ALL).pose(side > 0 ? "mc_roundhouse" : "mc_roundhouse_l", 12);
-                b.ev(at + 10, BOSS).boss("block");
                 b.ev(at + 11, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f);
                 // o servidor move o chefe 3 ticks antes: volta so depois do chute encostar
                 b.ev(at + 15, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
@@ -314,6 +312,8 @@ public final class EncScripts {
             "rx_ribs_left", "rx_gut"};
 
     private static void react(EncScript.Ev e, boolean miss) {
+        // faisca de defesa no chefe sem reacao marcada: ele defende com o corpo (bracos cruzados, escorrega)
+        if (e.who == BOSS && "deflect_spark".equals(e.fx) && e.bossAnim == null) e.bossAnim = "block";
         if (e.pose == null) return;
         switch (e.pose) {
             case "hit_recoil" -> {
