@@ -55,10 +55,13 @@ public final class AnimeBackdrop {
         level += (want - level) * (want > level ? 0.35f : 0.12f);
         if (level < 0.02f) return;
 
+        // a direcao de verdade da camera: os vetores prontos do Camera ficam com o olhar do jogador quando a
+        // camera da luta muda os angulos (o fundo saia torto, cobrindo so metade da tela)
         Camera cam = event.getCamera();
-        Vec3 f = new Vec3(cam.getLookVector());
-        Vec3 u = new Vec3(cam.getUpVector());
-        Vec3 r = new Vec3(cam.getLeftVector()).scale(-1);
+        org.joml.Quaternionf rot = new org.joml.Quaternionf().rotationYXZ(-cam.getYRot() * Mth.DEG_TO_RAD, cam.getXRot() * Mth.DEG_TO_RAD, 0f);
+        Vec3 f = vec(rot.transform(new org.joml.Vector3f(0, 0, 1)));
+        Vec3 u = vec(rot.transform(new org.joml.Vector3f(0, 1, 0)));
+        Vec3 r = vec(rot.transform(new org.joml.Vector3f(-1, 0, 0)));
         Matrix4f m = event.getPoseStack().last().pose();
 
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -71,7 +74,7 @@ public final class AnimeBackdrop {
         bb.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
         // fundo liso: azul fundo em cima, mais claro embaixo
-        double d = 60, w = d * 1.8;
+        double d = 60, w = d * 2.6;
         float a = 0.9f * level;
         Vec3 c = f.scale(d);
         vtx(bb, m, c.add(r.scale(-w)).add(u.scale(w)), 0x0A1430, a);
@@ -107,6 +110,10 @@ public final class AnimeBackdrop {
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
+    }
+
+    private static Vec3 vec(org.joml.Vector3f v) {
+        return new Vec3(v.x(), v.y(), v.z());
     }
 
     private static void vtx(BufferBuilder bb, Matrix4f m, Vec3 p, int rgb, float alpha) {

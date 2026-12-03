@@ -102,6 +102,27 @@ public final class EncFx {
         return new Vec3[]{p, dir};
     }
 
+    /**
+     * Onde explode a rajada que o jogador desviou: longe atras e do lado de onde ele estava, no caminho que ela
+     * seguiu. Antes explodia 3.5 blocos atras dele, e vista do ombro do chefe a explosao ficava bem em cima do
+     * jogador - parecia que tinha acertado.
+     */
+    private static Vec3 missPoint(Fx f, float partial) {
+        if (f.aim != null) return f.aim;
+        Vec3 c = chest(f.src, f.srcSnap, partial);
+        if (c == null) return null;
+        EncClient.State s = EncClient.state();
+        if (s == null || s.origin == null) {
+            f.aim = c.add(forward(f.src).scale(-11));
+            return f.aim;
+        }
+        Vec3 l = s.local(c);
+        // o desvio troca de lado: a rajada passou do outro lado
+        double side = l.x > 0.3 ? -1 : 1;
+        f.aim = s.world(l.x + side * 4.5, l.y - 0.4, l.z + 11);
+        return f.aim;
+    }
+
     private static Entity ent(int id) {
         Minecraft mc = Minecraft.getInstance();
         return id < 0 || mc.level == null ? null : mc.level.getEntity(id);
@@ -195,8 +216,8 @@ public final class EncFx {
                 crater(level, feet(f.src, f.srcSnap, 0), 0.6f, r);
             }
             case "blast_behind" -> {
-                Vec3 p = c.add(forward(f.src).scale(-3.5));
-                level.addParticle(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 0, 0, 0);
+                Vec3 p = missPoint(f, 0);
+                if (p != null) level.addParticle(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 0, 0, 0);
             }
             default -> {}
         }
@@ -323,7 +344,8 @@ public final class EncFx {
         MultiBufferSource.BufferSource bs = mc.renderBuffers().bufferSource();
         Matrix4f m = ps.last().pose();
         VertexConsumer vc = bs.getBuffer(RenderType.lightning());
-        Vector3f lv = camera.getLeftVector(), uv = camera.getUpVector();
+        Vector3f[] cb = com.dmzkicontrol.client.encounter.EncCamera.basis(camera);
+        Vector3f lv = cb[0], uv = cb[1];
         Vec3 L = new Vec3(lv.x(), lv.y(), lv.z()), U = new Vec3(uv.x(), uv.y(), uv.z());
         double now = mc.level.getGameTime() + partial;
         R r = new R(vc, m, cam, L, U);
@@ -401,7 +423,8 @@ public final class EncFx {
                     glow(r, c, rad * 0.5, new float[]{1f, 1f, 1f}, fade * (float) (1 - u));
                 }
                 case "blast_behind" -> {
-                    Vec3 p = c.add(forward(f.src).scale(-3.5));
+                    Vec3 p = missPoint(f, partial);
+                    if (p == null) continue;
                     double rad = (0.4 + 1.4 * easeOut(u)) * sz;
                     glow(r, p, rad, new float[]{1f, 0.8f, 0.4f}, (float) (1 - u));
                 }
@@ -844,8 +867,9 @@ public final class EncFx {
                 case "burst", "blast_behind", "sky_explosion" -> {
                     Vec3 c = chest(f.src, f.srcSnap, partial);
                     if (c == null) continue;
-                    Vec3 p = f.kind.equals("sky_explosion") ? skyPoint(f, partial) : f.kind.equals("blast_behind") ? c.add(forward(f.src).scale(-3.5)) : c;
-                    float big = f.kind.equals("sky_explosion") ? 4.5f : f.kind.equals("blast_behind") ? 1.6f : 1.8f;
+                    Vec3 p = f.kind.equals("sky_explosion") ? skyPoint(f, partial) : f.kind.equals("blast_behind") ? missPoint(f, partial) : c;
+                    if (p == null) continue;
+                    float big = f.kind.equals("sky_explosion") ? 4.5f : f.kind.equals("blast_behind") ? 1.2f : 1.8f;
                     int[] col = f.src == s.bossId && !f.kind.equals("sky_explosion") ? bossBeam(s) : new int[]{0xFFFFF0, 0xFFD27A, 0xFF8A00};
                     // a explosao do DMZ cresce em 25 ticks: encaixa no tempo do efeito
                     int ex = (int) Math.min(25, age * 25.0 / Math.max(1, f.dur));

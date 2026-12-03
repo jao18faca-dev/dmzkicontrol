@@ -477,7 +477,9 @@ public final class EncClient {
         int w = window(best);
         double dt = t - best.t;
         byte res;
-        if (k != need(best) || dt < -w) res = EncounterDirector.RES_MISS;
+        // um pouco cedo (ate 3 ticks antes da janela) ainda vale: o olho reage a rajada chegando
+        if (k != need(best)) res = EncounterDirector.RES_MISS;
+        else if (dt < -w) res = EncounterDirector.RES_HIT;
         else res = Math.abs(dt) <= Math.max(1.0, w * 0.4) ? EncounterDirector.RES_PERFECT : EncounterDirector.RES_HIT;
         answer(best, res, (float) dt, now);
     }

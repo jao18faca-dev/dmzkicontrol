@@ -291,6 +291,16 @@ public final class EncCamera {
         event.setFOV(event.getFOV() * Mth.clamp(lastFov * punch, 0.3f, 1.8f));
     }
 
+    /**
+     * Vetores esquerda e cima da camera de verdade. Quando um evento muda os angulos, o Forge so troca o yaw/pitch
+     * do Camera e deixa os vetores prontos dele com o olhar antigo do jogador; efeitos virados para a tela com
+     * esses vetores saiam de lado (achatados).
+     */
+    public static org.joml.Vector3f[] basis(Camera camera) {
+        org.joml.Quaternionf q = new org.joml.Quaternionf().rotationYXZ(-camera.getYRot() * Mth.DEG_TO_RAD, camera.getXRot() * Mth.DEG_TO_RAD, 0f);
+        return new org.joml.Vector3f[]{q.transform(new org.joml.Vector3f(1, 0, 0)), q.transform(new org.joml.Vector3f(0, 1, 0))};
+    }
+
     /** Poe a camera neste ponto (o Forge so deixa mudar os angulos pelo evento). */
     public static boolean movePosition(Camera camera, Vec3 pos) {
         if (reflectionFailed) return false;

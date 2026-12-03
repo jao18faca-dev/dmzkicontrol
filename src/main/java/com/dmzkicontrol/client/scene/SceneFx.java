@@ -203,7 +203,8 @@ public final class SceneFx {
         MultiBufferSource.BufferSource bs = mc.renderBuffers().bufferSource();
         Matrix4f m = ps.last().pose();
         VertexConsumer vc = bs.getBuffer(RenderType.lightning());
-        Vector3f left = camera.getLeftVector(), upv = camera.getUpVector();
+        Vector3f[] cb = com.dmzkicontrol.client.encounter.EncCamera.basis(camera);
+        Vector3f left = cb[0], upv = cb[1];
         Vec3 L = new Vec3(left.x(), left.y(), left.z()), U = new Vec3(upv.x(), upv.y(), upv.z());
         boolean drewRocks = false;
         for (ScenePlayback.Play p : plays.values()) {
