@@ -65,7 +65,7 @@ public final class BossMoves {
         if (boss == null) return;
         String[] set = ranged ? THRUSTS : STRIKES;
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
-        play(boss, set[turn++ % set.length]);
+        if (play(boss, set[turn++ % set.length])) whoosh(boss);
     }
 
     /** Golpe escolhido pelo roteiro (casa o contato com a defesa ou o choque do jogador). */
@@ -73,6 +73,17 @@ public final class BossMoves {
         if (boss == null) return;
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
         if (!play(boss, strike)) attack(boss, false);
+        else whoosh(boss);
+    }
+
+    /** Vento do golpe saindo (nosso, sintetizado): o soco do chefe nao chega mudo ate o impacto. */
+    private static void whoosh(Entity boss) {
+        try {
+            net.minecraft.sounds.SoundEvent ev = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("dmzkicontrol", "enc.dash"));
+            boss.level().playLocalSound(boss.getX(), boss.getY() + boss.getBbHeight() * 0.6, boss.getZ(), ev,
+                    net.minecraft.sounds.SoundSource.HOSTILE, 0.35f, 1.6f + (turn % 3) * 0.1f, false);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Apanhou no combate aberto: reacao do rodizio (ou a pancada forte no golpe final). */
