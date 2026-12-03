@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.26.19** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.27.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -169,6 +169,12 @@ Recursos:
 - **4.26.17 — tremor sem repique.** `EncHud.shake` calcula a sobra com a mesma queda quadrática do `shakeOffset` (estava linear: um tremor fraco no meio de um forte fazia a tela tremer mais de novo).
 - **4.26.18 — guarda antes do golpe nas trocas.** `meleeSnippet` casos 0 e padrão: `base.block` 2 ticks antes da faísca (a pose leva 2 de transição).
 - **4.26.19 — reação do chefe estala.** `BossMoves.Play.snap`: clipes `rx_*` entram em 1 tick (golpes continuam em 2).
+- **4.27.0 — cada chefe luta como no anime.** Estilos na memória `dbz-fighting-styles`.
+  - `encounter/BossStyle` (comum, chave = id da entidade): `giant`, `melee` (golpes do `attack:inN`), `shot` (gesto ao atirar: `attack` puro), `beam`, lances `close`/`far`.
+  - `EncScripts.choreo` usa `piece(...)` com lances do anime (cauda, Death Beam, telecinese, pisada, varrida, raio pela boca, rugido, barreira, dois dedos, Double Sunday, lâmina, cuspe, pose de herói, dedo do Bills, olhar do Jiren, barriga de borracha, absorver, Salto Temporal) e do grupo (`FLIP_KICK`, `DROPKICK`, `SPIN_HEEL`, `SPIN_BACKFIST`, `CLASH`, `VOLLEY_BACK`), 6 ticks de respiro. Rodízio por luta (`s.id.hashCode`). Saiu a troca invisível e os snippets de boxe.
+  - Clipes novos `tools/animation/signature_moves.py`: jogador `sx_flip_kick` (contato 20), `sx_spin_heel` 7, `sx_dropkick` 6, `sx_spin_backfist` 7, `sx_axe_kick` 8 (já com +2); chefe `bx_*` (contato em `BossMoves.CONTACT`).
+  - `BossMoves`: `attack:inN` aceita contato −1..+4 e começa adiantado (`skip`, mistura pelo `born`); gigante troca `mc_*` por `bx_swat`/`bx_stomp`; cauda procedural (`tail`, onda no `bx_tail_whip`), boca do Oozaru (`jaw`, `boca1`/`boca2`), passo do root × pivô da cintura/12.
+  - `stomps(..., move, contact)`: Oozaru/Cell Max `bx_stomp`, Nappa `bx_two_fingers`. Intro do Oozaru e do Cell Max com `bx_roar`. COMBO com `sx_*`.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -183,6 +189,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.27.0: lances do anime por chefe, cauda e boca procedurais, golpes `sx_*` (mortais, voadora), gigante sem soco.
 - 4.26.2–4.26.19: câmera parada da troca invisível, congelamento nas trocas, tremor seco, ricochete da rajada rebatida, esfera saindo do braço esticado, reação no PvP, `attack:inN` nas deixas e no combate aberto, gestos sem soco.
 
 ## Limitações conhecidas

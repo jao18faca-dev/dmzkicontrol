@@ -166,7 +166,7 @@ public final class ArmAnimDriver {
                 // golpes "dbz_" (feitos no Blockbench) entram como golpe; a guarda e a defesa ficam paradas
                 boolean dbz = want.startsWith("dmzkicontrol.cs.dbz_");
                 boolean dbzStrike = (dbz && !want.endsWith("_guard") && !want.endsWith("_block") && !want.endsWith("_loop"))
-                        || want.startsWith("dmzkicontrol.cs.o_") || want.startsWith("dmzkicontrol.cs.mc_") || want.startsWith("dmzkicontrol.cs.rx_");
+                        || want.startsWith("dmzkicontrol.cs.o_") || want.startsWith("dmzkicontrol.cs.mc_") || want.startsWith("dmzkicontrol.cs.sx_") || want.startsWith("dmzkicontrol.cs.rx_");
                 boolean looping = DMZ_LOOPS.contains(want) || want.equals("dmzkicontrol.cs.dbz_guard") || (dbz && want.endsWith("_loop"))
                         || (want.startsWith("dmzkicontrol.cs.") && !dbz && !dbzStrike && !ONE_SHOT.contains(want));
                 boolean strike = ONE_SHOT.contains(want) || dbzStrike || (dmzAnim && !looping);

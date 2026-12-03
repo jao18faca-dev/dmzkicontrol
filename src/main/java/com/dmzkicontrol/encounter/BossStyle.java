@@ -1,0 +1,148 @@
+package com.dmzkicontrol.encounter;
+
+/**
+ * Como cada chefe luta no anime: os golpes dele (no cliente, quando o roteiro pede um ataque) e os lances que
+ * entram entre as teclas (no servidor, em {@link EncScripts}). Antes todo chefe trocava socos de boxe, ate o
+ * Oozaru. Chave: o caminho do id da entidade (ex. "saga_frieza_first"), igual nos dois lados.
+ */
+public final class BossStyle {
+    /** Lances entre as teclas. */
+    public enum Piece {
+        // do grupo (Goku e cia.)
+        FLIP_KICK(32), DROPKICK(18), SPIN_HEEL(20), SPIN_BACKFIST(22), CLASH(16), VOLLEY_BACK(18),
+        // do chefe
+        TAIL_WHIP(30), DEATH_BEAM(24), TELEKINESIS(26), FINGER_SHOTS(24), BLAST(18), AFTERIMAGE_BLAST(24),
+        STOMP(28), SWAT(28), MOUTH_BEAM(28), ROAR(30), BARRIER(30), TWO_FINGERS(24), DOUBLE_ARMS(24),
+        BLADE(26), SPIT(18), HERO_POSE(24), FINGER_STOP(26), GLARE(24), RUBBER(24), ABSORB(20), TIME_SKIP(22);
+
+        public final int len;
+
+        Piece(int len) {
+            this.len = len;
+        }
+    }
+
+    public final boolean giant;
+    /** Golpes de perto do chefe (clipes bx_/mc_): o roteiro pede "attack:inN" e sai um destes. */
+    public final String[] melee;
+    /** Gesto ao atirar ki (null = direto de mocap). */
+    public final String shot;
+    /** Rajada dele nos lances (deathbeam fino ou esfera). */
+    public final String beam;
+    public final Piece[] close, far;
+
+    private BossStyle(boolean giant, String[] melee, String shot, String beam, Piece[] close, Piece[] far) {
+        this.giant = giant;
+        this.melee = melee;
+        this.shot = shot;
+        this.beam = beam;
+        this.close = close;
+        this.far = far;
+    }
+
+    private static Piece[] p(Piece... ps) {
+        return ps;
+    }
+
+    private static String[] m(String... s) {
+        return s;
+    }
+
+    private static final String[] FIGHTER = m("mc_front_kick_l", "mc_roundhouse", "mc_uppercut2", "mc_cross", "mc_roundhouse_l", "mc_hook", "mc_jab2");
+    static final BossStyle DEFAULT = new BossStyle(false, FIGHTER, null, "kiblast",
+            p(Piece.FLIP_KICK, Piece.DROPKICK, Piece.SPIN_HEEL, Piece.CLASH, Piece.SPIN_BACKFIST),
+            p(Piece.BLAST, Piece.VOLLEY_BACK, Piece.AFTERIMAGE_BLAST));
+
+    /** Estilo pelo id da entidade (com ou sem dominio). */
+    public static BossStyle of(String entityId) {
+        if (entityId == null) return DEFAULT;
+        String id = entityId.substring(entityId.indexOf(':') + 1);
+        // gigantes: nada de soco; pisa, varre com a mao, raio pela boca, rugido
+        if (id.contains("ozaru") || id.contains("cell_max"))
+            return new BossStyle(true, m("bx_swat", "bx_stomp"), "bx_mouth_beam", "boss_laser",
+                    id.contains("cell_max") ? p(Piece.STOMP, Piece.MOUTH_BEAM, Piece.SWAT, Piece.BARRIER)
+                            : p(Piece.STOMP, Piece.SWAT, Piece.MOUTH_BEAM, Piece.ROAR),
+                    id.contains("cell_max") ? p(Piece.MOUTH_BEAM, Piece.STOMP, Piece.BARRIER) : p(Piece.MOUTH_BEAM, Piece.ROAR, Piece.STOMP));
+        if (id.contains("frieza") || id.contains("freeza"))
+            // chicote da cauda, chutes, Death Beam do dedo e a telecinese; quase nunca usa as maos
+            return new BossStyle(false, m("bx_tail_whip", "mc_roundhouse", "mc_front_kick_l", "mc_roundhouse_l", "mc_jab"), "bx_finger_beam", "deathbeam",
+                    id.contains("golden") ? p(Piece.TAIL_WHIP, Piece.FLIP_KICK, Piece.DEATH_BEAM, Piece.SPIN_HEEL, Piece.CLASH)
+                            : p(Piece.TAIL_WHIP, Piece.FLIP_KICK, Piece.DEATH_BEAM, Piece.TELEKINESIS, Piece.SPIN_HEEL),
+                    p(Piece.DEATH_BEAM, Piece.TELEKINESIS, Piece.FINGER_SHOTS, Piece.VOLLEY_BACK));
+        if (id.contains("cell_imperfect") || id.contains("cell_semi"))
+            // o ferrao da cauda, Death Beam e chutes
+            return new BossStyle(false, m("bx_tail_whip", "mc_roundhouse", "mc_uppercut2", "mc_front_kick_l", "mc_jab2"), "bx_finger_beam", "deathbeam",
+                    p(Piece.TAIL_WHIP, Piece.DEATH_BEAM, Piece.FLIP_KICK, Piece.CLASH, Piece.SPIN_BACKFIST),
+                    p(Piece.DEATH_BEAM, Piece.TAIL_WHIP, Piece.BLAST));
+        if (id.contains("cell"))
+            // Cell perfeito: luta limpa, Death Beam e a Barreira Perfeita
+            return new BossStyle(false, m("mc_roundhouse", "mc_front_kick_l", "mc_uppercut2", "mc_cross", "mc_jab2"), "bx_finger_beam", "deathbeam",
+                    p(Piece.CLASH, Piece.FLIP_KICK, Piece.DEATH_BEAM, Piece.BARRIER, Piece.SPIN_HEEL),
+                    p(Piece.DEATH_BEAM, Piece.BARRIER, Piece.BLAST));
+        if (id.contains("raditz"))
+            // Double Sunday (um raio de cada mao) e o tapa com as costas da mao
+            return new BossStyle(false, m("bx_swat", "mc_roundhouse", "mc_front_kick_l", "mc_jab"), "bx_palm", "kiblast",
+                    p(Piece.DOUBLE_ARMS, Piece.DROPKICK, Piece.SWAT, Piece.SPIN_HEEL),
+                    p(Piece.DOUBLE_ARMS, Piece.BLAST, Piece.VOLLEY_BACK));
+        if (id.contains("nappa"))
+            // dois dedos para cima e o chao explode; Break Cannon pela boca; forca bruta
+            return new BossStyle(false, m("mc_uppercut2", "bx_swat", "mc_hook", "mc_cross2"), "bx_two_fingers", "boss_laser",
+                    p(Piece.TWO_FINGERS, Piece.SPIN_BACKFIST, Piece.MOUTH_BEAM, Piece.DROPKICK),
+                    p(Piece.TWO_FINGERS, Piece.MOUTH_BEAM, Piece.VOLLEY_BACK));
+        if (id.contains("ginyu"))
+            return new BossStyle(false, m("mc_roundhouse", "mc_hook", "mc_cross", "mc_front_kick_l"), "bx_palm", "kiblast",
+                    p(Piece.HERO_POSE, Piece.SPIN_HEEL, Piece.CLASH, Piece.DROPKICK),
+                    p(Piece.HERO_POSE, Piece.BLAST, Piece.VOLLEY_BACK));
+        if (id.contains("a19") || id.contains("moro"))
+            // suga a energia pela palma da mao
+            return new BossStyle(false, m("mc_cross", "bx_palm", "mc_cross2", "mc_jab2"), "bx_palm", "kiblast",
+                    p(Piece.ABSORB, Piece.DROPKICK, Piece.SPIN_HEEL, Piece.CLASH),
+                    p(Piece.ABSORB, Piece.BLAST));
+        if (id.contains("dabura"))
+            // cuspe que petrifica, a espada e a imagem residual
+            return new BossStyle(false, m("bx_blade", "mc_roundhouse", "mc_jab2"), "bx_palm", "kiblast",
+                    p(Piece.BLADE, Piece.SPIT, Piece.AFTERIMAGE_BLAST, Piece.SPIN_HEEL),
+                    p(Piece.SPIT, Piece.AFTERIMAGE_BLAST, Piece.BLAST));
+        if (id.contains("buufat"))
+            // corpo de borracha: o soco afunda e volta
+            return new BossStyle(false, m("mc_hook", "bx_swat", "mc_uppercut2"), "bx_palm", "kiblast",
+                    p(Piece.RUBBER, Piece.DROPKICK, Piece.RUBBER, Piece.SPIN_HEEL),
+                    p(Piece.BLAST, Piece.VOLLEY_BACK));
+        if (id.contains("beerus"))
+            // para tudo com um dedo; golpes precisos
+            return new BossStyle(false, m("bx_finger_stop", "mc_jab", "mc_front_kick_l"), "bx_finger_beam", "kiblast",
+                    p(Piece.FINGER_STOP, Piece.SPIN_HEEL, Piece.FINGER_STOP, Piece.DROPKICK),
+                    p(Piece.FINGER_STOP, Piece.BLAST));
+        if (id.equals("saga_hit") || id.endsWith("_hit"))
+            // Salto Temporal: some no meio do golpe e acerta de outro lugar
+            return new BossStyle(false, m("mc_jab", "mc_jab2", "mc_cross"), "bx_finger_beam", "kiblast",
+                    p(Piece.TIME_SKIP, Piece.CLASH, Piece.TIME_SKIP, Piece.SPIN_BACKFIST),
+                    p(Piece.TIME_SKIP, Piece.BLAST));
+        if (id.contains("black") || id.contains("zamasu"))
+            // lamina de ki na mao
+            return new BossStyle(false, m("bx_blade", "mc_roundhouse", "mc_jab2", "mc_front_kick_l"), "bx_palm", "kiblast",
+                    p(Piece.BLADE, Piece.CLASH, Piece.SPIN_HEEL, Piece.FLIP_KICK),
+                    p(Piece.BLAST, Piece.BLADE, Piece.VOLLEY_BACK));
+        if (id.contains("jiren"))
+            // parado ate bater; o olhar empurra sem movimento
+            return new BossStyle(false, m("mc_cross", "mc_cross2", "mc_uppercut2"), "bx_glare", "kiblast",
+                    p(Piece.GLARE, Piece.CLASH, Piece.SPIN_HEEL, Piece.GLARE),
+                    p(Piece.GLARE, Piece.BLAST));
+        if (id.contains("broly") || id.contains("gas"))
+            // forca bruta, rugido, varrida de braco
+            return new BossStyle(false, m("mc_uppercut2", "bx_swat", "mc_hook", "mc_cross2"), "bx_palm", "kiblast",
+                    p(Piece.ROAR, Piece.CLASH, Piece.SWAT, Piece.DROPKICK),
+                    p(Piece.ROAR, Piece.BLAST));
+        if (id.contains("granolah"))
+            // tiro de dedo mirando com o olho
+            return new BossStyle(false, m("mc_jab", "mc_front_kick_l", "mc_cross"), "bx_finger_beam", "deathbeam",
+                    p(Piece.FINGER_SHOTS, Piece.SPIN_HEEL, Piece.DROPKICK),
+                    p(Piece.FINGER_SHOTS, Piece.BLAST));
+        if (id.contains("gamma"))
+            // pose de super-heroi e tiros rapidos
+            return new BossStyle(false, m("mc_front_kick_l", "mc_roundhouse", "mc_cross"), "bx_finger_beam", "deathbeam",
+                    p(Piece.HERO_POSE, Piece.FINGER_SHOTS, Piece.FLIP_KICK, Piece.DROPKICK),
+                    p(Piece.HERO_POSE, Piece.FINGER_SHOTS));
+        return DEFAULT;
+    }
+}

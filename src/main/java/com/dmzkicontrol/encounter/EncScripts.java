@@ -91,19 +91,17 @@ public final class EncScripts {
 
     // ------------------------------------------------------------------ coreografia entre as deixas
 
-    /** Tamanho de cada troca automatica de golpes (ticks). */
-    private static final int SNIP = 16;
-    /** Troca invisivel: tres choques, 8 ticks cada (o chefe sai 3 ticks antes no servidor; espera o contato). */
-    private static final int RUSH = 24;
-
     /**
      * A luta nao para entre uma tecla e outra: nos buracos das batidas de deixas (ninguem com golpe, reacao ou
-     * aviso marcado), os lutadores trocam golpes sozinhos, como no anime. Perto do chefe: jab e direto
-     * defendidos, choque de punhos, zanzoken com chute, o chefe atacando e o grupo defendendo. Longe dele
-     * (rajadas, desvios): troca de rajadas de ki. So efeito e animacao: nao tira vida de ninguem.
+     * aviso marcado) entram lances do anime de cada chefe ({@link BossStyle}): a cauda e o Death Beam do Freeza,
+     * a pisada e o tapa do Oozaru, o dedo do Bills, o olhar do Jiren; e do grupo os tres mortais com chute na
+     * cabeca, a voadora, o calcanhar girando. So efeito e animacao: nao tira vida de ninguem.
      */
     private static void choreograph(EncScript s) {
-        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) if (b.kind == Kind.PROMPT) choreo(b);
+        BossStyle st = BossStyle.of(s.bossType);
+        // rodizio dos lances: continua de uma batida para a outra e so depende da luta (igual no servidor e no cliente)
+        int[] turn = {Math.floorMod(s.id.hashCode(), 5)};
+        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) if (b.kind == Kind.PROMPT) choreo(b, st, turn);
     }
 
     private static void mark(boolean[] busy, int a, int b) {
@@ -114,7 +112,7 @@ public final class EncScripts {
         return pose.endsWith("_loop") || pose.contains("idle") || pose.endsWith("guard");
     }
 
-    private static void choreo(Beat b) {
+    private static void choreo(Beat b, BossStyle st, int[] turn) {
         boolean[] busy = new boolean[b.len + 1];
         boolean melee = false;
         for (Cue c : b.cues) {
@@ -134,39 +132,41 @@ public final class EncScripts {
             int dur = e.pose != null && !rests(e.pose) ? Math.min(e.poseTicks, 30) : e.fx != null ? Math.min(e.fxDur, 20) : 8;
             mark(busy, e.t - 2, e.t + dur);
         }
+        BossStyle.Piece[] set = melee ? st.close : st.far;
         java.util.List<EncScript.Shot> orig = new java.util.ArrayList<>(b.shots);
-        int t = 4, k = 0;
+        int t = 4;
         while (t < b.len - 8) {
             if (busy[t]) { t++; continue; }
             int g0 = t;
             while (t < b.len - 6 && !busy[t]) t++;
-            int cutFrom = -1;
-            for (int at = g0 + 2; at + SNIP <= t - 2; ) {
-                int kind = melee ? k % 5 : k % 4;
-                // a troca invisivel e mais longa: so entra se couber no buraco
-                if (melee && kind == 4 && at + RUSH > t - 2) {
-                    k++;
-                    kind = k % 5;
-                }
-                int len = melee && kind == 4 ? RUSH : SNIP;
-                if (melee) meleeSnippet(b, at, k);
-                else rangedSnippet(b, at, k);
-                // corte de camera para a troca (de perfil, como no anime) e volta ao plano do roteiro no fim
-                if (!orig.isEmpty() && !shotInside(orig, at - 2, at + len + 2)) {
-                    snippetShot(b, at, melee, kind, k);
-                    if (cutFrom < 0) cutFrom = at;
-                    boolean more = at + len + SNIP <= t - 2 && !shotInside(orig, at + len - 2, at + len + SNIP + 2);
-                    if (!more) {
-                        EncScript.Shot back = activeShot(orig, at + len);
-                        if (back != null) b.addShot(new EncScript.Shot(at + len, 0, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
-                        cutFrom = -1;
+            for (int at = g0 + 2; ; ) {
+                // o proximo lance do repertorio que cabe no buraco
+                BossStyle.Piece pc = null;
+                for (int i = 0; i < set.length; i++) {
+                    BossStyle.Piece c = set[(turn[0] + i) % set.length];
+                    if (at + c.len <= t - 2) {
+                        pc = c;
+                        turn[0] += i + 1;
+                        break;
                     }
                 }
-                k++;
-                at += len;
+                if (pc == null) break;
+                int k = turn[0];
+                piece(b, at, pc, st, melee, k);
+                // corte de camera para o lance e volta ao plano do roteiro no fim
+                if (!orig.isEmpty() && !shotInside(orig, at - 2, at + pc.len + 2)) {
+                    pieceShot(b, at, pc, st, k);
+                    EncScript.Shot back = activeShot(orig, at + pc.len);
+                    if (back != null) b.addShot(new EncScript.Shot(at + pc.len, 0, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
+                }
+                // respiro entre um lance e outro: no anime eles se medem antes do proximo
+                at += pc.len + REST;
             }
         }
     }
+
+    /** Pausa entre dois lances seguidos. */
+    private static final int REST = 6;
 
     private static boolean shotInside(java.util.List<EncScript.Shot> shots, int a, int b) {
         for (EncScript.Shot sh : shots) if (sh.t() > a && sh.t() < b) return true;
@@ -179,109 +179,269 @@ public final class EncScripts {
         return cur;
     }
 
-    /** Plano da troca automatica: de perfil (os dois no quadro), baixo no choque, aberto na troca invisivel. */
-    private static void snippetShot(Beat b, int at, boolean melee, int kind, int k) {
+    /** Plano do lance: gigante visto de baixo, rajadas de perfil e aberto, golpe de perto de perfil e baixo. */
+    private static void pieceShot(Beat b, int at, BossStyle.Piece pc, BossStyle st, int k) {
         double side = k % 2 == 0 ? 1 : -1;
-        if (!melee) {
-            b.shot(at, 0, "mid", side * 5.5, 1.8, 1.5, "mid", 0, 1.4, 0, 1.0f);
+        if (st.giant) {
+            b.shot(at, 0, "group", side * 2.2, 0.4, 3.8, "boss", 0, 2.6, 0, 1.15f, (float) (side * 4));
             return;
         }
-        switch (kind) {
-            case 1 -> b.shot(at, 0, "mid", side * 3.0, 0.3, 0.8, "mid", 0, 1.6, 0, 0.95f, (float) (side * 6));
-            // troca invisivel: aberto e parado, os dois aparecendo em pontos diferentes do quadro
-            case 4 -> b.shot(at, 0, "arena", side * 9.5, 3.5, 2.0, "arena", 0, 1.4, 0, 1.1f);
+        switch (pc) {
+            case CLASH -> b.shot(at, 0, "mid", side * 3.0, 0.3, 0.8, "mid", 0, 1.6, 0, 0.95f, (float) (side * 6));
+            case FLIP_KICK, TAIL_WHIP -> b.shot(at, 0, "mid", side * 5.2, 1.4, 0.8, "mid", 0, 1.8, 0, 1.0f);
+            case ROAR, BARRIER, GLARE, HERO_POSE -> b.shot(at, 0, "group", side * 1.2, 0.8, 2.6, "boss", 0, 1.6, 0, 0.9f, (float) (side * 3));
+            case DEATH_BEAM, FINGER_SHOTS, BLAST, AFTERIMAGE_BLAST, MOUTH_BEAM, DOUBLE_ARMS, SPIT, TWO_FINGERS, TELEKINESIS, ABSORB, VOLLEY_BACK ->
+                    b.shot(at, 0, "mid", side * 5.5, 1.8, 1.5, "mid", 0, 1.4, 0, 1.0f);
             default -> b.shot(at, 0, "mid", side * 4.2, 1.3, 0.4, "mid", 0, 1.4, 0, 0.95f);
         }
     }
 
-    private static void meleeSnippet(Beat b, int at, int k) {
-        switch (k % 5) {
-            case 0 -> {
-                // jab e direto: o chefe defende e devolve, o grupo segura
-                b.ev(at, ALL).pose((k / 5) % 2 == 0 ? "mc_jab" : "mc_jab2", 8).move(MoveKind.CLOSE, 1.34, 0, 0, 0.8f);
-                b.ev(at + 4, BOSS).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.8f, 1.2f).shake(0.3f).impact(1);
-                // o direto do chefe encosta ~3 ticks depois (sem a transicao de 2 do jogador)
-                b.ev(at + 8, BOSS).boss("attack:mc_cross");
-                // guarda 2 ticks antes (transicao da pose): os bracos ja estao na frente quando o direto encosta
-                b.ev(at + 9, ALL).pose("base.block", 10);
-                b.ev(at + 11, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block2"), 0.8f, 1.1f).impact(1);
-            }
-            case 1 -> {
-                // choque de punhos: os dois socam ao mesmo tempo e a onda empurra os dois
-                b.ev(at, ALL).pose("mc_cross", 9).move(MoveKind.CLOSE, 1.5, 0, 0, 0.85f);
-                b.ev(at + 2, BOSS).boss("attack:mc_cross");
-                b.ev(at + 5, BOSS).fx("shockwave", 10).size(0.6f).shake(0.8f).snd(d("critic_punch1"), 0.8f, 1.2f).shove(0.5f).impact(1);
-                b.ev(at + 6, ALL).move(MoveKind.OFFSET, 0, 0.2, 0.9, 0.4f);
-            }
-            case 2 -> {
-                // zanzoken: o chefe some para o lado, o grupo aparece colado e chuta, ele defende
-                double side = (k / 4) % 2 == 0 ? 1.8 : -1.8;
-                b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.OFFSET, side, 0.6, 0, 1f);
-                b.ev(at + 3, ALL).fx("afterimage", 8).move(MoveKind.CLOSE, 1.4, 0, 0, 1f);
-                b.ev(at + 4, ALL).pose(side > 0 ? "mc_roundhouse" : "mc_roundhouse_l", 12);
-                b.ev(at + 11, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1f).shake(0.4f).impact(1);
-                // o servidor move o chefe 3 ticks antes: volta so depois do chute encostar
-                b.ev(at + 15, BOSS).move(MoveKind.OFFSET, -side, -0.6, 0, 0.3f);
-            }
-            case 4 -> {
-                // troca invisivel: os dois somem e so aparecem nos choques, cada um num ponto do ceu
-                double s = (k / 5) % 2 == 0 ? 1 : -1;
-                double[][] hops = {{2.6 * s, 1.2, -0.8}, {-5.0 * s, -0.4, 0.6}, {2.4 * s, -0.8, 0.2}};
-                // socos de contato rapido (4 ticks); o chefe solta o dele junto e os punhos se chocam
-                String[] strikes = {"mc_jab", "mc_jab2", "mc_hook"};
-                String[] his = {"attack:mc_jab2", "attack:mc_jab", "attack:mc_cross"};
-                for (int i = 0; i < 3; i++) {
-                    int t = at + i * 8;
-                    b.ev(t, BOSS).fx("afterimage", 6).move(MoveKind.OFFSET, hops[i][0], hops[i][1], hops[i][2], 1f);
-                    b.ev(t, ALL).snd(ZANZOKEN, 0.5f, 1.2f + i * 0.1f);
-                    b.ev(t + 1, ALL).fx("afterimage", 6).move(MoveKind.CLOSE, 1.45, 0, 0, 1f);
-                    b.ev(t + 1, ALL).pose(strikes[i], 8);
-                    b.ev(t + 2, BOSS).boss(his[i]);
-                    b.ev(t + 5, BOSS).fx("shockwave", 8).size(0.5f).shake(0.5f).snd(d("critic_punch1"), 0.7f, 1.1f + i * 0.1f);
-                }
-            }
-            default -> {
-                // o chefe ataca, o grupo defende escorregando para tras e devolve um gancho
-                b.ev(at, BOSS).boss("attack:mc_hook").snd(d("punch2"), 0.8f, 0.9f);
-                b.ev(at, ALL).pose("base.block", 11);
-                b.ev(at + 2, ALL).fx("deflect_spark", 6).size(0.7f).shake(0.6f).move(MoveKind.OFFSET, 0, 0, 0.8, 0.5f).impact(1);
-                b.ev(at + 9, ALL).pose("mc_hook", 8).move(MoveKind.CLOSE, 1.3, 0, 0, 0.85f);
-                b.ev(at + 13, BOSS).fx("impact_star", 5).size(0.5f).snd(PUNCH[k % PUNCH.length], 0.8f, 1.1f).boss(HURTS[k % HURTS.length]).shove(0.3f).impact(1);
-            }
+    /** Volta para o lugar: colado no chefe nas batidas de perto, na faixa nas de longe. */
+    private static void home(Beat b, int t, boolean melee) {
+        if (melee) b.ev(t, ALL).move(MoveKind.CLOSE, 0, 0, 0, 0.4f);
+        else b.ev(t, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f);
+    }
+
+    /**
+     * O chefe leva o golpe do grupo no tick "t" (contato): pancada um lance sim, um nao; no outro ele defende
+     * (a guarda sai 2 ticks antes, para os bracos ja estarem na frente).
+     */
+    private static void bossTakes(Beat b, int t, int k, boolean heavy) {
+        if (k % 2 == 0) {
+            b.ev(t, BOSS).fx("impact_star", heavy ? 7 : 5).size(heavy ? 0.9f : 0.6f).snd(heavy ? d("critic_punch1") : PUNCH[k % PUNCH.length], 0.9f, 1.0f)
+                    .boss(heavy ? "hurt_top" : HURTS[k % HURTS.length]).shove(heavy ? 0.6f : 0.3f).impact(heavy ? 2 : 1).shake(heavy ? 1.4f : 0.6f);
+        } else {
+            b.ev(t - 2, BOSS).boss("block");
+            b.ev(t, BOSS).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1.0f).shake(0.4f).impact(1);
         }
     }
 
-    private static void rangedSnippet(Beat b, int at, int k) {
-        switch (k % 4) {
-            case 0 -> {
-                // ele atira, o grupo rebate
-                // a esfera sai com o braco esticado (o direto do chefe encosta no 3o tick) e chega em +9
-                b.ev(at, BOSS).boss("attack:mc_cross");
-                b.ev(at + 2, BOSS).fx("kiblast", 7, ALL).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.2f);
-                // o tapa do "deflect" sai 5 ticks depois da pose (3 do quadro + 2 de transicao), junto da faisca
-                b.ev(at + 3, ALL).pose("deflect", 10);
-                b.ev(at + 8, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
+    /**
+     * Um lance do anime. Contatos: golpe do jogador no tick do clipe + 2 (transicao do GeckoLib); golpe do chefe
+     * no tick do clipe (BossMoves, sem transicao). Os ticks dos clipes saem do tools/animation/signature_moves.py.
+     */
+    private static void piece(Beat b, int at, BossStyle.Piece pc, BossStyle st, boolean melee, int k) {
+        double s = k % 2 == 0 ? 1 : -1;
+        String beam = st.beam;
+        float bs = "boss_laser".equals(beam) ? (st.giant ? 1.8f : 1.1f) : "deathbeam".equals(beam) ? 0.6f : 0.75f;
+        switch (pc) {
+            case FLIP_KICK -> {
+                // o chefe ataca, o grupo sai em tres mortais para tras e volta com o chute na cabeca (contato 20)
+                b.ev(at, BOSS).boss("attack:in4");
+                b.ev(at, ALL).pose("sx_flip_kick", 29).move(MoveKind.CLOSE, 1.5, 0, 0, 0.6f);
+                bossTakes(b, at + 20, k, true);
+                home(b, at + 28, melee);
             }
-            case 1 -> {
-                // o grupo devolve uma rajada
-                b.ev(at, ALL).pose("dbz_ki_volley_loop", 12).fx("kiblast", 8, BOSS).size(0.6f).snd(d("kiblast_shoot"), 0.7f, 1.0f);
-                b.ev(at + 8, BOSS).fx("burst", 8).size(0.4f).shake(0.4f).boss("block");
+            case DROPKICK -> {
+                // zanzoken colado e voadora com os dois pes (contato 6)
+                b.ev(at, ALL).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).pose("sx_dropkick", 14);
+                bossTakes(b, at + 6, k, true);
+                home(b, at + 15, melee);
             }
-            case 3 -> {
-                // duas rajadas: a primeira o grupo desvia no zanzoken, a segunda rebate
-                b.ev(at, BOSS).boss("attack:mc_cross");
-                b.ev(at + 2, BOSS).fx("kiblast", 6, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.3f);
-                b.ev(at + 6, ALL).pose("dodge", 9).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.3f);
-                b.ev(at + 8, BOSS).boss("attack:mc_jab2");
-                b.ev(at + 10, BOSS).fx("kiblast", 6, ALL).size(0.5f).snd(d("kiblast_shoot"), 0.7f, 1.4f);
-                b.ev(at + 10, ALL).pose("deflect", 10);
-                b.ev(at + 15, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f);
+            case SPIN_HEEL -> {
+                // o chefe ataca, o grupo some de lado e volta girando com o calcanhar (contato 7)
+                b.ev(at, BOSS).boss("attack:in3");
+                b.ev(at, ALL).pose("dodge", 5).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.3f).move(MoveKind.OFFSET, s * 1.2, 0.4, 0, 1f);
+                b.ev(at + 5, ALL).pose("sx_spin_heel", 14).move(MoveKind.CLOSE, 1.5, 0, 0, 0.8f);
+                bossTakes(b, at + 12, k, false);
+                home(b, at + 18, melee);
             }
-            default -> {
-                // o chefe some para o lado e volta, medindo o grupo
-                double side = (k / 4) % 2 == 0 ? 2.2 : -2.2;
-                b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.2f).move(MoveKind.OFFSET, side, 0.8, 0, 1f);
-                b.ev(at + 9, BOSS).fx("afterimage", 8).move(MoveKind.OFFSET, -side, -0.8, 0, 1f);
+            case SPIN_BACKFIST -> {
+                // segura o golpe dele escorregando e devolve girando com as costas do punho (contato 7)
+                b.ev(at, ALL).pose("base.block", 8);
+                b.ev(at, BOSS).boss("attack:in4");
+                b.ev(at + 4, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block2"), 0.8f, 1.1f).impact(1).move(MoveKind.OFFSET, 0, 0, 0.5, 0.5f);
+                b.ev(at + 8, ALL).pose("sx_spin_backfist", 13).move(MoveKind.CLOSE, 1.4, 0, 0, 0.8f);
+                bossTakes(b, at + 15, k, false);
+                home(b, at + 20, melee);
+            }
+            case CLASH -> {
+                // choque de punhos: os dois socam juntos e a onda empurra os dois
+                b.ev(at, ALL).pose("mc_cross", 9).move(MoveKind.CLOSE, 1.5, 0, 0, 0.85f);
+                b.ev(at + 2, BOSS).boss("attack:in3");
+                b.ev(at + 5, BOSS).fx("fist_clash", 10).size(0.7f).shake(0.8f).snd(d("critic_punch1"), 0.8f, 1.2f).shove(0.5f).impact(1);
+                b.ev(at + 7, ALL).move(MoveKind.OFFSET, 0, 0.2, 0.9, 0.4f);
+                home(b, at + 14, melee);
+            }
+            case VOLLEY_BACK -> {
+                // o grupo solta uma esfera de ki, o chefe segura com os bracos
+                b.ev(at, ALL).pose("dbz_ki_volley_loop", 12).fx("kiblast", 8, BOSS).size(0.8f).snd(d("kiblast_shoot"), 0.8f, 1.0f);
+                b.ev(at + 6, BOSS).boss("block");
+                b.ev(at + 8, BOSS).fx("burst", 8).size(0.6f).shake(0.5f).snd(d("ki_explosion_impact"), 0.6f, 1.2f);
+            }
+            case TAIL_WHIP -> {
+                // o chefe gira e chicoteia com a cauda (contato 6); o grupo pula por cima e desce com o chute de
+                // machado na cabeca (contato 8)
+                b.ev(at, ALL).move(MoveKind.CLOSE, 1.9, 0, 0, 0.7f);
+                b.ev(at, BOSS).boss("attack:bx_tail_whip");
+                b.ev(at + 3, ALL).pose("float_spread", 10).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.OFFSET, 0, 1.8, 0, 0.9f);
+                b.ev(at + 6, BOSS).fx("shockwave", 8).size(0.5f).shake(0.5f);
+                b.ev(at + 11, ALL).pose("sx_axe_kick", 13).move(MoveKind.CLOSE, 1.5, 0.6, 0, 0.8f);
+                bossTakes(b, at + 19, k, true);
+                home(b, at + 26, melee);
+            }
+            case DEATH_BEAM -> {
+                // dedo apontado: o primeiro raio o grupo desvia, o segundo rebate com a mao
+                b.ev(at, BOSS).boss("attack:bx_finger_beam");
+                b.ev(at + 2, BOSS).fx(beam, 4, ALL).size(bs).snd(d("laserbeam"), 0.7f, 1.6f);
+                b.ev(at + 3, ALL).pose("dodge", 8).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.3f).move(MoveKind.OFFSET, s, 0.3, 0, 1f);
+                b.ev(at + 10, BOSS).boss("attack:bx_finger_beam");
+                b.ev(at + 11, ALL).pose("deflect", 10);
+                b.ev(at + 12, BOSS).fx(beam, 4, ALL).size(bs).snd(d("laserbeam"), 0.7f, 1.7f);
+                b.ev(at + 16, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.3f).impact(1);
+                b.ev(at + 20, ALL).move(MoveKind.OFFSET, -s, -0.3, 0, 0.4f);
+            }
+            case TELEKINESIS -> {
+                // mao aberta: prende o grupo no ar, que se solta com a aura
+                b.ev(at, BOSS).boss("attack:bx_palm").snd(d("ki_explosion_charge"), 0.6f, 1.5f);
+                b.ev(at + 2, BOSS).fx("telekinesis", 18);
+                b.ev(at + 3, ALL).pose("tremble", 15).move(MoveKind.OFFSET, 0, 0.8, 0.4, 0.25f);
+                b.ev(at + 18, ALL).fx("aura_burst", 10).size(0.6f).pose("evs.rage_scream", 8).impact(1).shake(1f).snd(d("aura_start"), 0.7f, 1.0f);
+                home(b, at + 22, melee);
+            }
+            case FINGER_SHOTS -> {
+                // tres tiros do dedo seguidos: rebate, desvia, rebate
+                b.ev(at, BOSS).boss("attack:bx_finger_beam");
+                for (int i = 0; i < 3; i++) b.ev(at + 3 + i * 4, BOSS).fx(beam, 5, ALL).size(bs * 0.8f).snd(d("laserbeam"), 0.6f, 1.6f + i * 0.1f);
+                b.ev(at + 3, ALL).pose("deflect", 7);
+                b.ev(at + 8, ALL).fx("deflect_spark", 5).size(0.5f).snd(d("block1"), 0.6f, 1.3f);
+                b.ev(at + 9, ALL).pose("dodge", 4).fx("afterimage", 6).move(MoveKind.OFFSET, s * 0.9, 0, 0, 1f).snd(ZANZOKEN, 0.4f, 1.4f);
+                b.ev(at + 11, ALL).pose("deflect", 9);
+                b.ev(at + 16, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.2f).impact(1);
+                b.ev(at + 20, ALL).move(MoveKind.OFFSET, -s * 0.9, 0, 0, 0.4f);
+            }
+            case BLAST -> {
+                // o gesto de cada chefe (dedo, palma, boca) e uma rajada que o grupo rebate
+                b.ev(at, BOSS).boss("attack").fx("deathbeam".equals(beam) ? beam : "kiblast", 9, ALL).size(bs).snd(d("kiblast_shoot"), 0.8f, 1.1f);
+                b.ev(at + 4, ALL).pose("deflect", 10);
+                b.ev(at + 9, ALL).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1.2f).impact(1);
+            }
+            case AFTERIMAGE_BLAST -> {
+                // some e atira do outro lado
+                b.ev(at, BOSS).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.1f).move(MoveKind.OFFSET, s * 2.4, 0.8, 0, 1f);
+                b.ev(at + 8, BOSS).boss("attack").fx("kiblast", 8, ALL).size(0.8f).snd(d("kiblast_shoot"), 0.8f, 1.0f);
+                b.ev(at + 11, ALL).pose("deflect", 10);
+                b.ev(at + 16, ALL).fx("deflect_spark", 6).size(0.7f).snd(d("block1"), 0.8f, 1.2f).impact(1);
+                b.ev(at + 20, BOSS).fx("afterimage", 8).move(MoveKind.OFFSET, -s * 2.4, -0.8, 0, 1f);
+            }
+            case STOMP -> {
+                // o gigante levanta o pe e pisa (contato 8): o chao estoura, o grupo ja pulou
+                b.ev(at, BOSS).boss("attack:bx_stomp").snd(d("ki_explosion_charge"), 0.6f, 0.4f);
+                b.ev(at + 5, ALL).pose("float_spread", 12).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.1f).move(MoveKind.OFFSET, 0, 2.2, 0, 0.8f);
+                b.ev(at + 8, BOSS).fx("shockwave", 14).size(2.0f).shake(3f).snd(d("ki_explosion_impact"), 1f, 0.5f).impact(1);
+                b.ev(at + 9, BOSS).fx("crater", 30).size(1.6f);
+                home(b, at + 22, melee);
+            }
+            case SWAT -> {
+                // o grupo voa no rosto dele e leva um tapa com as costas da mao (contato 7)
+                b.ev(at, ALL).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.CLOSE, st.giant ? 1.3 : 1.6, st.giant ? 2.5 : 0, 0, 1f);
+                b.ev(at, BOSS).boss("attack:bx_swat");
+                b.ev(at + 5, ALL).pose("base.block", 6);
+                b.ev(at + 7, ALL).fx("deflect_spark", 6).size(0.9f).impact(2).shake(2f).snd(d("critic_punch2"), 0.8f, 0.8f);
+                b.ev(at + 8, ALL).pose("base.flyback", 16).move(MoveKind.OFFSET, 0, 0.6, 3.2, 0.5f).snd(d("knockback_character"), 0.7f, 1f);
+                home(b, at + 24, melee);
+            }
+            case MOUTH_BEAM -> {
+                // abre a boca e o raio sai (contato 6); o grupo sai de lado
+                b.ev(at, BOSS).boss("attack:bx_mouth_beam").snd(d("ki_explosion_charge"), 0.7f, 0.5f);
+                b.ev(at + 5, BOSS).fx("boss_laser", 6, ALL).size(st.giant ? 2.0f : 1.2f).snd(d("laserbeam"), 1f, 0.7f).shake(1f);
+                b.ev(at + 7, ALL).pose("dodge", 10).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.OFFSET, s * 1.8, 1.0, 0, 1f);
+                b.ev(at + 12, BOSS).shake(1.5f);
+                b.ev(at + 22, ALL).move(MoveKind.OFFSET, -s * 1.8, -1.0, 0, 0.4f);
+            }
+            case ROAR -> {
+                // rugido: a onda empurra o grupo, que segura de guarda
+                b.ev(at, BOSS).boss("attack:bx_roar").snd(d("aura_start"), 1f, 0.5f);
+                b.ev(at + 4, BOSS).fx("shockwave", 16).size(st.giant ? 2.4f : 1.4f).shake(2.5f);
+                b.ev(at + 4, ALL).pose("base.block", 18).move(MoveKind.OFFSET, 0, 0.2, 1.4, 0.3f);
+                home(b, at + 24, melee);
+            }
+            case BARRIER -> {
+                // barreira de ki em volta do corpo: joga o grupo longe
+                b.ev(at, BOSS).boss("attack:bx_roar").snd(d("ki_explosion_charge"), 0.8f, 0.8f);
+                b.ev(at + 4, BOSS).fx("aura_burst", 16).size(1.6f).shake(3f).snd(d("ki_explosion_impact"), 1f, 0.8f).impact(1);
+                b.ev(at + 4, ALL).pose("base.flyback", 18).move(MoveKind.OFFSET, 0, 0.6, 2.6, 0.45f).snd(d("knockback_character"), 0.7f, 1f);
+                home(b, at + 24, melee);
+            }
+            case TWO_FINGERS -> {
+                // dois dedos para cima e o chao explode embaixo do grupo (contato 5), que ja pulou
+                b.ev(at, BOSS).boss("attack:bx_two_fingers").fx("finger_glow", 8);
+                b.ev(at + 3, ALL).pose("float_spread", 10).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.1f).move(MoveKind.OFFSET, 0, 1.8, 0, 0.9f);
+                b.ev(at + 5, ALL).fx("burst", 12).size(1.0f).shake(2f).snd(d("ki_explosion_impact"), 0.9f, 0.8f);
+                home(b, at + 18, melee);
+            }
+            case DOUBLE_ARMS -> {
+                // um raio de cada mao (contato 3); o grupo passa por cima
+                b.ev(at, BOSS).boss("attack:bx_double_arms");
+                b.ev(at + 3, BOSS).fx("boss_laser", 6, ALL).size(0.9f).snd(d("laserbeam"), 0.9f, 1.1f);
+                b.ev(at + 4, BOSS).fx("kiblast", 6, ALL).size(0.8f).snd(d("kiblast_shoot"), 0.8f, 1f);
+                b.ev(at + 5, ALL).pose("float_spread", 10).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.OFFSET, 0, 1.8, 0, 0.9f);
+                home(b, at + 18, melee);
+            }
+            case BLADE -> {
+                // lamina de ki: o grupo segura com os bracos e devolve com o calcanhar
+                b.ev(at, ALL).move(MoveKind.CLOSE, 1.7, 0, 0, 0.8f);
+                b.ev(at + 1, BOSS).boss("attack:bx_blade");
+                b.ev(at + 3, ALL).pose("base.block", 8);
+                b.ev(at + 5, ALL).fx("deflect_spark", 6).size(0.7f).impact(1).snd(d("block2"), 0.8f, 1.3f).move(MoveKind.OFFSET, 0, 0, 0.6, 0.5f);
+                b.ev(at + 6, BOSS).fx("cut", 8).size(0.6f);
+                b.ev(at + 10, ALL).pose("sx_spin_heel", 13).move(MoveKind.CLOSE, 1.5, 0, 0, 0.8f);
+                bossTakes(b, at + 17, k, false);
+                home(b, at + 24, melee);
+            }
+            case SPIT -> {
+                // cuspe (contato 3): o grupo desvia de lado
+                b.ev(at, BOSS).boss("attack:bx_spit");
+                b.ev(at + 3, BOSS).fx("kiblast", 6, ALL).size(0.4f).snd(d("kiblast_shoot"), 0.6f, 0.6f);
+                b.ev(at + 5, ALL).pose("dodge", 8).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.OFFSET, s * 1.2, 0, 0, 1f);
+                b.ev(at + 14, ALL).move(MoveKind.OFFSET, -s * 1.2, 0, 0, 0.4f);
+            }
+            case HERO_POSE -> {
+                // a pose antes de atacar e o tiro logo depois
+                b.ev(at, BOSS).boss("attack:bx_hero_pose").fx("aura_burst", 12).size(0.6f).snd(d("aura_start"), 0.7f, 1.2f);
+                b.ev(at + 2, BOSS).shake(0.6f);
+                b.ev(at + 12, BOSS).boss("attack:bx_finger_beam");
+                b.ev(at + 14, BOSS).fx(beam, 5, ALL).size(bs).snd(d("laserbeam"), 0.7f, 1.5f);
+                b.ev(at + 14, ALL).pose("deflect", 9);
+                b.ev(at + 19, ALL).fx("deflect_spark", 6).size(0.6f).snd(d("block1"), 0.7f, 1.2f).impact(1);
+            }
+            case FINGER_STOP -> {
+                // a voadora do grupo para num dedo dele (contato 6) e o grupo volta quicando
+                b.ev(at, ALL).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.CLOSE, 1.5, 0, 0, 1f).pose("sx_dropkick", 14);
+                b.ev(at + 5, BOSS).boss("attack:bx_finger_stop");
+                b.ev(at + 6, ALL).fx("deflect_spark", 6).size(0.4f).impact(2).snd(d("block1"), 0.9f, 1.5f).shake(0.8f);
+                b.ev(at + 9, ALL).pose("base.flyback", 14).move(MoveKind.OFFSET, 0, 0.4, 2.2, 0.5f);
+                home(b, at + 22, melee);
+            }
+            case GLARE -> {
+                // so o olhar: a forca invisivel empurra o grupo
+                b.ev(at, BOSS).boss("attack:bx_glare");
+                b.ev(at + 2, ALL).fx("shockwave", 10).size(0.8f).pose("base.flyback", 14).move(MoveKind.OFFSET, 0, 0.3, 2.2, 0.5f)
+                        .impact(2).shake(1.5f).snd(d("critic_punch2"), 0.7f, 0.6f);
+                home(b, at + 20, melee);
+            }
+            case RUBBER -> {
+                // o soco afunda na barriga de borracha e o grupo volta quicando
+                b.ev(at, ALL).pose("mc_cross", 9).move(MoveKind.CLOSE, 1.3, 0, 0, 0.85f);
+                b.ev(at + 5, BOSS).fx("gut_dent", 10).size(1f).boss("hurt_top2").snd(PUNCH[k % PUNCH.length], 0.8f, 0.7f).impact(1);
+                b.ev(at + 8, ALL).pose("base.flyback", 14).move(MoveKind.OFFSET, 0, 0.5, 2.4, 0.55f).snd(d("knockback_character"), 0.7f, 1.3f);
+                home(b, at + 22, melee);
+            }
+            case ABSORB -> {
+                // a rajada do grupo some na palma da mao dele
+                b.ev(at, ALL).pose("dbz_ki_volley_loop", 10).fx("kiblast", 8, BOSS).size(0.8f).snd(d("kiblast_shoot"), 0.8f, 1f);
+                b.ev(at + 4, BOSS).boss("attack:bx_palm");
+                b.ev(at + 8, BOSS).fx("charge", 10).size(0.6f).snd(d("ki_explosion_charge"), 0.6f, 1.6f);
+            }
+            case TIME_SKIP -> {
+                // o chute passa no vazio: ele ja esta do lado e acerta o grupo
+                b.ev(at, ALL).pose("sx_spin_heel", 13).move(MoveKind.CLOSE, 1.5, 0, 0, 0.9f);
+                b.ev(at + 6, BOSS).fx("afterimage", 6).move(MoveKind.OFFSET, s * 1.6, 0, 0.8, 1f);
+                b.ev(at + 8, BOSS).boss("attack:mc_jab");
+                b.ev(at + 10, ALL).fx("impact_star", 6).size(0.6f).pose("base.flyback", 12).move(MoveKind.OFFSET, 0, 0.3, 1.6, 0.5f)
+                        .impact(1).shake(1f).snd(PUNCH[k % PUNCH.length], 0.8f, 1.1f);
+                b.ev(at + 16, BOSS).move(MoveKind.OFFSET, -s * 1.6, 0, -0.8, 0.5f);
+                home(b, at + 20, melee);
             }
         }
     }
@@ -294,7 +454,10 @@ public final class EncScripts {
             Map.entry("mc_uppercut2", 9), Map.entry("mc_hook_l", 8), Map.entry("mc_uppercut_l", 9),
             Map.entry("rx_head_right", 12), Map.entry("rx_head_left", 12), Map.entry("rx_gut", 15),
             Map.entry("rx_stagger", 19), Map.entry("rx_block_push", 11), Map.entry("rx_launched", 20),
-            Map.entry("rx_ribs_right", 14), Map.entry("rx_ribs_left", 14), Map.entry("rx_chin", 15));
+            Map.entry("rx_ribs_right", 14), Map.entry("rx_ribs_left", 14), Map.entry("rx_chin", 15),
+            // golpes do anime (tools/animation/signature_moves.py)
+            Map.entry("sx_flip_kick", 26), Map.entry("sx_spin_heel", 12), Map.entry("sx_dropkick", 12),
+            Map.entry("sx_spin_backfist", 11), Map.entry("sx_axe_kick", 12));
 
     /**
      * Jogador apanhando: troca o recuo unico ("hit_recoil") por reacoes de verdade, em rodizio: cabeca para um lado,
@@ -383,26 +546,27 @@ public final class EncScripts {
      * Goku/Gohan x Cell: arrancada voando, soco no estomago com o corpo todo, chute voador, gancho que lanca.
      * reach = distancia centro-a-centro (blocos) em que o punho/pe encosta; contact = tick do contato
      * (2 de transicao do GeckoLib + o quadro do golpe). Cada golpe segura a pose no contato (o "congelamento").
-     * Os "mc_" sao socos e chutes de captura de movimento (CMU), com o contato medido por tools/animation/mocap_strikes.py.
+     * Os "mc_" sao socos e chutes de captura de movimento (CMU), com o contato medido por tools/animation/mocap_strikes.py;
+     * os "sx_" (calcanhar girando, voadora, costas do punho, machado) sao do tools/animation/signature_moves.py.
      */
     record Strike(String pose, double reach, int contact) {}
     static final Strike[] COMBO = {
             new Strike("dbz_dash_punch", 1.48, 5),
             new Strike("dbz_gut_punch", 1.74, 6),
-            new Strike("mc_roundhouse", 1.40, 7),
-            new Strike("mc_jab", 1.34, 4),
+            new Strike("sx_spin_heel", 1.50, 7),
             new Strike("mc_cross", 1.34, 5),
-            new Strike("dbz_rising_uppercut", 1.24, 6),
-            new Strike("mc_hook", 1.30, 4),
-            new Strike("mc_cross2", 1.34, 5),
             new Strike("dbz_flying_kick", 1.34, 5),
-            new Strike("mc_uppercut", 1.24, 4),
-            new Strike("mc_front_kick", 1.44, 7),
+            new Strike("sx_dropkick", 1.60, 6),
+            new Strike("dbz_rising_uppercut", 1.24, 6),
             new Strike("mc_roundhouse_l", 1.40, 7),
-            new Strike("mc_jab2", 1.34, 4),
+            new Strike("sx_spin_backfist", 1.40, 7),
             new Strike("mc_front_kick_l", 1.44, 8),
-            new Strike("mc_hook_l", 1.30, 5),
+            new Strike("sx_axe_kick", 1.50, 8),
             new Strike("mc_uppercut2", 1.24, 6),
+            new Strike("mc_hook", 1.30, 4),
+            new Strike("sx_spin_heel", 1.50, 7),
+            new Strike("mc_roundhouse", 1.40, 7),
+            new Strike("sx_dropkick", 1.60, 6),
             new Strike("mc_uppercut_l", 1.24, 4),
             new Strike("dbz_gut_punch", 1.74, 6)};
     /** Martelo duplo do golpe final: mergulha ate ficar 1,44 bloco na frente e 1,38 acima do chefe. */

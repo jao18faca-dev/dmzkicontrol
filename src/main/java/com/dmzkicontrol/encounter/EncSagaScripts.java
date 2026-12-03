@@ -451,14 +451,14 @@ final class EncSagaScripts {
     }
 
     /** Pisada de gigante: o chao explode embaixo de cada um; pula na hora (UP) e fica a cratera. */
-    static Beat stomps(Phase p, int len, int[] ts) {
+    static Beat stomps(Phase p, int len, int[] ts, String move, int contact) {
         Beat q = p.beat(Kind.PROMPT, len).caption(cap("dodge"));
         q.shot(0, 0, "group", 0, 0.4, 6, "boss", 0, 3, 0, 1.1f, 4f)
                 .shot(len / 2, 12, "mid", 9, 1.0, 1, "mid", 0, 2, 0, 1.1f, -4f);
         for (int i = 0; i < ts.length; i++) {
             Cue c = q.cue(ts[i], Mode.EACH, Key.UP, 5).lead(16).hurt(0.05f);
-            // pisada: fica o movimento do proprio DMZ (um soco de mocap aqui sairia no ar)
-            c.tell(-14, BOSS).boss("attack:dmz").snd(d("ki_explosion_charge"), 0.6f, 0.5f);
+            // o golpe do anime (pisada do Oozaru, dois dedos do Nappa) com o contato junto da onda, 2 antes da deixa
+            c.tell(-2 - contact, BOSS).boss("attack:" + move).snd(d("ki_explosion_charge"), 0.6f, 0.5f);
             c.tell(-2, BOSS).shake(1.5f).fx("shockwave", 12).size(1.4f);
             c.onHit(0, SELF).pose("float_spread", 12).move(MoveKind.OFFSET, 0, 2.6, 0, 0.8f).fx("afterimage", 10).snd(ZANZOKEN);
             c.onHit(2, SELF).fx("crater", 24).size(1.1f).snd(d("ki_explosion_impact"), 0.7f, 0.8f);
@@ -540,7 +540,7 @@ final class EncSagaScripts {
         Beat b = intro(p, 56, 1.75, null);
         b.ev(20, BOSS).fx("finger_glow", 20);
         // Giant Storm: aponta dois dedos e o chao explode embaixo de cada um
-        stomps(p, 130, new int[]{28, 58, 88, 114});
+        stomps(p, 130, new int[]{28, 58, 88, 114}, "bx_two_fingers", 5);
         volley(p, 110, cap("deflect"), new int[]{30, 62, 90}, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK}, "boss_laser", 1.3f, d("laserbeam"));
         speedDuel(p, 100, new Key[]{Key.LEFT, Key.ATTACK, Key.RIGHT, Key.ATTACK}, 0.006f, true);
 
@@ -588,10 +588,10 @@ final class EncSagaScripts {
         b.shot(0, 0, "group", 0, 0.2, 4, "boss", 0, 3, 0, 1.15f, 4f)
                 .shot(24, 0, "boss", 0.6, 3.2, 3.0, "boss", 0, 3.2, 0, 0.7f, -4f)
                 .shot(42, 8, "mid", 12, 2, 2, "boss", 0, 2, 0, 1.15f);
-        b.ev(0, BOSS).boss("attack:dmz").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.4f);
+        b.ev(0, BOSS).boss("attack:bx_roar").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.4f);
         b.ev(24, BOSS).fx("rage", 30).shake(2f);
         b.ev(42, ALL).pose("dbz_guard", 18);
-        stomps(p, 140, new int[]{26, 52, 78, 104, 126});
+        stomps(p, 140, new int[]{26, 52, 78, 104, 126}, "bx_stomp", 8);
         volley(p, 100, cap("dodge"), new int[]{30, 60, 86}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "boss_laser", 2.2f, d("laserbeam"));
 
         // o Kienzan corta o rabo: todos atiram juntos
@@ -1103,10 +1103,10 @@ final class EncSagaScripts {
         b.shot(0, 0, "group", 0, 0.2, 4, "boss", 0, 3, 0, 1.15f, 4f)
                 .shot(24, 0, "boss", 0.6, 3.4, 3.2, "boss", 0, 3.4, 0, 0.7f, -4f)
                 .shot(42, 8, "mid", 14, 2, 2, "boss", 0, 2, 0, 1.15f);
-        b.ev(0, BOSS).boss("attack:dmz").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.3f);
+        b.ev(0, BOSS).boss("attack:bx_roar").shake(3f).snd(d("ki_explosion_charge"), 1f, 0.3f);
         b.ev(24, BOSS).fx("rage", 30).shake(2.5f);
         b.ev(42, ALL).pose("dbz_guard", 18);
-        stomps(p, 150, new int[]{24, 50, 76, 102, 128});
+        stomps(p, 150, new int[]{24, 50, 76, 102, 128}, "bx_stomp", 8);
         volley(p, 110, cap("dodge"), new int[]{30, 60, 90}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "boss_laser", 2.6f, d("laserbeam"));
         combo(p, 19, 0.012f);
 

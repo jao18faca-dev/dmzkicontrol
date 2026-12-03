@@ -37,22 +37,37 @@ public final class BossMoves {
             "mc_cross2", "mc_uppercut2", "mc_roundhouse_l"};
     private static final String[] THRUSTS = {"mc_cross", "mc_jab2", "mc_cross2", "mc_jab"};
     /** Tick do contato de cada golpe no chefe (o do jogador menos os 2 de transicao do GeckoLib). */
-    private static final Map<String, Integer> CONTACT = Map.of("mc_jab", 2, "mc_cross", 3, "mc_hook", 2, "mc_roundhouse", 5,
-            "mc_jab2", 2, "mc_hook_l", 3, "mc_front_kick_l", 6, "mc_cross2", 3, "mc_uppercut2", 4, "mc_roundhouse_l", 5);
+    private static final Map<String, Integer> CONTACT = Map.ofEntries(Map.entry("mc_jab", 2), Map.entry("mc_cross", 3),
+            Map.entry("mc_hook", 2), Map.entry("mc_roundhouse", 5), Map.entry("mc_jab2", 2), Map.entry("mc_hook_l", 3),
+            Map.entry("mc_front_kick_l", 6), Map.entry("mc_cross2", 3), Map.entry("mc_uppercut2", 4), Map.entry("mc_roundhouse_l", 5),
+            // golpes do anime (tools/animation/signature_moves.py)
+            Map.entry("bx_stomp", 8), Map.entry("bx_swat", 7), Map.entry("bx_roar", 4), Map.entry("bx_mouth_beam", 6),
+            Map.entry("bx_finger_beam", 2), Map.entry("bx_palm", 3), Map.entry("bx_two_fingers", 5), Map.entry("bx_double_arms", 3),
+            Map.entry("bx_tail_whip", 6), Map.entry("bx_blade", 4), Map.entry("bx_spit", 3), Map.entry("bx_hero_pose", 2),
+            Map.entry("bx_finger_stop", 1), Map.entry("bx_glare", 2));
+    /** Ossos da cauda (Freeza, Cell, Beerus, Oozaru) e a boca do Oozaru (boca1 em cima, boca2 embaixo). */
+    private static final String[] TAIL = {"tail1bio", "tail2bio", "tail3bio", "tail4bio", "tail5bio", "tail6bio",
+            "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "tail8", "tail9"};
+    private static final Map<Integer, com.dmzkicontrol.encounter.BossStyle> STYLE = new HashMap<>();
 
     /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo; e o passo do root (pixels). */
     private record Clip(float length, Map<String, float[][]> rot, float[][] rootPos) {}
 
     private static final class Play {
+        final String name;
         final Clip clip;
         final double start;
+        /** Quando entrou de fato (o golpe adiantado comeca no meio, mas ainda mistura em 2 ticks). */
+        final double born;
         /** Reacao (rx_): entra em 1 tick, a pancada estala; golpe entra em 2. */
         final boolean snap;
         double paused, last = -1;
 
-        Play(Clip clip, double start, boolean snap) {
+        Play(String name, Clip clip, double start, boolean snap) {
+            this.name = name;
             this.clip = clip;
             this.start = start;
+            this.born = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() + Minecraft.getInstance().getFrameTime() : start;
             this.snap = snap;
         }
     }
@@ -70,9 +85,21 @@ public final class BossMoves {
     /** Ataque do chefe: um golpe do rodizio (so soco quando sai uma rajada de ki junto). */
     public static void attack(Entity boss, boolean ranged) {
         if (boss == null) return;
-        String[] set = ranged ? THRUSTS : STRIKES;
+        com.dmzkicontrol.encounter.BossStyle st = style(boss);
+        // ao atirar ki cada chefe tem o gesto dele (dedo do Freeza, boca do Oozaru, olhar do Jiren...)
+        String[] set = ranged ? (st.shot != null ? new String[]{st.shot} : THRUSTS) : st.melee;
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
-        if (play(boss, set[turn++ % set.length])) whoosh(boss);
+        String name = set[turn++ % set.length];
+        // o tiro sai na hora do evento: o gesto comeca adiantado para o dedo/boca ja estar no lugar em ~2 ticks
+        Integer c = CONTACT.get(name);
+        int skip = ranged && st.shot != null && c != null ? Math.max(0, c - 2) : 0;
+        if (play(boss, name, skip)) whoosh(boss);
+    }
+
+    /** Estilo do chefe pelo tipo da entidade (cache por id). */
+    private static com.dmzkicontrol.encounter.BossStyle style(Entity e) {
+        return STYLE.computeIfAbsent(e.getId(), id -> com.dmzkicontrol.encounter.BossStyle.of(
+                net.minecraft.world.entity.EntityType.getKey(e.getType()).toString()));
     }
 
     /** Golpe escolhido pelo roteiro (casa o contato com a defesa ou o choque do jogador). "dmz" = fica o do DMZ. */
@@ -81,24 +108,51 @@ public final class BossMoves {
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
         if ("dmz".equals(strike)) return;
         // "inN": golpe do rodizio que encosta em N ticks (a deixa do roteiro: o golpe chega quando o jogador defende)
+        com.dmzkicontrol.encounter.BossStyle st = style(boss);
+        int lead = -1;
         if (strike.startsWith("in")) {
             try {
-                strike = strikeIn(Integer.parseInt(strike.substring(2)));
+                lead = Integer.parseInt(strike.substring(2));
             } catch (NumberFormatException ignored) {
-                strike = STRIKES[turn++ % STRIKES.length];
+                lead = 3;
             }
+            strike = strikeIn(st.melee, lead);
+        } else if (st.giant && strike.startsWith("mc_")) {
+            // gigante nao soca: o golpe pedido vira a varrida ou a pisada, encostando na mesma hora
+            Integer c = CONTACT.get(strike);
+            lead = c != null ? c : 3;
+            strike = strikeIn(st.melee, lead);
         }
-        if (!play(boss, strike)) attack(boss, false);
+        // golpe com preparo mais longo que a deixa: comeca adiantado, o contato cai no tick pedido
+        Integer c = CONTACT.get(strike);
+        int skip = lead >= 0 && c != null ? Math.max(0, c - lead) : 0;
+        if (!play(boss, strike, skip)) attack(boss, false);
         else whoosh(boss);
     }
 
-    private static String strikeIn(int lead) {
-        for (int k = 0; k < STRIKES.length; k++) {
-            String st = STRIKES[turn++ % STRIKES.length];
-            Integer c = CONTACT.get(st);
-            if (c != null && Math.abs(c - lead) <= 1) return st;
+    /**
+     * Do repertorio do chefe, um golpe que encosta em "lead" ticks: vale contato ate 1 antes ou ate 4 depois
+     * (esse comeca adiantado, pulando parte do preparo). Rodizio entre os que servem, para nao repetir o jab;
+     * sem nenhum, o mais perto.
+     */
+    private static String strikeIn(String[] set, int lead) {
+        String best = set[turn % set.length];
+        int bestD = Integer.MAX_VALUE;
+        for (int k = 0; k < set.length; k++) {
+            String s = set[(turn + k) % set.length];
+            Integer c = CONTACT.get(s);
+            if (c == null) continue;
+            if (c - lead >= -1 && c - lead <= 4) {
+                turn += k + 1;
+                return s;
+            }
+            if (Math.abs(c - lead) < bestD) {
+                bestD = Math.abs(c - lead);
+                best = s;
+            }
         }
-        return STRIKES[turn++ % STRIKES.length];
+        turn++;
+        return best;
     }
 
     /** Vento do golpe saindo (nosso, sintetizado): o soco nao chega mudo ate o impacto (chefe e jogador). */
@@ -140,6 +194,10 @@ public final class BossMoves {
     }
 
     public static boolean play(Entity boss, String name) {
+        return play(boss, name, 0);
+    }
+
+    private static boolean play(Entity boss, String name, int skip) {
         Minecraft mc = Minecraft.getInstance();
         if (boss == null || mc.level == null || !enabled()) return false;
         Clip c = clip(name);
@@ -147,7 +205,7 @@ public final class BossMoves {
         double now = mc.level.getGameTime() + mc.getFrameTime();
         // quem nao e chefe do DMZ nunca chega no apply: limpa os antigos
         PLAYS.values().removeIf(p -> now - p.start > 200 || now < p.start - 40);
-        PLAYS.put(boss.getId(), new Play(c, now, name.startsWith("rx_")));
+        PLAYS.put(boss.getId(), new Play(name, c, now - Math.min(skip, 8), name.startsWith("rx_")));
         return true;
     }
 
@@ -160,6 +218,7 @@ public final class BossMoves {
     public static void clear() {
         PLAYS.clear();
         LAST_ATTACK.clear();
+        STYLE.clear();
     }
 
     /** Depois das animacoes do DMZ: poe o golpe nos ossos, misturando na entrada e na saida. */
@@ -192,7 +251,8 @@ public final class BossMoves {
             return;
         }
         if (age < 0) age = 0;
-        float k = (float) Math.min(Mth.clamp(age / (pl.snap ? 1.0 : 2.0), 0, 1), Mth.clamp((total - age) / 3.0, 0, 1));
+        double in = Math.max(0, Math.min(age, raw - pl.born));
+        float k = (float) Math.min(Mth.clamp(in / (pl.snap ? 1.0 : 2.0), 0, 1), Mth.clamp((total - age) / 3.0, 0, 1));
         double t = age / 20.0;
         for (String name : BONES) {
             CoreGeoBone b = processor.getBone(name);
@@ -213,12 +273,18 @@ public final class BossMoves {
         CoreGeoBone root = processor.getBone("root");
         if (rp != null && root != null) {
             float[] v = sample(rp, t);
+            // o arquivo e do boneco do jogador (cintura a 12 px): no gigante o passo e o giro crescem junto
+            CoreGeoBone waist = processor.getBone("waist");
+            float sc = waist != null ? Mth.clamp(waist.getPivotY() / 12f, 1f, 5f) : 1f;
+            v = new float[]{v[0] * sc, v[1] * sc, v[2] * sc};
             BoneSnapshot init = root.getInitialSnapshot();
             root.setPosX(Mth.lerp(k, root.getPosX(), init.getOffsetX() + v[0]));
             root.setPosY(Mth.lerp(k, root.getPosY(), init.getOffsetY() + v[1]));
             root.setPosZ(Mth.lerp(k, root.getPosZ(), init.getOffsetZ() + v[2]));
             root.markPositionAsChanged();
         }
+        tail(processor, pl.name, t, total / 20.0, k);
+        jaw(processor, pl.name, t, total / 20.0, k);
         for (String name : STRAIGHT) {
             CoreGeoBone b = processor.getBone(name);
             if (b == null) continue;
@@ -227,6 +293,43 @@ public final class BossMoves {
             b.setRotY(Mth.lerp(k, b.getRotY(), init.getRotY()));
             b.setRotZ(Mth.lerp(k, b.getRotZ(), init.getRotZ()));
         }
+    }
+
+    /**
+     * Chicote da cauda: uma onda que corre da base para a ponta enquanto o corpo gira (cada gomo atrasado do
+     * anterior), levantada no meio. Nos outros golpes a cauda so acompanha um pouco. Soma por cima do DMZ.
+     */
+    private static void tail(AnimationProcessor<?> processor, String clip, double t, double len, float k) {
+        boolean whip = "bx_tail_whip".equals(clip);
+        int i = 0;
+        for (String name : TAIL) {
+            CoreGeoBone b = processor.getBone(name);
+            if (b == null) continue;
+            double u = Mth.clamp((t - 0.025 * i) / Math.max(0.1, len - 0.1), 0, 1);
+            float y, x;
+            if (whip) {
+                y = (float) (28 * Math.sin(2 * Math.PI * u));
+                x = (float) (14 * Math.sin(Math.PI * u));
+            } else {
+                y = (float) (8 * Math.sin(2 * Math.PI * u));
+                x = (float) (5 * Math.sin(Math.PI * u));
+            }
+            // a partir da pose inicial (somar no valor atual acumularia de um quadro para o outro)
+            BoneSnapshot init = b.getInitialSnapshot();
+            b.setRotX(Mth.lerp(k, b.getRotX(), init.getRotX() + (float) Math.toRadians(-x)));
+            b.setRotY(Mth.lerp(k, b.getRotY(), init.getRotY() + (float) Math.toRadians(-y)));
+            i++;
+        }
+    }
+
+    /** Boca do Oozaru abrindo no raio e no rugido (boca2 desce, boca1 sobe). */
+    private static void jaw(AnimationProcessor<?> processor, String clip, double t, double len, float k) {
+        if (!"bx_mouth_beam".equals(clip) && !"bx_roar".equals(clip)) return;
+        CoreGeoBone lo = processor.getBone("boca2"), up = processor.getBone("boca1");
+        if (lo == null && up == null) return;
+        float o = (float) (Mth.clamp(t / 0.15, 0, 1) * Mth.clamp((len - 0.25 - t) / 0.15, 0, 1));
+        if (lo != null) lo.setRotX(Mth.lerp(k, lo.getRotX(), lo.getInitialSnapshot().getRotX() + (float) Math.toRadians(-30 * o)));
+        if (up != null) up.setRotX(Mth.lerp(k, up.getRotX(), up.getInitialSnapshot().getRotX() + (float) Math.toRadians(10 * o)));
     }
 
     private static float[] sample(float[][] keys, double t) {
@@ -259,7 +362,8 @@ public final class BossMoves {
             }
             for (Map.Entry<String, JsonElement> a : anims.entrySet()) {
                 String full = a.getKey();
-                if (!full.startsWith("dmzkicontrol.cs.mc_") && !full.startsWith("dmzkicontrol.cs.rx_")) continue;
+                if (!full.startsWith("dmzkicontrol.cs.mc_") && !full.startsWith("dmzkicontrol.cs.rx_")
+                        && !full.startsWith("dmzkicontrol.cs.bx_") && !full.startsWith("dmzkicontrol.cs.sx_")) continue;
                 JsonObject o = a.getValue().getAsJsonObject();
                 float len = o.has("animation_length") ? o.get("animation_length").getAsFloat() : 0.5f;
                 Map<String, float[][]> rot = new HashMap<>();
