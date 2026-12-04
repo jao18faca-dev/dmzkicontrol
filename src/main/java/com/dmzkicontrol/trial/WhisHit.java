@@ -13,6 +13,8 @@ import org.jetbrains.annotations.Nullable;
  * Acertar o Whis (Dragon Ball Super, no planeta do Bills): o Goku e o Vegeta tentam encostar nele e ele desvia com
  * passos curtos, sem esforco, e de vez em quando devolve um toque de cajado. Um golpe que encoste vence. O Whis fica
  * parado (NoAI) durante o treino e volta ao lugar no fim. Sem voar.
+ * <p>O mesmo treino serve ao Mr. Popo no Templo de Kami (o Goku nao consegue acertar nele antes do 23o Torneio),
+ * com outro mestre e sem o toque de cajado.
  */
 final class WhisHit extends Trial {
     /** Distancia em que ele reage, ticks de reacao, passo maximo, chance de toque por desvio (por nivel). */
@@ -21,18 +23,31 @@ final class WhisHit extends Trial {
     private static final double[] STEP = {3.0, 3.5, 4.0, 4.5, 5.0};
     private static final double[] TAP = {0.0, 0.15, 0.25, 0.35, 0.45};
 
+    private final String refuseKey;
+    private final boolean taps;
+
     WhisHit() {
-        super("whis_hit", "master_whis", 5, false);
+        this("whis_hit", "master_whis", "need_whis", true);
+    }
+
+    WhisHit(String id, String master, String refuseKey, boolean taps) {
+        super(id, master, 5, false);
+        this.refuseKey = refuseKey;
+        this.taps = taps;
+    }
+
+    static WhisHit popo() {
+        return new WhisHit("popo_hit", "master_popo", "need_popo", false);
     }
 
     @Override
     public String refuse(ServerPlayer sp, @Nullable Entity master, boolean command) {
-        return master == null ? "need_whis" : null;
+        return master == null ? refuseKey : null;
     }
 
     @Override
     public Run create(ServerPlayer sp, int level, @Nullable Entity master, @Nullable BlockPos device) {
-        return new R(this, sp, level, master);
+        return new R(this, sp, level, master, taps);
     }
 
     private static final class R extends Run {
@@ -40,9 +55,11 @@ final class WhisHit extends Trial {
         boolean hadNoAi;
         long ready;
         int dodges;
+        final boolean taps;
 
-        R(Trial t, ServerPlayer sp, int lvl, Entity master) {
+        R(Trial t, ServerPlayer sp, int lvl, Entity master, boolean taps) {
             super(t, sp, lvl, master, null);
+            this.taps = taps;
             max = 1;
         }
 
@@ -88,7 +105,7 @@ final class WhisHit extends Trial {
             TrialFx.sound(level, best, "minecraft:entity.phantom.flap", 0.5f, 1.8f);
             dodges++;
             ready = now + WAIT[i];
-            if (sp.getRandom().nextDouble() < TAP[i]) {
+            if (taps && sp.getRandom().nextDouble() < TAP[i]) {
                 // toque de cajado: empurra sem machucar
                 Vec3 push = sp.position().subtract(best).multiply(1, 0, 1).normalize().scale(0.9);
                 sp.push(push.x, 0.25, push.z);

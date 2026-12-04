@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.7.9** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.8.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -268,8 +268,10 @@ Recursos:
 - **5.7.7 — planeta do Kaio antes do Bills.** `StoryTrips.onStart`: `beerus` → `toKaio`. No fim, `inTripPlace` (Outro Mundo) manda para o spawn do mundo normal (`home`), onde o Bills chega.
 - **5.7.8 — habilidades só com personagem criado.** `SagaSkills.onTick` sai se `Status.isHasCreatedCharacter()` é false.
 - **5.7.9 — sem a viagem ao Kaio antes do Bills.** Na ordem do Sparking depois do Kid Boo vêm Daima e GT; o prazo `beerus` começa no Kid Boo, então a viagem da 5.7.7 tirava o jogador do Daima. Saiu (`golden_frieza` → planeta do Bills continua: o Freeza Dourado vem logo depois do Bills).
+- **5.8.0 — acertar o Mr. Popo.** `WhisHit` virou genérico (id, mestre, chave de recusa, toque de cajado); `WhisHit.popo()` = `popo_hit` (`master_popo`, sem toque), botão na lista principal do `popo` antes da Sala do Tempo.
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.8.0: botão "Acertar o Mr. Popo", Popo desviando no Templo de Kami (beirada do templo: passos só em chão livre a ±2 blocos).
 - 5.7.5: começo do prazo do Freeza Dourado levando ao planeta do Bills, Whis lá para o treino.
 - 5.7.4: começo do prazo dos Jogos do Cell levando ao Templo de Kami.
 - 5.7.3: começo do prazo do Mundo Sagrado levando ao planeta dos Kaioshins (lugar de chegada, Velho Kaioshin perto), volta pelo Teletransporte.

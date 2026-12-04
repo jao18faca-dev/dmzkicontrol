@@ -85,6 +85,7 @@ public final class Trials {
         add(new ZSword());
         // Dragon Ball Super
         add(new WhisHit());
+        add(WhisHit.popo());
     }
 
     private static void add(Trial t) {

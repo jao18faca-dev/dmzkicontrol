@@ -242,6 +242,10 @@ Depois do Raditz você chega no palácio do Enma e corre o Caminho da Serpente a
 
 Como o Goku: a sala começa em 10x e sobe de 10 em 10 até 100x ao longo dos 6 dias, só quando todo mundo a bordo já aguenta. Desliga com `story.shipGravity`. Agache e clique no aparelho de gravidade para o treino das rajadas que voltam.
 
+## Acertar o Mr. Popo (5.8)
+
+Na lista do Mr. Popo, no Templo de Kami: como o Goku antes do 23º Torneio, tente encostar um golpe nele enquanto ele desvia sem esforço. 5 níveis, vale TP.
+
 ## Acertar o Whis (5.7)
 
 No diálogo do Whis (depois do Bills, o prazo até o Freeza Dourado leva você para o planeta dele): como o Goku e o Vegeta, tente encostar um golpe nele. Ele desvia com passos curtos e às vezes devolve um toque de cajado. 5 níveis, sem voar, vale TP.

@@ -1179,5 +1179,10 @@
   "trial.dmzkicontrol.whis_hit.desc": "O Whis desvia com passos curtos e às vezes devolve um toque de cajado. Um golpe que encoste vence.",
   "trial.dmzkicontrol.whis_hit.goal": "Acerte um golpe no Whis • desviou %3$s vezes",
   "trial.dmzkicontrol.refuse.need_whis": "Fique perto do Whis para começar este treino.",
-  "story.dmzkicontrol.skill_many": "Você aprendeu na história: %s"
+  "story.dmzkicontrol.skill_many": "Você aprendeu na história: %s",
+  "trial.dmzkicontrol.popo_hit.name": "Acertar o Mr. Popo",
+  "trial.dmzkicontrol.popo_hit.sub": "Encoste um golpe no Mr. Popo • nível %s",
+  "trial.dmzkicontrol.popo_hit.desc": "Como o Goku no Templo de Kami: o Mr. Popo desvia sem esforço. Um golpe que encoste vence.",
+  "trial.dmzkicontrol.popo_hit.goal": "Acerte um golpe no Mr. Popo • desviou %3$s vezes",
+  "trial.dmzkicontrol.refuse.need_popo": "Fique perto do Mr. Popo para começar este treino."
 }

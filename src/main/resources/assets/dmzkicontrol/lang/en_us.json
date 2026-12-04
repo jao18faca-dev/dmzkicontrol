@@ -1038,5 +1038,10 @@
   "trial.dmzkicontrol.whis_hit.desc": "Whis sidesteps you and sometimes taps back with his staff. One blow that lands wins.",
   "trial.dmzkicontrol.whis_hit.goal": "Land a blow on Whis • dodged %3$s times",
   "trial.dmzkicontrol.refuse.need_whis": "Stand near Whis to start this training.",
-  "story.dmzkicontrol.skill_many": "Learned through the story: %s"
+  "story.dmzkicontrol.skill_many": "Learned through the story: %s",
+  "trial.dmzkicontrol.popo_hit.name": "Hit Mr. Popo",
+  "trial.dmzkicontrol.popo_hit.sub": "Land one blow on Mr. Popo • level %s",
+  "trial.dmzkicontrol.popo_hit.desc": "Like Goku at Kami's Lookout: Mr. Popo dodges effortlessly. One blow that lands wins.",
+  "trial.dmzkicontrol.popo_hit.goal": "Land a blow on Mr. Popo • dodged %3$s times",
+  "trial.dmzkicontrol.refuse.need_popo": "Stand near Mr. Popo to start this training."
 }
