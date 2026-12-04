@@ -478,6 +478,14 @@ public class KiControlConfig {
         public boolean bossMocap = true;
         /** Pilares de pedra na arena que se quebram quando alguem e arremessado contra eles (so efeito, o mundo nao muda). */
         public boolean arenaRocks = true;
+        /** Quem atravessa parede, morro ou piso na luta (arremessado ou voando rapido) quebra os blocos de verdade, e o golpe mais forte abre cratera. */
+        public boolean destruction = true;
+        /** true = o lugar volta como estava uns segundos depois da luta (false = a destruicao fica). */
+        public boolean destructionRestore = true;
+        /** Segundos depois da luta para o lugar voltar ao normal. */
+        public int destructionRestoreSeconds = 8;
+        /** Maximo de blocos quebrados por luta. */
+        public int destructionMaxBlocks = 800;
     }
 
     public Encounters encounters = new Encounters();

@@ -80,7 +80,10 @@ public final class StoryStages {
         for (String s : new String[]{"saga_puipui", "saga_yakon", "saga_dabura", "saga_vegeta_majin", "saga_buufat"}) STAGES.put("dragonminez:" + s, BABIDI);
         for (String s : new String[]{"saga_superbuu", "saga_superbuugohan"}) STAGES.put("dragonminez:" + s, LOOKOUT);
         STAGES.put("dragonminez:saga_kidbuu", SACRED);
-        for (String s : new String[]{"saga_nappa", "saga_saibaman"}) STAGES.put("dragonminez:" + s, CRATER);
+        // Nappa, Vegeta e o Oozaru: o mesmo descampado do pouso
+        for (String s : new String[]{"saga_nappa", "saga_saibaman", "saga_vegeta", "saga_ozaruvegeta"}) STAGES.put("dragonminez:" + s, CRATER);
+        // Cui, Dodoria e Zarbon: em Namekusei (qualquer lugar do planeta)
+        for (String s : new String[]{"saga_cui", "saga_dodoria", "saga_zarbon", "saga_zarbont1"}) STAGES.put("dragonminez:" + s, NAMEK_LAND);
         STAGES.put("dragonminez:saga_drgero", GERO);
         STAGES.put("dmzsparking:saga_beerus", BEERUS);
         STAGES.put("dragonminez:saga_spopovitch", BUDOKAI);
@@ -104,6 +107,30 @@ public final class StoryStages {
         if (spot == null) return false;
         travel(sp, target, spot, st);
         return true;
+    }
+
+    /** Nome do lugar da luta deste chefe (id da entidade), ou null. */
+    public static String stageKeyFor(String entityId) {
+        Stage st = STAGES.get(entityId);
+        return st == null ? null : st.key;
+    }
+
+    /** O jogador ja esta no lugar da luta deste chefe (ou o chefe nao tem lugar certo). */
+    public static boolean atStageFor(ServerPlayer sp, String entityId) {
+        Stage st = STAGES.get(entityId);
+        return st == null || atStage(sp.serverLevel(), sp.blockPosition(), st);
+    }
+
+    /**
+     * Inimigo de missao fica "persistente": o DMZ Sparking apaga a cada 2 s todo bicho comum dentro da Arena do
+     * Cell e do Torneio (ArenaPeace) quando tem jogador perto, e o chefe sumia antes da luta.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void keepQuestEnemy(EntityJoinLevelEvent event) {
+        if (event.isCanceled() || event.getLevel().isClientSide()) return;
+        if (event.getEntity() instanceof net.minecraft.world.entity.Mob mob && mob.getPersistentData().contains(QuestService.QUEST_OWNER_TAG)) {
+            mob.setPersistenceRequired();
+        }
     }
 
     public static java.util.Set<String> keys() {

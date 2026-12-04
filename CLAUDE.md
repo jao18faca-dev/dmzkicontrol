@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.32.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.33.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -189,6 +189,11 @@ Recursos:
 - **4.31.0 — a nave da Capsule Corp.** `story/CapsuleShip`: pega por reflexão o `ShipTemplate.interior()`/`exterior()` do Sparking (a viagem dele, `ShipVoyage.IN_SERVICE`, está desligada na 1.5.1 e não tem a dimensão de interiores; só o desenho é usado): esfera de raio 7 por dentro (piso em y −3, porta a oeste em x −7, `ENTRANCE` (−5, −2, 0), aparelho de gravidade + gerador + cabos) e 6,6 por fora (centro `EXTERIOR_CENTRE_Y` = 7 acima do chão, faixa de janelas, pernas, porta a oeste). Sem o Sparking: `simple()`. Viagem: centro em (24000, 300, 24000), limpa raio 9,5 (apaga a sala da 4.29), monta de novo se o aparelho sumiu; `shipDevice` achado no desenho. Chegada em Namekusei (`landShip`): uma nave por mundo (`Landed`, SavedData `dmzkicontrol_capsule_ship`), 10 blocos a leste do grupo, pernas descem até o chão (`legs`), grupo em fila na porta. `/dmzviagem namek` também pousa.
 - **4.32.0 — Namekusei 1:1: lutas das Forças Especiais e dos capangas.** Comparação das sagas Saiyajin (16 missões do DMZ) e Namekusei (22 do DMZ + 10 do Sparking) com o anime: a sequência já bate; faltava a cena de cada luta. `EncSagaScripts`: `cui`, `dodoria`, `zarbon` (fase em 0,80: o DMZ troca pela `saga_zarbont1` no meio da vida), `zarbon_monster`, `guldo`, `recoome`, `burter`, `jeice`, `ginyu_goku`. `EncFinales`: `cuiBehind` (rajada acerta a imagem, cotovelada e rajada à queima-roupa), `dodoriaArmLock` (investida, braço torcido em MASH, foge e leva a rajada), `zarbonFace` (soco no rosto e a raiva), `zarbonMonsterEnd` (abraço de urso em MASH, soco que atravessa e rajada), `guldoChop` (mente que prende em MASH, golpe de mão por trás), `recoomeElbow` (pose do Ultra Fighting Bomber, cotovelada antes da explosão; errar = explosão), `burterOutrun` (imagens em volta, sentir o ki, chute nas costas), `jeiceCrusher` (Crusher Ball, foge e leva a rajada), `ginyuFrog` (rajada que morre na mão, Troca de Corpos desviada); `palmBlast` comum. `EncounterDirector.onGinyuDeath`: `dragonminez:namek_frog_ginyu` onde o Ginyu-Goku morre. `BossStyle`: estilos e poses das Forças Ginyu (`bx_hero_pose` na abertura). Oozaru: o rabo agora é cortado pela espada do Yajirobe por trás (o grupo atira no rosto para prender a atenção), sem o Kienzan. `/dmzluta`: cui, dodoria, zarbon, zarbonmonstro, guldo, recoome, burter, jeice, ginyugoku.
 
+- **4.33.0 — lutas no cenário certo e destruição de verdade.**
+  - Arena do Cell: o `ArenaPeace` do Sparking dá `discard` a cada 40 ticks em todo `Mob` não persistente dentro das arenas (+8) com jogador a até 128 blocos. Agora o chefe da cena (`start`), o do `/dmzluta` e todo inimigo de missão (`StoryStages.keepQuestEnemy`) ficam `setPersistenceRequired`. `onTestFinalize` libera o chefe de teste se alguém cancelar o `FinalizeSpawn` (o DMZ cancela monstro a 80 blocos de um mestre).
+  - `/dmzluta` leva para o lugar do chefe antes (`StoryStages.stageKeyFor`/`atStageFor`/`sendTo`, começa 40 ticks depois). Vegeta e Oozaru na cratera; Cui, Dodoria e Zarbon em Namekusei.
+  - `encounter/EncWreck`: lutador (chefe ou jogador) que anda 0,45–6 blocos/tick quebra os blocos que a caixa dele atravessa (caixa encolhida: pisar não quebra o piso); `impact` 3 abre cratera de raio 2,2 debaixo de quem apanhou (chão até 3 abaixo). Sem item, sem atualizar vizinhos (`UPDATE_CLIENTS`), pula bloco com block entity, líquido, indestrutível e de duas partes. Volta tudo `destructionRestoreSeconds` depois da luta (espera quem estiver dentro do buraco; desiste em 60 s); servidor fechando devolve na hora.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -202,6 +207,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.33.0: chefe que não some na Arena do Cell, `/dmzluta` indo para o lugar certo, destruição (paredes, piso, crateras) e a volta do lugar depois da luta; regra de fora do ringue do Sparking no Cell da missão.
 - 4.32.0: lutas do Cui, Dodoria, Zarbon (as duas formas e se a cena toca antes da troca), Guldo, Recoome, Burter, Jeice, Ginyu-Goku e o sapo; rabo do Oozaru pela espada.
 - 4.31.0: nave da Capsule Corp por dentro (viagem) e pousada em Namekusei (desenho do Sparking, terreno, pernas, porta, aparelho carregado).
 - 4.30.0: finalizações do Freeza 100%, Cell Perfeito, Vegeta Majin, Super Boo, Kid Boo e Bills; pilares da arena (lugar, material, quebra, câmera dentro do pilar).

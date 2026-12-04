@@ -297,6 +297,8 @@ public final class EncounterDirector {
         lock.putBoolean("ng", boss.isNoGravity());
         boss.getPersistentData().put(LOCK, lock);
         if (boss instanceof Mob mob) {
+            // o DMZ Sparking apaga bicho nao persistente na Arena do Cell e no Torneio (ArenaPeace)
+            mob.setPersistenceRequired();
             mob.setNoAi(true);
             mob.setTarget(null);
         }
@@ -318,10 +320,27 @@ public final class EncounterDirector {
 
     /** /dmzluta: usa o chefe mais perto (32 blocos) ou invoca um na frente do jogador, e comeca a fase. */
     public static String debugStart(ServerPlayer sp, EncScript script, int phase) {
+        return debugStart(sp, script, phase, false);
+    }
+
+    private static String debugStart(ServerPlayer sp, EncScript script, int phase, boolean travelled) {
         if (isLocked(sp)) return "Voce ja esta numa cena (use /dmzluta parar).";
-        ServerLevel level = sp.serverLevel();
         var type = ForgeRegistries.ENTITY_TYPES.getValue(new net.minecraft.resources.ResourceLocation(script.bossType));
         if (type == null) return "Chefe nao encontrado no DragonMineZ: " + script.bossType;
+        // a luta no lugar certo: Arena do Cell, nave do Freeza, cratera do pouso, nave do Babidi...
+        String stage = com.dmzkicontrol.story.StoryStages.stageKeyFor(script.bossType);
+        if (!travelled && stage != null && KiControlConfig.get().story.battleStages
+                && !com.dmzkicontrol.story.StoryStages.atStageFor(sp, script.bossType)
+                && com.dmzkicontrol.story.StoryStages.sendTo(sp, stage, false)) {
+            ServerLevel there = sp.serverLevel();
+            DELAYED.add(new Object[]{there, there.getGameTime() + 40, (Runnable) () -> {
+                if (!sp.isAlive() || sp.hasDisconnected()) return;
+                String err = debugStart(sp, script, phase, true);
+                if (err != null) sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(err));
+            }});
+            return null;
+        }
+        ServerLevel level = sp.serverLevel();
         LivingEntity boss = null;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, sp.getBoundingBox().inflate(32), x -> x.getType() == type && x.isAlive())) {
             if (boss == null || sp.distanceToSqr(e) < sp.distanceToSqr(boss)) boss = e;
@@ -367,6 +386,7 @@ public final class EncounterDirector {
                 FORCING = null;
             }
             if (spawned instanceof LivingEntity le && !le.isRemoved() && level.getEntity(le.getId()) == le) {
+                if (le instanceof Mob mob) mob.setPersistenceRequired();
                 LEFT.remove(le);
                 return le;
             }
@@ -389,6 +409,14 @@ public final class EncounterDirector {
         if (FORCING == null || !event.isCanceled() || event.getEntity().getType() != FORCING) return;
         event.setCanceled(false);
         KiControlMod.LOGGER.info("[Lutas] /dmzluta: outro mod barrou a entrada do chefe de teste; liberada.");
+    }
+
+    /** Mesma coisa no "finalizeSpawn": o DMZ cancela monstro perto de mestre (Arena do Cell tem gente em volta). */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onTestFinalize(net.minecraftforge.event.entity.living.MobSpawnEvent.FinalizeSpawn event) {
+        if (FORCING == null || event.getEntity().getType() != FORCING || !event.isSpawnCancelled()) return;
+        event.setSpawnCancelled(false);
+        KiControlMod.LOGGER.info("[Lutas] /dmzluta: outro mod cancelou o chefe de teste no finalizeSpawn; liberado.");
     }
 
     /** Registra quem tirou um chefe de teste ou de cena do mundo (motivo e pilha), para achar o mod responsavel. */
@@ -442,6 +470,7 @@ public final class EncounterDirector {
                 }
             }
         }
+        EncWreck.tickRestore();
         if (RUNS.isEmpty()) return;
         for (Run run : new ArrayList<>(RUNS.values())) {
             try {
@@ -488,6 +517,7 @@ public final class EncounterDirector {
         for (Object[] s : due) apply(run, (Ev) s[1], (int) s[2]);
 
         moveBoss(run);
+        EncWreck.tick(run);
         for (ServerPlayer p : run.players) {
             p.fallDistance = 0;
             p.setNoGravity(true);
@@ -627,6 +657,7 @@ public final class EncounterDirector {
 
     private static void finish(Run run, boolean aborted) {
         RUNS.remove(run.id);
+        EncWreck.finish(run);
         LivingEntity boss = run.boss;
         CompoundTag lock = boss.getPersistentData().getCompound(LOCK);
         restoreBoss(boss, lock);
@@ -744,6 +775,7 @@ public final class EncounterDirector {
             if (role < 0) {
                 // golpe com congelamento: o chefe fica no lugar do contato ate o quadro soltar, depois voa
                 if (ev.impact > 0) run.holdUntil = Math.max(run.holdUntil, run.level.getGameTime() + EncScript.stopTicks(ev.impact));
+                if (ev.impact >= 3) EncWreck.crater(run, run.boss);
                 if (ev.move != null) bossMove(run, ev.move, self);
                 if (ev.dmg > 0) damageBoss(run, ev.dmg);
                 if (ev.bossAnim != null) bossAnim(run, ev.bossAnim);
@@ -753,6 +785,7 @@ public final class EncounterDirector {
                     run.shoveHold = ev.shove >= 2f ? 12 : 1;
                 }
             } else if (ev.hurt > 0) {
+                if (ev.impact >= 3) EncWreck.crater(run, run.players.get(role));
                 hurt(run, role, ev.hurt);
             }
         }
@@ -1074,6 +1107,7 @@ public final class EncounterDirector {
     @SubscribeEvent
     public static void onStopping(ServerStoppingEvent event) {
         for (Run run : new ArrayList<>(RUNS.values())) finish(run, true);
+        EncWreck.restoreAllNow();
         PENDING.clear();
     }
 }
