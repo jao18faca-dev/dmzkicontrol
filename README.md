@@ -151,6 +151,23 @@ sem dash e sem teletransporte.
 - Comando: `/dmzkaio bubbles` ou `/dmzkaio gregory` perto do Senhor Kaio. Op chama o Gregory em qualquer
   lugar, sem pedir o Bubbles antes nem esperar o descanso (teste).
 
+## Torre Karin: subida e Água Sagrada (5.2)
+
+Como o Goku criança na Torre Karin.
+
+- **Subida:** no pé da torre, agache na escada (a escada invisível do DMZ em volta do pilar) para
+  começar o cronômetro. Suba só com as mãos: voar, nuvem, dash ou teletransporte encerram, e cair mais de
+  8 blocos também. A música "Climbing The Tower" do DMZ toca durante a subida. 5 níveis: 60, 45, 34, 26 e
+  20 segundos. A escada do DMZ termina numa sala embaixo da plataforma (o resto do caminho só voando); quem
+  chega no topo da escada sai no piso, ao lado do Karin. Guarda o seu recorde.
+- **Água Sagrada:** depois de subir sem voar, agache e clique no Karin. Ele pula pela plataforma quando
+  você chega perto; um golpe que encoste nele vence. 60 segundos, 5 níveis, 10 minutos de descanso
+  depois de pegar. Cair da plataforma encerra.
+- Recompensa: TP do DMZ (subida: 1,4 a 3 pontos de atributo no seu nível; Água Sagrada: 2 a 4), a
+  primeira vitória em cada nível vale o dobro. A subida que não chega no topo ainda rende um pouco.
+- Teste (op): `/dmzkarin subida` leva ao pé da torre mais perto e começa; `/dmzkarin agua` leva para
+  perto do Karin e começa.
+
 ## Cutscenes de transformação (4.0)
 
 Toda transformação toca uma cutscene própria, uma diferente para cada forma de cada raça: Saiyajin (do SSJ Falso ao Beast, Oozaru, SSJ4, Lendário, Deus, Blue, Rosé), Humano, Namekuseijin, Demônio do Frio, Majin, Bio-Androide, Cerealiano, Alienígena, Demônio, Glind e Esfinge, além do Kaioken (x2 até x100), Ki Divino, Instinto Superior, Ultra Ego, Golden e Black Freeza. São 108 cenas.
