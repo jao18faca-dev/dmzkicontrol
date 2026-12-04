@@ -57,8 +57,9 @@ public final class SagaSkills {
             new Grant("android_saga", 2, "instant_transmission", 1),
             // Aulas de voo da Videl
             new Grant("buu_saga", 36, "fly", 2, "trial:learn_to_fly"),
-            // Velho Kaioshin libera todo o potencial (Gohan Supremo)
-            new Grant("buu_saga", 40, "potentialunlock", 10),
+            // Velho Kaioshin libera todo o potencial (Gohan Supremo). A missao 24 do DMZ (Espada Z) pede o nivel 10
+            // para comecar, entao vem no fim da 23
+            new Grant("buu_saga", 23, "potentialunlock", 10),
             // Genki Dama gigante contra o Kid Boo
             new Grant("buu_saga", 34, "spiritbomb_super", 1),
             // Danca da Fusao

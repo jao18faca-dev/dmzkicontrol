@@ -220,7 +220,7 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Rei Cold (volta de Yardrat) | Teletransporte |
 | Aulas de voo da Videl | Voo 2 |
 | Dança da Fusão | Fusão |
-| Velho Kaioshin (Gohan Supremo) | Poder Oculto 10 |
+| Ida ao Mundo Sagrado (Velho Kaioshin) | Poder Oculto 10 |
 | Fim do Kid Boo | Genki Dama Gigante |
 
 Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele na primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não vende esses níveis antes da hora (`story.sagaSkillsOnlyStory`); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.

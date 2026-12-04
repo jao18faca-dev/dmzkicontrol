@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.6.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.6.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -252,6 +252,7 @@ Recursos:
 - **5.6.1 — Kaioken e Genki Dama pelos treinos do Kaio.** `SagaSkills.Grant.alt`: `kaioken` 1 também com `GregoryTraining.levelDone ≥ 1`, `spiritbomb` com `Trials.cleared(genki_dama) ≥ 1`, `fly` 2 com `learn_to_fly`; a missão continua valendo para quem não treinou.
 - **5.6.2 — Kaioken do anime e guia do Sparking.** Formas do Kaioken do DMZ (`forms/kaioken.json`): nível 1 x2, 2 x3, 3 x4, 4 x10, 5 x20, 6 x100. `SagaSkills`: nível 3 em `saiyan_saga:11` (x3/x4 contra o Vegeta), 5 em `frieza_saga:14` (x10/x20); `spiritbomb_super` em `buu_saga:34`. Lang `gui.dmzsparking.menu.now.guide.bridge|chapter.dmzkicontrol_s1_moro|s2_granolah` (o `SelfTest` "d3 guide" do Sparking reclamava).
 - **5.6.3 — sem gravidade duplicada no Kaio.** O DMZ já põe `npcGravityValue` (10x) a até `npcGravityRange` (100) blocos do `MasterKaiosamaEntity` (`GravityLogic.getNpcGravity`); a zona da 5.6.0 (`KaiPlanet.onServerTick`, `planet.dmzGravity`) saiu.
+- **5.6.4 — Espada Z sem travar.** A `buu_saga:24` do DMZ (Espada Z) tem requisito `SKILL potentialunlock minLevel 10`; com a loja travada até a 40 ninguém passava. `potentialunlock` 10 agora vem no fim da `buu_saga:23`. Missões do DMZ com `SKILL` (varrido em `world/dragonminez/quests`): só essa como requisito; `fly` 1 é objetivo da `buu_saga:36`.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.6.2: guia do Sparking (página Agora) mostrando o texto das sagas do Moro e do Granolah; Kaioken x4 depois do Vegeta, x20 depois do Freeza; Genki Dama Gigante.
