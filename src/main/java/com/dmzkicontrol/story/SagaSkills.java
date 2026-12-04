@@ -125,7 +125,7 @@ public final class SagaSkills {
             StatsData d = StatsProvider.get(StatsCapability.INSTANCE, sp).resolve().orElse(null);
             PlayerQuestData q = d == null ? null : d.getPlayerQuestData();
             if (q == null || d.getSkills() == null) return;
-            boolean changed = false;
+            java.util.List<Component> got = new java.util.ArrayList<>();
             for (Grant g : TABLE) {
                 if (!done(sp, q, g)) continue;
                 int lvl = g.level;
@@ -134,11 +134,17 @@ public final class SagaSkills {
                 if (max > 0) lvl = Math.min(lvl, max);
                 if (d.getSkills().getSkillLevel(g.skill) >= lvl) continue;
                 d.grantSkillLevel(g.skill, lvl);
-                changed = true;
-                sp.displayClientMessage(Component.translatable("story.dmzkicontrol.skill." + g.skill, lvl)
-                        .withStyle(ChatFormatting.AQUA), false);
+                got.add(Component.translatable("story.dmzkicontrol.skill." + g.skill, lvl));
             }
-            if (changed) NetworkHandler.sendToTrackingEntityAndSelf(new ProgressionSyncS2C(sp), sp);
+            if (got.isEmpty()) return;
+            NetworkHandler.sendToTrackingEntityAndSelf(new ProgressionSyncS2C(sp), sp);
+            // uma linha so, mesmo quando chegam varias (mundo que ja tinha historia)
+            net.minecraft.network.chat.MutableComponent list = Component.empty();
+            for (int i = 0; i < got.size(); i++) {
+                if (i > 0) list.append(", ");
+                list.append(got.get(i));
+            }
+            sp.displayClientMessage(Component.translatable("story.dmzkicontrol.skill_many", list).withStyle(ChatFormatting.AQUA), false);
         } catch (Throwable ignored) {
         }
     }
