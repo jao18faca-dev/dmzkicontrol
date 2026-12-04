@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.6.5** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.6.6** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -254,6 +254,7 @@ Recursos:
 - **5.6.3 — sem gravidade duplicada no Kaio.** O DMZ já põe `npcGravityValue` (10x) a até `npcGravityRange` (100) blocos do `MasterKaiosamaEntity` (`GravityLogic.getNpcGravity`); a zona da 5.6.0 (`KaiPlanet.onServerTick`, `planet.dmzGravity`) saiu.
 - **5.6.4 — Espada Z sem travar.** A `buu_saga:24` do DMZ (Espada Z) tem requisito `SKILL potentialunlock minLevel 10`; com a loja travada até a 40 ninguém passava. `potentialunlock` 10 agora vem no fim da `buu_saga:23`. Missões do DMZ com `SKILL` (varrido em `world/dragonminez/quests`): só essa como requisito; `fly` 1 é objetivo da `buu_saga:36`.
 - **5.6.5 — Controle de Ki no Mestre Kame.** No DMZ o `kicontrol` libera todas as técnicas (`message.dragonminez.technique.no_ki_control`, nós do menu radial de ki); agora vem em `classic_saga:6` com o Kamehameha e nunca é travado na loja. Sagas puladas contam ao **aceitar** a missão 1 da saga seguinte (antes era ao completar: quem pulava o Clássico lutava com o Raditz sem ki e sem voo). Loja não trava com `storyModeEnabled` false no DMZ.
+- **5.6.6 — Água Ultra Divina.** `potentialunlock` 1 em `classic_saga:40` (derrota para o Piccolo Daimaoh) ou ao vencer o treino `karin_ultra`. O `ultimate` (Gohan Supremo) o DMZ dá no diálogo do Velho Kaioshin (`NPCActionC2S`, `meetsOldKaiRequirements`). No PC do dono o `general-server.json` do DMZ tinha `partyQuestShareRange` com 20 dígitos (Integer): o DMZ usava os padrões do arquivo inteiro desde 10/11; trocado por 2000000000 (backup `general-server.json.bak_evolution_5_6`).
 
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.6.2: guia do Sparking (página Agora) mostrando o texto das sagas do Moro e do Granolah; Kaioken x4 depois do Vegeta, x20 depois do Freeza; Genki Dama Gigante.

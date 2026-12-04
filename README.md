@@ -212,6 +212,7 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Casco pesado | Corrida e Salto 2 |
 | 22º Torneio | Zanzoken |
 | Encontro com o Mestre Kame | Kamehameha, Controle de Ki |
+| Água Ultra Divina (treino do Karin ou derrota para o Piccolo Daimaoh) | Poder Oculto 1 |
 | Treino no Templo de Kami | Voo, Sentir o Ki, Meditação |
 | Acertar o Gregory / treino da Genki Dama (ou a volta do Senhor Kaio) | Kaioken / Genki Dama, Sentir o Ki 2 |
 | Luta com o Vegeta | Kaioken x3 e x4 |

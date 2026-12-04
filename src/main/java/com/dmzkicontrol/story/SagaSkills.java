@@ -40,6 +40,8 @@ public final class SagaSkills {
             new Grant("classic_saga", 30, "sprint", 2), new Grant("classic_saga", 30, "jump", 2),
             // 22o Torneio: Zanzoken contra o Tenshinhan
             new Grant("classic_saga", 31, "afterimage", 1),
+            // Agua Ultra Divina do Karin desperta o poder oculto antes da revanche com o Piccolo Daimaoh
+            new Grant("classic_saga", 40, "potentialunlock", 1, "trial:karin_ultra"),
             // Kami no Templo: voar, sentir e controlar o ki, meditar
             new Grant("classic_saga", 46, "fly", 1), new Grant("classic_saga", 46, "kisense", 1),
             new Grant("classic_saga", 46, "meditation", 1),
