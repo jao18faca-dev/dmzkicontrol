@@ -213,7 +213,7 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | 22º Torneio | Zanzoken |
 | Encontro com o Mestre Kame | Kamehameha |
 | Treino no Templo de Kami | Voo, Sentir o Ki, Controle de Ki, Meditação |
-| Volta do Senhor Kaio (sementes do Karin) | Kaioken, Genki Dama, Sentir o Ki 2 |
+| Acertar o Gregory / treino da Genki Dama (ou a volta do Senhor Kaio) | Kaioken / Genki Dama, Sentir o Ki 2 |
 | Oozaru Vegeta | Kaioken 2 |
 | Freeza forma final | Kaioken 3 |
 | Grande Patriarca | Poder Oculto 3 |

@@ -46,6 +46,11 @@ public final class GregoryTraining {
     private static final ResourceLocation GREGORY = new ResourceLocation("dmzsparking", "saga_gregory");
     private static final String TAG = "dmzkicontrol_gregory";
     private static final String LEVEL_KEY = "gregory_level";
+
+    /** Maior nivel do Gregory ja vencido (0 = nunca). */
+    public static int levelDone(ServerPlayer sp) {
+        return TrainingKit.getInt(sp, LEVEL_KEY);
+    }
     private static final String NEXT_KEY = "gregory_next";
     private static final int MAX_LEVEL = 5;
     private static final int SECONDS = 60;

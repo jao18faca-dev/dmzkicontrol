@@ -25,7 +25,12 @@ import net.minecraftforge.fml.common.Mod;
 public final class SagaSkills {
     private SagaSkills() {}
 
-    private record Grant(String saga, int quest, String skill, int level) {}
+    /** {@code alt}: treino do add-on que tambem ensina ("gregory" ou "trial:<id>"), como no planeta do Kaio. */
+    private record Grant(String saga, int quest, String skill, int level, String alt) {
+        Grant(String saga, int quest, String skill, int level) {
+            this(saga, quest, skill, level, null);
+        }
+    }
 
     private static final Grant[] TABLE = {
             // Goku copia o Kamehameha do Mestre Kame
@@ -38,8 +43,9 @@ public final class SagaSkills {
             // Kami no Templo: voar, sentir e controlar o ki, meditar
             new Grant("classic_saga", 46, "fly", 1), new Grant("classic_saga", 46, "kisense", 1),
             new Grant("classic_saga", 46, "kicontrol", 1), new Grant("classic_saga", 46, "meditation", 1),
-            // Senhor Kaio: Kaioken e Genki Dama (o Goku chega com as sementes do Karin)
-            new Grant("saiyan_saga", 10, "kaioken", 1), new Grant("saiyan_saga", 10, "spiritbomb", 1),
+            // Senhor Kaio: Kaioken depois de acertar o Gregory, Genki Dama depois do treino dela; quem nao fez os
+            // treinos recebe quando o Goku chega com as sementes do Karin
+            new Grant("saiyan_saga", 10, "kaioken", 1, "gregory"), new Grant("saiyan_saga", 10, "spiritbomb", 1, "trial:genki_dama"),
             new Grant("saiyan_saga", 10, "kisense", 2),
             // Kaioken x3 contra o Vegeta
             new Grant("saiyan_saga", 12, "kaioken", 2),
@@ -50,7 +56,7 @@ public final class SagaSkills {
             // Yardrat: volta com o Teletransporte (chega na frente do Rei Cold)
             new Grant("android_saga", 2, "instant_transmission", 1),
             // Aulas de voo da Videl
-            new Grant("buu_saga", 36, "fly", 2),
+            new Grant("buu_saga", 36, "fly", 2, "trial:learn_to_fly"),
             // Velho Kaioshin libera todo o potencial (Gohan Supremo)
             new Grant("buu_saga", 40, "potentialunlock", 10),
             // Danca da Fusao
@@ -60,8 +66,15 @@ public final class SagaSkills {
     private static final String[] ORDER = {"classic_saga", "saiyan_saga", "frieza_saga", "android_saga", "buu_saga"};
 
     /** Missao feita, ou ja comecou uma saga depois dela (quem pula o Classico no Sparking). */
-    private static boolean done(PlayerQuestData q, Grant g) {
+    private static boolean done(ServerPlayer sp, PlayerQuestData q, Grant g) {
         if (q.isQuestCompleted(PlayerQuestData.sagaQuestKey(g.saga, g.quest))) return true;
+        if (g.alt != null) {
+            try {
+                if (g.alt.equals("gregory") && com.dmzkicontrol.kaio.GregoryTraining.levelDone(sp) >= 1) return true;
+                if (g.alt.startsWith("trial:") && com.dmzkicontrol.trial.Trials.cleared(sp, g.alt.substring(6)) >= 1) return true;
+            } catch (Throwable ignored) {
+            }
+        }
         boolean after = false;
         for (String saga : ORDER) {
             if (after && q.isQuestCompleted(PlayerQuestData.sagaQuestKey(saga, 1))) return true;
@@ -83,7 +96,7 @@ public final class SagaSkills {
             int next = d.getSkills().getSkillLevel(skill) + 1;
             for (Grant g : TABLE) {
                 if (!g.skill.equals(skill) || g.level < next) continue;
-                if (done(q, g)) continue;
+                if (done(sp, q, g)) continue;
                 sp.displayClientMessage(Component.translatable("story.dmzkicontrol.skill_locked",
                         Component.translatable("story.dmzkicontrol.skillname." + skill),
                         Component.translatable("story.dmzkicontrol.skillwhere." + g.saga + "." + g.quest)).withStyle(ChatFormatting.GOLD), false);
@@ -104,7 +117,7 @@ public final class SagaSkills {
             if (q == null || d.getSkills() == null) return;
             boolean changed = false;
             for (Grant g : TABLE) {
-                if (!done(q, g)) continue;
+                if (!done(sp, q, g)) continue;
                 if (d.getSkills().getSkillLevel(g.skill) >= g.level) continue;
                 d.grantSkillLevel(g.skill, g.level);
                 changed = true;
