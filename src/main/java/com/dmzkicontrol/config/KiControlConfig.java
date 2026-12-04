@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 14;
+    public int configVersion = 15;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -525,6 +525,11 @@ public class KiControlConfig {
         /** Ganhos equilibrados (4.40): TP e recompensas de atributo das missoes rendem raiz(vida x dano) vezes (3 e 2 =
          *  2,45x), o quanto a mais de atributos esses chefes pedem. Mais dificil de lutar, sem virar parede de grind. */
         public boolean balancedGains = true;
+        /** Expoente do fator no TP (fator = raiz(vida x dano)): 0,75 = 1,96x com 3/2; 1 = 2,45x. Escolhido para a
+         *  historia da saga Saiyajin ao fim do Boo levar ~30 h treinando nos prazos (pedido do dono, que gosta do grind). */
+        public double balancedGainsTpPower = 0.75;
+        /** Expoente do fator nas recompensas de atributo das missoes: 1 = 2,45x com 3/2. */
+        public double balancedGainsAttributePower = 1.0;
         /** true = com o DMZ Sparking, as paginas de missoes dele (Agora, Historia, Episodios, Missoes extras)
          *  abrem a arvore de missoes do proprio DragonMineZ. */
         public boolean keepDmzQuestMenu = true;
@@ -557,13 +562,13 @@ public class KiControlConfig {
 
         public static java.util.Map<String, Double> defaultTrainingGrowth() {
             java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
-            m.put("saiyans", 1.8);
-            m.put("namek", 2.4);
-            m.put("androids", 2.0);
-            m.put("cell_games", 1.5);
-            m.put("buu", 1.4);
-            m.put("beerus", 1.5);
-            m.put("golden_frieza", 1.5);
+            m.put("saiyans", 1.35);
+            m.put("namek", 1.55);
+            m.put("androids", 1.4);
+            m.put("cell_games", 1.2);
+            m.put("buu", 1.2);
+            m.put("beerus", 1.2);
+            m.put("golden_frieza", 1.2);
             return m;
         }
 
@@ -831,6 +836,16 @@ public class KiControlConfig {
                 if (story.trainingGrowth == null || story.trainingGrowth.equals(old)) story.trainingGrowth = Story.defaultTrainingGrowth();
             }
             configVersion = 14;
+        }
+        if (configVersion < 15) {
+            // 4.42: historia de ~30 h (o dono gosta do grind) - curva de treino mais curta
+            if (story != null) {
+                java.util.Map<String, Double> old = new java.util.LinkedHashMap<>();
+                old.put("saiyans", 1.8); old.put("namek", 2.4); old.put("androids", 2.0); old.put("cell_games", 1.5);
+                old.put("buu", 1.4); old.put("beerus", 1.5); old.put("golden_frieza", 1.5);
+                if (story.trainingGrowth == null || story.trainingGrowth.equals(old)) story.trainingGrowth = Story.defaultTrainingGrowth();
+            }
+            configVersion = 15;
         }
     }
 

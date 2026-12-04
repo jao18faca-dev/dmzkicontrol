@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.41.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.42.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -216,6 +216,8 @@ Recursos:
 
 - **4.41.0 — chefes 3×/2× de volta, ganhos equilibrados.** A 4.40 baixou os multiplicadores para 1; o dono quis manter 3×/2× ("gosto da dificuldade elevada, é só deixar os ganhos balanceados"). Padrão volta a 3/2 e a migração 14 não mexe neles. `story/StoryGains`: k = √(vida × dano) = 2,45 (`story.balancedGains`); TP × k (`TPGainEvent` em NORMAL, antes da curva em LOW; `TrainingKit` via `scale`, antes do `StoryTraining.boost`); recompensas `AttributesReward` + (k − 1)·amount (`QuestRewardClaimEvent` → `StatsData.grantAttributeReward`); compensação única no login (tag `PlayerPersisted.dmzkicontrol_gains`) só para quem já tinha personagem, dificuldade escolhida e missões feitas (personagem novo e Clássico esperando pagamento recebem pelo evento). Modelo: Raditz no Difícil 3×/2× pede ~1040; quem pula o Clássico começa com 20 + 567 × 1,25 × 2,45 ≈ 1760. Estimativa: Saiyajin → fim do Boo ~11 h treinando nos prazos; sem os prazos 45–50 h (paradas de 5–6 h no Androide 18 e Kid Boo).
 
+- **4.42.0 — história de ~30 h.** O dono gosta do grind e quer ~30 h da saga Saiyajin ao fim do Boo. Varredura no modelo (scratchpad `sim/sweep.py`): curva com o crescimento de cada prazo elevado a 0,5 (`trainingGrowth` 1,35/1,55/1,4/1,2/1,2, migração `configVersion` 15 se estava nos valores da 4.40), TP × k^0,75 = 1,96 (`story.balancedGainsTpPower`), atributos de missão × k = 2,45 (`balancedGainsAttributePower`). Resultado no Difícil 3×/2×: 33,6 h sozinho (Saiyajin 3, Freeza 9,4, Androides 12,7, Boo 8,5), 28 h em dupla; maior parada 5–7 h antes do Kid Boo.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -229,6 +231,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.42.0: ritmo de ~30 h (TP ×1,96, curva mais curta).
 - 4.41.0: TP e atributos de missão ×2,45, compensação no login (mensagem), Raditz 3×/2× passável depois de pular o Clássico.
 - 4.40.0: Raditz passável no Difícil depois de pular o Clássico (sozinho e em dupla), chefe antigo com vida corrigida, treino de drones contando na curva, Unversed mais forte.
 - 4.39.0: curva de treino (mensagem no começo do prazo, TP rendendo mais quando atrás do ritmo, aviso de treino completo, chegar em Namekusei forte o bastante para as Forças Ginyu).

@@ -45,11 +45,23 @@ public final class StoryGains {
         return Math.sqrt(Math.max(1.0, c.bossHealthMultiplier) * Math.max(1.0, c.bossDamageMultiplier));
     }
 
+    /** Fator do TP: k elevado a {@code balancedGainsTpPower}. */
+    public static double tpFactor() {
+        double k = factor();
+        return k <= 1.0001 ? 1.0 : Math.pow(k, Math.max(0, cfg().balancedGainsTpPower));
+    }
+
+    /** Fator das recompensas de atributo: k elevado a {@code balancedGainsAttributePower}. */
+    public static double attributeFactor() {
+        double k = factor();
+        return k <= 1.0001 ? 1.0 : Math.pow(k, Math.max(0, cfg().balancedGainsAttributePower));
+    }
+
     /** TP do DMZ (golpes, abates, viagem, passivo...). Antes da curva de treino (LOW), que conta o valor ja multiplicado. */
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onTpGain(DMZEvent.TPGainEvent e) {
         if (!(e.getPlayer() instanceof ServerPlayer)) return;
-        double k = factor();
+        double k = tpFactor();
         int gain = e.getTpGain();
         if (k <= 1.0001 || gain <= 0) return;
         e.setTpGain((int) Math.min(Integer.MAX_VALUE, Math.round(gain * k)));
@@ -57,7 +69,7 @@ public final class StoryGains {
 
     /** TP dos treinos do add-on (drones, Bubbles, Piccolo, leite). */
     public static long scale(long tp) {
-        double k = factor();
+        double k = tpFactor();
         return k <= 1.0001 || tp <= 0 ? tp : Math.min(Integer.MAX_VALUE, Math.round(tp * k));
     }
 
@@ -72,7 +84,7 @@ public final class StoryGains {
     @SubscribeEvent
     public static void onRewardClaim(DMZEvent.QuestRewardClaimEvent e) {
         ServerPlayer sp = e.getPlayer();
-        double k = factor();
+        double k = attributeFactor();
         if (sp == null || k <= 1.0001 || e.getQuest() == null || e.getQuest().getRewards() == null) return;
         int idx = e.getRewardIndex();
         if (idx < 0 || idx >= e.getQuest().getRewards().size()) return;
@@ -90,7 +102,7 @@ public final class StoryGains {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer sp)) return;
-        double k = factor();
+        double k = attributeFactor();
         CompoundTag keep = sp.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         if (keep.getBoolean(TAG)) return;
         StatsData d = StatsProvider.get(StatsCapability.INSTANCE, sp).resolve().orElse(null);
