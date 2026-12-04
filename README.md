@@ -168,6 +168,40 @@ Como o Goku criança na Torre Karin.
 - Teste (op): `/dmzkarin subida` leva ao pé da torre mais perto e começa; `/dmzkarin agua` leva para
   perto do Karin e começa.
 
+## Treinos da história (5.3)
+
+Momentos e treinos da história principal, cada um com o seu mestre. O botão fica no diálogo do mestre do
+DMZ: na aba **Treinar** (Mestre Kame, Piccolo, Goku, Gohan, Kuririn, Velho Kaioshin, Senhor Kaio) ou direto na
+lista principal (Senhor Enma, Karin e Mr. Popo, que não têm essa aba). Objetivo, tempo e medidor aparecem no HUD, sem
+falas. Todos dão TP do DMZ (o custo de 1 a 4,5 pontos de atributo no seu nível, mais nos níveis altos; a
+primeira vitória em cada nível vale 50% a mais), e o TP entra na curva de treino dos prazos da história.
+Cada treino tem 5 níveis. Ninguém morre treinando: quem cairia fica com um pouco de vida e o treino acaba.
+
+| Treino | Mestre | O que fazer |
+|---|---|---|
+| Caminho da Serpente | Senhor Enma | Correr a estrada do Outro Mundo do DMZ (~1.100 blocos) do palácio do Enma até o planeta do Senhor Kaio, a pé, pelos 23 pontos de passagem. Quem cai despenca rumo ao Inferno, volta ao último ponto e perde 20 s. Guarda o recorde. |
+| Genki Dama | Senhor Kaio | Agachado e parado, olhar para a fonte de vida que brilha (árvore, grama, flor, bicho) para juntar a energia; cheia, mirar no alvo e soltar o agachar. |
+| Água Ultra Divina | Karin | Beber e aguentar acordado: a consciência cai, com ondas de dor; apertar agachar sem parar. Desmaiar perde. |
+| A pedra do Mestre Kame | Mestre Kame | Ele joga uma pedra longe; achar (o medidor esquenta perto) e trazer de volta. |
+| Arar o campo | Mestre Kame | Socar com as mãos vazias a terra marcada até arar tudo. O campo volta ao normal 40 s depois. |
+| Nadar no lago | Mestre Kame | Voltas a nado de boia em boia. Sair da água acaba. |
+| Trabalho na obra | Mestre Kame | Carregar os tijolos da pilha até a obra, com peso; a parede sobe a cada entrega. |
+| Entrega de leite | Mestre Kame | O treino antigo do casco, agora também na aba. |
+| O peixe gigante | Goku | Agarrar o peixe gigante do DMZ na água, segurar (agachar) enquanto ele se debate e levar para a terra firme. |
+| Rajadas que ricocheteiam | Goku | O treino da nave: as esferas batem nas paredes e voltam; desviar até o fim. |
+| Transformado o tempo todo | Goku | Ficar transformado até o tempo acabar. Na Sala do Espírito e do Tempo rende 50% a mais. |
+| Sozinho na natureza | Piccolo | Como o Gohan: com fome, sem voar e sem sair da área, aguentar os dinossauros do DMZ; maçãs caem das árvores. |
+| Esquiva do Piccolo | Piccolo | O treino antigo das rajadas, agora também na aba. |
+| Aprender a voar | Gohan | Como a Videl: pairar parado e baixo, depois passar voando pelos aros. |
+| Esconder o ki | Kuririn | Chegar ao esconderijo; quando o rastreador apita e o soldado do Freeza passa varrendo, ficar agachado e sem correr. |
+| Sala do Espírito e do Tempo | Mr. Popo | Ir até o marco longe da porta e voltar com o calor e o frio extremos se alternando: no calor a fome aperta, no frio quem para de correr congela. Dentro da Sala de verdade rende 50% a mais. |
+| Espada Z | Velho Kaioshin | Arrancar a espada da pedra (golpes seguidos no cabo), cortar as pedras atiradas e, no fim, o bloco de Katchin, onde ela quebra. |
+
+- Sem voar e sem teletransporte (menos em Aprender a voar e Transformado o tempo todo).
+- Comando: `/dmztreino <treino>` perto do mestre; `/dmztreino parar`. Op: `/dmztreino <treino> [nível]` em
+  qualquer lugar, `/dmztreino lista`, `/dmztreino zerar`.
+- Config: `trials.enabled` e `trials.rewardMultiplier` no `config/dmzkicontrol.json`.
+
 ## Cutscenes de transformação (4.0)
 
 Toda transformação toca uma cutscene própria, uma diferente para cada forma de cada raça: Saiyajin (do SSJ Falso ao Beast, Oozaru, SSJ4, Lendário, Deus, Blue, Rosé), Humano, Namekuseijin, Demônio do Frio, Majin, Bio-Androide, Cerealiano, Alienígena, Demônio, Glind e Esfinge, além do Kaioken (x2 até x100), Ki Divino, Instinto Superior, Ultra Ego, Golden e Black Freeza. São 108 cenas.
@@ -345,6 +379,7 @@ Com o DMZ Sparking e o Dragon Block Noea juntos, o espaço é o do Noea:
 | `/dmzpronto` | Termina o prazo de treino e chama o inimigo agora |
 | `/dmzprazo <id>` | Começa um prazo de treino (teste, op): saiyans, namek, zenkai, androids, cell_games, buu, kaioshin, beerus, golden_frieza |
 | `/dmzviagem <cena>` | Vai para uma cena da história (teste, op): kaio, nave, namek, explosao, cratera, arena, torneio, palacio, terra |
+| `/dmztreino <treino>` | Começa um treino da história perto do mestre dele; `parar` encerra (op: qualquer lugar, nível, `lista`, `zerar`) |
 | `/dmzluta <chefe>` | Testa a luta cinematográfica: freeza2, freeza, freeza100, cell, cellsuper, vegetamajin, superbuu, kidbuu, beerus (op) |
 | `/auracontrol list` | Domínio em todas as formas treinadas |
 | `/auracontrol reload` | Recarrega `config/dmzkicontrol.json` (op) |

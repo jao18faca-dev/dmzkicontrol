@@ -162,6 +162,7 @@ public final class ClientSetup {
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "cereal_eye", CerealianEyeClient.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "ki_vision", KiVision.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "bubbles_training", BubblesHud.OVERLAY);
+            event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_trial", com.dmzkicontrol.client.trial.TrialHud.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_deadline", PrepHud.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "open_combo", com.dmzkicontrol.client.combat.OpenCombat.OVERLAY);
             event.registerAboveAll("aura_cutscene", CutsceneOverlay.INSTANCE);
@@ -201,6 +202,7 @@ public final class ClientSetup {
             SealFxRenderer.clientTick();
             KiVision.clientTick();
             BubblesHud.clientTick();
+            com.dmzkicontrol.client.trial.TrialHud.clientTick();
             if (mc.player != null && mc.player.tickCount % 20 == 0) SealAnimations.ensureInjected();
         }
 
@@ -344,6 +346,7 @@ public final class ClientSetup {
             CerealianEyeClient.reset();
             KiVision.reset();
             BubblesHud.reset();
+            com.dmzkicontrol.client.trial.TrialHud.reset();
         }
 
         @SubscribeEvent
@@ -356,6 +359,7 @@ public final class ClientSetup {
             CerealianEyeClient.reset();
             KiVision.reset();
             BubblesHud.reset();
+            com.dmzkicontrol.client.trial.TrialHud.reset();
             PrepHud.reset();
         }
     }

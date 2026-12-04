@@ -116,5 +116,11 @@ public final class KiControlNetwork {
                 .decoder(AgeS2C::decode)
                 .consumerMainThread(AgeS2C::handle)
                 .add();
+        // 5.3: HUD dos treinos da historia
+        CHANNEL.messageBuilder(TrialHudS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(TrialHudS2C::encode)
+                .decoder(TrialHudS2C::decode)
+                .consumerMainThread(TrialHudS2C::handle)
+                .add();
     }
 }

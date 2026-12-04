@@ -20,6 +20,20 @@ import java.util.Map;
 public final class TrainingFx {
     private static final int[] PICCOLO = {0xFFFFF0, 0xFFE070, 0xFFA000};
     private static final int[] MAKANKO = {0xFFFFE8, 0xFFE04A, 0xB040FF};
+    /** Genki Dama (5.3): branca e azul clara. */
+    private static final int[] GENKI = {0xFFFFFF, 0xBFEFFF, 0x4FB8FF};
+    /** Rajada azul do Goku (treinos da nave, 5.3). */
+    private static final int[] BLUE = {0xF4FDFF, 0x8FD8FF, 0x2F7BFF};
+
+    /** {@code extra} das rajadas CHARGE/FIRE escolhe a cor (0 = amarela, a do Piccolo). */
+    private static int[] pal(TrainBlastS2C m) {
+        if (m == null) return PICCOLO;
+        return switch (m.extra()) {
+            case 1 -> GENKI;
+            case 2 -> BLUE;
+            default -> PICCOLO;
+        };
+    }
 
     private static final class B {
         TrainBlastS2C charge, fire;
@@ -95,7 +109,7 @@ public final class TrainingFx {
                     it.remove();
                     continue;
                 }
-                EncBeams.proj(key, EncBeams.EXPLOSION, b.popPos, new Vec3(0, 0, 1), 1.6f, PICCOLO, 0, (int) age);
+                EncBeams.proj(key, EncBeams.EXPLOSION, b.popPos, new Vec3(0, 0, 1), 1.6f, pal(b.fire != null ? b.fire : b.charge), 0, (int) age);
                 continue;
             }
             if (b.fire != null) {
@@ -106,7 +120,7 @@ public final class TrainingFx {
                     it.remove();
                     continue;
                 }
-                EncBeams.proj(key, EncBeams.BLAST, p, dir, b.fire.size(), PICCOLO, 0, (int) Math.max(0, age));
+                EncBeams.proj(key, EncBeams.BLAST, p, dir, b.fire.size(), pal(b.fire), 0, (int) Math.max(0, age));
             } else if (b.charge != null) {
                 // carregando na mao: cresce ate a hora de sair
                 double left = b.charge.tick() - t;
@@ -116,7 +130,7 @@ public final class TrainingFx {
                 }
                 float k = (float) Mth.clamp(1 - left / 14.0, 0.15, 1);
                 Vec3 p = new Vec3(b.charge.x(), b.charge.y(), b.charge.z());
-                EncBeams.proj(key, EncBeams.BLAST, p, new Vec3(0, 0, 1), b.charge.size() * k, PICCOLO, 0, (int) (t % 1000));
+                EncBeams.proj(key, EncBeams.BLAST, p, new Vec3(0, 0, 1), b.charge.size() * k, pal(b.charge), 0, (int) (t % 1000));
             }
         }
         if (beamCharge != null) {

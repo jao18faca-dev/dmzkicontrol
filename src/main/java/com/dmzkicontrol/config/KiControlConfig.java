@@ -689,6 +689,16 @@ public class KiControlConfig {
 
     public Planet planet = new Planet();
 
+    /** Treinos da historia (5.3): botoes no dialogo dos mestres do DMZ e /dmztreino. */
+    public static class Trials {
+        /** false = os treinos novos nao comecam (os antigos continuam no agachar + clique direito do mestre). */
+        public boolean enabled = true;
+        /** Multiplica o TP de todos os treinos da historia (1 = normal). */
+        public double rewardMultiplier = 1.0;
+    }
+
+    public Trials trials = new Trials();
+
     /** Quanto o poder de luta do jogador aparece multiplicado na tela (menu, HUD, rastreador). So a exibicao:
      *  as contas do jogo usam o numero original. 1 = como o DragonMineZ calcula. */
     public double playerBattlePowerMultiplier = 100.0;
@@ -906,6 +916,7 @@ public class KiControlConfig {
         if (combat == null) combat = new Combat();
         if (textures == null) textures = new Textures();
         if (cities == null) cities = new Cities();
+        if (trials == null) trials = new Trials();
         if (kiVision == null) kiVision = new KiVision();
         if (bubbles == null) bubbles = new Bubbles();
         if (movement == null) movement = new Movement();

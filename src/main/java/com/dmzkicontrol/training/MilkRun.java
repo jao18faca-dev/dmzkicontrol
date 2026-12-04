@@ -81,6 +81,11 @@ public final class MilkRun {
         if (!TrainingKit.isMaster(roshi, "master_roshi")) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
+        begin(sp, roshi);
+    }
+
+    /** Comeca (ou para, se ja estiver correndo) a entrega. Chamado pelo botao da aba Treinar do Mestre Kame (5.3). */
+    public static void begin(ServerPlayer sp, Entity roshi) {
         Session old = SESSIONS.get(sp.getUUID());
         if (old != null) {
             end(sp, old, "stopped");

@@ -104,6 +104,11 @@ public final class PiccoloDodge {
         if (!TrainingKit.isMaster(target, "master_piccolo")) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
+        begin(sp, target);
+    }
+
+    /** Comeca (ou para) a esquiva. Chamado pelo botao da aba Treinar do Piccolo (5.3). */
+    public static void begin(ServerPlayer sp, Entity target) {
         Session old = SESSIONS.get(sp.getUUID());
         if (old != null) {
             end(sp, old, "stopped");
