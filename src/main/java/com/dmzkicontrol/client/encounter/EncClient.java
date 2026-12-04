@@ -56,6 +56,8 @@ public final class EncClient {
         public int bossId;
         public int[] players;
         public int myRole = -1;
+        /** So assiste com a camera de quem esta em myRole (parceiro de fusao montado em quem luta): sem teclas. */
+        public boolean watching;
         int lastFired = Integer.MIN_VALUE;
         long phaseStart;
         // deixas
@@ -242,6 +244,12 @@ public final class EncClient {
         S.charged = new byte[4];
         int me = -1;
         for (int i = 0; i < S.players.length; i++) if (S.players[i] == mc.player.getId()) me = i;
+        S.watching = false;
+        // fusao do DMZ: o parceiro vira espectador montado em quem luta e assiste a cena pela camera dele
+        if (me < 0 && mc.player.isSpectator() && mc.player.getVehicle() != null) {
+            for (int i = 0; i < S.players.length; i++) if (S.players[i] == mc.player.getVehicle().getId()) me = i;
+            S.watching = me >= 0;
+        }
         S.myRole = me;
         if (newPhase && me >= 0) {
             S.anchor = new Vec3(EncScript.laneX(me, S.n()), S.phase.lift, S.phase.distance);
@@ -422,7 +430,7 @@ public final class EncClient {
         }
         for (Object[] s : due) fire((Ev) s[1], (int) s[2]);
 
-        if (S.participant()) {
+        if (S.participant() && !S.watching) {
             // deixa perdida: avisa o servidor logo (nao espera a folga)
             if (S.variant == 0 && beat.kind == Kind.PROMPT) {
                 for (Cue c : beat.cues) {
@@ -492,6 +500,7 @@ public final class EncClient {
     }
 
     private static void press(Key k) {
+        if (S == null || S.watching) return;
         Minecraft mc = Minecraft.getInstance();
         long now = mc.level.getGameTime();
         double t = now - S.start + 0.5;
@@ -575,7 +584,7 @@ public final class EncClient {
                     for (int d : targets(ev.fxTo, self, n)) EncFx.spawn(ev.fx, e, d < 0 ? S.boss() : S.player(d), ev.fxDur, ev.fxSize, delay);
                 }
             }
-            if (ev.move != null && role >= 0 && role == S.myRole) moveMine(ev.move, self);
+            if (ev.move != null && role >= 0 && role == S.myRole && !S.watching) moveMine(ev.move, self);
             // reacao do chefe na hora do contato, aqui mesmo (vinda do servidor ela chegava atrasada)
             // ataque do chefe: soco ou chute de verdade (mocap) no lugar do balanco de braco
             if (role < 0 && ev.bossAnim != null && ev.bossAnim.startsWith("attack") && e != null) {

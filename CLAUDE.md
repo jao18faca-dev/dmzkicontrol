@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.36.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.37.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -32,7 +32,7 @@ Versão atual: **4.36.0** (`gradle.properties` → `mod_version`). A lista de re
 
 | Pacote | O que faz |
 |---|---|
-| `encounter/` | Lutas cinematográficas com QTE (servidor). `EncounterDirector` roda as cenas; `EncScripts` tem os roteiros originais (Freeza, Cell, Boo, Beerus…); `EncSagaScripts` tem os 23 chefes novos até o Super Hero, mais o kit de trechos reutilizáveis. |
+| `encounter/` | Lutas cinematográficas com QTE (servidor). `EncounterDirector` roda as cenas; `EncScripts` tem os roteiros originais (Freeza, Cell, Boo, Beerus…); `EncSagaScripts` tem os 23 chefes novos até o Super Hero, mais o kit de trechos reutilizáveis; `EncDuo` põe os lances de dupla e de fusão em todas as lutas. |
 | `client/encounter/` | Lado do cliente das lutas: `EncClient` (teclas/QTE), `EncCamera`, `EncFx` (efeitos, `bossBeam`/`bossBall` por chefe), `EncHud`, `EncBeams` (projéteis do DMZ como fantoches), `EncTransformCine`. |
 | `client/anime/` | Cara de anime: `AnimeFx` (hitstop, jolt rígido), `AnimClock` (relógio de animação que pausa no hitstop) e `AnimeBackdrop` (fundo com linhas de velocidade). |
 | `combat/` + `client/combat/` | Combate aberto fora das cenas: `CombatFlow` (zanzoken, perseguição, chefe some, choque de golpes) e `OpenCombat` (sequência jab/direto/gancho/chute/estômago + finalizações). |
@@ -60,7 +60,7 @@ Recursos:
 - Sons: `tools/sounds/`.
 
 ## Motor das lutas (encounter)
-- Estrutura de um roteiro (`EncScript`): Phase → Beat (`CINE` / `PROMPT` / `MASH` / `CHARGE`) → Cue (modo `EACH` / `TURN` / `ALL`; tecla `LEFT` / `RIGHT` / `UP` / `DOWN` / `JUMP` / `ATTACK` / `DODGE`) → Ev.
+- Estrutura de um roteiro (`EncScript`): Phase → Beat (`CINE` / `PROMPT` / `MASH` / `CHARGE`; `groups(SOLO|DUO|GROUP|FUSED)` faz a batida tocar só para aquele grupo, as outras pulam) → Cue (modo `EACH` / `TURN` / `ALL`; tecla `LEFT` / `RIGHT` / `UP` / `DOWN` / `JUMP` / `ATTACK` / `DODGE`) → Ev.
 - Uma `Ev` pode ter: `fx`, `pose`, anim do chefe, `move` (`ABS` / `OFFSET` / `LANE` / `CLOSE` / `MIRROR` / `HOP` / `SWING` / `TO_ROLE`), `shake`, `impact`, `snd`, e `n(min,max)` para filtrar pelo número de jogadores.
 - **Uma Ev guarda só um fx e uma anim de chefe.** Encadear dois `.fx()` faz o segundo sobrescrever o primeiro, então use duas evs.
 - Câmera: `Shot(t, blend, from, r, u, f, at, ar, au, af, fov[, roll])`, com âncoras `boss` / `group` / `mid` / `me` / `p0` / `arena` (parada).
@@ -201,6 +201,13 @@ Recursos:
 
 - **4.36.0 — mais formas do Saiyajin do Futuro e sem Marca Majin.** `futureforms` com 8 níveis: + `vingador` (×7,2, vermelho), `esperancaeterna` (×8, ssj3 branco, god), `paradoxo` (×8,8, verde-água), `alemdotempo` (×9,6, violeta-escuro); cada uma pede a anterior, sem saga. `FutureSaiyanInstaller.addNewForms`: acrescenta as que faltam no arquivo do dono (estado `futureFormsAdded` em `config/dmzkicontrol_state.json`) e completa os preços no `character.json` e no `skills.json` (`DEFAULT_COSTS`, config antiga com 4 preços completa com o padrão). Curadoria versão 7: `corruptedforms` (Marca Majin do Saiyajin) em `removeGroups`, a pedido do dono.
 
+- **4.37.0 — dupla, fusão, sem ajudantes do Sparking, sem raças do Ultra.**
+  - Motor: `Beat.groups` (bits `SOLO` 1, `DUO` 2, `GROUP` 4, `FUSED` 8; 0 = sempre). `EncounterDirector.beginBeat` (variante 0) pula batidas de outro grupo; `Run.group()`: `FUSED` se algum jogador é fusão líder (`Status.isFused && isFusionLeader`, `isFusion`), senão pelo número de jogadores. O cliente segue o índice que o servidor manda.
+  - `EncDuo.weave` (primeiro em `EncScripts.add`): DUO na 1ª fase depois da abertura e no começo da última — `pincer` (um de cada lado, `sx_spin_heel` dos dois em ALL), `holdAndBlast` (p0 `clench` por trás, p1 `kame_charge`, MASH, `dmz_beam` quando p0 escapa) ou `doubleBeam` (`beamDuel` KAME; gigantes sempre); escolha por `id.hashCode() % 2`, e `pincer` se a última fase já tem `clench` (Raditz). FUSED na última fase: `fusionRush` (CINE de aura + 4 zanzokens com `sx_spin_heel`/`sx_spin_backfist`/`sx_axe_kick`/`dbz_flying_kick` e Kamehameha colado; gigante com posições ×2 e +3,2 de altura). Batidas com `groups` ficam fora do `choreograph`.
+  - Fusão do DMZ: o parceiro vira espectador montado no líder (`FusionLogic.applyFusion`), já fica fora da cena. `EncClient`: espectador montado num lutador assiste com o papel dele (`S.watching`: sem teclas, sem `moveMine`, sem `moveLocal`, sem `EncTransformCine`).
+  - `story/SparkingHelpers` + `mixin/SparkingAllyStepMixin` (HEAD de `AllyFight.step`, chamado por `SaiyanScenes`/`FriezaScenes`/`SuperScenes`): com inimigos na lista, o ajudante fica invisível, sem IA, invulnerável, sem nome (estado guardado na tag `dmzkicontrol_helper_hidden`) e o `step` devolve false; sem inimigos volta. Config `story.hideSparkingHelpers`.
+  - `race/UltraRaceCleanup` (no `RaceInstaller.runAll`): sem o `dmzultra`, move `angel`, `fullbringer`, `makaijin`, `seiunjin`, `sekhari`, `soulreaper`, `taimujin` de `races/` para `_removidos_evolution/races`. Config `ultra.removeLeftoverRaces`. A `glind` é do DMZ e fica.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -214,6 +221,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.37.0: lances de dupla (2 jogadores) em todas as lutas, lance da fusão e o parceiro assistindo pela câmera, ajudantes do Sparking escondidos e voltando no fim, raças do Ultra fora da criação (e personagem que era de uma delas).
 - 4.36.0: formas 5–8 do Saiyajin do Futuro (no arquivo de quem já tinha a 4.35, preços), Marca Majin sumida do Saiyajin.
 - 4.35.0: raça Saiyajin do Futuro (aparece na criação, sem cauda, formas do Saiyajin copiadas, Poder do Futuro na árvore de formas e no menu radial, nomes das formas, preços, Ultra Instinto/Ultra Ego liberados).
 - 4.34.0: idade pela história (criança no começo do Dragon Ball, tamanho, caixa de colisão, câmera, peito reto, Oozaru grande, idade na tela de status, crescer ao passar de fase, outros jogadores vendo o tamanho certo); junto do Dragon Block Noea (que também mexe no `Character`).

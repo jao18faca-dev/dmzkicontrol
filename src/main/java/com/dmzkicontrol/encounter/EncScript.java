@@ -14,6 +14,8 @@ import java.util.List;
 public final class EncScript {
     /** Alvos dos eventos: papeis 0..3 sao jogadores; estes sao especiais. */
     public static final int BOSS = -1, ALL = -2, SELF = -3, OTHERS = -4;
+    /** Grupos de uma batida ({@link Beat#groups}): sozinho, dupla, 3-4 jogadores, alguem fundido (Danca/Potara). */
+    public static final int SOLO = 1, DUO = 2, GROUP = 4, FUSED = 8;
 
     public enum Kind { CINE, PROMPT, MASH, CHARGE }
 
@@ -128,6 +130,11 @@ public final class EncScript {
         }
 
         public Beat caption(String key) { this.caption = key; return this; }
+
+        /** Para quem esta batida toca (SOLO, DUO, GROUP, FUSED somados; 0 = sempre). As outras pulam ela. */
+        public int groups;
+
+        public Beat groups(int mask) { this.groups = mask; return this; }
 
         public Beat shot(int t, int blend, String from, double r, double u, double f, String at, double ar, double au, double af, float fov) {
             return addShot(new Shot(t, blend, from, new double[]{r, u, f}, at, new double[]{ar, au, af}, fov, 0f));

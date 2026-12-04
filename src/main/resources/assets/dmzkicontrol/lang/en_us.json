@@ -782,5 +782,9 @@
   "race.dragonminez.futuresaiyan.form.futureforms.vingador": "Super Saiyan Avenger",
   "race.dragonminez.futuresaiyan.form.futureforms.esperancaeterna": "Eternal Hope",
   "race.dragonminez.futuresaiyan.form.futureforms.paradoxo": "Paradox",
-  "race.dragonminez.futuresaiyan.form.futureforms.alemdotempo": "Beyond Time"
+  "race.dragonminez.futuresaiyan.form.futureforms.alemdotempo": "Beyond Time",
+  "enc.dmzkicontrol.cap.duo_pincer": "Flank him",
+  "enc.dmzkicontrol.cap.duo_hold": "One holds, one charges",
+  "enc.dmzkicontrol.cap.duo_beam": "Beams together",
+  "enc.dmzkicontrol.cap.fused_rush": "Faster than he can see"
 }

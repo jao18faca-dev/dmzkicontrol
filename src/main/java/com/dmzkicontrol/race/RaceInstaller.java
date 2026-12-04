@@ -54,6 +54,7 @@ public final class RaceInstaller {
         boolean aura = ensureAuraControlSkill(KiControlConfig.get());
         aura |= ensureBlindfoldKeepsHair();
         boolean changed = aura;
+        changed |= UltraRaceCleanup.run(dmzDir());
         KiControlConfig.FutureSaiyan fs = KiControlConfig.get().futureSaiyan;
         if (fs != null && fs.installRace) changed |= FutureSaiyanInstaller.install(dmzDir(), fs);
         KiControlConfig.Cerealian c = KiControlConfig.get().cerealian;

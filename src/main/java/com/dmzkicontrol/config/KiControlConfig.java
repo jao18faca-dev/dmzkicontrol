@@ -430,6 +430,10 @@ public class KiControlConfig {
          *  com o progresso passado para as dele); Esferas de Cereal, Toronbo e as formas Cerealianas passam a
          *  usar o Planeta Cereal e a saga do Ultra. false = ficam as deste add-on. */
         public boolean useUltraSagas = true;
+        /** true = sem o DMZ Ultra instalado, as racas que ele deixou na config do DMZ (Anjo, Fullbringer, Makaijin,
+         *  Seiunjin, Sekhari, Shinigami, Taimujin) saem da criacao de personagem: as pastas vao para
+         *  config/dragonminez/_removidos_evolution/races (nada e apagado). */
+        public boolean removeLeftoverRaces = true;
     }
 
     public Ultra ultra = new Ultra();
@@ -528,6 +532,9 @@ public class KiControlConfig {
         public boolean namekExplodes = true;
         /** Segundos ate Namekusei explodir (no anime, 5 minutos). */
         public int namekExplosionSeconds = 300;
+        /** Com o DMZ Sparking: os personagens que chegam so para lutar junto na historia (Piccolo, Gohan, Kuririn...)
+         *  ficam escondidos enquanto a luta acontece e voltam no fim. Os das missoes continuam. */
+        public boolean hideSparkingHelpers = true;
         /** Idade pela historia (4.34): crianca no comeco do Dragon Ball, adulto depois do treino com o Kami.
          *  Muda so o tamanho do corpo; a idade aparece na tela de status. */
         public boolean aging = true;

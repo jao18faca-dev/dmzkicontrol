@@ -47,7 +47,7 @@ public final class EncTransformCine {
 
     /** Chamado quando o servidor avisa que alguem mudou de forma na janela. So a primeira da luta ganha a cena. */
     public static void onTransformed(EncClient.State s, int who) {
-        if (used || s == null || !s.participant()) return;
+        if (used || s == null || !s.participant() || s.watching) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         used = true;

@@ -107,7 +107,7 @@ public final class EncScripts {
         }
         // rodizio dos lances: continua de uma batida para a outra e so depende da luta (igual no servidor e no cliente)
         int[] turn = {Math.floorMod(s.id.hashCode(), 5)};
-        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) if (b.kind == Kind.PROMPT) choreo(b, st, turn);
+        for (EncScript.Phase ph : s.phases) for (Beat b : ph.beats) if (b.kind == Kind.PROMPT && b.groups == 0) choreo(b, st, turn);
     }
 
     private static void mark(boolean[] busy, int a, int b) {
@@ -515,6 +515,7 @@ public final class EncScripts {
     }
 
     static void add(EncScript s) {
+        EncDuo.weave(s);
         flyDash(s);
         choreograph(s);
         reactions(s);

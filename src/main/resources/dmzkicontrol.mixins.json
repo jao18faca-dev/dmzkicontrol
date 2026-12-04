@@ -8,6 +8,7 @@
     "NoeaUltraEgoGateMixin",
     "DragonBallPackMixin",
     "SparkingSagaOrderMixin",
+    "SparkingAllyStepMixin",
     "UltraBleachSwitchMixin",
     "PartyTpShareMixin",
     "BattlePowerDisplayMixin",

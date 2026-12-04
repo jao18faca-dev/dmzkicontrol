@@ -150,6 +150,16 @@ public final class EncounterDirector {
             return players.size();
         }
 
+        /** Alguem da cena e uma fusao (Danca ou Potara do DMZ/Noea): o parceiro assiste montado nele. */
+        boolean fused;
+
+        /** Grupo desta cena para as batidas de {@link Beat#groups}. */
+        int group() {
+            if (fused) return EncScript.FUSED;
+            int n = n();
+            return n <= 1 ? EncScript.SOLO : n == 2 ? EncScript.DUO : EncScript.GROUP;
+        }
+
         Beat beat() {
             Beat b = phase.beats.get(beatIdx);
             if (variant == 1 && b.win != null) return b.win;
@@ -289,6 +299,7 @@ public final class EncounterDirector {
             fz = to.z / len;
         }
         Run run = new Run(nextId++, script, phaseIdx, level, boss, ps, origin, fx, fz);
+        for (ServerPlayer p : ps) if (isFusion(p)) run.fused = true;
 
         // trava o chefe (e guarda como estava, para o caso do servidor cair no meio)
         CompoundTag lock = new CompoundTag();
@@ -630,7 +641,29 @@ public final class EncounterDirector {
         finish(run, false);
     }
 
+    private static boolean plays(Run run, Beat b) {
+        return b.groups == 0 || (b.groups & run.group()) != 0;
+    }
+
+    private static boolean isFusion(ServerPlayer p) {
+        try {
+            var st = com.dragonminez.common.stats.StatsProvider.get(com.dragonminez.common.stats.StatsCapability.INSTANCE, p)
+                    .resolve().map(com.dragonminez.common.stats.StatsData::getStatus).orElse(null);
+            return st != null && st.isFused() && st.isFusionLeader();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private static void beginBeat(Run run, int idx, int variant) {
+        if (variant == 0) {
+            // batidas so da dupla, do grupo ou da fusao: quem nao e daquele grupo pula
+            while (idx < run.phase.beats.size() && !plays(run, run.phase.beats.get(idx))) idx++;
+            if (idx >= run.phase.beats.size()) {
+                endPhase(run);
+                return;
+            }
+        }
         run.beatIdx = idx;
         run.variant = variant;
         // comeca no proximo tick: o pacote chega antes e o t = 0 roda nos dois lados
