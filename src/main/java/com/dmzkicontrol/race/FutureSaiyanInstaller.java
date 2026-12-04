@@ -49,6 +49,7 @@ final class FutureSaiyanInstaller {
                 changed |= bundled(dir.resolve("forms").resolve(GROUP + ".json"));
             }
             if (Files.isDirectory(dir)) changed |= skills(dmz.resolve("skills.json"), key, cfg);
+            if (Files.isDirectory(dir)) changed |= addNewForms(dmz, dir, cfg);
             if (Files.isDirectory(dir)) changed |= RaceInstaller.ensureRaceAccess(key);
         } catch (Exception e) {
             KiControlMod.LOGGER.warn("Nao consegui instalar a raca Saiyajin do Futuro: {}", e.toString());
@@ -83,10 +84,100 @@ final class FutureSaiyanInstaller {
         return true;
     }
 
+    /** Precos padrao de cada nivel (config antiga com menos niveis completa com estes). */
+    private static final int[] DEFAULT_COSTS = {60000, 160000, 420000, 950000, 1600000, 2600000, 4000000, 6000000};
+
+    private static int cost(KiControlConfig.FutureSaiyan cfg, int i) {
+        if (cfg.formCosts != null && i < cfg.formCosts.size() && cfg.formCosts.get(i) != null) return cfg.formCosts.get(i);
+        return i < DEFAULT_COSTS.length ? DEFAULT_COSTS[i] : DEFAULT_COSTS[DEFAULT_COSTS.length - 1] * 2;
+    }
+
     private static JsonArray prices(KiControlConfig.FutureSaiyan cfg) {
         JsonArray a = new JsonArray();
-        if (cfg.formCosts != null) for (Integer v : cfg.formCosts) a.add(v == null ? -1 : v);
+        int n = Math.max(DEFAULT_COSTS.length, cfg.formCosts == null ? 0 : cfg.formCosts.size());
+        for (int i = 0; i < n; i++) a.add(cost(cfg, i));
         return a;
+    }
+
+    /** Completa uma lista de precos ate {@code levels} niveis. true = mudou. */
+    private static boolean extend(JsonArray prices, int levels, KiControlConfig.FutureSaiyan cfg) {
+        boolean dirty = false;
+        while (prices.size() < levels) {
+            prices.add(cost(cfg, prices.size()));
+            dirty = true;
+        }
+        return dirty;
+    }
+
+    /**
+     * Formas novas do Poder do Futuro (4.36) em quem ja tinha o futureforms.json: acrescenta so as que faltam, no
+     * nivel logo depois do ultimo, e completa os precos no character.json e no skills.json. Cada forma entra uma vez
+     * so (config/dmzkicontrol_state.json): se o dono apagar, nao volta.
+     */
+    private static boolean addNewForms(Path dmz, Path dir, KiControlConfig.FutureSaiyan cfg) throws Exception {
+        Path formsFile = dir.resolve("forms").resolve(GROUP + ".json");
+        if (!Files.isRegularFile(formsFile)) return false;
+        Path stateFile = dmz.getParent().resolve("dmzkicontrol_state.json");
+        JsonObject state = Files.exists(stateFile) ? read(stateFile) : new JsonObject();
+        JsonArray done = state.has("futureFormsAdded") && state.get("futureFormsAdded").isJsonArray() ? state.getAsJsonArray("futureFormsAdded") : new JsonArray();
+        Set<String> doneSet = new java.util.HashSet<>();
+        for (JsonElement e : done) doneSet.add(e.getAsString());
+        JsonObject bundled;
+        try (InputStream in = FutureSaiyanInstaller.class.getResourceAsStream("/dmzkicontrol_defaults/races/futuresaiyan/forms/" + GROUP + ".json")) {
+            if (in == null) return false;
+            bundled = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("forms");
+        }
+        JsonObject root = read(formsFile);
+        JsonObject forms = root.getAsJsonObject("forms");
+        boolean formsDirty = false, stateDirty = false;
+        for (Map.Entry<String, JsonElement> e : bundled.entrySet()) {
+            if (doneSet.contains(e.getKey())) continue;
+            if (!forms.has(e.getKey())) {
+                JsonObject f = e.getValue().getAsJsonObject().deepCopy();
+                int max = 0;
+                for (Map.Entry<String, JsonElement> o : forms.entrySet())
+                    if (o.getValue().isJsonObject() && o.getValue().getAsJsonObject().has("unlockOnSkillLevel"))
+                        max = Math.max(max, o.getValue().getAsJsonObject().get("unlockOnSkillLevel").getAsInt());
+                f.addProperty("unlockOnSkillLevel", Math.max(f.get("unlockOnSkillLevel").getAsInt(), max + 1));
+                forms.add(e.getKey(), f);
+                formsDirty = true;
+                KiControlMod.LOGGER.info("Saiyajin do Futuro: forma nova {} (nivel {})", e.getKey(), f.get("unlockOnSkillLevel").getAsInt());
+            }
+            done.add(e.getKey());
+            doneSet.add(e.getKey());
+            stateDirty = true;
+        }
+        if (formsDirty) Files.writeString(formsFile, GSON.toJson(root), StandardCharsets.UTF_8);
+        if (stateDirty) {
+            state.add("futureFormsAdded", done);
+            Files.writeString(stateFile, GSON.toJson(state), StandardCharsets.UTF_8);
+        }
+        int levels = 0;
+        for (Map.Entry<String, JsonElement> o : forms.entrySet())
+            if (o.getValue().isJsonObject() && o.getValue().getAsJsonObject().has("unlockOnSkillLevel"))
+                levels = Math.max(levels, o.getValue().getAsJsonObject().get("unlockOnSkillLevel").getAsInt());
+        boolean other = false;
+        Path charFile = dir.resolve("character.json");
+        if (Files.isRegularFile(charFile)) {
+            JsonObject ch = read(charFile);
+            JsonObject costs = ch.has("formSkillsCosts") && ch.get("formSkillsCosts").isJsonObject() ? ch.getAsJsonObject("formSkillsCosts") : null;
+            JsonObject g = costs != null && costs.has(GROUP) && costs.get(GROUP).isJsonObject() ? costs.getAsJsonObject(GROUP) : null;
+            if (g != null && g.has("prices") && g.get("prices").isJsonArray() && extend(g.getAsJsonArray("prices"), levels, cfg)) {
+                Files.writeString(charFile, GSON.toJson(ch), StandardCharsets.UTF_8);
+                other = true;
+            }
+        }
+        Path skillsFile = dmz.resolve("skills.json");
+        if (Files.isRegularFile(skillsFile)) {
+            JsonObject sk = read(skillsFile);
+            JsonObject skills = sk.has("skills") && sk.get("skills").isJsonObject() ? sk.getAsJsonObject("skills") : null;
+            JsonObject g = skills != null && skills.has(GROUP) && skills.get(GROUP).isJsonObject() ? skills.getAsJsonObject(GROUP) : null;
+            if (g != null && g.has("costs") && g.get("costs").isJsonArray() && extend(g.getAsJsonArray("costs"), levels, cfg)) {
+                Files.writeString(skillsFile, GSON.toJson(sk), StandardCharsets.UTF_8);
+                other = true;
+            }
+        }
+        return formsDirty || other;
     }
 
     private static boolean copy(Path from, Path to) throws Exception {

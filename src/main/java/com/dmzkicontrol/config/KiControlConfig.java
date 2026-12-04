@@ -270,8 +270,10 @@ public class KiControlConfig {
         public boolean installRace = true;
         /** Chave da raca no DMZ. */
         public String raceKey = "futuresaiyan";
-        /** Preco em TP de cada nivel do Poder do Futuro (Sobrevivente, Desespero, Ultima Esperanca, Guardiao do Tempo). */
-        public java.util.List<Integer> formCosts = new java.util.ArrayList<>(java.util.List.of(60000, 160000, 420000, 950000));
+        /** Preco em TP de cada nivel do Poder do Futuro (Sobrevivente, Desespero, Ultima Esperanca, Guardiao do Tempo,
+         *  Vingador, Esperanca Eterna, Paradoxo, Alem do Tempo). Nivel sem preco aqui usa o padrao. */
+        public java.util.List<Integer> formCosts = new java.util.ArrayList<>(java.util.List.of(60000, 160000, 420000, 950000,
+                1600000, 2600000, 4000000, 6000000));
     }
 
     public FutureSaiyan futureSaiyan = new FutureSaiyan();

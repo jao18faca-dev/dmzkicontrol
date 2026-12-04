@@ -51,8 +51,14 @@ Formas só dela, no grupo **Poder do Futuro** (compradas com TP na árvore de fo
 - **Super Saiyajin do Desespero** (missão 5): cabelo dourado-pálido, aura dourada com raios azuis. ×3,4.
 - **Última Esperança** (missão 7): cabelo longo branco-dourado, aura azul-clara com contorno brilhante. ×5.
 - **Guardião do Tempo** (depois da Última Esperança): cabelo prateado-violeta, aura divina violeta. ×6,6.
+- **Super Saiyajin Vingador** (4.36): cabelo longo dourado, olhos e aura vermelhos com raios vermelhos. ×7,2.
+- **Esperança Eterna** (4.36): cabelo muito longo e branco, aura divina branca. ×8.
+- **Paradoxo** (4.36): cabelo verde-água, aura divina verde-água. ×8,8.
+- **Além do Tempo** (4.36): cabelo longo violeta-escuro, aura divina roxa com raios brancos. ×9,6.
 
-Preços em `futureSaiyan.formCosts` (60 mil, 160 mil, 420 mil, 950 mil TP). Para não instalar a raça: `futureSaiyan.installRace = false`.
+Uma forma leva à próxima. Preços em `futureSaiyan.formCosts` (60 mil, 160 mil, 420 mil, 950 mil, 1,6 mi, 2,6 mi, 4 mi e 6 mi de TP). Para não instalar a raça: `futureSaiyan.installRace = false`.
+
+**Marca Majin do Saiyajin removida (4.36):** a forma Majin (grupo `corruptedforms`) sai da árvore do Saiyajin pela curadoria de formas; o arquivo vai para `config/dragonminez/_removidos_evolution`.
 
 ## Raça Cerealiana (Granolah)
 O add-on instala a raça **Cerealiano** no sistema de raças do DMZ (`config/dragonminez/races/cerealian/`). Ele só cria os arquivos que estiverem faltando, então suas edições são mantidas. Para voltar aos padrões, apague a pasta.

@@ -1,6 +1,6 @@
 {
   "_info": "Curadoria de formas do DragonMineZ Evolution. Roda a cada inicio, DEPOIS do DragonMineZ, DMZ Sparking e Dragon Block Noea: tira formas fan-made, remove repeticoes, conserta pre-requisitos/niveis e aplica o balanceamento e o visual abaixo. Para mudar numeros ou cores edite ESTE arquivo (os arquivos do DMZ sao reescritos por ele). Chave = grupo.forma.",
-  "version": 6,
+  "version": 7,
   "enabled": true,
   "removeForms": [
     "legendaryforms.ssjlegendary3",
@@ -35,6 +35,7 @@
     "kaioshinforms.halo"
   ],
   "removeGroups": [
+    "corruptedforms",
     "dmzsparking_af",
     "biogodforms",
     "friezabiodata",

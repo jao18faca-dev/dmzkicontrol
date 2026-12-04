@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.35.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.36.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -199,6 +199,8 @@ Recursos:
 
 - **4.35.0 — raça Saiyajin do Futuro (fan-made, pedido do dono em 04/12/2026).** `race/FutureSaiyanInstaller` (chamado no `RaceInstaller.runAll`): `races/futuresaiyan/` com `character.json` e `stats.json` copiados do Saiyajin do jogo (sem cauda, aura `#9FD8FF`, sem os custos de legendary/evildivine/beast/corrupted), `ssgrades`/`supersaiyan`/`godforms` copiados sem as formas de cauda (`supersaiyan4*`, `hairType` ssj4) e o grupo próprio `futureforms` (formType novo, `dmzkicontrol_defaults/races/futuresaiyan/forms/futureforms.json`): `sobrevivente` (`future_saga:3`, ×2), `desespero` (`future_saga:5`, ×3,4), `ultimaesperanca` (`future_saga:7`, ×5/5,2), `guardiaodotempo` (×6,6, aura god). `skills.json`: `futureforms` em `formSkills` + `skills.futureforms` (custos `futureSaiyan.formCosts`, só a raça) e a raça em toda habilidade só de `saiyan` (Instinto Superior, Ultra Ego), menos os grupos que ela não tem. `LangPatch`: chave `race.dragonminez.futuresaiyan.*` sem tradução usa a do `saiyan`. Visual só por cor/aura/tipo de cabelo do DMZ.
 
+- **4.36.0 — mais formas do Saiyajin do Futuro e sem Marca Majin.** `futureforms` com 8 níveis: + `vingador` (×7,2, vermelho), `esperancaeterna` (×8, ssj3 branco, god), `paradoxo` (×8,8, verde-água), `alemdotempo` (×9,6, violeta-escuro); cada uma pede a anterior, sem saga. `FutureSaiyanInstaller.addNewForms`: acrescenta as que faltam no arquivo do dono (estado `futureFormsAdded` em `config/dmzkicontrol_state.json`) e completa os preços no `character.json` e no `skills.json` (`DEFAULT_COSTS`, config antiga com 4 preços completa com o padrão). Curadoria versão 7: `corruptedforms` (Marca Majin do Saiyajin) em `removeGroups`, a pedido do dono.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -212,6 +214,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.36.0: formas 5–8 do Saiyajin do Futuro (no arquivo de quem já tinha a 4.35, preços), Marca Majin sumida do Saiyajin.
 - 4.35.0: raça Saiyajin do Futuro (aparece na criação, sem cauda, formas do Saiyajin copiadas, Poder do Futuro na árvore de formas e no menu radial, nomes das formas, preços, Ultra Instinto/Ultra Ego liberados).
 - 4.34.0: idade pela história (criança no começo do Dragon Ball, tamanho, caixa de colisão, câmera, peito reto, Oozaru grande, idade na tela de status, crescer ao passar de fase, outros jogadores vendo o tamanho certo); junto do Dragon Block Noea (que também mexe no `Character`).
 - 4.33.0: chefe que não some na Arena do Cell, `/dmzluta` indo para o lugar certo, destruição (paredes, piso, crateras) e a volta do lugar depois da luta; regra de fora do ringue do Sparking no Cell da missão.
