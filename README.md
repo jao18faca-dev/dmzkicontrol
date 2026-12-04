@@ -244,7 +244,7 @@ Como o Goku: a sala começa em 10x e sobe de 10 em 10 até 100x ao longo dos 6 d
 
 ## Acertar o Whis (5.7)
 
-No diálogo do Whis: como o Goku e o Vegeta no planeta do Bills, tente encostar um golpe nele. Ele desvia com passos curtos e às vezes devolve um toque de cajado. 5 níveis, sem voar, vale TP.
+No diálogo do Whis (depois do Bills, o prazo até o Freeza Dourado leva você para o planeta dele): como o Goku e o Vegeta, tente encostar um golpe nele. Ele desvia com passos curtos e às vezes devolve um toque de cajado. 5 níveis, sem voar, vale TP.
 
 ## Cutscenes de transformação (4.0)
 

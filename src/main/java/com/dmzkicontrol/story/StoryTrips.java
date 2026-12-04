@@ -98,6 +98,7 @@ public final class StoryTrips {
             case "namek" -> toShip(sp);
             case "kaioshin" -> toSacredWorld(sp);
             case "cell_games" -> toLookout(sp);
+            case "golden_frieza" -> toBeerusPlanet(sp);
             default -> false;
         };
         if (!ok) return;
@@ -178,6 +179,13 @@ public final class StoryTrips {
     static boolean toLookout(ServerPlayer sp) {
         if (!StoryStages.sendTo(sp, "kamilookout", false)) return false;
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.lookout").withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
+    /** Depois do Bills: como o Goku e o Vegeta, treinar com o Whis no planeta do Bills (treino "Acertar o Whis"). */
+    static boolean toBeerusPlanet(ServerPlayer sp) {
+        if (!StoryStages.sendTo(sp, "beerus_planet", false)) return false;
+        sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.beerus").withStyle(ChatFormatting.GOLD));
         return true;
     }
 
