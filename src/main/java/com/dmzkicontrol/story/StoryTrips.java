@@ -99,8 +99,6 @@ public final class StoryTrips {
             case "kaioshin" -> toSacredWorld(sp);
             case "cell_games" -> toLookout(sp);
             case "golden_frieza" -> toBeerusPlanet(sp);
-            // depois do Kid Boo o Goku treina no planeta do Senhor Kaio, onde o Bills o encontra
-            case "beerus" -> toKaio(sp);
             default -> false;
         };
         if (!ok) return;
