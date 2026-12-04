@@ -168,9 +168,10 @@ public final class StoryStages {
         }
         String quest = pd.getString(QuestService.QUEST_KEY_TAG);
         if (quest.isEmpty()) return;
-        // a historia do Sparking ja monta estas lutas no lugar dela (Forcas Ginyu na planicie de Ajissa, aliados
-        // em volta): levar o grupo para outro lugar quebraria a cena dela
-        if (com.dmzkicontrol.compat.AddonCompat.sparkingStory() && (quest.startsWith("frieza_saga:") || quest.startsWith("saiyan_saga:"))) return;
+        // a historia do Sparking ja monta as lutas no lugar dela (SaiyanScenes, FriezaScenes com as Forcas Ginyu na
+        // planicie de Ajissa, SuperScenes com Cell Perfeito, Pui Pui, Dabura, Super Boo no descampado, Kid Boo e Bills):
+        // levar o grupo para outro lugar quebraria a cena dela
+        if (com.dmzkicontrol.compat.AddonCompat.sparkingStory()) return;
         if (MOVES.containsKey(owner)) {
             // ja estamos levando o grupo: este chefe nao entra (o certo vem depois)
             event.setCanceled(true);

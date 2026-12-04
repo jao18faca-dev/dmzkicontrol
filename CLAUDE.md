@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.8.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.8.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -273,7 +273,10 @@ Recursos:
 - **5.8.1 — quique pelo impacto do DMZ.** O DMZ 2.2.1 já tem impacto na parede e no chão (`server/events/players/combat/MomentumImpactHandler`: `registerCollisionImpact(alvo, WALL|GROUND, escala, direção)`, vale 1,2 s; na batida `STUN` 30 ticks, `base.faint_horizontal/vertical`, som `PARRY`, círculo de pedras, `createCrater` raio 1,5 se `MainGameRules.canKiGrief`, `TriggerImpactFrameS2C` e `ImpactBurstVfxS2C`), ligado pelo `CombatEvent` só quando o jogador bate voando com embalo. A 5.5.1 desenhava o próprio (rachaduras, poeira, volta quicando): duplicado. Agora `SmashBounce.track` registra o golpe pesado no DMZ (GROUND se o olhar está para baixo de −0,35, senão WALL, escala 0,9) e só acompanha 24 ticks para liberar a perseguição (`CombatFlow.reopenChase`) e congelar o alvo 3 ticks no cliente (`ComboHitS2C.BOUNCE`). A defesa perfeita também ficou de fora: o DMZ tem parry (`CombatConfig.enableParrying`, `parryWindowMs`) e esquiva perfeita (`enablePerfectEvasion`).
 - **5.8.2 — correções da revisão da 5.4–5.8.** `SagaSkills.onTick`: `Skill.setLevel` do DMZ limita ao máximo da config e `getMaxSkillLevel` é 0 para habilidade que o jogador ainda não tem; habilidade fora do `skills.json` (ex.: `spiritbomb_super` sem o Sparking) repetia o aviso a cada 2 s. Agora compara o nível antes/depois do `grantSkillLevel` e avisa o nível que entrou. `StoryTrips.onDeviceClick`: só `MAIN_HAND` (a outra mão cancela); o segundo evento encerrava as rajadas no mesmo tick.
 
+- **5.8.3 — sem levar o grupo com a história do Sparking.** O Sparking monta as lutas no lugar dele também nas sagas dos Androides, do Boo e do Bills (`SuperScenes`: Cell Perfeito, Pui Pui, Dabura, Super Boo no descampado, Kid Boo, Bills; `AndroidScenes`/`Encounters` no Templo e no Torneio). `StoryStages.onJoin` agora não leva ninguém quando `AddonCompat.sparkingStory()` está ligado (a 5.2.1 cobria só `saiyan_saga`/`frieza_saga`). O `/dmzluta` continua levando ao lugar.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.8.3: com a história do Sparking, chefes do Cell Perfeito ao Bills aparecendo onde o Sparking monta a cena (ninguém é levado).
 - 5.8.1: golpe pesado jogando o inimigo na parede (impacto do DMZ: tonto, caído, pedras, cratera conforme a regra) e dash perseguindo de novo depois da batida.
 - 5.8.0: botão "Acertar o Mr. Popo", Popo desviando no Templo de Kami (beirada do templo: passos só em chão livre a ±2 blocos).
 - 5.7.5: começo do prazo do Freeza Dourado levando ao planeta do Bills, Whis lá para o treino.
