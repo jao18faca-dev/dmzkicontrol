@@ -551,6 +551,8 @@ public class KiControlConfig {
         /** Com o DMZ Sparking: os personagens que chegam so para lutar junto na historia (Piccolo, Gohan, Kuririn...)
          *  ficam escondidos enquanto a luta acontece e voltam no fim. Os das missoes continuam. */
         public boolean hideSparkingHelpers = true;
+        /** Habilidades ganhas nas missoes em que o Goku aprende no anime (voo no Templo de Kami, Kaioken no Senhor Kaio...). */
+        public boolean sagaSkills = true;
         /** Com o DMZ Sparking: abre sozinha a tela de dificuldade da historia quando ela ainda nao foi escolhida
          *  (sem a escolha o Sparking deixa o mundo esperando, o personagem preso e a camera girando). */
         public boolean promptStoryDifficulty = true;

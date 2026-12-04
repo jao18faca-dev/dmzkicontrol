@@ -976,5 +976,17 @@
   "trial.dmzkicontrol.time_chamber.desc": "Reach the far marker and come back. In the cold, keep running.",
   "trial.dmzkicontrol.time_chamber.goal": "Reach the marker: %3$s blocks",
   "trial.dmzkicontrol.time_chamber.goal1": "Back to the door: %3$s blocks",
-  "trial.dmzkicontrol.time_chamber.meter": "Cold"
+  "trial.dmzkicontrol.time_chamber.meter": "Cold",
+  "story.dmzkicontrol.skill.sprint": "Learned through the story: Sprint (level %s)",
+  "story.dmzkicontrol.skill.jump": "Learned through the story: Jump (level %s)",
+  "story.dmzkicontrol.skill.afterimage": "Learned through the story: Afterimage (level %s)",
+  "story.dmzkicontrol.skill.fly": "Learned through the story: Flight (level %s)",
+  "story.dmzkicontrol.skill.kisense": "Learned through the story: Ki Sense (level %s)",
+  "story.dmzkicontrol.skill.kicontrol": "Learned through the story: Ki Control (level %s)",
+  "story.dmzkicontrol.skill.meditation": "Learned through the story: Meditation (level %s)",
+  "story.dmzkicontrol.skill.kaioken": "Learned through the story: Kaioken (level %s)",
+  "story.dmzkicontrol.skill.spiritbomb": "Learned through the story: Spirit Bomb (level %s)",
+  "story.dmzkicontrol.skill.potentialunlock": "Learned through the story: Potential Unlock (level %s)",
+  "story.dmzkicontrol.skill.instant_transmission": "Learned through the story: Instant Transmission (level %s)",
+  "story.dmzkicontrol.skill.fusion": "Learned through the story: Fusion (level %s)"
 }

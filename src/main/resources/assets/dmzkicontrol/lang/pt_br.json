@@ -1117,5 +1117,17 @@
   "trial.dmzkicontrol.time_chamber.desc": "Vá até o marco longe da porta e volte. No frio, não pare de correr.",
   "trial.dmzkicontrol.time_chamber.goal": "Vá até o marco: %3$s blocos",
   "trial.dmzkicontrol.time_chamber.goal1": "Volte para a porta: %3$s blocos",
-  "trial.dmzkicontrol.time_chamber.meter": "Frio"
+  "trial.dmzkicontrol.time_chamber.meter": "Frio",
+  "story.dmzkicontrol.skill.sprint": "Você aprendeu na história: Corrida (nível %s)",
+  "story.dmzkicontrol.skill.jump": "Você aprendeu na história: Salto (nível %s)",
+  "story.dmzkicontrol.skill.afterimage": "Você aprendeu na história: Zanzoken (nível %s)",
+  "story.dmzkicontrol.skill.fly": "Você aprendeu na história: Voo (nível %s)",
+  "story.dmzkicontrol.skill.kisense": "Você aprendeu na história: Sentir o Ki (nível %s)",
+  "story.dmzkicontrol.skill.kicontrol": "Você aprendeu na história: Controle de Ki (nível %s)",
+  "story.dmzkicontrol.skill.meditation": "Você aprendeu na história: Meditação (nível %s)",
+  "story.dmzkicontrol.skill.kaioken": "Você aprendeu na história: Kaioken (nível %s)",
+  "story.dmzkicontrol.skill.spiritbomb": "Você aprendeu na história: Genki Dama (nível %s)",
+  "story.dmzkicontrol.skill.potentialunlock": "Você aprendeu na história: Poder Oculto (nível %s)",
+  "story.dmzkicontrol.skill.instant_transmission": "Você aprendeu na história: Teletransporte (nível %s)",
+  "story.dmzkicontrol.skill.fusion": "Você aprendeu na história: Fusão (nível %s)"
 }

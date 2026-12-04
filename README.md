@@ -202,6 +202,26 @@ Cada treino tem 5 níveis. Ninguém morre treinando: quem cairia fica com um pou
   qualquer lugar, `/dmztreino lista`, `/dmztreino zerar`.
 - Config: `trials.enabled` e `trials.rewardMultiplier` no `config/dmzkicontrol.json`.
 
+## Habilidades pela história (5.4)
+
+As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no mestre:
+
+| Missão | Habilidade |
+|---|---|
+| Entrega de leite (Mestre Kame) | Corrida e Salto 1 |
+| Casco pesado | Corrida e Salto 2 |
+| 22º Torneio | Zanzoken |
+| Treino no Templo de Kami | Voo, Sentir o Ki, Controle de Ki, Meditação |
+| Volta do Senhor Kaio (sementes do Karin) | Kaioken, Genki Dama, Sentir o Ki 2 |
+| Oozaru Vegeta | Kaioken 2 |
+| Freeza forma final | Kaioken 3 |
+| Grande Patriarca | Poder Oculto |
+| Rei Cold (volta de Yardrat) | Teletransporte |
+| Aulas de voo da Videl | Voo 2 |
+| Dança da Fusão | Fusão |
+
+Quem já passou dessas missões recebe ao entrar no mundo. Nível comprado nunca baixa; os níveis acima continuam no mestre. Desliga com `story.sagaSkills`.
+
 ## Cutscenes de transformação (4.0)
 
 Toda transformação toca uma cutscene própria, uma diferente para cada forma de cada raça: Saiyajin (do SSJ Falso ao Beast, Oozaru, SSJ4, Lendário, Deus, Blue, Rosé), Humano, Namekuseijin, Demônio do Frio, Majin, Bio-Androide, Cerealiano, Alienígena, Demônio, Glind e Esfinge, além do Kaioken (x2 até x100), Ki Divino, Instinto Superior, Ultra Ego, Golden e Black Freeza. São 108 cenas.
