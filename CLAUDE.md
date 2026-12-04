@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.8.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.8.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -274,6 +274,8 @@ Recursos:
 - **5.8.2 — correções da revisão da 5.4–5.8.** `SagaSkills.onTick`: `Skill.setLevel` do DMZ limita ao máximo da config e `getMaxSkillLevel` é 0 para habilidade que o jogador ainda não tem; habilidade fora do `skills.json` (ex.: `spiritbomb_super` sem o Sparking) repetia o aviso a cada 2 s. Agora compara o nível antes/depois do `grantSkillLevel` e avisa o nível que entrou. `StoryTrips.onDeviceClick`: só `MAIN_HAND` (a outra mão cancela); o segundo evento encerrava as rajadas no mesmo tick.
 
 - **5.8.3 — sem levar o grupo com a história do Sparking.** O Sparking monta as lutas no lugar dele também nas sagas dos Androides, do Boo e do Bills (`SuperScenes`: Cell Perfeito, Pui Pui, Dabura, Super Boo no descampado, Kid Boo, Bills; `AndroidScenes`/`Encounters` no Templo e no Torneio). `StoryStages.onJoin` agora não leva ninguém quando `AddonCompat.sparkingStory()` está ligado (a 5.2.1 cobria só `saiyan_saga`/`frieza_saga`). O `/dmzluta` continua levando ao lugar.
+
+- **5.8.4 — vazamento do quique.** `SmashBounce.track` limpa do `FLYING` os voos vencidos há mais de 20 ticks (inimigo morto, descarregado ou removido no meio do voo não passava mais pelo `LivingTickEvent` e ficava no mapa até o servidor fechar).
 
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.8.3: com a história do Sparking, chefes do Cell Perfeito ao Bills aparecendo onde o Sparking monta a cena (ninguém é levado).

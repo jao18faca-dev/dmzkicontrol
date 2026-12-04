@@ -60,6 +60,8 @@ public final class SmashBounce {
         f.until = now + TRACK_TICKS;
         f.vel = victim.getDeltaMovement();
         f.ground = ground;
+        // quem sumiu no meio do voo (morto, descarregado, removido) nao passa mais pelo tick: limpa aqui
+        FLYING.values().removeIf(x -> now > x.until + 20);
         FLYING.put(victim.getId(), f);
     }
 
