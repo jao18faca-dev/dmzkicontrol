@@ -24,7 +24,7 @@ Versão atual: **5.0.0 — Timing Update** (`gradle.properties` → `mod_version
 - Baixar o jar: `gh release view v<ver> --json assets`, depois `gh api repos/jao18faca-dev/dmzkicontrol/releases/assets/<id> -H 'Accept: application/octet-stream' > jar`.
 - Instância de teste (PC do dono, Windows, SKLauncher):
   - instalação "DragonMine123", Forge 47.4.28, mundo "testess";
-  - o jar vai em `D:\Jogos\Mine\Pasta 7\mods\DragonMineZ-Evolution-4.9.0.jar`. O nome do arquivo ficou fixo; o conteúdo é sobrescrito.
+  - o jar vai em `D:\Jogos\Mine\Pasta 7\mods\DragonMineZ-Evolution-5.0.0.jar` (era `-4.9.0.jar` até a 5.0, renomeado a pedido do dono). O nome do arquivo ficou fixo; o conteúdo é sobrescrito.
   - **Nunca sobrescrever o jar com o Minecraft aberto** (`Get-Process javaw`): o Forge carrega as classes aos poucos e o jogo trava com `NoClassDefFoundError` (aconteceu em 03/12/2026).
 - Mods junto na instância: dmzsparking 1.5.1, Dragon Block Noea 1.2.2 (`noeabosses`, desde 04/12/2026; o espaço que vale é o dele), geckolib 4.8.4, curios, embeddium, ferritecore, c2me, jei, TerraBlender, xaero minimap/worldmap.
 
