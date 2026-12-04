@@ -22,7 +22,8 @@ public final class TrialTab {
     private static final Map<String, String[]> ROOT = Map.of(
             "enma", new String[]{"snake_way"},
             "karin", new String[]{"sacred_water", "karin_ultra"},
-            "popo", new String[]{"time_chamber"});
+            "popo", new String[]{"time_chamber"},
+            "whis", new String[]{"whis_hit"});
 
     private TrialTab() {}
 

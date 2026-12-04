@@ -1029,5 +1029,10 @@
   "story.dmzkicontrol.skill.spiritbomb_super": "Learned through the story: Super Spirit Bomb (level %s)",
   "story.dmzkicontrol.skillwhere.buu_saga.23": "trip to the Sacred World (Old Kai)",
   "story.dmzkicontrol.skillwhere.classic_saga.40": "Korin's Ultra Divine Water (rematch with King Piccolo)",
-  "trial.dmzkicontrol.sacred_water.name": "Catch the Sacred Water"
+  "trial.dmzkicontrol.sacred_water.name": "Catch the Sacred Water",
+  "trial.dmzkicontrol.whis_hit.name": "Hit Whis",
+  "trial.dmzkicontrol.whis_hit.sub": "Land one blow on the angel • level %s",
+  "trial.dmzkicontrol.whis_hit.desc": "Whis sidesteps you and sometimes taps back with his staff. One blow that lands wins.",
+  "trial.dmzkicontrol.whis_hit.goal": "Land a blow on Whis • dodged %3$s times",
+  "trial.dmzkicontrol.refuse.need_whis": "Stand near Whis to start this training."
 }

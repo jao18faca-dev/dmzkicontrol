@@ -83,6 +83,8 @@ public final class Trials {
         add(new TimeChamberWalk());
         add(new LearnToFly());
         add(new ZSword());
+        // Dragon Ball Super
+        add(new WhisHit());
     }
 
     private static void add(Trial t) {

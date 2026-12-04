@@ -234,6 +234,10 @@ Depois do Raditz você chega no palácio do Enma e corre o Caminho da Serpente a
 
 Como o Goku: a sala começa em 10x e sobe de 10 em 10 até 100x ao longo dos 6 dias, só quando todo mundo a bordo já aguenta. Desliga com `story.shipGravity`. Agache e clique no aparelho de gravidade para o treino das rajadas que voltam.
 
+## Acertar o Whis (5.7)
+
+No diálogo do Whis: como o Goku e o Vegeta no planeta do Bills, tente encostar um golpe nele. Ele desvia com passos curtos e às vezes devolve um toque de cajado. 5 níveis, sem voar, vale TP.
+
 ## Cutscenes de transformação (4.0)
 
 Toda transformação toca uma cutscene própria, uma diferente para cada forma de cada raça: Saiyajin (do SSJ Falso ao Beast, Oozaru, SSJ4, Lendário, Deus, Blue, Rosé), Humano, Namekuseijin, Demônio do Frio, Majin, Bio-Androide, Cerealiano, Alienígena, Demônio, Glind e Esfinge, além do Kaioken (x2 até x100), Ki Divino, Instinto Superior, Ultra Ego, Golden e Black Freeza. São 108 cenas.

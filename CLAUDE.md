@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.6.9** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.7.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -258,8 +258,10 @@ Recursos:
 - **5.6.7 — rajadas na nave.** `StoryTrips.onDeviceClick`: agachar + clicar no `gravity_device` com `aboardShip` (a até 7,5 do centro da nave) cancela o clique e chama `Trials.start(sp, ship_rebound, null, pos, false, 0)`, sem o mestre Goku.
 - **5.6.8 — nível da história nunca passa do máximo.** `SagaSkills`: nível da tabela limitado por `Skills.getMaxSkillLevel` (quando > 0), para config com menos níveis.
 - **5.6.9 — botão da Água Sagrada.** `TrialTab.ROOT` do Karin: `sacred_water` antes da `karin_ultra`; `TrialTab.run` manda `/dmzkarin pegar` (sem op: `KarinTower.playerWater`, Karin a até 10 blocos, regras normais; clicar de novo durante o treino desiste). `subida`/`agua` continuam só para op.
+- **5.7.0 — acertar o Whis.** `trial/WhisHit` (`whis_hit`, mestre `master_whis`, botão na lista principal do `whis` em `TrialTab.ROOT`): Whis NoAI, olha para o jogador; a menos de `REACT` (2,8–4,4) e passado `WAIT` (14–3 ticks) dá um passo de lado de até `STEP` (3–5) blocos, nunca a mais de 9 de casa, chão livre a ±2; chance `TAP` (0–45%) de empurrar o jogador (toque de cajado, sem dano). Golpe a até 4 blocos (`onAttack`, cancelado) vence. Limite 65–45 s; longe de casa > 24 = `left_area`. Volta ao lugar e ao NoAI antigo no `cleanup`.
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.7.0: botão "Acertar o Whis" no diálogo dele, passos do Whis (chão, paredes), toque de cajado, golpe que vence, Whis voltando ao lugar.
 - 5.6.9: botão "Pegar a Água Sagrada" na lista do Karin.
 - 5.6.7: agachar e clicar no aparelho da nave começa o treino das rajadas (sem abrir o menu do aparelho).
 - 5.6.2: guia do Sparking (página Agora) mostrando o texto das sagas do Moro e do Granolah; Kaioken x4 depois do Vegeta, x20 depois do Freeza; Genki Dama Gigante.

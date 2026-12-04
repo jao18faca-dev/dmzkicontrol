@@ -1170,5 +1170,10 @@
   "story.dmzkicontrol.skill.spiritbomb_super": "Você aprendeu na história: Genki Dama Gigante (nível %s)",
   "story.dmzkicontrol.skillwhere.buu_saga.23": "ida ao Mundo Sagrado (Velho Kaioshin)",
   "story.dmzkicontrol.skillwhere.classic_saga.40": "Água Ultra Divina do Karin (revanche com o Piccolo Daimaoh)",
-  "trial.dmzkicontrol.sacred_water.name": "Pegar a Água Sagrada"
+  "trial.dmzkicontrol.sacred_water.name": "Pegar a Água Sagrada",
+  "trial.dmzkicontrol.whis_hit.name": "Acertar o Whis",
+  "trial.dmzkicontrol.whis_hit.sub": "Encoste um golpe no anjo • nível %s",
+  "trial.dmzkicontrol.whis_hit.desc": "O Whis desvia com passos curtos e às vezes devolve um toque de cajado. Um golpe que encoste vence.",
+  "trial.dmzkicontrol.whis_hit.goal": "Acerte um golpe no Whis • desviou %3$s vezes",
+  "trial.dmzkicontrol.refuse.need_whis": "Fique perto do Whis para começar este treino."
 }
