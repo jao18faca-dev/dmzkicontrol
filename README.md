@@ -232,7 +232,7 @@ Depois do Raditz você chega no palácio do Enma e corre o Caminho da Serpente a
 
 ## Gravidade na nave rumo a Namekusei (5.5)
 
-Como o Goku: a sala começa em 10x e sobe de 10 em 10 até 100x ao longo dos 6 dias, só quando todo mundo a bordo já aguenta. Desliga com `story.shipGravity`.
+Como o Goku: a sala começa em 10x e sobe de 10 em 10 até 100x ao longo dos 6 dias, só quando todo mundo a bordo já aguenta. Desliga com `story.shipGravity`. Agache e clique no aparelho de gravidade para o treino das rajadas que voltam.
 
 ## Cutscenes de transformação (4.0)
 

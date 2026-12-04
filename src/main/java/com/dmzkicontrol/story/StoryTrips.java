@@ -304,6 +304,27 @@ public final class StoryTrips {
         });
     }
 
+    /** Esta dentro da sala da nave (viagem a Namekusei). */
+    public static boolean aboardShip(ServerPlayer sp) {
+        return sp.level().dimension().equals(Level.OVERWORLD)
+                && sp.position().distanceToSqr(SHIP.getX() + 0.5, SHIP.getY() + 0.5, SHIP.getZ() + 0.5) < 7.5 * 7.5;
+    }
+
+    /**
+     * Como o Goku na nave: agachar e clicar no aparelho de gravidade comeca o treino das rajadas que voltam
+     * (ship_rebound), sem precisar do mestre.
+     */
+    @SubscribeEvent
+    public static void onDeviceClick(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getEntity() instanceof ServerPlayer sp) || !sp.isShiftKeyDown() || !aboardShip(sp)) return;
+        Block device = gravityDevice();
+        if (device == null || !sp.level().getBlockState(e.getPos()).is(device)) return;
+        com.dmzkicontrol.trial.Trial t = com.dmzkicontrol.trial.Trials.get("ship_rebound");
+        if (t == null) return;
+        e.setCanceled(true);
+        com.dmzkicontrol.trial.Trials.start(sp, t, null, e.getPos(), false, 0);
+    }
+
     /** Gravidade da sala agora (0 = desligada). */
     private static int shipG;
     private static int shipCalm;
