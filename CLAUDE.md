@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.43.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.44.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -220,6 +220,8 @@ Recursos:
 
 - **4.43.0 — metrópole desligada.** O dono viu a cidade "gerando infinitamente": era o `MetroBuilder` montando 24 bairros (2 anéis, cada bairro uma West City inteira, ~2.800 blocos) em volta da Central City conforme o jogador andava. `cities.megaCities` padrão false (migração `configVersion` 16 só se estava em true com rings 2). O que já foi construído fica. À parte, o Sparking registra `west_city_tiles` parado em 37/1521 chunks a cada 30 s (dele, não nosso).
 
+- **4.44.0 — metrópole nasce com o mundo.** Pedido do dono: "se for pra fazer a mega metrópole, faz ser gerada ao criar o mundo". `MetroBuilder`: `Data.judged/worldgen` — mundo só tem metrópole se, no primeiro tick com esta versão, não tinha metrópoles e o tempo do mundo era < 1200 ticks. Planeja pelo Sparking (`com.yami.dmzsparking.origin.StructureSite.start(OVERWORLD, Town.key())` para cada `Cities.ALL`, por reflexão, a cada 600 ticks; a busca perto dos jogadores fica de reserva) em `addMetro`. Bairros alinhados aos chunks (`align`, sempre para fora da cidade): cada pedaço de 16×16 é um chunk. `ChunkEvent.Load` com `isNewChunk` põe o chunk numa fila (thread-safe por causa do C2ME); `placeNew` no tick coloca o pedaço daquele chunk. Nada é construído perto do jogador depois (o `build` antigo ficou sem uso). `megaCities` volta a true (migração 16 liga de novo se rings 2).
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -233,6 +235,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.44.0: metrópole em mundo novo (bairros aparecendo com o terreno, sem buraco perto da cidade, mundo velho sem metrópole).
 - 4.42.0: ritmo de ~30 h (TP ×1,96, curva mais curta).
 - 4.41.0: TP e atributos de missão ×2,45, compensação no login (mensagem), Raditz 3×/2× passável depois de pular o Clássico.
 - 4.40.0: Raditz passável no Difícil depois de pular o Clássico (sozinho e em dupla), chefe antigo com vida corrigida, treino de drones contando na curva, Unversed mais forte.

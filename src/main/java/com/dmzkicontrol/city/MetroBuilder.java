@@ -36,6 +36,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
@@ -54,8 +55,10 @@ import java.util.Map;
  * Cidades ENORMES: em volta de cada cidade do DMZ Sparking (West City, Central City, East City, Satan City) nascem
  * bairros inteiros - cada bairro e uma West City completa (os pedacos de 16x16 do proprio Sparking, lidos do jar
  * dele, girados para nao ficarem iguais). Com 2 aneis a cidade vira uma metropole de 5x5 bairros (~2800 blocos).
- * Os bairros sao construidos aos poucos, perto dos jogadores, como o Sparking faz com a cidade dele: o terreno e
- * aplainado no nivel da cidade (aterro embaixo, morro cortado em cima) e os pedacos sao colocados.
+ * Desde a 4.44 a metropole nasce junto com o mundo: so em mundo novo, planejada assim que o Sparking acha as cidades
+ * ({@code StructureSite.start}), e cada pedaco de 16x16 (alinhado aos chunks) e colocado quando o chunk dele e gerado
+ * pela primeira vez - nada e construido depois, na frente do jogador. O terreno do pedaco e aplainado no nivel da
+ * cidade (aterro embaixo, morro cortado em cima).
  * Nada do Sparking e copiado para este mod: sem o Sparking instalado, nada acontece.
  */
 @Mod.EventBusSubscriber(modid = KiControlMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -72,6 +75,8 @@ public final class MetroBuilder {
     private static final Map<String, Integer> DOOR_Y = new HashMap<>();
     private static final Map<String, StructureTemplate> TEMPLATES = new HashMap<>();
     private static long nextScan;
+    /** Chunks gerados agora (o evento pode vir de outra thread com o C2ME): tratados no tick do servidor. */
+    private static final java.util.concurrent.ConcurrentLinkedQueue<Long> NEW_CHUNKS = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private static final java.util.Set<String> WARNED = new java.util.HashSet<>();
 
     private MetroBuilder() {}
@@ -96,9 +101,13 @@ public final class MetroBuilder {
 
     public static final class Data extends SavedData {
         final Map<String, Metro> metros = new HashMap<>();
+        /** Ja decidido se este mundo tem metropoles; so tem se ele era novo quando a 4.44 rodou nele. */
+        boolean judged, worldgen;
 
         static Data load(CompoundTag tag) {
             Data d = new Data();
+            d.judged = tag.getBoolean("judged");
+            d.worldgen = tag.getBoolean("worldgen");
             ListTag list = tag.getList("metros", Tag.TAG_COMPOUND);
             for (int i = 0; i < list.size(); i++) {
                 CompoundTag m = list.getCompound(i);
@@ -150,6 +159,8 @@ public final class MetroBuilder {
                 list.add(m);
             }
             tag.put("metros", list);
+            tag.putBoolean("judged", judged);
+            tag.putBoolean("worldgen", worldgen);
             return tag;
         }
     }
@@ -218,17 +229,84 @@ public final class MetroBuilder {
     public static void onTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         KiControlConfig.Cities c = cfg();
-        if (!c.megaCities || c.rings <= 0) return;
+        if (!c.megaCities || c.rings <= 0) {
+            NEW_CHUNKS.clear();
+            return;
+        }
         MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
         if (server == null || !ready()) return;
         ServerLevel level = server.getLevel(Level.OVERWORLD);
-        if (level == null || level.players().isEmpty()) return;
+        if (level == null) return;
+        Data d = data(level);
+        if (!d.judged) {
+            d.judged = true;
+            d.worldgen = d.metros.isEmpty() && level.getGameTime() < 1200;
+            d.setDirty();
+            KiControlMod.LOGGER.info(d.worldgen ? "[Metropole] mundo novo: as metropoles nascem junto com o terreno."
+                    : "[Metropole] mundo que ja existia: metropoles so nascem em mundo novo.");
+        }
+        if (!d.worldgen) {
+            NEW_CHUNKS.clear();
+            return;
+        }
         long now = server.getTickCount();
         if (now >= nextScan) {
             nextScan = now + 600;
+            planFromSparking(level, d);
             for (ServerPlayer sp : level.players()) scan(level, sp);
         }
-        build(level, System.nanoTime() + (long) (Math.max(1, c.buildMillisPerTick) * 1_000_000L));
+        placeNew(level, d, System.nanoTime() + (long) (Math.max(1, c.buildMillisPerTick) * 1_000_000L));
+    }
+
+    /** Chunk gerado agora no mundo de cima: o pedaco de bairro dele (se tiver) entra no proximo tick. */
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (!event.isNewChunk() || !(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        if (!cfg().megaCities) return;
+        NEW_CHUNKS.add(event.getChunk().getPos().toLong());
+    }
+
+    /** As cidades que o Sparking ja achou no mundo (ele acha logo no comeco, antes do terreno em volta existir). */
+    private static void planFromSparking(ServerLevel level, Data d) {
+        try {
+            Class<?> cities = Class.forName("com.yami.dmzsparking.city.Cities");
+            Class<?> site = Class.forName("com.yami.dmzsparking.origin.StructureSite");
+            java.lang.reflect.Method start = site.getMethod("start", ResourceKey.class, ResourceKey.class);
+            for (Object town : (List<?>) cities.getField("ALL").get(null)) {
+                @SuppressWarnings("unchecked")
+                ResourceKey<Structure> key = (ResourceKey<Structure>) town.getClass().getMethod("key").invoke(town);
+                Object st = start.invoke(null, Level.OVERWORLD, key);
+                if (st instanceof StructureStart ss && ss.isValid()) addMetro(level, d, key.location().getPath(), ss);
+            }
+        } catch (Throwable t) {
+            if (WARNED.add("sparking-sites")) KiControlMod.LOGGER.info("[Metropole] nao li as cidades do Sparking ({}); procuro perto dos jogadores.", t.toString());
+        }
+    }
+
+    /** Coloca os pedacos de bairro dos chunks recem-gerados. */
+    private static void placeNew(ServerLevel level, Data d, long deadline) {
+        if (d.metros.isEmpty()) {
+            if (NEW_CHUNKS.size() > 20000) NEW_CHUNKS.clear();
+            return;
+        }
+        int size = gridN * TILE;
+        Long packed;
+        while ((packed = NEW_CHUNKS.poll()) != null) {
+            int cx = net.minecraft.world.level.ChunkPos.getX(packed), cz = net.minecraft.world.level.ChunkPos.getZ(packed);
+            int bx = cx << 4, bz = cz << 4;
+            for (Metro mt : d.metros.values()) {
+                for (District di : mt.districts) {
+                    if (bx < di.x0 || bx >= di.x0 + size || bz < di.z0 || bz >= di.z0 + size) continue;
+                    if (Math.floorMod(bx - di.x0, TILE) != 0 || Math.floorMod(bz - di.z0, TILE) != 0) continue; // bairro de antes da 4.44
+                    int gx = (bx - di.x0) / TILE, gz = (bz - di.z0) / TILE;
+                    if (di.placed.get(gx * gridN + gz) || !level.hasChunk(cx, cz)) continue;
+                    place(level, mt, di, gx, gz);
+                    di.placed.set(gx * gridN + gz);
+                    d.setDirty();
+                }
+            }
+            if (System.nanoTime() > deadline) return;
+        }
     }
 
     private static void scan(ServerLevel level, ServerPlayer sp) {
@@ -248,46 +326,50 @@ public final class MetroBuilder {
             }
             if (r == null) return;
             BlockPos p = r.getFirst();
-            String key = (p.getX() >> 4) + "," + (p.getZ() >> 4);
-            Data d = data(level);
-            if (d.metros.containsKey(key)) return;
             ChunkAccess chunk = level.getChunk(p.getX() >> 4, p.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS);
             StructureStart start = chunk.getStartForStructure(r.getSecond().value());
             if (start == null || !start.isValid()) {
-                if (WARNED.add(key)) KiControlMod.LOGGER.info("[Metropole] cidade em {} ainda sem inicio pronto; tento de novo depois.", p);
+                if (WARNED.add("start:" + p)) KiControlMod.LOGGER.info("[Metropole] cidade em {} ainda sem inicio pronto; tento de novo depois.", p);
                 return;
             }
             String city = r.getSecond().unwrapKey().map(k -> k.location().getPath()).orElse("west_city");
-            BoundingBox bb = start.getBoundingBox();
-            Metro mt = new Metro();
-            mt.city = city;
-            mt.minX = bb.minX();
-            mt.minZ = bb.minZ();
-            mt.maxX = bb.maxX();
-            mt.maxZ = bb.maxZ();
-            // se a caixa nao tem o tamanho da cidade (so o "plano" dela), usa o tamanho conhecido em volta do centro
-            int want = switch (city) {
-                case "west_city" -> gridN * TILE;
-                case "east_city" -> 240;
-                default -> 352;
-            };
-            if (Math.abs(bb.getXSpan() - want) > 64 || Math.abs(bb.getZSpan() - want) > 64) {
-                BlockPos c = bb.getCenter();
-                mt.minX = c.getX() - want / 2;
-                mt.minZ = c.getZ() - want / 2;
-                mt.maxX = mt.minX + want - 1;
-                mt.maxZ = mt.minZ + want - 1;
-                KiControlMod.LOGGER.info("[Metropole] caixa de {} com {}x{}; usando {} em volta do centro.", city, bb.getXSpan(), bb.getZSpan(), want);
-            }
-            int doorY = DOOR_Y.getOrDefault(city, 5);
-            mt.originY = bb.minY() + doorY - ground + cfg().groundOffset;
-            plan(mt, key.hashCode());
-            d.metros.put(key, mt);
-            d.setDirty();
-            KiControlMod.LOGGER.info("[Metropole] {} em {} vira metropole: {} bairros em volta.", city, bb.getCenter(), mt.districts.size());
+            addMetro(level, data(level), city, start);
         } catch (Throwable t) {
             KiControlMod.LOGGER.warn("[Metropole] busca falhou: {}", t.toString());
         }
+    }
+
+    /** Metropole em volta de uma cidade do Sparking (uma vez por cidade). */
+    private static void addMetro(ServerLevel level, Data d, String city, StructureStart start) {
+        String key = start.getChunkPos().x + "," + start.getChunkPos().z;
+        if (d.metros.containsKey(key)) return;
+        BoundingBox bb = start.getBoundingBox();
+        Metro mt = new Metro();
+        mt.city = city;
+        mt.minX = bb.minX();
+        mt.minZ = bb.minZ();
+        mt.maxX = bb.maxX();
+        mt.maxZ = bb.maxZ();
+        // se a caixa nao tem o tamanho da cidade (so o "plano" dela), usa o tamanho conhecido em volta do centro
+        int want = switch (city) {
+            case "west_city" -> gridN * TILE;
+            case "east_city" -> 240;
+            default -> 352;
+        };
+        if (Math.abs(bb.getXSpan() - want) > 64 || Math.abs(bb.getZSpan() - want) > 64) {
+            BlockPos c = bb.getCenter();
+            mt.minX = c.getX() - want / 2;
+            mt.minZ = c.getZ() - want / 2;
+            mt.maxX = mt.minX + want - 1;
+            mt.maxZ = mt.minZ + want - 1;
+            KiControlMod.LOGGER.info("[Metropole] caixa de {} com {}x{}; usando {} em volta do centro.", city, bb.getXSpan(), bb.getZSpan(), want);
+        }
+        int doorY = DOOR_Y.getOrDefault(city, 5);
+        mt.originY = bb.minY() + doorY - ground + cfg().groundOffset;
+        plan(mt, key.hashCode());
+        d.metros.put(key, mt);
+        d.setDirty();
+        KiControlMod.LOGGER.info("[Metropole] {} em {} vira metropole: {} bairros em volta (nascem com o terreno).", city, bb.getCenter(), mt.districts.size());
     }
 
     /** Procura nos pedacos carregados perto do jogador alguma referencia a uma das cidades e devolve o inicio dela. */
@@ -321,12 +403,17 @@ public final class MetroBuilder {
             for (int dz = -rings; dz <= rings; dz++) {
                 if (dx == 0 && dz == 0) continue;
                 District di = new District();
-                di.x0 = axis(dx, cx, halfX, size);
-                di.z0 = axis(dz, cz, halfZ, size);
+                // alinhado aos chunks (cada pedaco de 16x16 cai inteiro num chunk), sempre para fora da cidade
+                di.x0 = align(axis(dx, cx, halfX, size), dx);
+                di.z0 = align(axis(dz, cz, halfZ, size), dz);
                 di.rot = r.nextInt(4);
                 mt.districts.add(di);
             }
         }
+    }
+
+    private static int align(int v, int d) {
+        return d > 0 ? Math.floorDiv(v + TILE - 1, TILE) * TILE : Math.floorDiv(v, TILE) * TILE;
     }
 
     /** Canto do bairro num eixo: colado na cidade original (que pode ter outro tamanho) e depois de bairro em bairro. */

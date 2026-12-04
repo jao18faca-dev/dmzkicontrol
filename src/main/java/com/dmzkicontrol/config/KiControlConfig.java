@@ -642,9 +642,10 @@ public class KiControlConfig {
 
     /** Metropoles (precisa do DMZ Sparking): bairros inteiros crescem em volta das cidades dele. */
     public static class Cities {
-        /** true = as cidades do Sparking viram metropoles enormes (bairros que nao acabam mais, cada um uma West City
-         *  inteira). Desligado desde a 4.43: o dono achou que a cidade gerava sem parar. Para voltar: true e rings 1. */
-        public boolean megaCities = false;
+        /** true = as cidades do Sparking viram metropoles enormes (bairros em volta, cada um uma West City inteira).
+         *  Desde a 4.44 so em mundo novo, e a metropole nasce junto com o terreno (nada e construido na frente do
+         *  jogador; na 4.43 o dono viu a cidade "gerando sem parar"). Mundo que ja existia nao ganha metropole. */
+        public boolean megaCities = true;
         /** Aneis de bairros em volta da cidade: 1 = 3x3 (~1700 blocos), 2 = 5x5 (~2800 blocos), 3 = 7x7. */
         public int rings = 2;
         /** Milissegundos por tick para construir os bairros perto dos jogadores (mais = mais rapido, mais pesado). */
@@ -849,8 +850,8 @@ public class KiControlConfig {
             configVersion = 15;
         }
         if (configVersion < 16) {
-            // 4.43: metropole desligada (a cidade crescia sem parar em volta do jogador); so se estava no padrao antigo
-            if (cities != null && cities.megaCities && cities.rings == 2) cities.megaCities = false;
+            // 4.44: a metropole nasce junto com o terreno e so em mundo novo; volta a ficar ligada (padrao)
+            if (cities != null && cities.rings == 2) cities.megaCities = true;
             configVersion = 16;
         }
     }
