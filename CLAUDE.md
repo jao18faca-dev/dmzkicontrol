@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.7.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.7.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -262,8 +262,10 @@ Recursos:
 - **5.7.1 — aviso das habilidades numa linha.** `SagaSkills`: tudo que chega no mesmo ciclo vai em `story.dmzkicontrol.skill_many` ("Você aprendeu na história: %s"); `story.dmzkicontrol.skill.<id>` virou só "Nome (nível %s)". Checado: toda chave fixa de `Component.translatable` do código existe em `pt_br` e `en_us`, e as chaves montadas da tabela também.
 - **5.7.2 — loja trava só o aprender.** `SagaSkills.blockPurchase` só recusa quando o nível atual é 0 (comprar a habilidade); subir de nível (Poder Oculto 4–10, Voo 2…) volta a ser vendido a qualquer hora, para não mexer no ritmo de compras do balanceamento. Os níveis da tabela continuam chegando de graça nas missões.
 - **5.7.3 — Mundo Sagrado no prazo `kaioshin`.** `StoryTrips.onStart`: `kaioshin` → `toSacredWorld` (`StoryStages.sendTo(sp, "sacredkaiplanet", false)`). As missões `buu_saga:24`/`24b` (Espada Z, Gohan Supremo) pedem a dimensão `dragonminez:sacredkaiplanet`; a 25 volta para o `rocky` do mundo normal (volta pelo Teletransporte, dado na `android_saga:2`). O fim do prazo não leva a lugar nenhum.
+- **5.7.4 — Templo de Kami no prazo `cell_games`.** `StoryTrips.onStart`: `cell_games` → `toLookout` (`StoryStages.sendTo(sp, "kamilookout", false)`), como o Vegeta e o Trunks indo para a Sala do Espírito e do Tempo depois do Cell Semi-Perfeito. No fim continua indo para a Arena do Cell.
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.7.4: começo do prazo dos Jogos do Cell levando ao Templo de Kami.
 - 5.7.3: começo do prazo do Mundo Sagrado levando ao planeta dos Kaioshins (lugar de chegada, Velho Kaioshin perto), volta pelo Teletransporte.
 - 5.7.0: botão "Acertar o Whis" no diálogo dele, passos do Whis (chão, paredes), toque de cajado, golpe que vence, Whis voltando ao lugar.
 - 5.6.9: botão "Pegar a Água Sagrada" na lista do Karin.

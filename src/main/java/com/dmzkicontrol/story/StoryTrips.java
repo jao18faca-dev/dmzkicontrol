@@ -97,6 +97,7 @@ public final class StoryTrips {
             case "saiyans" -> toSnakeWay(sp) || toKaio(sp);
             case "namek" -> toShip(sp);
             case "kaioshin" -> toSacredWorld(sp);
+            case "cell_games" -> toLookout(sp);
             default -> false;
         };
         if (!ok) return;
@@ -170,6 +171,13 @@ public final class StoryTrips {
     static boolean toSacredWorld(ServerPlayer sp) {
         if (!StoryStages.sendTo(sp, "sacredkaiplanet", false)) return false;
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.sacred").withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
+    /** Depois do Cell Semi-Perfeito: como o Vegeta e o Trunks, para o Templo de Kami e a Sala do Espirito e do Tempo. */
+    static boolean toLookout(ServerPlayer sp) {
+        if (!StoryStages.sendTo(sp, "kamilookout", false)) return false;
+        sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.lookout").withStyle(ChatFormatting.GOLD));
         return true;
     }
 
