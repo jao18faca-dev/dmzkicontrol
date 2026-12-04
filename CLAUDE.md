@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.30.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.31.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -186,6 +186,7 @@ Recursos:
 - **4.30.0 — finalizações das lutas antigas e pilares que quebram.**
   - `EncFinales` no lugar do kit antigo (cadeia/rodada/rajada/martelo): `friezaFullPowerCatch` (Freeza 100%: segura 3 golpes, backfist giratório e soco no estômago), `cellGohanStill` (Cell Perfeito: Gohan segura 4 golpes sem se mexer, chute giratório e machado até o chão), `vegetaCrossCounter` (Vegeta Majin: 2 choques de punho e o cruzado ao mesmo tempo), `superBuuStretch` (braço esticado desviado, voadora que crava ele longe), `kidBuuBounce` (ricocheteia 4 vezes, machado, ele se refaz), `beerusFinger` (voadora parada no dedo e devolvida, fúria e o soco). `catchHit(q, t, i)`: chefe teleporta com `attack:in3`, guarda e faísca. O Cell Super Perfeito já não usava o kit.
   - `client/encounter/EncRocks`: pilares de pedra só desenhados (`renderSingleBlock`, AFTER_PARTICLES) atrás de cada raia (z = distância + 3–3,8, mais um em + 5,5) e atrás do chefe (z −3,6, −6,5, −7; não no gigante), no chão debaixo do ponto (até 18 blocos abaixo de origem + 4; nada se o espaço estiver tapado). Material pelo chão (areia → arenito, terracota, netherrack…; resto pedra com andesito; topo de grama/neve). Lutador a 0,4–4,5 blocos/tick (acima é zanzoken) que cruza um pilar quebra ele: pedaços com gravidade e quique, poeira do bloco, som de quebra + explosão baixa, `EncHud.shake(1.6)`. Arremessado por dentro de terreno de verdade solta poeira e pedras (o bloco fica). Pilar some se a câmera está a menos de raio + 2,6 dele. Config `encounters.arenaRocks`.
+- **4.31.0 — a nave da Capsule Corp.** `story/CapsuleShip`: pega por reflexão o `ShipTemplate.interior()`/`exterior()` do Sparking (a viagem dele, `ShipVoyage.IN_SERVICE`, está desligada na 1.5.1 e não tem a dimensão de interiores; só o desenho é usado): esfera de raio 7 por dentro (piso em y −3, porta a oeste em x −7, `ENTRANCE` (−5, −2, 0), aparelho de gravidade + gerador + cabos) e 6,6 por fora (centro `EXTERIOR_CENTRE_Y` = 7 acima do chão, faixa de janelas, pernas, porta a oeste). Sem o Sparking: `simple()`. Viagem: centro em (24000, 300, 24000), limpa raio 9,5 (apaga a sala da 4.29), monta de novo se o aparelho sumiu; `shipDevice` achado no desenho. Chegada em Namekusei (`landShip`): uma nave por mundo (`Landed`, SavedData `dmzkicontrol_capsule_ship`), 10 blocos a leste do grupo, pernas descem até o chão (`legs`), grupo em fila na porta. `/dmzviagem namek` também pousa.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
@@ -200,6 +201,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.31.0: nave da Capsule Corp por dentro (viagem) e pousada em Namekusei (desenho do Sparking, terreno, pernas, porta, aparelho carregado).
 - 4.30.0: finalizações do Freeza 100%, Cell Perfeito, Vegeta Majin, Super Boo, Kid Boo e Bills; pilares da arena (lugar, material, quebra, câmera dentro do pilar).
 - 4.29.0: viagens (Kaio, nave, pouso em Namek, explosão de Namek, Arena, Torneio), carga do aparelho de gravidade na nave, prazo do Freeza Dourado, chefes 3×/2×.
 - 4.28.0: finalizações por chefe (todas as 23 + Freeza 2ª forma e forma final), variantes da fúria, gesto de abertura.

@@ -12,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -68,9 +67,10 @@ import java.util.List;
 public final class StoryTrips {
     private static final String TAG = "dmzkicontrol_trip";
     private static final ResourceKey<Level> NAMEK = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("dragonminez", "namek"));
-    /** Centro do piso da sala de gravidade da nave: no ceu do mundo normal, longe das bases. */
-    private static final BlockPos SHIP = new BlockPos(24000, 296, 24000);
-    private static final int SHIP_R = 7, SHIP_H = 6;
+    /** Centro da esfera da nave durante a viagem: no ceu do mundo normal, longe das bases. */
+    private static final BlockPos SHIP = new BlockPos(24000, 300, 24000);
+    /** Onde fica o aparelho de gravidade da nave montada (para manter carregado). */
+    private static BlockPos shipDevice;
 
     private StoryTrips() {}
 
@@ -119,6 +119,13 @@ public final class StoryTrips {
             default -> null;
         };
         boolean moved = key != null && StoryStages.sendTo(sp, key, false);
+        if (moved && window.equals("namek")) {
+            try {
+                landShip(sp);
+            } catch (Throwable ex) {
+                KiControlMod.LOGGER.warn("[Viagem] nao deu para pousar a nave em Namekusei ({}).", ex.toString());
+            }
+        }
         if (!moved && !trip.isEmpty() && inTripPlace(sp)) {
             // nao achou o lugar da chegada: pelo menos sai da nave / do Outro Mundo
             home(sp);
@@ -179,9 +186,10 @@ public final class StoryTrips {
         MinecraftServer server = sp.getServer();
         ServerLevel lvl = server == null ? null : server.overworld();
         if (lvl == null) return false;
-        buildShip(lvl);
+        BlockPos in = buildShip(lvl);
         fade(sp);
-        sp.teleportTo(lvl, SHIP.getX() + 0.5 + 4, SHIP.getY() + 1, SHIP.getZ() + 0.5, 90f, 0f);
+        // na entrada, de frente para o meio da sala
+        sp.teleportTo(lvl, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, -90f, 0f);
         sp.fallDistance = 0;
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.ship").withStyle(ChatFormatting.GOLD));
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.ship_hint").withStyle(ChatFormatting.GRAY));
@@ -189,52 +197,79 @@ public final class StoryTrips {
         return true;
     }
 
-    /** Sala redonda da nave (paredes brancas, piso cinza, luzes no teto) com o aparelho de gravidade do DMZ. */
-    private static void buildShip(ServerLevel lvl) {
-        BlockPos dev = SHIP.above();
+    /**
+     * A nave da Capsule Corp por dentro (desenho do Sparking ou esfera simples), no ceu: a sala de gravidade redonda
+     * com o aparelho do DMZ e o gerador. Monta de novo so se o aparelho sumiu. Devolve o ponto da entrada.
+     */
+    private static BlockPos buildShip(ServerLevel lvl) {
+        CapsuleShip.Shape s = CapsuleShip.interior();
+        BlockPos dev = CapsuleShip.device(s);
+        shipDevice = dev == null ? null : SHIP.offset(dev);
         Block device = gravityDevice();
-        for (int cx = (SHIP.getX() - SHIP_R - 1) >> 4; cx <= (SHIP.getX() + SHIP_R + 1) >> 4; cx++)
-            for (int cz = (SHIP.getZ() - SHIP_R - 1) >> 4; cz <= (SHIP.getZ() + SHIP_R + 1) >> 4; cz++) lvl.getChunk(cx, cz);
-        if (lvl.getBlockState(SHIP.above(SHIP_H)).is(Blocks.WHITE_CONCRETE) && lvl.getBlockState(SHIP).is(Blocks.LIGHT_GRAY_CONCRETE)
-                && (device == null || lvl.getBlockState(dev).is(device))) return;
-        BlockState wall = Blocks.WHITE_CONCRETE.defaultBlockState();
-        BlockState floor = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
-        BlockState trim = Blocks.GRAY_CONCRETE.defaultBlockState();
-        BlockState light = Blocks.SEA_LANTERN.defaultBlockState();
-        BlockState air = Blocks.AIR.defaultBlockState();
-        int flags = Block.UPDATE_CLIENTS;
-        for (int dx = -SHIP_R - 1; dx <= SHIP_R + 1; dx++) {
-            for (int dz = -SHIP_R - 1; dz <= SHIP_R + 1; dz++) {
-                double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > SHIP_R + 0.5) continue;
-                boolean edge = d > SHIP_R - 0.5;
-                for (int y = 0; y <= SHIP_H; y++) {
-                    BlockPos p = SHIP.offset(dx, y, dz);
-                    BlockState s;
-                    if (y == 0) s = edge ? trim : floor;
-                    else if (y == SHIP_H) s = Math.abs(d - 4) < 0.5 && (Math.abs(dx) == 0 || Math.abs(dz) == 0 || Math.abs(dx) == Math.abs(dz)) ? light : wall;
-                    else if (edge) s = y == 1 ? trim : wall;
-                    else s = air;
-                    lvl.setBlock(p, s, flags);
+        lvl.getChunk(SHIP.getX() >> 4, SHIP.getZ() >> 4);
+        boolean built = shipDevice != null && device != null && lvl.getBlockState(shipDevice).is(device)
+                && !lvl.getBlockState(SHIP.offset(s.entrance()).below()).isAir();
+        if (!built) {
+            // a sala da 4.29 (piso em y 296, raio 8) fica toda dentro da limpeza
+            CapsuleShip.place(lvl, SHIP, s, 9.5);
+            // comida para a viagem
+            BlockPos barrel = SHIP.offset(s.entrance()).offset(0, 0, 2);
+            if (lvl.getBlockState(barrel).isAir()) {
+                lvl.setBlock(barrel, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
+                if (lvl.getBlockEntity(barrel) instanceof BarrelBlockEntity b) {
+                    b.setItem(0, new ItemStack(Items.BREAD, 32));
+                    b.setItem(1, new ItemStack(Items.COOKED_BEEF, 32));
                 }
             }
         }
-        // luzes na parede para nao ficar escuro nos cantos
-        for (Direction dir : Direction.Plane.HORIZONTAL) lvl.setBlock(SHIP.relative(dir, SHIP_R).above(3), light, flags);
-        if (device != null) lvl.setBlock(dev, device.defaultBlockState(), Block.UPDATE_ALL);
-        // comida para a viagem
-        BlockPos barrel = SHIP.offset(-SHIP_R + 1, 1, 0);
-        lvl.setBlock(barrel, Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
-        if (lvl.getBlockEntity(barrel) instanceof BarrelBlockEntity b) {
-            b.setItem(0, new ItemStack(Items.BREAD, 32));
-            b.setItem(1, new ItemStack(Items.COOKED_BEEF, 32));
+        return SHIP.offset(s.entrance());
+    }
+
+    /**
+     * Chegada em Namekusei: a nave pousa perto do grupo (uma so por mundo; quem chega depois sai da mesma nave) e
+     * o grupo sai pela porta.
+     */
+    private static void landShip(ServerPlayer sp) {
+        ServerLevel lvl = sp.serverLevel();
+        if (!lvl.dimension().equals(NAMEK)) return;
+        CapsuleShip.Shape s = CapsuleShip.exterior();
+        CapsuleShip.Landed landed = CapsuleShip.Landed.of(lvl);
+        BlockPos c = landed.centre;
+        if (c == null) {
+            BlockPos at = sp.blockPosition();
+            // a nave fica a leste do grupo, que sai pela porta do lado oeste
+            int x = at.getX() + 10, z = at.getZ();
+            lvl.getChunk(x >> 4, z >> 4);
+            int ground = lvl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            c = new BlockPos(x, ground + s.centreY(), z);
+            CapsuleShip.place(lvl, c, s, 6.6);
+            CapsuleShip.legs(lvl, c, s);
+            landed.centre = c;
+            landed.setDirty();
+            lvl.playSound(null, c, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 1.2f, 1.6f);
+            lvl.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() - s.centreY() + 0.5, c.getZ() + 0.5, 60, 6, 0.3, 6, 0.05);
+        }
+        BlockPos out = CapsuleShip.outside(lvl, c, s);
+        List<ServerPlayer> group = new java.util.ArrayList<>();
+        for (ServerPlayer p : lvl.players()) if (p == sp || (p.distanceTo(sp) < 12 && !p.isSpectator())) group.add(p);
+        int i = 0;
+        for (ServerPlayer p : group) {
+            // em fila na frente da porta, de costas para a nave
+            p.teleportTo(lvl, out.getX() + 0.5, out.getY(), out.getZ() + 0.5 + (i - (group.size() - 1) / 2.0) * 1.6, 90f, 0f);
+            p.fallDistance = 0;
+            i++;
         }
     }
 
     /** O aparelho de gravidade da nave fica sempre carregado enquanto tem alguem a bordo. */
     private static void chargeShip(MinecraftServer server) {
         ServerLevel lvl = server.overworld();
-        BlockPos dev = SHIP.above();
+        if (shipDevice == null) {
+            BlockPos d = CapsuleShip.device(CapsuleShip.interior());
+            if (d == null) return;
+            shipDevice = SHIP.offset(d);
+        }
+        BlockPos dev = shipDevice;
         if (!lvl.isLoaded(dev)) return;
         boolean aboard = false;
         for (ServerPlayer p : lvl.players()) if (p.blockPosition().distSqr(SHIP) < 24 * 24) aboard = true;
@@ -381,7 +416,11 @@ public final class StoryTrips {
                             boolean ok = switch (scene) {
                                 case "kaio" -> toKaio(sp);
                                 case "nave" -> toShip(sp);
-                                case "namek" -> StoryStages.sendTo(sp, "namek", true);
+                                case "namek" -> {
+                                    boolean went = StoryStages.sendTo(sp, "namek", true);
+                                    if (went) landShip(sp);
+                                    yield went;
+                                }
                                 case "explosao" -> {
                                     if (!sp.level().dimension().equals(NAMEK)) StoryStages.sendTo(sp, "namek", true);
                                     CompoundTag t = data(sp);

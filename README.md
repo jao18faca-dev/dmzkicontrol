@@ -226,7 +226,7 @@ Configuração em `config/dmzkicontrol.json` → `encounters`:
 - **Lutas no lugar certo:** o grupo é levado até o lugar da luta e o chefe aparece lá. Cell vai para a Arena do Cell; Freeza e as Forças Especiais Ginyu, para a nave do Freeza em Namekusei; os capangas do Babidi e o Vegeta Majin, para a nave do Babidi; Super Boo, para o Palácio de Kami; Kid Boo, para o Planeta Sagrado dos Kaioshins; Beerus, para o planeta dele (do Sparking); Nappa e os Saibamen, para a cratera do pouso; Dr. Gero, para o laboratório dele; Spopovitch, para o Torneio de Artes Marciais. Desligar: `story.battleStages = false`.
 - **Viagens da história (4.29):**
   - O ano antes dos Saiyajins é no Planeta do Senhor Kaio. Quando eles pousam, você volta para a Terra, na cratera.
-  - A viagem até Namekusei é na sala de gravidade da nave, com o aparelho de gravidade do DMZ no meio, sempre carregado. No fim do prazo, a nave pousa em Namekusei.
+  - A viagem até Namekusei é dentro da nave redonda da Capsule Corp (4.31), com o aparelho de gravidade do DMZ sempre carregado. No fim do prazo a nave pousa em Namekusei e fica lá, com pernas e janelas, e o grupo sai pela porta. O desenho da nave é o do DMZ Sparking (a viagem de nave dele ainda vem desligada); sem o Sparking, uma esfera simples no mesmo formato.
   - Depois da forma final do Freeza, Namekusei explode em 5 minutos: relógio na tela, tremores e explosões em volta. Quem ficar no planeta vai para o Palácio de Kami.
   - No fim dos 10 dias você vai para a Arena do Cell; no fim dos 7 anos, para o Torneio de Artes Marciais.
   - Desligar: `story.tripScenes = false` e `story.namekExplodes = false`. Tempo da explosão: `story.namekExplosionSeconds`.
