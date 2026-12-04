@@ -96,6 +96,7 @@ public final class StoryTrips {
         boolean ok = switch (window) {
             case "saiyans" -> toSnakeWay(sp) || toKaio(sp);
             case "namek" -> toShip(sp);
+            case "kaioshin" -> toSacredWorld(sp);
             default -> false;
         };
         if (!ok) return;
@@ -160,6 +161,16 @@ public final class StoryTrips {
             KiControlMod.LOGGER.warn("[Viagem] Caminho da Serpente: {}", ex.toString());
             return false;
         }
+    }
+
+    /**
+     * Depois do Gotenks SSJ3: como o Gohan, para o Mundo Sagrado dos Kaioshins treinar com o Velho Kaioshin (a missao
+     * da Espada Z do DMZ e no mesmo mundo). A volta e pelo Teletransporte, como no anime.
+     */
+    static boolean toSacredWorld(ServerPlayer sp) {
+        if (!StoryStages.sendTo(sp, "sacredkaiplanet", false)) return false;
+        sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.sacred").withStyle(ChatFormatting.GOLD));
+        return true;
     }
 
     static boolean toKaio(ServerPlayer sp) {

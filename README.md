@@ -226,6 +226,10 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 
 Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele ao pegar a primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não ensina essas habilidades antes da hora (subir de nível continua à venda) (`story.sagaSkillsOnlyStory`; o Controle de Ki, que libera as técnicas, sempre está à venda; sem o modo história do DMZ a loja fica como era); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
 
+## Mundo Sagrado (5.7)
+
+Depois do Gotenks SSJ3, o prazo do Mundo Sagrado leva você para o planeta dos Kaioshins, onde o Gohan treina com o Velho Kaioshin e as missões da Espada Z acontecem. A volta é pelo Teletransporte.
+
 ## Ano dos Saiyajins como no anime (5.6)
 
 Depois do Raditz você chega no palácio do Enma e corre o Caminho da Serpente até o Senhor Kaio (`story.snakeWayTrip`). A gravidade 10x perto dele já vem do DMZ.
