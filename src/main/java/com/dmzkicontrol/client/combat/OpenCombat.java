@@ -96,11 +96,8 @@ public final class OpenCombat implements IGuiOverlay {
                 AnimeFx.openFreeze(atk, vic, 4);
             }
             case ComboHitS2C.BOUNCE -> {
-                // bateu na parede ou no chao: tranco forte, congela so ele e cambaleia
-                com.dmzkicontrol.client.body.BossMoves.react(vic, true);
-                AnimeFx.jolt(vic, 1.3f, null, 0);
+                // bateu na parede ou no chao: o impacto e a animacao sao do DMZ; aqui so congela ele um instante
                 AnimeFx.openFreeze(vic, vic, 3);
-                if (atk == mc.player) AnimeBackdrop.pulseRare(5, 60);
             }
             default -> {
             }

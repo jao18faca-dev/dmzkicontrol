@@ -387,7 +387,7 @@ Agache e clique com o botão direito no Aparelho de Gravidade. São 6 ondas de d
 - **Zanzoken:** dê dash logo antes do golpe chegar. Você some e aparece nas costas de quem atacou, e o próximo golpe nele tira 30% a mais.
 - **Golpe pesado:** 6 golpes seguidos sem parar terminam num soco que arremessa o inimigo longe, com tremida e zoom de câmera.
 - **Perseguição:** dê dash enquanto o inimigo voa para aparecer na frente dele e continuar o combo. Dá para repetir, como o *Vanishing Assault* do Sparking Zero.
-- **Parede e chão (5.5.1):** o inimigo arremessado que bate numa parede ou no chão com força racha o lugar (só a marca; nenhum bloco sai), levanta a poeira do próprio bloco, fica tonto um instante e volta quicando na sua direção. A perseguição vale de novo, e o próximo golpe tira mais.
+- **Parede e chão (5.8.1):** o inimigo arremessado pelo golpe pesado que bate numa parede ou no chão leva o impacto do próprio DMZ (fica tonto e caído, poeira, pedras, cratera se a regra do mundo deixar). Na hora da batida a perseguição vale de novo.
 - **Chefes:** os chefes da história também somem às vezes e contra-atacam pelas costas.
 - Tudo isso fica em `combat.*` no arquivo de configuração.
 

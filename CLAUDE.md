@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.8.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.8.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -270,7 +270,10 @@ Recursos:
 - **5.7.9 — sem a viagem ao Kaio antes do Bills.** Na ordem do Sparking depois do Kid Boo vêm Daima e GT; o prazo `beerus` começa no Kid Boo, então a viagem da 5.7.7 tirava o jogador do Daima. Saiu (`golden_frieza` → planeta do Bills continua: o Freeza Dourado vem logo depois do Bills).
 - **5.8.0 — acertar o Mr. Popo.** `WhisHit` virou genérico (id, mestre, chave de recusa, toque de cajado); `WhisHit.popo()` = `popo_hit` (`master_popo`, sem toque), botão na lista principal do `popo` antes da Sala do Tempo.
 
+- **5.8.1 — quique pelo impacto do DMZ.** O DMZ 2.2.1 já tem impacto na parede e no chão (`server/events/players/combat/MomentumImpactHandler`: `registerCollisionImpact(alvo, WALL|GROUND, escala, direção)`, vale 1,2 s; na batida `STUN` 30 ticks, `base.faint_horizontal/vertical`, som `PARRY`, círculo de pedras, `createCrater` raio 1,5 se `MainGameRules.canKiGrief`, `TriggerImpactFrameS2C` e `ImpactBurstVfxS2C`), ligado pelo `CombatEvent` só quando o jogador bate voando com embalo. A 5.5.1 desenhava o próprio (rachaduras, poeira, volta quicando): duplicado. Agora `SmashBounce.track` registra o golpe pesado no DMZ (GROUND se o olhar está para baixo de −0,35, senão WALL, escala 0,9) e só acompanha 24 ticks para liberar a perseguição (`CombatFlow.reopenChase`) e congelar o alvo 3 ticks no cliente (`ComboHitS2C.BOUNCE`). A defesa perfeita também ficou de fora: o DMZ tem parry (`CombatConfig.enableParrying`, `parryWindowMs`) e esquiva perfeita (`enablePerfectEvasion`).
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.8.1: golpe pesado jogando o inimigo na parede (impacto do DMZ: tonto, caído, pedras, cratera conforme a regra) e dash perseguindo de novo depois da batida.
 - 5.8.0: botão "Acertar o Mr. Popo", Popo desviando no Templo de Kami (beirada do templo: passos só em chão livre a ±2 blocos).
 - 5.7.5: começo do prazo do Freeza Dourado levando ao planeta do Bills, Whis lá para o treino.
 - 5.7.4: começo do prazo dos Jogos do Cell levando ao Templo de Kami.
@@ -281,7 +284,6 @@ Recursos:
 - 5.6.2: guia do Sparking (página Agora) mostrando o texto das sagas do Moro e do Granolah; Kaioken x4 depois do Vegeta, x20 depois do Freeza; Genki Dama Gigante.
 - 5.6.1: Kaioken ao vencer o Gregory, Genki Dama ao vencer o treino dela, Voo 2 no treino do Gohan.
 - 5.6.0: começo do prazo dos Saiyajins no Enma com o treino do Caminho, Kamehameha no Mestre Kame, Poder Oculto 3/10.
-- 5.5.1: inimigo arremessado batendo em parede e chão (rachaduras somem, volta quicando, perseguição de novo), sem falso choque ao andar encostado.
 - 5.5.0: gravidade na nave (10x ao entrar, subindo com o prazo, aviso na barra, efeito do DMZ de gravidade), loja do mestre recusando Voo/Kaioken etc. antes da missão, quem pulou o Clássico recebendo Voo.
 - 5.4.0: habilidades chegando nas missões (aviso no chat, menu de habilidades do DMZ atualizado), mundo antigo recebendo ao entrar, dupla.
 - 5.2.1: fuga de Namekusei com o Sparking (relógio ao aceitar a missão 16, explosões depois do tempo sem matar, relógio some ao sair na cápsula), Forças Ginyu e Freeza no lugar do Sparking.

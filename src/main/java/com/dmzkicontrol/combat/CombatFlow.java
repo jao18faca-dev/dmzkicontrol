@@ -265,7 +265,7 @@ public final class CombatFlow {
         s.chaseTarget = victim.getId();
         s.chaseUntil = now + 20;
         fx(sp, CombatFxS2C.SMASH);
-        SmashBounce.track(sp, victim, now);
+        SmashBounce.track(sp, victim, now, look);
     }
 
     /** Inimigo quicou na parede ou no chao ({@link SmashBounce}): a perseguicao (dash) volta a valer contra ele. */
