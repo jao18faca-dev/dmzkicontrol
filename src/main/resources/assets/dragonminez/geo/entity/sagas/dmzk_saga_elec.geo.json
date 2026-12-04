@@ -28,7 +28,7 @@
      "parent": "root",
      "pivot": [
       0,
-      0,
+      12,
       0
      ]
     },
@@ -609,6 +609,7 @@
     },
     {
      "name": "right_leg",
+     "parent": "root",
      "pivot": [
       -1.9,
       12,
@@ -652,6 +653,7 @@
     },
     {
      "name": "left_leg",
+     "parent": "root",
      "pivot": [
       1.9,
       12,

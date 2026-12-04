@@ -279,7 +279,10 @@ Recursos:
 
 - **5.8.5 — revisão dos treinos da 5.3.** `Run.moved` (andado na horizontal no último tick, medido pela posição em `Trials.rules`; o `getDeltaMovement` do jogador no servidor fica quase zero): Genki Dama perde energia andando de verdade, Aprender a voar conta o pairar só a 3–6 blocos do chão e parado (pular no lugar contava; no chão −10). `onLeftClickBlock(..., press)`: só o `START` do `LeftClickBlock` conta golpe no Arar o campo (soltar e terminar de quebrar contavam também; continuam cancelados). Nível 5 possível: peixe (aperto −2,5−0,8·nível por tick, puxão 40+8·nível, agachar +70−4·nível), Água Ultra Divina (−2−0,3·nível−3·força, onda 80+15·nível, agachar +60−3·nível), Espada Z (força −3−nível por tick). Desistir na hora não paga mais (peixe solto e Sala do Tempo antes do marco: 0). Rajadas da nave: acerto pelo trecho andado no tick (`closest`), esfera rápida não atravessa o corpo.
 
+- **5.8.6 — pernas junto do corpo nos chefes do Moro e do Granolah.** Os 17 modelos `dmzk_saga_*` tinham as pernas fora do `root` e a cintura com pivô 0: o passo e o giro do `root` (mocap do `BossMoves`, voo, desmaio) levavam só o tronco. Agora pernas no `root` e `waist` com pivô 12, como os chefes do DMZ. Cotovelo e joelho ficaram de fora (braço e perna são um cubo só; separar seria cortar cubos). O `DMZHairLayer` só serve para jogador e o `DBSagasRenderer` não tem camada de cabelo: sem caminho para o cabelo do DMZ.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.8.6: Moro, Gas e Granolah socando, voando e caindo com as pernas junto do corpo.
 - 5.8.5: Genki Dama perdendo energia ao andar, pairar do Aprender a voar (pulo não conta), Arar o campo com o clique segurado, nível 5 do peixe, da Água Ultra Divina e da Espada Z, rajadas da nave acertando.
 - 5.8.3: com a história do Sparking, chefes do Cell Perfeito ao Bills aparecendo onde o Sparking monta a cena (ninguém é levado).
 - 5.8.1: golpe pesado jogando o inimigo na parede (impacto do DMZ: tonto, caído, pedras, cratera conforme a regra) e dash perseguindo de novo depois da batida.
@@ -340,7 +343,7 @@ Recursos:
 - Mob vanilla não congela no hitstop; só amassa e tomba.
 
 ## Ideias pendentes (oferecidas, não confirmadas)
-- Cabelo do DMZ nos nossos chefes; separar ossos do Granolah e do Gas para deformar.
+- Cotovelo e joelho nos chefes do Moro e do Granolah: precisa de modelador (cortar os cubos do braço e da perna).
 - Transformações novas do jogador, sempre canônicas.
 - Combate: nada pendente. Combo leve/pesado (`ComboState`), defesa perfeita (parry `CombatConfig.enableParrying`/`parryWindowMs` e esquiva perfeita), inimigos mais espertos (`EnemyBrain`/`CombatMemory`) e quique na parede/chão (`MomentumImpactHandler`) já existem no DMZ 2.2.1.
 - Cidades: preencher os lotes e dar vida às ruas.
