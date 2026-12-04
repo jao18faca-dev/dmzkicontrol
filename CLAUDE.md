@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.2.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.2.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -236,7 +236,10 @@ Recursos:
 
 - **5.2.0 — Torre Karin.** `training/karin/KarinTower`: no desenho `dragonminez:kamilookout` a escada é `dragonminez:invisible_ladder_block` (4 colunas em volta do pilar, 48 blocos) e termina numa sala fechada embaixo da plataforma do Karin (piso em +55, sem buraco; o resto só voando). Subida: agachar na escada a até 4 blocos do pé (dica na barra a cada 3 s) começa; termina no topo da escada (`ladTop + 0,5`) e o jogador vai para o piso ao lado do Karin (`arrive`). Falha: voar (`flying`, ou fora da escada e do chão 2,5 acima do último ponto de escalada), montado, salto > 6 blocos/tick, queda > 8 do mais alto, tempo (60/45/34/26/20 s). Toca `dragonminez:menu_music_9` ("Climbing The Tower") do meio da torre, volume 4, e para no fim (`ClientboundStopSoundPacket`). Marcas de 25/50/75% com sino e anel de `END_ROD`. Água Sagrada: agachar + clicar no Karin (cancela o diálogo do DMZ), pede `karin_climb_level ≥ 1`; o Karin fica NoAI e é movido no servidor pelos pontos livres da plataforma (`platform`, raio 11), pula 4–6 blocos quando o jogador chega a 2,8–4,8; golpe até 4 blocos ou encostar vence; ele volta ao lugar no fim. `/dmzkarin subida|agua` (op). TP por `TrainingKit.reward`.
 
+- **5.2.1 — fuga de Namekusei com o Sparking.** O Sparking já tem a missão da fuga (`frieza_saga:16`: cena do planeta desabando, achar uma `SpacePodEntity` do DMZ a até 256 blocos, sentar e escolher a Terra; só a própria fuga conta, sem relógio). `StoryTrips`, com `AddonCompat.sparkingStory()`: o relógio de `namekExplosionSeconds` começa quando a missão 16 está aceita e o jogador está em Namekusei (uma vez por missão, `blastStarted`); não começa mais na morte do `saga_frieza_fp`; acaba ao sair do planeta ou quando a missão sai de aberta. No fim do tempo não há teleporte: `erupting` (0:00 piscando no HUD) e `erupt` (explosões perto e a cada 3 s 8% da vida, mínimo 1, com empurrão) até sair. Sem o Sparking continua igual à 4.29. `StoryStages.onJoin`: com a história do Sparking, missão `frieza_saga:*` ou `saiyan_saga:*` não é levada a outro lugar (o Sparking monta as Forças Ginyu na planície de Ajissa, com aliados em volta).
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.2.1: fuga de Namekusei com o Sparking (relógio ao aceitar a missão 16, explosões depois do tempo sem matar, relógio some ao sair na cápsula), Forças Ginyu e Freeza no lugar do Sparking.
 - 5.2.0: Torre Karin — dica e início na escada, cronômetro, música, falha ao voar (sem falso positivo na escada), saída no piso ao lado do Karin, Água Sagrada (pulos do Karin na plataforma, diálogo do DMZ não abrindo com agachar+clique, Karin voltando ao lugar).
 - 5.1.0: botões "Pegar o Bubbles" e "Acertar o Gregory" na aba Treinar do Senhor Kaio, pulos do Gregory (suavidade no cliente, chão do planeta, telhado da casa), golpe que vence, mensagens e TP.
 - 5.0.1: dupla (log `teclas por jogador`, os dois acertando), chão reto (aparece, some depois do chefe), câmera suave e sem pulo na parede, efeitos de impacto, tela de dificuldade em mundo novo, jar de versão diferente barrado.

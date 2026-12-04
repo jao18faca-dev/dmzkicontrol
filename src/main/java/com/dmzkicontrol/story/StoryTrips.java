@@ -286,12 +286,47 @@ public final class StoryTrips {
     // ------------------------------------------------------------ Namekusei explode
 
     public static boolean blasting(ServerPlayer sp) {
-        return data(sp).getLong("blast") > 0;
+        CompoundTag t = data(sp);
+        return t.getLong("blast") > 0 || t.getBoolean("erupting");
+    }
+
+    // Missao do DMZ Sparking: Namek se despedacando, sair do planeta e voltar para a Terra (frieza_saga:16).
+
+    /**
+     * Com a historia do Sparking, a fuga e a missao 16 dele (achar uma capsula espacial e escolher a Terra; so a
+     * propria fuga conta). Entao o relogio comeca com essa missao e ninguem e teleportado no fim: o planeta so
+     * explode em volta ate a pessoa sair. Sem o Sparking, continua como na 4.29.
+     */
+    private static boolean sparkingEscape() {
+        return com.dmzkicontrol.compat.AddonCompat.sparkingStory();
+    }
+
+    /** A missao da fuga esta aceita e ainda nao terminou. */
+    private static boolean onEscapeQuest(ServerPlayer sp) {
+        try {
+            com.dragonminez.common.stats.StatsData d = com.dragonminez.common.stats.StatsProvider
+                    .get(com.dragonminez.common.stats.StatsCapability.INSTANCE, sp).resolve().orElse(null);
+            com.dragonminez.common.quest.PlayerQuestData q = d == null ? null : d.getPlayerQuestData();
+            String key = com.dragonminez.common.quest.PlayerQuestData.sagaQuestKey("frieza_saga", 16);
+            return q != null && q.isQuestAccepted(key) && !q.isQuestCompleted(key);
+        } catch (Throwable ex) {
+            return false;
+        }
+    }
+
+    private static void endBlast(ServerPlayer sp, CompoundTag t) {
+        t.remove("blast");
+        t.remove("erupting");
+        t.remove("blastTest");
+        save(sp, t);
+        blastHud(sp, t);
     }
 
     @SubscribeEvent
     public static void onQuestDone(DMZEvent.QuestCompletedEvent event) {
         if (!cfg().namekExplodes || event.getQuest() == null) return;
+        // com o Sparking quem comeca o relogio e a missao da fuga dele (ver tickBlast)
+        if (sparkingEscape()) return;
         for (QuestObjective o : event.getQuest().getObjectives()) {
             if (!(o instanceof KillObjective k)) continue;
             String id = k.getEntityId() == null ? "" : k.getEntityId();
@@ -307,6 +342,7 @@ public final class StoryTrips {
         if (sp == null || !sp.level().dimension().equals(NAMEK) || blasting(sp)) return;
         long total = Math.max(20L, cfg().namekExplosionSeconds * 20L);
         CompoundTag t = data(sp);
+        t.putBoolean("blastStarted", true);
         t.putLong("blast", total);
         t.putLong("blastTotal", total);
         save(sp, t);
@@ -319,6 +355,11 @@ public final class StoryTrips {
 
     private static void blastHud(ServerPlayer sp, CompoundTag t) {
         long left = t.getLong("blast");
+        // tempo acabou e ainda esta no planeta: 0:00 piscando em vermelho
+        if (t.getBoolean("erupting")) {
+            KiControlNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new PrepHudS2C("namek_blast", 1, 100, 0));
+            return;
+        }
         PrepHudS2C msg = left <= 0 ? new PrepHudS2C("", 0, 1, 0)
                 : new PrepHudS2C("namek_blast", (int) Math.min(Integer.MAX_VALUE, left), (int) Math.min(Integer.MAX_VALUE, Math.max(1, t.getLong("blastTotal"))), 0);
         KiControlNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), msg);
@@ -326,13 +367,33 @@ public final class StoryTrips {
 
     private static void tickBlast(ServerPlayer sp) {
         CompoundTag t = data(sp);
+        boolean onNamek = sp.level().dimension().equals(NAMEK);
+        boolean sparking = sparkingEscape();
+        // com o Sparking: a missao da fuga aberta em Namekusei comeca o relogio (uma vez por missao)
+        if (sparking && cfg().namekExplodes && onNamek && !blasting(sp)) {
+            boolean quest = onEscapeQuest(sp);
+            if (quest && !t.getBoolean("blastStarted")) startBlast(sp);
+            else if (!quest && t.getBoolean("blastStarted")) {
+                t.remove("blastStarted");
+                save(sp, t);
+            }
+            t = data(sp);
+        }
         long left = t.getLong("blast");
-        if (left <= 0) return;
-        if (!sp.level().dimension().equals(NAMEK)) {
-            // saiu do planeta antes (nave, capsula): escapou
-            t.remove("blast");
-            save(sp, t);
-            blastHud(sp, t);
+        boolean erupting = t.getBoolean("erupting");
+        if (left <= 0 && !erupting) return;
+        if (!onNamek) {
+            // saiu do planeta (capsula, nave): escapou
+            endBlast(sp, t);
+            return;
+        }
+        if (sparking && !t.getBoolean("blastTest") && !onEscapeQuest(sp)) {
+            // a missao terminou (ou foi abandonada) com ele ainda aqui: o relogio some
+            endBlast(sp, t);
+            return;
+        }
+        if (erupting) {
+            erupt(sp, t);
             return;
         }
         left -= 20;
@@ -353,13 +414,48 @@ public final class StoryTrips {
             lvl.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, late ? 6f : 4f, 0.5f + r.nextFloat() * 0.3f);
         }
         if (left <= 0) {
-            t.remove("blast");
-            save(sp, t);
-            blastHud(sp, t);
             lvl.sendParticles(ParticleTypes.FLASH, sp.getX(), sp.getY() + 1, sp.getZ(), 1, 0, 0, 0, 0);
+            if (sparking) {
+                // com o Sparking a fuga tem que ser dele mesmo: nada de teleporte; o planeta explode em volta
+                t.putBoolean("erupting", true);
+                t.remove("blast");
+                save(sp, t);
+                lvl.playSound(null, sp.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 8f, 0.4f);
+                erupt(sp, t);
+                return;
+            }
+            endBlast(sp, t);
             fade(sp);
             if (!StoryStages.sendTo(sp, "kamilookout", true)) home(sp);
             return;
+        }
+        blastHud(sp, t);
+    }
+
+    /**
+     * Passou do tempo e ele ainda esta em Namekusei: explosoes colando nele e a cada 3 s um tranco que tira vida
+     * (nunca abaixo de 1: morrer aqui poderia travar a missao da fuga do Sparking). Acaba quando sair do planeta.
+     */
+    private static void erupt(ServerPlayer sp, CompoundTag t) {
+        ServerLevel lvl = sp.serverLevel();
+        RandomSource r = sp.getRandom();
+        for (int i = 0; i < 2; i++) {
+            double a = r.nextDouble() * Math.PI * 2, dist = 4 + r.nextDouble() * 12;
+            int x = (int) (sp.getX() + Math.cos(a) * dist), z = (int) (sp.getZ() + Math.sin(a) * dist);
+            int y = lvl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            lvl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x + 0.5, y + 1, z + 0.5, 1, 0, 0, 0, 0);
+            lvl.sendParticles(ParticleTypes.LAVA, x + 0.5, y + 1, z + 0.5, 20, 2, 0.6, 2, 0.15);
+            lvl.sendParticles(ParticleTypes.FLAME, x + 0.5, y + 1, z + 0.5, 30, 2, 1.5, 2, 0.05);
+            lvl.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.AMBIENT, 6f, 0.4f + r.nextFloat() * 0.3f);
+        }
+        if (sp.tickCount % 60 < 20 && !sp.isCreative() && !sp.isSpectator()) {
+            float next = Math.max(1f, sp.getHealth() - sp.getMaxHealth() * 0.08f);
+            if (next < sp.getHealth()) {
+                sp.setHealth(next);
+                sp.hurtMarked = true;
+                sp.setDeltaMovement(sp.getDeltaMovement().add((r.nextDouble() - 0.5) * 0.8, 0.5, (r.nextDouble() - 0.5) * 0.8));
+                lvl.playSound(null, sp.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1f, 0.8f);
+            }
         }
         blastHud(sp, t);
     }
@@ -425,6 +521,9 @@ public final class StoryTrips {
                                     if (!sp.level().dimension().equals(NAMEK)) StoryStages.sendTo(sp, "namek", true);
                                     CompoundTag t = data(sp);
                                     t.remove("blast");
+                                    t.remove("erupting");
+                                    t.remove("blastStarted");
+                                    t.putBoolean("blastTest", true);
                                     save(sp, t);
                                     startBlast(sp);
                                     yield blasting(sp);
