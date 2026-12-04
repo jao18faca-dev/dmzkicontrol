@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.0.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.1.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -232,7 +232,10 @@ Recursos:
   - Câmera (`EncCamera`): olho/alvo suavizados (constante 1/14 s; corte seco e troca de batida com corte não suavizam); colisão encosta na hora e solta em 1/5 s. `pieceShot` sempre do mesmo lado e volta com blend 10; `REST` 6 → 16. `EncHud`: tremor com teto de 2,2°, roll ×0,3; impacto 3 = 1 tick invertido + clarão (sem preto/vermelho), no máximo a cada 120 ticks; impacto 2 mais leve.
   - `DifficultyPrompt`: abre sem esperar missão aceita (o mundo solo novo do amigo girava a câmera antes da primeira missão); reabre a cada 20 s.
 
+- **5.1.0 — treinos na aba do Senhor Kaio.** Pedido do dono: a aba "Treinar" do Senhor Kaio só tinha o Clone de Sombra. No DMZ 2.2.1 a aba de cada mestre sai de `NpcDialogueContent.lambda$training$14` (Clone de Sombra + o minigame com `masterName` daquele mestre no `training.json`; o Kaio não tem nenhum). `mixin/client/DmzKaioTrainingTabMixin` (RETURN, `npcId` "kingkai") põe "Pegar o Bubbles" e "Acertar o Gregory" (`DialogueOption.of`), que fecham o diálogo e mandam `/dmzkaio bubbles|gregory` (`client/KaioTab`). `kaio/KaioTrainingCommand`: acha o `master_kaiosama` a até 24 blocos (op: 64, ou o próprio lugar). `kaio/GregoryTraining`: cria o `dmzsparking:saga_gregory` (NoAI, sem gravidade, invulnerável, tag `dmzkicontrol_gregory`, some se ficar salvo no mundo) e move ele no servidor: perto do jogador (3,6–6 blocos por nível) pula 5–9 blocos em arco (11–7 ticks), longe do jogador e a até 13 da casa; parado, pulinhos e canto (silverfish agudo). Um golpe (`AttackEntityEvent`, até 4,5 blocos) vence; rajadas não contam (`LivingAttackEvent` cancelado). Sem voar/dash/teletransporte, 60 s, 5 níveis, pede `BubblesTraining.levelDone ≥ 1`, descanso 10 min (falha 10 s), TP pelo `TrainingKit.reward` (1,5–3,5 pontos, 1ª vitória ×2). `release_name` ficou vazio (5.0 era o Timing Update).
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.1.0: botões "Pegar o Bubbles" e "Acertar o Gregory" na aba Treinar do Senhor Kaio, pulos do Gregory (suavidade no cliente, chão do planeta, telhado da casa), golpe que vence, mensagens e TP.
 - 5.0.1: dupla (log `teclas por jogador`, os dois acertando), chão reto (aparece, some depois do chefe), câmera suave e sem pulo na parede, efeitos de impacto, tela de dificuldade em mundo novo, jar de versão diferente barrado.
 - 5.0.0: prazos novos (cápsula médica depois do Ginyu-Goku, Mundo Sagrado depois do Gotenks SSJ3) segurando o Freeza e o Super Boo, prazos mais longos, ganho de TP no ritmo (×8), chegar no Freeza, no A17 e no Kid Boo sem parede.
 - Combate aberto 4.17 e o jolt.

@@ -112,6 +112,11 @@ public final class BubblesTraining {
         return root.getCompound(TAG);
     }
 
+    /** Maior nivel do Bubbles ja vencido (0 = nunca pegou). */
+    public static int levelDone(Player p) {
+        return p.getPersistentData().getCompound(TAG).getInt(LEVEL_KEY);
+    }
+
     private static long clock(ServerPlayer sp) {
         return sp.server.overworld().getGameTime();
     }

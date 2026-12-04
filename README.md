@@ -136,6 +136,21 @@ lado quando você chega perto e para para dançar quando você fica para trás.
   nível vale o dobro. Depois de pegar, 10 minutos de descanso.
 - Tudo ajustável em `bubbles` no `config/dmzkicontrol.json`.
 
+### Acertar o Gregory (5.1)
+
+Depois do Bubbles vem o grilo Gregory, como no anime. Os dois treinos aparecem na aba **Treinar** do
+Senhor Kaio (ao lado do Clone de Sombra do DMZ): "Pegar o Bubbles" e "Acertar o Gregory". O Gregory
+pula para longe quando você chega perto; basta um golpe que encoste nele. 60 segundos, a pé: sem voar,
+sem dash e sem teletransporte.
+
+- Libera depois de pegar o Bubbles pelo menos uma vez.
+- 5 níveis: a cada vitória ele percebe você mais de longe e pula mais longe e mais rápido.
+- Recompensa: TP do DMZ, o custo de 1,5 a 3,5 pontos de atributo no seu nível; a primeira vitória em
+  cada nível vale o dobro. Depois de acertar, 10 minutos de descanso.
+- Usa o Gregory do DMZ Sparking (modelo e entidade dele); sem o Sparking o treino fica indisponível.
+- Comando: `/dmzkaio bubbles` ou `/dmzkaio gregory` perto do Senhor Kaio. Op chama o Gregory em qualquer
+  lugar, sem pedir o Bubbles antes nem esperar o descanso (teste).
+
 ## Cutscenes de transformação (4.0)
 
 Toda transformação toca uma cutscene própria, uma diferente para cada forma de cada raça: Saiyajin (do SSJ Falso ao Beast, Oozaru, SSJ4, Lendário, Deus, Blue, Rosé), Humano, Namekuseijin, Demônio do Frio, Majin, Bio-Androide, Cerealiano, Alienígena, Demônio, Glind e Esfinge, além do Kaioken (x2 até x100), Ki Divino, Instinto Superior, Ultra Ego, Golden e Black Freeza. São 108 cenas.
