@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.37.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.38.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -208,6 +208,8 @@ Recursos:
   - `story/SparkingHelpers` + `mixin/SparkingAllyStepMixin` (HEAD de `AllyFight.step`, chamado por `SaiyanScenes`/`FriezaScenes`/`SuperScenes`): com inimigos na lista, o ajudante fica invisível, sem IA, invulnerável, sem nome (estado guardado na tag `dmzkicontrol_helper_hidden`) e o `step` devolve false; sem inimigos volta. Config `story.hideSparkingHelpers`.
   - `race/UltraRaceCleanup` (no `RaceInstaller.runAll`): sem o `dmzultra`, move `angel`, `fullbringer`, `makaijin`, `seiunjin`, `sekhari`, `soulreaper`, `taimujin` de `races/` para `_removidos_evolution/races`. Config `ultra.removeLeftoverRaces`. A `glind` é do DMZ e fica.
 
+- **4.38.0 — câmera girando em mundo novo.** Causa achada em 04/12/2026: com o DMZ Sparking, enquanto `PlayerQuestData.isDifficultyChosen()` é false ("o mundo aguarda sua resposta"), o personagem fica preso e a câmera gira sem parar; escolher a dificuldade resolve (mundo 1 tinha HARD; mundos 2 e 3 não tinham escolha). `client/DifficultyPrompt`: com o Sparking, personagem criado, modo história ligado, alguma missão aceita ou feita e sem dificuldade, abre `DifficultyScreen.open(null)` do Sparking por reflexão; reabre a cada 45 s. Config `story.promptStoryDifficulty`. Corrigido o mixin do peito da criança: `DMZPlayerModel.lambda$applyBoobScale$5` é estático, então virou `DmzChildModelMixin` com redirect estático; a conta foi para `client/body/ChildBody`.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -221,6 +223,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.38.0: tela de dificuldade abrindo sozinha em mundo novo (e reabrindo), peito reto da criança no modelo.
 - 4.37.0: lances de dupla (2 jogadores) em todas as lutas, lance da fusão e o parceiro assistindo pela câmera, ajudantes do Sparking escondidos e voltando no fim, raças do Ultra fora da criação (e personagem que era de uma delas).
 - 4.36.0: formas 5–8 do Saiyajin do Futuro (no arquivo de quem já tinha a 4.35, preços), Marca Majin sumida do Saiyajin.
 - 4.35.0: raça Saiyajin do Futuro (aparece na criação, sem cauda, formas do Saiyajin copiadas, Poder do Futuro na árvore de formas e no menu radial, nomes das formas, preços, Ultra Instinto/Ultra Ego liberados).

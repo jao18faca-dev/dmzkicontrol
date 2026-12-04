@@ -535,6 +535,9 @@ public class KiControlConfig {
         /** Com o DMZ Sparking: os personagens que chegam so para lutar junto na historia (Piccolo, Gohan, Kuririn...)
          *  ficam escondidos enquanto a luta acontece e voltam no fim. Os das missoes continuam. */
         public boolean hideSparkingHelpers = true;
+        /** Com o DMZ Sparking: abre sozinha a tela de dificuldade da historia quando ela ainda nao foi escolhida
+         *  (sem a escolha o Sparking deixa o mundo esperando, o personagem preso e a camera girando). */
+        public boolean promptStoryDifficulty = true;
         /** Idade pela historia (4.34): crianca no comeco do Dragon Ball, adulto depois do treino com o Kami.
          *  Muda so o tamanho do corpo; a idade aparece na tela de status. */
         public boolean aging = true;

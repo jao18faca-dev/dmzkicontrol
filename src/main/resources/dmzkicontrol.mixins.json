@@ -24,6 +24,7 @@
     "client.DmzTextWrapMixin",
     "client.GeckoClockMixin",
     "client.DmzChildBodyMixin",
+    "client.DmzChildModelMixin",
     "client.StatsAgeMixin"
   ],
   "plugin": "com.dmzkicontrol.compat.KiControlMixinPlugin"
