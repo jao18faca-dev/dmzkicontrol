@@ -348,6 +348,11 @@ public final class StoryTrips {
         if (!(e.getEntity() instanceof ServerPlayer sp) || !sp.isShiftKeyDown() || !aboardShip(sp)) return;
         Block device = gravityDevice();
         if (device == null || !sp.level().getBlockState(e.getPos()).is(device)) return;
+        // a outra mao chega num segundo evento e encerraria o treino que acabou de comecar
+        if (e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
+            e.setCanceled(true);
+            return;
+        }
         com.dmzkicontrol.trial.Trial t = com.dmzkicontrol.trial.Trials.get("ship_rebound");
         if (t == null) return;
         e.setCanceled(true);

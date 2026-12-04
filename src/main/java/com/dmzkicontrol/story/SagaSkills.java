@@ -105,9 +105,8 @@ public final class SagaSkills {
             if (q == null) return false;
             // so a primeira compra (aprender) fica com a historia; subir de nivel continua no mestre
             if (d.getSkills().getSkillLevel(skill) > 0) return false;
-            int next = 1;
             for (Grant g : TABLE) {
-                if (!g.skill.equals(skill) || g.level < next) continue;
+                if (!g.skill.equals(skill)) continue;
                 if (done(sp, q, g)) continue;
                 sp.displayClientMessage(Component.translatable("story.dmzkicontrol.skill_locked",
                         Component.translatable("story.dmzkicontrol.skillname." + skill),
@@ -135,9 +134,13 @@ public final class SagaSkills {
                 // config do dono com menos niveis: para no maximo dela
                 int max = d.getSkills().getMaxSkillLevel(g.skill);
                 if (max > 0) lvl = Math.min(lvl, max);
-                if (d.getSkills().getSkillLevel(g.skill) >= lvl) continue;
+                int before = d.getSkills().getSkillLevel(g.skill);
+                if (before >= lvl) continue;
                 d.grantSkillLevel(g.skill, lvl);
-                got.add(Component.translatable("story.dmzkicontrol.skill." + g.skill, lvl));
+                // o DMZ limita ao maximo da config (habilidade que nao existe nela fica em 0): so avisa o que subiu
+                int now = d.getSkills().getSkillLevel(g.skill);
+                if (now <= before) continue;
+                got.add(Component.translatable("story.dmzkicontrol.skill." + g.skill, now));
             }
             if (got.isEmpty()) return;
             NetworkHandler.sendToTrackingEntityAndSelf(new ProgressionSyncS2C(sp), sp);

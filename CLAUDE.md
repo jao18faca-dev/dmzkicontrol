@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.8.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.8.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -271,6 +271,7 @@ Recursos:
 - **5.8.0 — acertar o Mr. Popo.** `WhisHit` virou genérico (id, mestre, chave de recusa, toque de cajado); `WhisHit.popo()` = `popo_hit` (`master_popo`, sem toque), botão na lista principal do `popo` antes da Sala do Tempo.
 
 - **5.8.1 — quique pelo impacto do DMZ.** O DMZ 2.2.1 já tem impacto na parede e no chão (`server/events/players/combat/MomentumImpactHandler`: `registerCollisionImpact(alvo, WALL|GROUND, escala, direção)`, vale 1,2 s; na batida `STUN` 30 ticks, `base.faint_horizontal/vertical`, som `PARRY`, círculo de pedras, `createCrater` raio 1,5 se `MainGameRules.canKiGrief`, `TriggerImpactFrameS2C` e `ImpactBurstVfxS2C`), ligado pelo `CombatEvent` só quando o jogador bate voando com embalo. A 5.5.1 desenhava o próprio (rachaduras, poeira, volta quicando): duplicado. Agora `SmashBounce.track` registra o golpe pesado no DMZ (GROUND se o olhar está para baixo de −0,35, senão WALL, escala 0,9) e só acompanha 24 ticks para liberar a perseguição (`CombatFlow.reopenChase`) e congelar o alvo 3 ticks no cliente (`ComboHitS2C.BOUNCE`). A defesa perfeita também ficou de fora: o DMZ tem parry (`CombatConfig.enableParrying`, `parryWindowMs`) e esquiva perfeita (`enablePerfectEvasion`).
+- **5.8.2 — correções da revisão da 5.4–5.8.** `SagaSkills.onTick`: `Skill.setLevel` do DMZ limita ao máximo da config e `getMaxSkillLevel` é 0 para habilidade que o jogador ainda não tem; habilidade fora do `skills.json` (ex.: `spiritbomb_super` sem o Sparking) repetia o aviso a cada 2 s. Agora compara o nível antes/depois do `grantSkillLevel` e avisa o nível que entrou. `StoryTrips.onDeviceClick`: só `MAIN_HAND` (a outra mão cancela); o segundo evento encerrava as rajadas no mesmo tick.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.8.1: golpe pesado jogando o inimigo na parede (impacto do DMZ: tonto, caído, pedras, cratera conforme a regra) e dash perseguindo de novo depois da batida.
