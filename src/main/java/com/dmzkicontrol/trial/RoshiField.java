@@ -145,9 +145,9 @@ public final class RoshiField extends Trial {
         }
 
         @Override
-        public boolean onLeftClickBlock(ServerPlayer sp, BlockPos pos) {
+        public boolean onLeftClickBlock(ServerPlayer sp, BlockPos pos, boolean press) {
             if (!original.containsKey(pos)) return false;
-            if (level.getBlockState(pos).is(Blocks.FARMLAND)) return true;
+            if (!press || level.getBlockState(pos).is(Blocks.FARMLAND)) return true;
             if (!sp.getMainHandItem().isEmpty()) {
                 sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("trial.dmzkicontrol.roshi_field.hands")
                         .withStyle(net.minecraft.ChatFormatting.RED), true);

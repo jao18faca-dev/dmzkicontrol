@@ -87,7 +87,7 @@ final class TimeChamberWalk extends Trial {
 
         @Override
         public double points(boolean win) {
-            double pts = win ? 1.3 + 0.45 * lvl : phase == 1 ? 0.5 : 0.1;
+            double pts = win ? 1.3 + 0.45 * lvl : phase == 1 ? 0.5 : 0;
             return inside ? pts * 1.5 : pts;
         }
     }

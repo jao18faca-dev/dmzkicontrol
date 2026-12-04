@@ -59,8 +59,8 @@ final class LearnToFly extends Trial {
         public String tick(ServerPlayer sp, long now) {
             if (phase == 0) {
                 double h = Trials.aboveGround(sp);
-                boolean steady = !sp.onGround() && !sp.isInWater() && h >= 1 && h <= 5 && sp.getDeltaMovement().horizontalDistance() < 0.12;
-                hover = steady ? hover + 1 : Math.max(0, hover - 3);
+                boolean steady = !sp.onGround() && !sp.isInWater() && h >= 3 && h <= 6 && moved < 0.12;
+                hover = steady ? hover + 1 : Math.max(0, hover - (sp.onGround() ? 10 : 3));
                 cur = hover / 20;
                 meter = hover * 1000 / need;
                 if (steady && now % 5 == 0) level.sendParticles(ParticleTypes.CLOUD, sp.getX(), sp.getY() - 0.2, sp.getZ(), 2, 0.3, 0, 0.3, 0.01);

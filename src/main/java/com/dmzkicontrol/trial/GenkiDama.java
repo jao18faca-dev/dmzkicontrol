@@ -152,7 +152,6 @@ final class GenkiDama extends Trial {
                 if (e != null && e.isAlive()) source = e.position().add(0, e.getBbHeight() * 0.6, 0);
             }
             if (now % 4 == 0) level.sendParticles(sp, ParticleTypes.GLOW, true, source.x, source.y, source.z, 4, 0.4, 0.4, 0.4, 0.01);
-            double moved = sp.getDeltaMovement().horizontalDistance();
             boolean still = moved < 0.06 && sp.onGround();
             Vec3 eye = sp.getEyePosition();
             boolean looking = sp.getLookAngle().dot(source.subtract(eye).normalize()) > Math.cos(Math.toRadians(14));

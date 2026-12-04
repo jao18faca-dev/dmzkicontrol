@@ -85,7 +85,7 @@ final class GokuFish extends Trial {
 
         @Override
         public void onSneakPress(ServerPlayer sp, long now) {
-            if (held) grip = Math.min(1000, grip + 70 - 5 * lvl);
+            if (held) grip = Math.min(1000, grip + 70 - 4 * lvl);
         }
 
         @Override
@@ -104,10 +104,10 @@ final class GokuFish extends Trial {
             Vec3 at = sp.position().add(look.scale(1.6)).add(0, 0.4, 0);
             fish.teleportTo(at.x, at.y, at.z);
             fish.setYRot(sp.getYRot() + 90f + (float) Math.sin(now * 0.9) * 25f);
-            grip -= 4 + 1.2 * lvl;
+            grip -= 2.5 + 0.8 * lvl;
             if (now >= nextYank) {
                 nextYank = now + 10 + sp.getRandom().nextInt(16) - lvl;
-                grip -= 50 + 12 * lvl;
+                grip -= 40 + 8 * lvl;
                 double a = sp.getRandom().nextDouble() * Math.PI * 2;
                 double f = 0.35 + 0.08 * lvl;
                 sp.setDeltaMovement(sp.getDeltaMovement().add(Math.cos(a) * f, 0.18, Math.sin(a) * f));
@@ -145,7 +145,7 @@ final class GokuFish extends Trial {
 
         @Override
         public double points(boolean win) {
-            return win ? 0.9 + 0.3 * lvl - 0.1 * Math.min(3, escapes) : held ? 0.3 : 0.1;
+            return win ? 0.9 + 0.3 * lvl - 0.1 * Math.min(3, escapes) : held ? 0.3 : 0;
         }
     }
 }

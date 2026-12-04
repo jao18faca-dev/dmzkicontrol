@@ -53,6 +53,8 @@ public abstract class Run {
     int airTicks, flyTicks;
     long ignoreMoveUntil;
     boolean sneaking;
+    /** Blocos andados na horizontal no ultimo tick (o getDeltaMovement do jogador no servidor fica quase sempre zero). */
+    public double moved;
     /** Entidades que o treino criou (somem no fim). */
     public final List<Entity> props = new ArrayList<>();
 
@@ -93,7 +95,8 @@ public abstract class Run {
         return false;
     }
 
-    public boolean onLeftClickBlock(ServerPlayer sp, BlockPos pos) {
+    /** {@code press}: o clique comecou agora (soltar e terminar de quebrar chegam com false e nao contam golpe). */
+    public boolean onLeftClickBlock(ServerPlayer sp, BlockPos pos, boolean press) {
         return false;
     }
 

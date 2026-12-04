@@ -221,6 +221,7 @@ public final class Trials {
         if (r.keepDimension && sp.level() != r.level) return "left";
         Vec3 pos = sp.position();
         if (r.noTeleport && r.last != null && now > r.ignoreMoveUntil && pos.distanceTo(r.last) > 14) return "teleport";
+        r.moved = r.last == null || now <= r.ignoreMoveUntil ? 0 : Math.sqrt(Math.pow(pos.x - r.last.x, 2) + Math.pow(pos.z - r.last.z, 2));
         r.last = pos;
         if (r.noFly) {
             if (sp.getAbilities().flying) {
@@ -328,7 +329,7 @@ public final class Trials {
     public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof ServerPlayer sp)) return;
         Run r = RUNS.get(sp.getUUID());
-        if (r != null && r.onLeftClickBlock(sp, event.getPos())) event.setCanceled(true);
+        if (r != null && r.onLeftClickBlock(sp, event.getPos(), event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START)) event.setCanceled(true);
     }
 
     @SubscribeEvent

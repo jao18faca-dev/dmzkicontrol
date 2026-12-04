@@ -45,7 +45,7 @@ final class UltraDivineWater extends Trial {
         @Override
         public void onSneakPress(ServerPlayer sp, long now) {
             presses++;
-            mind = Math.min(1000, mind + 58 - 4 * lvl);
+            mind = Math.min(1000, mind + 60 - 3 * lvl);
         }
 
         @Override
@@ -54,9 +54,9 @@ final class UltraDivineWater extends Trial {
             double t = el / (double) limitTicks;
             // o veneno aperta no meio e solta no fim
             double strength = Math.sin(Math.PI * Math.min(1, t * 1.15));
-            mind -= 2.2 + 0.45 * lvl + 3.2 * strength;
+            mind -= 2.0 + 0.3 * lvl + 3.0 * strength;
             if (now >= nextWave) {
-                mind -= 90 + 25 * lvl;
+                mind -= 80 + 15 * lvl;
                 nextWave = now + 70 + sp.getRandom().nextInt(70) - lvl * 6;
                 TrialFx.soundTo(sp, "minecraft:entity.player.hurt", 1f, 0.6f);
                 level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, sp.getX(), sp.getY() + 1.2, sp.getZ(), 6, 0.3, 0.4, 0.3, 0.1);

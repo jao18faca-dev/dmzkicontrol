@@ -81,7 +81,7 @@ final class ZSword extends Trial {
         public String tick(ServerPlayer sp, long now) {
             if (phase == 3) return "win";
             if (phase == 0) {
-                force = Math.max(0, force - (5 + lvl));
+                force = Math.max(0, force - (3 + lvl));
                 meter = (int) force;
                 cur = 0;
                 if (now % 6 == 0) level.sendParticles(sp, ParticleTypes.END_ROD, true, hilt.x, hilt.y, hilt.z, 1, 0.1, 0.3, 0.1, 0.01);

@@ -89,6 +89,7 @@ final class ShipRebound extends Trial {
                     if (b.relaunch >= 0 && now >= b.relaunch) launch(sp, b, now);
                     continue;
                 }
+                Vec3 was = b.p;
                 b.p = b.p.add(b.v);
                 boolean bounced = false;
                 Vec3 off = b.p.subtract(center);
@@ -108,7 +109,7 @@ final class ShipRebound extends Trial {
                     level.sendParticles(ParticleTypes.ELECTRIC_SPARK, b.p.x, b.p.y, b.p.z, 5, 0.1, 0.1, 0.1, 0.1);
                     TrialFx.sound(level, b.p, "dragonminez:ki_sparks", 0.4f, 1.4f);
                 }
-                if (b.p.distanceTo(body) < 0.85) {
+                if (closest(was, b.p, body) < 0.85) {
                     hits++;
                     b.live = false;
                     b.relaunch = now + 25;
@@ -122,6 +123,14 @@ final class ShipRebound extends Trial {
                 }
             }
             return null;
+        }
+
+        /** Distancia do ponto {@code c} ao trecho a-b (o caminho da esfera neste tick). */
+        private static double closest(Vec3 a, Vec3 b, Vec3 c) {
+            Vec3 ab = b.subtract(a);
+            double len2 = ab.lengthSqr();
+            double t = len2 < 1e-6 ? 0 : Math.max(0, Math.min(1, c.subtract(a).dot(ab) / len2));
+            return a.add(ab.scale(t)).distanceTo(c);
         }
 
         @Override

@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.8.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.8.5** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -277,7 +277,10 @@ Recursos:
 
 - **5.8.4 — vazamento do quique.** `SmashBounce.track` limpa do `FLYING` os voos vencidos há mais de 20 ticks (inimigo morto, descarregado ou removido no meio do voo não passava mais pelo `LivingTickEvent` e ficava no mapa até o servidor fechar).
 
+- **5.8.5 — revisão dos treinos da 5.3.** `Run.moved` (andado na horizontal no último tick, medido pela posição em `Trials.rules`; o `getDeltaMovement` do jogador no servidor fica quase zero): Genki Dama perde energia andando de verdade, Aprender a voar conta o pairar só a 3–6 blocos do chão e parado (pular no lugar contava; no chão −10). `onLeftClickBlock(..., press)`: só o `START` do `LeftClickBlock` conta golpe no Arar o campo (soltar e terminar de quebrar contavam também; continuam cancelados). Nível 5 possível: peixe (aperto −2,5−0,8·nível por tick, puxão 40+8·nível, agachar +70−4·nível), Água Ultra Divina (−2−0,3·nível−3·força, onda 80+15·nível, agachar +60−3·nível), Espada Z (força −3−nível por tick). Desistir na hora não paga mais (peixe solto e Sala do Tempo antes do marco: 0). Rajadas da nave: acerto pelo trecho andado no tick (`closest`), esfera rápida não atravessa o corpo.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.8.5: Genki Dama perdendo energia ao andar, pairar do Aprender a voar (pulo não conta), Arar o campo com o clique segurado, nível 5 do peixe, da Água Ultra Divina e da Espada Z, rajadas da nave acertando.
 - 5.8.3: com a história do Sparking, chefes do Cell Perfeito ao Bills aparecendo onde o Sparking monta a cena (ninguém é levado).
 - 5.8.1: golpe pesado jogando o inimigo na parede (impacto do DMZ: tonto, caído, pedras, cratera conforme a regra) e dash perseguindo de novo depois da batida.
 - 5.8.0: botão "Acertar o Mr. Popo", Popo desviando no Templo de Kami (beirada do templo: passos só em chão livre a ±2 blocos).
