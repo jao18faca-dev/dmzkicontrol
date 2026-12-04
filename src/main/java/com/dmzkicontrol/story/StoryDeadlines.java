@@ -113,6 +113,13 @@ public final class StoryDeadlines {
         return null;
     }
 
+    /** Quanto do prazo ativo ja passou (0 a 1). */
+    public static double progress(Player p) {
+        CompoundTag t = data(p);
+        long total = Math.max(1, t.getLong("total"));
+        return Math.max(0, Math.min(1, 1.0 - t.getLong("left") / (double) total));
+    }
+
     /** Prazo correndo agora para este jogador (ou null). */
     public static Window active(Player p) {
         CompoundTag t = data(p);
@@ -155,6 +162,7 @@ public final class StoryDeadlines {
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.deadline.ready_hint").withStyle(ChatFormatting.GRAY));
         sync(sp);
         StoryTrips.onStart(sp, w.id);
+        StoryTraining.begin(sp, w);
     }
 
     // ------------------------------------------------------------ o inimigo espera o prazo

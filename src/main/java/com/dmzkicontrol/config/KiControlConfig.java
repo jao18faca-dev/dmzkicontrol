@@ -538,6 +538,40 @@ public class KiControlConfig {
         /** Com o DMZ Sparking: abre sozinha a tela de dificuldade da historia quando ela ainda nao foi escolhida
          *  (sem a escolha o Sparking deixa o mundo esperando, o personagem preso e a camera girando). */
         public boolean promptStoryDifficulty = true;
+        /** Curva de treino (4.39): em cada prazo da historia, quem treina chega no proximo inimigo com o salto do anime
+         *  (o Goku chegando em Namekusei pronto para as Forcas Ginyu). O TP rende mais enquanto o jogador estiver atras
+         *  do ritmo para alcancar o nivel da chegada. */
+        public boolean trainingCurve = true;
+        /** Quanto o nivel cresce em cada prazo (forca do chefe de referencia da proxima parte / do chefe que abre o
+         *  prazo, nos numeros do proprio jogo): Raditz -> Vegeta, Vegeta -> Ginyu, Mecha Freeza -> Cell Semiperfeito,
+         *  Cell Semiperfeito -> Cell Perfeito, Cell Super Perfeito -> Boo. */
+        public java.util.Map<String, Double> trainingGrowth = defaultTrainingGrowth();
+        /** O maximo que o TP pode render em cada prazo (gravidade 10x do Kaio, 100x da nave...). */
+        public java.util.Map<String, Double> trainingBoostCap = defaultTrainingBoostCap();
+
+        public static java.util.Map<String, Double> defaultTrainingGrowth() {
+            java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
+            m.put("saiyans", 1.9);
+            m.put("namek", 3.1);
+            m.put("androids", 2.1);
+            m.put("cell_games", 1.35);
+            m.put("buu", 1.5);
+            m.put("beerus", 1.5);
+            m.put("golden_frieza", 1.5);
+            return m;
+        }
+
+        public static java.util.Map<String, Double> defaultTrainingBoostCap() {
+            java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
+            m.put("saiyans", 10.0);
+            m.put("namek", 10.0);
+            m.put("androids", 4.0);
+            m.put("cell_games", 6.0);
+            m.put("buu", 4.0);
+            m.put("beerus", 4.0);
+            m.put("golden_frieza", 4.0);
+            return m;
+        }
         /** Idade pela historia (4.34): crianca no comeco do Dragon Ball, adulto depois do treino com o Kami.
          *  Muda so o tamanho do corpo; a idade aparece na tela de status. */
         public boolean aging = true;

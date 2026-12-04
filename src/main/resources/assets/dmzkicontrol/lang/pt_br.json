@@ -927,5 +927,7 @@
   "enc.dmzkicontrol.cap.duo_pincer": "Cerquem ele",
   "enc.dmzkicontrol.cap.duo_hold": "Um segura, o outro carrega",
   "enc.dmzkicontrol.cap.duo_beam": "Raios juntos",
-  "enc.dmzkicontrol.cap.fused_rush": "Mais rápido que ele"
+  "enc.dmzkicontrol.cap.fused_rush": "Mais rápido que ele",
+  "story.dmzkicontrol.train.start": "Treino até a chegada: enquanto você estiver atrás do ritmo, o TP rende mais, até dar para chegar ao nível %s (você está no %s).",
+  "story.dmzkicontrol.train.reached": "Treino do prazo completo: você já ganhou TP para chegar ao nível %s. O TP volta ao normal."
 }

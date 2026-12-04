@@ -786,5 +786,7 @@
   "enc.dmzkicontrol.cap.duo_pincer": "Flank him",
   "enc.dmzkicontrol.cap.duo_hold": "One holds, one charges",
   "enc.dmzkicontrol.cap.duo_beam": "Beams together",
-  "enc.dmzkicontrol.cap.fused_rush": "Faster than he can see"
+  "enc.dmzkicontrol.cap.fused_rush": "Faster than he can see",
+  "story.dmzkicontrol.train.start": "Training until arrival: while you are behind the pace, TP gains are boosted until you can reach level %s (you are at %s).",
+  "story.dmzkicontrol.train.reached": "Deadline training complete: you have earned the TP to reach level %s. TP gains are back to normal."
 }
