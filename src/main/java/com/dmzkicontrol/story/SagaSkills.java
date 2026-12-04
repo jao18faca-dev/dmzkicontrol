@@ -90,8 +90,8 @@ public final class SagaSkills {
     }
 
     /**
-     * Loja do mestre: o proximo nivel desta habilidade vem por uma missao que ainda nao foi completa? Entao nao vende
-     * e diz onde se aprende.
+     * Loja do mestre: esta habilidade ainda nao foi aprendida e vem por uma missao que ainda nao foi completa? Entao
+     * nao vende e diz onde se aprende.
      */
     public static boolean blockPurchase(ServerPlayer sp, StatsData d, String skill) {
         try {
@@ -103,7 +103,9 @@ public final class SagaSkills {
             if (Boolean.FALSE.equals(com.dragonminez.common.config.ConfigManager.getServerConfig().getGameplay().getStoryModeEnabled())) return false;
             PlayerQuestData q = d.getPlayerQuestData();
             if (q == null) return false;
-            int next = d.getSkills().getSkillLevel(skill) + 1;
+            // so a primeira compra (aprender) fica com a historia; subir de nivel continua no mestre
+            if (d.getSkills().getSkillLevel(skill) > 0) return false;
+            int next = 1;
             for (Grant g : TABLE) {
                 if (!g.skill.equals(skill) || g.level < next) continue;
                 if (done(sp, q, g)) continue;

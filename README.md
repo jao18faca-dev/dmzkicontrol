@@ -224,7 +224,7 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Ida ao Mundo Sagrado (Velho Kaioshin) | Poder Oculto 10 |
 | Fim do Kid Boo | Genki Dama Gigante |
 
-Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele ao pegar a primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não vende esses níveis antes da hora (`story.sagaSkillsOnlyStory`; o Controle de Ki, que libera as técnicas, sempre está à venda; sem o modo história do DMZ a loja fica como era); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
+Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele ao pegar a primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não ensina essas habilidades antes da hora (subir de nível continua à venda) (`story.sagaSkillsOnlyStory`; o Controle de Ki, que libera as técnicas, sempre está à venda; sem o modo história do DMZ a loja fica como era); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
 
 ## Ano dos Saiyajins como no anime (5.6)
 

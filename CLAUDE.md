@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.7.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.7.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -260,6 +260,7 @@ Recursos:
 - **5.6.9 — botão da Água Sagrada.** `TrialTab.ROOT` do Karin: `sacred_water` antes da `karin_ultra`; `TrialTab.run` manda `/dmzkarin pegar` (sem op: `KarinTower.playerWater`, Karin a até 10 blocos, regras normais; clicar de novo durante o treino desiste). `subida`/`agua` continuam só para op.
 - **5.7.0 — acertar o Whis.** `trial/WhisHit` (`whis_hit`, mestre `master_whis`, botão na lista principal do `whis` em `TrialTab.ROOT`): Whis NoAI, olha para o jogador; a menos de `REACT` (2,8–4,4) e passado `WAIT` (14–3 ticks) dá um passo de lado de até `STEP` (3–5) blocos, nunca a mais de 9 de casa, chão livre a ±2; chance `TAP` (0–45%) de empurrar o jogador (toque de cajado, sem dano). Golpe a até 4 blocos (`onAttack`, cancelado) vence. Limite 65–45 s; longe de casa > 24 = `left_area`. Volta ao lugar e ao NoAI antigo no `cleanup`.
 - **5.7.1 — aviso das habilidades numa linha.** `SagaSkills`: tudo que chega no mesmo ciclo vai em `story.dmzkicontrol.skill_many` ("Você aprendeu na história: %s"); `story.dmzkicontrol.skill.<id>` virou só "Nome (nível %s)". Checado: toda chave fixa de `Component.translatable` do código existe em `pt_br` e `en_us`, e as chaves montadas da tabela também.
+- **5.7.2 — loja trava só o aprender.** `SagaSkills.blockPurchase` só recusa quando o nível atual é 0 (comprar a habilidade); subir de nível (Poder Oculto 4–10, Voo 2…) volta a ser vendido a qualquer hora, para não mexer no ritmo de compras do balanceamento. Os níveis da tabela continuam chegando de graça nas missões.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.7.0: botão "Acertar o Whis" no diálogo dele, passos do Whis (chão, paredes), toque de cajado, golpe que vence, Whis voltando ao lugar.
