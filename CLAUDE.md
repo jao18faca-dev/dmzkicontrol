@@ -337,11 +337,7 @@ Recursos:
 ## Ideias pendentes (oferecidas, não confirmadas)
 - Cabelo do DMZ nos nossos chefes; separar ossos do Granolah e do Gas para deformar.
 - Transformações novas do jogador, sempre canônicas.
-- Combate:
-  - ramificação de combo leve/pesado;
-  - defesa perfeita;
-  - inimigos mais espertos;
-  - quicar na parede e no chão.
+- Combate: nada pendente. Combo leve/pesado (`ComboState`), defesa perfeita (parry `CombatConfig.enableParrying`/`parryWindowMs` e esquiva perfeita), inimigos mais espertos (`EnemyBrain`/`CombatMemory`) e quique na parede/chão (`MomentumImpactHandler`) já existem no DMZ 2.2.1.
 - Cidades: preencher os lotes e dar vida às ruas.
 - Publicação:
   - trailer com `/dmzdemo`;
