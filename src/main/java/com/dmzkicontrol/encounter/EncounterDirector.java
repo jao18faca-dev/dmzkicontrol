@@ -654,6 +654,28 @@ public final class EncounterDirector {
         KiControlMod.LOGGER.info("[Lutas] {} fase {} {}.", run.script.id, run.phaseIdx + 1, aborted ? "interrompida" : "concluida");
     }
 
+    /**
+     * A Troca de Corpos do Ginyu termina num sapo de Namekusei: quando o Ginyu no corpo do Goku cai, o sapo-Ginyu do
+     * DragonMineZ aparece no lugar (o da cena e o resto da luta).
+     */
+    @SubscribeEvent
+    public static void onGinyuDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        LivingEntity boss = event.getEntity();
+        if (!(boss.level() instanceof ServerLevel level)) return;
+        var key = ForgeRegistries.ENTITY_TYPES.getKey(boss.getType());
+        if (key == null || !key.toString().equals("dragonminez:saga_ginyu_goku")) return;
+        try {
+            var type = ForgeRegistries.ENTITY_TYPES.getValue(new net.minecraft.resources.ResourceLocation("dragonminez", "namek_frog_ginyu"));
+            if (type == null) return;
+            net.minecraft.world.entity.Entity frog = type.create(level);
+            if (frog == null) return;
+            frog.moveTo(boss.getX(), boss.getY(), boss.getZ(), boss.getYRot(), 0f);
+            level.addFreshEntity(frog);
+        } catch (Throwable t) {
+            KiControlMod.LOGGER.debug("[Lutas] sapo do Ginyu: {}", t.toString());
+        }
+    }
+
     /** Golpe final vencido: o chefe cai de verdade, com o abate creditado ao grupo (as missoes do DMZ contam). */
     private static void killBoss(Run run) {
         LivingEntity boss = run.boss;

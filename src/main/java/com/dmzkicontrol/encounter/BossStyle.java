@@ -63,7 +63,10 @@ public final class BossStyle {
         if (id.contains("ozaru") || id.contains("cell_max")) return null;
         if (id.contains("frieza") || id.contains("freeza") || id.contains("beerus")) return "bx_finger_stop";
         if (id.contains("cell_imperfect") || id.contains("cell_semi")) return "bx_tail_whip";
-        if (id.contains("ginyu") || id.contains("gamma")) return "bx_hero_pose";
+        // as poses das Forcas Especiais Ginyu
+        if (id.contains("ginyu") || id.contains("gamma") || id.contains("recoome") || id.contains("burter")
+                || id.contains("jeice") || id.contains("guldo")) return "bx_hero_pose";
+        if (id.contains("dodoria")) return "bx_double_arms";
         if (id.contains("nappa")) return "bx_two_fingers";
         if (id.contains("raditz") || id.contains("buufat") || id.contains("zamasu")) return "bx_double_arms";
         if (id.contains("a19") || id.contains("moro")) return "bx_palm";
@@ -110,6 +113,49 @@ public final class BossStyle {
             return new BossStyle(false, m("mc_uppercut2", "bx_swat", "mc_hook", "mc_cross2"), "bx_two_fingers", "boss_laser",
                     p(Piece.TWO_FINGERS, Piece.SPIN_BACKFIST, Piece.MOUTH_BEAM, Piece.DROPKICK),
                     p(Piece.TWO_FINGERS, Piece.MOUTH_BEAM, Piece.VOLLEY_BACK));
+        if (id.contains("ginyu_goku"))
+            // o Ginyu no corpo do Goku: forte e sem jeito
+            return new BossStyle(false, m("mc_cross", "mc_jab", "mc_hook"), "bx_palm", "kiblast",
+                    p(Piece.CLASH, Piece.DROPKICK, Piece.SPIN_HEEL),
+                    p(Piece.BLAST, Piece.VOLLEY_BACK));
+        if (id.endsWith("_cui"))
+            return new BossStyle(false, m("mc_roundhouse", "mc_jab2", "mc_cross"), "bx_palm", "kiblast",
+                    p(Piece.CLASH, Piece.SPIN_HEEL, Piece.DROPKICK),
+                    p(Piece.BLAST, Piece.VOLLEY_BACK));
+        if (id.contains("dodoria"))
+            // raio pela boca e investida de corpo inteiro
+            return new BossStyle(false, m("bx_swat", "mc_hook", "mc_uppercut2"), "bx_mouth_beam", "boss_laser",
+                    p(Piece.MOUTH_BEAM, Piece.DROPKICK, Piece.SWAT, Piece.SPIN_BACKFIST),
+                    p(Piece.MOUTH_BEAM, Piece.BLAST));
+        if (id.contains("zarbont1"))
+            // o monstro: forca bruta
+            return new BossStyle(false, m("bx_swat", "mc_uppercut2", "mc_hook", "mc_cross2"), "bx_palm", "kiblast",
+                    p(Piece.SWAT, Piece.CLASH, Piece.DROPKICK, Piece.ROAR),
+                    p(Piece.BLAST, Piece.VOLLEY_BACK));
+        if (id.contains("zarbon"))
+            // bonito: chutes elegantes
+            return new BossStyle(false, m("mc_roundhouse", "mc_front_kick_l", "mc_roundhouse_l", "mc_jab"), "bx_palm", "kiblast",
+                    p(Piece.SPIN_HEEL, Piece.FLIP_KICK, Piece.CLASH),
+                    p(Piece.BLAST, Piece.VOLLEY_BACK));
+        if (id.contains("guldo"))
+            // tempo parado e a mente que prende
+            return new BossStyle(false, m("mc_jab", "mc_cross"), "bx_palm", "kiblast",
+                    p(Piece.TIME_SKIP, Piece.TELEKINESIS, Piece.CLASH),
+                    p(Piece.TELEKINESIS, Piece.BLAST));
+        if (id.contains("recoome"))
+            // pose, Eraser Gun pela boca, joelhada e cotovelada
+            return new BossStyle(false, m("mc_uppercut2", "bx_swat", "mc_hook", "mc_front_kick_l"), "bx_mouth_beam", "boss_laser",
+                    p(Piece.HERO_POSE, Piece.DROPKICK, Piece.SWAT, Piece.CLASH),
+                    p(Piece.MOUTH_BEAM, Piece.HERO_POSE));
+        if (id.contains("burter"))
+            // o mais rapido do universo
+            return new BossStyle(false, m("mc_front_kick_l", "mc_roundhouse", "mc_jab2"), "bx_palm", "kiblast",
+                    p(Piece.AFTERIMAGE_BLAST, Piece.SPIN_HEEL, Piece.CLASH, Piece.HERO_POSE),
+                    p(Piece.AFTERIMAGE_BLAST, Piece.BLAST));
+        if (id.contains("jeice"))
+            return new BossStyle(false, m("mc_jab", "mc_cross", "mc_roundhouse"), "bx_palm", "kiblast",
+                    p(Piece.CLASH, Piece.SPIN_HEEL, Piece.HERO_POSE),
+                    p(Piece.BLAST, Piece.VOLLEY_BACK));
         if (id.contains("ginyu"))
             return new BossStyle(false, m("mc_roundhouse", "mc_hook", "mc_cross", "mc_front_kick_l"), "bx_palm", "kiblast",
                     p(Piece.HERO_POSE, Piece.SPIN_HEEL, Piece.CLASH, Piece.DROPKICK),

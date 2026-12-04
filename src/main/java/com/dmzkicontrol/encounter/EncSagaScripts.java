@@ -49,7 +49,16 @@ final class EncSagaScripts {
         l.add(vegetaSaiyan());
         l.add(ozaruVegeta());
         // Namekusei
+        l.add(cui());
+        l.add(dodoria());
+        l.add(zarbon());
+        l.add(zarbonMonster());
+        l.add(guldo());
+        l.add(recoome());
+        l.add(burter());
+        l.add(jeice());
         l.add(ginyu());
+        l.add(ginyuGoku());
         l.add(friezaFirst());
         l.add(friezaThird());
         // Androides e Cell
@@ -598,7 +607,7 @@ final class EncSagaScripts {
         return s;
     }
 
-    /** Vegeta Oozaru: pisadas, raio pela boca e o Kienzan no rabo. */
+    /** Vegeta Oozaru: pisadas, raio pela boca e o rabo cortado pela espada do Yajirobe. */
     private static EncScript ozaruVegeta() {
         EncScript s = new EncScript("ozaru_vegeta", d("saga_ozaruvegeta"));
         Phase p = s.phase(0.55f, t("ozaru")).distance(14).lift(0);
@@ -613,24 +622,123 @@ final class EncSagaScripts {
         volley(p, 100, cap("dodge"), new int[]{30, 60, 86}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "boss_laser", 2.2f, d("laserbeam"));
         EncFinales.ozaruCrush(p);
 
-        // o Kienzan corta o rabo: todos atiram juntos
-        Beat k = p.beat(Kind.CINE, 40);
-        k.shot(0, 0, "group", 1.4, 1.2, 3, "group", 0, 1.4, 0, 0.85f);
-        k.ev(0, ALL).pose("fist_up", 40).fx("kienzan_charge", 40).snd(d("ki_disk_charge"));
-        Beat q = p.beat(Kind.PROMPT, 60).caption(cap("aim"));
-        q.shot(0, 0, "group", 0.6, 2.4, 3.6, "boss", 0, 1.2, 0, 0.95f, 4f)
-                .shot(30, 0, "boss", -3.0, 1.2, -3.2, "boss", 0, 1.4, 0, 1.0f, -5f);
-        Cue c = together(q, 26, Key.ATTACK, 0.10f);
-        c.onHit(0, SELF).pose("combat.one_handed_uppercut_right", 10).fx("kienzan", 18, BOSS).snd(d("ki_disk_fire"));
-        c.onSync(18, BOSS).fx("cut", 14).size(2.5f).impact(3).shake(5f).boss("knocked_out").snd(d("critic_punch2"), 1.3f, 0.6f);
-        c.onPartial(18, BOSS).fx("cut", 10).size(1.6f).impact(2).boss("hurt_down");
+        // o grupo prende a atencao do gigante no rosto enquanto o Yajirobe chega por tras e corta o rabo com a espada
+        Beat q = p.beat(Kind.PROMPT, 56).caption(cap("aim"));
+        q.shot(0, 0, "group", 0.6, 2.4, 3.6, "boss", 0, 2.6, 0, 0.95f, 4f);
+        Cue c = together(q, 22, Key.ATTACK, 0.05f);
+        c.onHit(0, SELF).pose("combat.one_handed_uppercut_right", 10).fx("kiblast", 10, BOSS).size(1.2f).snd(d("kiblast_shoot"), 1f, 0.9f);
+        c.onSync(10, BOSS).fx("burst", 12).size(2.2f).impact(2).shake(2.5f).boss("hurt_top").snd(d("ki_explosion_impact"), 1f, 0.8f);
+        c.onPartial(10, BOSS).fx("burst", 8).size(1.4f).impact(1).boss("hurt_top");
         c.onMiss(0, SELF).pose("hit_recoil", 10);
-        q.ev(56, BOSS).boss("reset");
+        Beat k = p.beat(Kind.CINE, 30);
+        k.shot(0, 0, "boss", -1.6, 0.9, -3.6, "boss", 0, 1.0, 0, 0.95f, -6f);
+        k.ev(6, BOSS).fx("cut", 14).size(2.5f).impact(3).shake(5f).boss("knocked_out").snd(d("critic_punch2"), 1.3f, 0.6f);
+        k.ev(8, BOSS).snd(d("ki_explosion_charge"), 1f, 0.3f);
         EncFinales.ozaruFall(p);
         return s;
     }
 
     // ================================================================== Namekusei
+
+    /** Cui: as rajadas dele e o duelo de velocidade; no fim ele acerta so a imagem e leva a rajada nas costas. */
+    private static EncScript cui() {
+        EncScript s = new EncScript("cui", d("saga_cui"));
+        Phase p = s.phase(0.55f, t("cui")).distance(8).lift(1.0);
+        intro(p, 50, 1.6, null);
+        volley(p, 110, cap("dodge"), new int[]{26, 52, 78}, new Key[]{Key.DODGE, Key.UP, Key.ATTACK}, "kiblast", 1.1f, d("kiblast_shoot"));
+        speedDuel(p, 100, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK, Key.RIGHT}, 0.006f, false);
+        EncFinales.cuiBehind(p);
+        return s;
+    }
+
+    /** Dodoria: o raio pela boca, a investida de corpo inteiro e o braco torcido. */
+    private static EncScript dodoria() {
+        EncScript s = new EncScript("dodoria", d("saga_dodoria"));
+        Phase p = s.phase(0.55f, t("dodoria")).distance(8).lift(0.5);
+        intro(p, 50, 1.7, null);
+        volley(p, 110, cap("dodge"), new int[]{28, 58, 86}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "boss_laser", 1.5f, d("laserbeam"));
+        speedDuel(p, 90, new Key[]{Key.ATTACK, Key.RIGHT, Key.ATTACK}, 0.006f, true);
+        EncFinales.dodoriaArmLock(p);
+        return s;
+    }
+
+    /** Zarbon bonito: chutes elegantes, rajada da palma; acertar o rosto dele e o que traz a outra forma. */
+    private static EncScript zarbon() {
+        EncScript s = new EncScript("zarbon", d("saga_zarbon"));
+        // cedo: o DragonMineZ troca o Zarbon pela forma monstro (outra entidade) no meio da vida
+        Phase p = s.phase(0.80f, t("zarbon")).distance(8).lift(1.2);
+        intro(p, 50, 1.7, null);
+        speedDuel(p, 120, new Key[]{Key.ATTACK, Key.UP, Key.ATTACK, Key.LEFT, Key.ATTACK}, 0.006f, false);
+        volley(p, 100, cap("deflect"), new int[]{26, 50, 74}, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK}, "kiblast", 1.2f, d("kiblast_shoot"));
+        EncFinales.zarbonFace(p);
+        return s;
+    }
+
+    /** Zarbon monstro: forca bruta, o mergulho com o jogador preso e o abraco de urso. */
+    private static EncScript zarbonMonster() {
+        EncScript s = new EncScript("zarbon_monster", d("saga_zarbont1"));
+        Phase p = s.phase(0.55f, t("zarbon_monster")).distance(8).lift(0.8);
+        intro(p, 50, 1.9, null);
+        speedDuel(p, 100, new Key[]{Key.ATTACK, Key.RIGHT, Key.ATTACK, Key.UP}, 0.006f, true);
+        grabThrow(p, 2.2, 1.5);
+        EncFinales.zarbonMonsterEnd(p);
+        return s;
+    }
+
+    /** Guldo: o tempo parado (golpes sem aviso), a mente que prende e o golpe de mao quando o ar acaba. */
+    private static EncScript guldo() {
+        EncScript s = new EncScript("guldo", d("saga_guldo"));
+        Phase p = s.phase(0.55f, t("guldo")).distance(7).lift(0.6);
+        intro(p, 50, 1.1, null);
+        blindHits(p, 110, new Key[]{Key.DODGE, Key.ATTACK, Key.DODGE, Key.ATTACK}, 7, 0.05f);
+        volley(p, 100, cap("dodge"), new int[]{26, 52, 76}, new Key[]{Key.DODGE, Key.UP, Key.DODGE}, "kiblast", 0.9f, d("kiblast_shoot"));
+        EncFinales.guldoChop(p);
+        return s;
+    }
+
+    /** Recoome: a pose, o Eraser Gun pela boca, joelhada e cotovelada de forca bruta, e a cotovelada no estomago. */
+    private static EncScript recoome() {
+        EncScript s = new EncScript("recoome", d("saga_recoome"));
+        Phase p = s.phase(0.55f, t("recoome")).distance(8).lift(0.4);
+        intro(p, 56, 2.0, null);
+        speedDuel(p, 100, new Key[]{Key.ATTACK, Key.UP, Key.ATTACK, Key.RIGHT}, 0.006f, true);
+        volley(p, 90, cap("dodge"), new int[]{30, 62}, new Key[]{Key.UP, Key.DODGE}, "boss_laser", 1.9f, d("laserbeam"));
+        EncFinales.recoomeElbow(p);
+        return s;
+    }
+
+    /** Burter: a velocidade (sentir de onde ele vem) e o Blue Hurricane girando em cima do grupo. */
+    private static EncScript burter() {
+        EncScript s = new EncScript("burter", d("saga_burter"));
+        Phase p = s.phase(0.55f, t("burter")).distance(8).lift(1.0);
+        intro(p, 50, 1.9, null);
+        speedDuel(p, 150, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK, Key.RIGHT, Key.ATTACK}, 0.005f, false);
+        blindHits(p, 90, new Key[]{Key.DODGE, Key.DODGE, Key.ATTACK}, 8, 0.05f);
+        EncFinales.burterOutrun(p);
+        return s;
+    }
+
+    /** Jeice: as rajadas, a Crusher Ball e a fuga. */
+    private static EncScript jeice() {
+        EncScript s = new EncScript("jeice", d("saga_jeice"));
+        Phase p = s.phase(0.55f, t("jeice")).distance(8).lift(1.0);
+        intro(p, 50, 1.6, null);
+        volley(p, 110, cap("deflect"), new int[]{26, 50, 74, 96}, new Key[]{Key.ATTACK, Key.DODGE, Key.ATTACK, Key.UP}, "kiblast", 1.3f, d("kiblast_shoot"));
+        speedDuel(p, 90, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK}, 0.006f, false);
+        EncFinales.jeiceCrusher(p);
+        return s;
+    }
+
+    /** Ginyu no corpo do Goku: forte mas sem jeito; a Troca de Corpos de novo termina num sapo. */
+    private static EncScript ginyuGoku() {
+        EncScript s = new EncScript("ginyu_goku", d("saga_ginyu_goku"));
+        Phase p = s.phase(0.55f, t("ginyu_goku")).distance(8).lift(1.0);
+        intro(p, 50, 1.6, null);
+        speedDuel(p, 100, new Key[]{Key.ATTACK, Key.UP, Key.ATTACK, Key.LEFT}, 0.007f, false);
+        volley(p, 90, cap("deflect"), new int[]{26, 52, 74}, new Key[]{Key.ATTACK, Key.ATTACK, Key.DODGE}, "kiblast", 0.8f, d("kiblast_shoot"));
+        EncFinales.ginyuFrog(p);
+        return s;
+    }
 
     /** Capitao Ginyu: Milky Cannon, duelo de velocidade e a Troca de Corpos (desvia do raio dele). */
     private static EncScript ginyu() {
