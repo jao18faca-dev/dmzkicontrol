@@ -265,6 +265,16 @@ public final class CombatFlow {
         s.chaseTarget = victim.getId();
         s.chaseUntil = now + 20;
         fx(sp, CombatFxS2C.SMASH);
+        SmashBounce.track(sp, victim, now);
+    }
+
+    /** Inimigo quicou na parede ou no chao ({@link SmashBounce}): a perseguicao (dash) volta a valer contra ele. */
+    static void reopenChase(ServerPlayer sp, LivingEntity target, long until) {
+        State s = st(sp);
+        s.chaseTarget = target.getId();
+        s.chaseUntil = until;
+        s.lastVictim = target.getId();
+        s.lastHit = sp.level().getGameTime();
     }
 
     /** Inimigo acertou um jogador no corpo a corpo: o jogador sente o golpe (amassa e congela um instante). */

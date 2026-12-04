@@ -10,10 +10,10 @@ import java.util.function.Supplier;
 /**
  * Servidor -> Cliente: um golpe corpo a corpo que entrou no combate normal (fora das cenas). O cliente toca o
  * golpe da sequencia em quem bateu, amassa quem apanhou, congela o quadro um instante e conta o combo.
- * kind: 0 = golpe, 1 = finalizacao (arremesso), 2 = choque de golpes.
+ * kind: 0 = golpe, 1 = finalizacao (arremesso), 2 = choque de golpes, 3 = arremessado quicou na parede ou no chao.
  */
 public record ComboHitS2C(int attacker, int victim, int index, int kind) {
-    public static final int HIT = 0, FINISHER = 1, CLASH = 2;
+    public static final int HIT = 0, FINISHER = 1, CLASH = 2, BOUNCE = 3;
 
     public static void encode(ComboHitS2C m, FriendlyByteBuf buf) {
         buf.writeVarInt(m.attacker);
