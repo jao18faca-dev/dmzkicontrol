@@ -693,8 +693,6 @@ public class KiControlConfig {
         /** Inclinacao (graus, contando do topo) a partir da qual o corpo deita com a curva do planeta. No topo,
          *  onde fica a casa, anda normal. */
         public double tiltDegrees = 30.0;
-        /** Gravidade do DMZ no planeta (o Senhor Kaio: dez vezes a da Terra). 0 desliga. */
-        public double dmzGravity = 10.0;
     }
 
     public Planet planet = new Planet();

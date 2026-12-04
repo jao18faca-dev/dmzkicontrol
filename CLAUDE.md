@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.6.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.6.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -251,11 +251,12 @@ Recursos:
 - **5.6.0 — planeta do Kaio com 10x, Caminho da Serpente na história, mais habilidades.** `KaiPlanet.onServerTick` (a cada 100 ticks): zona `GravityDeviceManager.register(otherworld, centro, AABB(centro).inflate(radius + reach), planet.dmzGravity)` (padrão 10; ≤ 1 desliga). `StoryTrips.toSnakeWay`: o prazo `saiyans` começa com `Trials.start(sp, snake_way, null, null, true, 1)` (palácio do Enma), senão `toKaio`; config `story.snakeWayTrip`. `SagaSkills`: + `kamehameha` em `classic_saga:6`, `potentialunlock` 3 no Grande Patriarca e 10 em `buu_saga:40` (Velho Kaioshin).
 - **5.6.1 — Kaioken e Genki Dama pelos treinos do Kaio.** `SagaSkills.Grant.alt`: `kaioken` 1 também com `GregoryTraining.levelDone ≥ 1`, `spiritbomb` com `Trials.cleared(genki_dama) ≥ 1`, `fly` 2 com `learn_to_fly`; a missão continua valendo para quem não treinou.
 - **5.6.2 — Kaioken do anime e guia do Sparking.** Formas do Kaioken do DMZ (`forms/kaioken.json`): nível 1 x2, 2 x3, 3 x4, 4 x10, 5 x20, 6 x100. `SagaSkills`: nível 3 em `saiyan_saga:11` (x3/x4 contra o Vegeta), 5 em `frieza_saga:14` (x10/x20); `spiritbomb_super` em `buu_saga:34`. Lang `gui.dmzsparking.menu.now.guide.bridge|chapter.dmzkicontrol_s1_moro|s2_granolah` (o `SelfTest` "d3 guide" do Sparking reclamava).
+- **5.6.3 — sem gravidade duplicada no Kaio.** O DMZ já põe `npcGravityValue` (10x) a até `npcGravityRange` (100) blocos do `MasterKaiosamaEntity` (`GravityLogic.getNpcGravity`); a zona da 5.6.0 (`KaiPlanet.onServerTick`, `planet.dmzGravity`) saiu.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.6.2: guia do Sparking (página Agora) mostrando o texto das sagas do Moro e do Granolah; Kaioken x4 depois do Vegeta, x20 depois do Freeza; Genki Dama Gigante.
 - 5.6.1: Kaioken ao vencer o Gregory, Genki Dama ao vencer o treino dela, Voo 2 no treino do Gohan.
-- 5.6.0: gravidade 10x no planeta do Kaio junto com a física da curva (pulo, andar de lado, voo), começo do prazo dos Saiyajins no Enma com o treino do Caminho, Kamehameha no Mestre Kame, Poder Oculto 3/10.
+- 5.6.0: começo do prazo dos Saiyajins no Enma com o treino do Caminho, Kamehameha no Mestre Kame, Poder Oculto 3/10.
 - 5.5.1: inimigo arremessado batendo em parede e chão (rachaduras somem, volta quicando, perseguição de novo), sem falso choque ao andar encostado.
 - 5.5.0: gravidade na nave (10x ao entrar, subindo com o prazo, aviso na barra, efeito do DMZ de gravidade), loja do mestre recusando Voo/Kaioken etc. antes da missão, quem pulou o Clássico recebendo Voo.
 - 5.4.0: habilidades chegando nas missões (aviso no chat, menu de habilidades do DMZ atualizado), mundo antigo recebendo ao entrar, dupla.

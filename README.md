@@ -227,7 +227,7 @@ Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? re
 
 ## Ano dos Saiyajins como no anime (5.6)
 
-Depois do Raditz você chega no palácio do Enma e corre o Caminho da Serpente até o Senhor Kaio (`story.snakeWayTrip`). O planeta dele tem 10x a gravidade da Terra, usando a gravidade do DMZ (`planet.dmzGravity`, 0 desliga).
+Depois do Raditz você chega no palácio do Enma e corre o Caminho da Serpente até o Senhor Kaio (`story.snakeWayTrip`). A gravidade 10x perto dele já vem do DMZ.
 
 ## Gravidade na nave rumo a Namekusei (5.5)
 
