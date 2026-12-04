@@ -8,7 +8,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Canal proprio do addon (a wiki do DMZ pede: nunca registre pacotes no canal do DMZ). */
 public final class KiControlNetwork {
-    private static final String PROTOCOL = "9";
+    private static final String PROTOCOL = "10";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(KiControlMod.MODID, "main"),
@@ -97,6 +97,11 @@ public final class KiControlNetwork {
                 .encoder(TrainBlastS2C::encode)
                 .decoder(TrainBlastS2C::decode)
                 .consumerMainThread(TrainBlastS2C::handle)
+                .add();
+        CHANNEL.messageBuilder(AgeS2C.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(AgeS2C::encode)
+                .decoder(AgeS2C::decode)
+                .consumerMainThread(AgeS2C::handle)
                 .add();
     }
 }

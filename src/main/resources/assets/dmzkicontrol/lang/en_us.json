@@ -765,5 +765,11 @@
   "story.dmzkicontrol.trip.ship_hint": "The gravity machine in the middle of the room stays charged for the whole trip.",
   "story.dmzkicontrol.trip.blast": "Namek is going to explode",
   "story.dmzkicontrol.trip.blast_sub": "%s minutes",
-  "story.dmzkicontrol.trip.fail": "Could not go to %s."
+  "story.dmzkicontrol.trip.fail": "Could not go to %s.",
+  "gui.dmzkicontrol.age": "Age %s",
+  "message.dmzkicontrol.grew": "You grew up: age %s",
+  "message.dmzkicontrol.age": "Story age: %s",
+  "message.dmzkicontrol.age_none": "No age: story mode is off or no character yet.",
+  "message.dmzkicontrol.age_forced": "Age set to %s (/dmzidade historia goes back to the story).",
+  "message.dmzkicontrol.age_story": "Age follows the story again."
 }

@@ -514,6 +514,13 @@ public class KiControlConfig {
         public boolean namekExplodes = true;
         /** Segundos ate Namekusei explodir (no anime, 5 minutos). */
         public int namekExplosionSeconds = 300;
+        /** Idade pela historia (4.34): crianca no comeco do Dragon Ball, adulto depois do treino com o Kami.
+         *  Muda so o tamanho do corpo; a idade aparece na tela de status. */
+        public boolean aging = true;
+        /** Tamanho do corpo aos 12-13 anos (1.0 = adulto). */
+        public double childScale = 0.65;
+        /** Tamanho do corpo aos 15 anos (22o Torneio). */
+        public double teenScale = 0.75;
         /** Prazo de cada parte da historia, em dias do Minecraft (20 min cada). O HUD mostra o tempo da historia. */
         public java.util.Map<String, Double> deadlineDays = defaultDeadlineDays();
 

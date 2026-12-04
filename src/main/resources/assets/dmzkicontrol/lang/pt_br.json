@@ -906,5 +906,11 @@
   "story.dmzkicontrol.trip.ship_hint": "O aparelho de gravidade no meio da sala fica carregado a viagem toda.",
   "story.dmzkicontrol.trip.blast": "Namekusei vai explodir",
   "story.dmzkicontrol.trip.blast_sub": "%s minutos",
-  "story.dmzkicontrol.trip.fail": "Não deu para ir para %s."
+  "story.dmzkicontrol.trip.fail": "Não deu para ir para %s.",
+  "gui.dmzkicontrol.age": "%s anos",
+  "message.dmzkicontrol.grew": "Você cresceu: %s anos",
+  "message.dmzkicontrol.age": "Idade na história: %s anos",
+  "message.dmzkicontrol.age_none": "Sem idade: modo história desligado ou personagem não criado.",
+  "message.dmzkicontrol.age_forced": "Idade fixada em %s anos (/dmzidade historia volta a seguir a história).",
+  "message.dmzkicontrol.age_story": "A idade volta a seguir a história."
 }

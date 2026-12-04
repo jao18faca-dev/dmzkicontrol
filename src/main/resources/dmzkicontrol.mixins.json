@@ -10,7 +10,8 @@
     "SparkingSagaOrderMixin",
     "UltraBleachSwitchMixin",
     "PartyTpShareMixin",
-    "BattlePowerDisplayMixin"
+    "BattlePowerDisplayMixin",
+    "CharacterAgeMixin"
   ],
   "injectors": {
     "defaultRequire": 0
@@ -20,7 +21,9 @@
     "client.DmzSagaBodyMixin",
     "client.DmzPlayerModelAnimeMixin",
     "client.DmzTextWrapMixin",
-    "client.GeckoClockMixin"
+    "client.GeckoClockMixin",
+    "client.DmzChildBodyMixin",
+    "client.StatsAgeMixin"
   ],
   "plugin": "com.dmzkicontrol.compat.KiControlMixinPlugin"
 }

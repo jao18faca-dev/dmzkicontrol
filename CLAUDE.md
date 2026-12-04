@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.33.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.34.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -99,7 +99,7 @@ Recursos:
   - Os nossos: `dmzkicontrol:saga_moro_full`, `saga_gas_berserk`, `saga_granolah`.
 - **Comandos úteis.**
   - `/dmzquest finishsaga` (do DMZ) completa uma saga.
-  - Os nossos: `/dmzcidade`, `/dmzbarriga` (corpo com partes), `/dmzhud`, `/dmzprazo`, `/dmzpronto`, `/dmzkicontrol reload|setform|mastery…`.
+  - Os nossos: `/dmzcidade`, `/dmzbarriga` (corpo com partes), `/dmzhud`, `/dmzprazo`, `/dmzpronto`, `/dmzidade [anos|historia]`, `/dmzkicontrol reload|setform|mastery…`.
 
 ## Histórico recente (detalhe no `git log`)
 - **4.17.x — combate aberto.**
@@ -194,6 +194,8 @@ Recursos:
   - `/dmzluta` leva para o lugar do chefe antes (`StoryStages.stageKeyFor`/`atStageFor`/`sendTo`, começa 40 ticks depois). Vegeta e Oozaru na cratera; Cui, Dodoria e Zarbon em Namekusei.
   - `encounter/EncWreck`: lutador (chefe ou jogador) que anda 0,45–6 blocos/tick quebra os blocos que a caixa dele atravessa (caixa encolhida: pisar não quebra o piso); `impact` 3 abre cratera de raio 2,2 debaixo de quem apanhou (chão até 3 abaixo). Sem item, sem atualizar vizinhos (`UPDATE_CLIENTS`), pula bloco com block entity, líquido, indestrutível e de duas partes. Volta tudo `destructionRestoreSeconds` depois da luta (espera quem estiver dentro do buraco; desiste em 60 s); servidor fechando devolve na hora.
 
+- **4.34.0 — idade pela história.** `story/StoryAge`: idade do Goku pela parte da história. Infância por missão: `classic_saga` (DMZ, 52) 12 → 13 na 13 → 15 na 31 → 18 na 47; `dball_saga` (Sparking antigo, 56) 13/37/52. Depois, `Span(from, to, ids…)` por saga, pela fração de missões completas (24–25 Saiyajin … 45 Super Hero, 52–53 GT). Vale a maior idade entre as sagas tocadas (missão aceita ou completa). Nada tocado e saga de infância existe = 12. Sem personagem ou modo história desligado = −1 (sem idade). Override em `PlayerPersisted.dmzkicontrol_age` (`/dmzidade`). Escala: ≤ 13 `childScale`, < 18 `teenScale`. `mixin/CharacterAgeMixin`: campo no `Character` do DMZ (`AgeScaled`) e RETURN em `getModelScalingFor` (desenho, colisão e olhos saem dali; formas com oozaru/ssj4 no nome ou modelo ficam de adulto, como o `YouthRules` do Sparking, que encolhe 0,65 só no GT/Daima). Servidor calcula a cada 20 ticks e repõe toda tick (`refreshDimensions` quando muda); `AgeS2C` (protocolo 10) para quem vê e para o próprio; `ClientAge` repõe toda tick no cliente. `DmzChildBodyMixin`: peito reto na criança (redirect de `getBoobScale` em `DMZPlayerModel.lambda$applyBoobScale$5` e `DMZCustomArmorLayer.resolveBoobScale`; o valor salvo não muda). `StatsAgeMixin`: "%s anos" em y 32 + offset na tela de status (nome em 19, raça em 46). Aviso na barra quando cresce.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -207,6 +209,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.34.0: idade pela história (criança no começo do Dragon Ball, tamanho, caixa de colisão, câmera, peito reto, Oozaru grande, idade na tela de status, crescer ao passar de fase, outros jogadores vendo o tamanho certo); junto do Dragon Block Noea (que também mexe no `Character`).
 - 4.33.0: chefe que não some na Arena do Cell, `/dmzluta` indo para o lugar certo, destruição (paredes, piso, crateras) e a volta do lugar depois da luta; regra de fora do ringue do Sparking no Cell da missão.
 - 4.32.0: lutas do Cui, Dodoria, Zarbon (as duas formas e se a cena toca antes da troca), Guldo, Recoome, Burter, Jeice, Ginyu-Goku e o sapo; rabo do Oozaru pela espada.
 - 4.31.0: nave da Capsule Corp por dentro (viagem) e pousada em Namekusei (desenho do Sparking, terreno, pernas, porta, aparelho carregado).
