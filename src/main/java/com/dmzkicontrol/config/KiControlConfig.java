@@ -557,7 +557,7 @@ public class KiControlConfig {
         /** Classe Unversed com ~80% do especialista em cada atributo (no DMZ ela escala pior que todas em tudo). So
          *  troca valores que ainda estao no padrao do DMZ. */
         public boolean unversedRebalance = true;
-        /** Quanto o nivel cresce em cada prazo (4.46: o bastante para o arco seguinte inteiro). Antes (4.40): atributos que o chefe de referencia pede / os que o chefe que abre o
+        /** Quanto o nivel cresce em cada prazo (5.0: o bastante para o arco seguinte inteiro). Antes (4.40): atributos que o chefe de referencia pede / os que o chefe que abre o
          *  prazo pede, medidos com as formulas do DMZ (4.40): Raditz -> Vegeta, Vegeta -> Ginyu (passando pelo Oozaru),
          *  Mecha Freeza -> Cell Semiperfeito, Cell Semiperfeito -> Cell Super Perfeito, Cell -> Dabura/Boo Gordo. */
         public java.util.Map<String, Double> trainingGrowth = defaultTrainingGrowth();
@@ -865,7 +865,7 @@ public class KiControlConfig {
             configVersion = 16;
         }
         if (configVersion < 17) {
-            // 4.46: curva de treino sem paredes - prazos mais longos que levam ate o fim do arco seguinte, e dois prazos
+            // 5.0: curva de treino sem paredes - prazos mais longos que levam ate o fim do arco seguinte, e dois prazos
             // novos (capsula medica e Mundo Sagrado). So troca o que ainda esta no padrao antigo.
             if (story != null) {
                 java.util.Map<String, Double> g = new java.util.LinkedHashMap<>();

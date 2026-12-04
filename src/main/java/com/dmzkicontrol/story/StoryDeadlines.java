@@ -62,13 +62,13 @@ public final class StoryDeadlines {
             new Window("saiyans", d("saga_raditz"), Set.of(d("saga_saibaman"), d("saga_nappa"), d("saga_vegeta")), 5, 365),
             new Window("namek", d("saga_vegeta"), Set.of(d("saga_cui"), d("saga_dodoria"), d("saga_zarbon"), d("saga_zarbont1"),
                     d("saga_friezasoldier01"), d("saga_friezasoldier02"), d("saga_friezasoldier03")), 6, 30),
-            // 4.46: o Goku na capsula medica depois do Ginyu (volta mais forte); o Freeza espera
+            // 5.0: o Goku na capsula medica depois do Ginyu (volta mais forte); o Freeza espera
             new Window("zenkai", d("saga_ginyu_goku"), Set.of(d("saga_frieza_*")), 6, 1),
             new Window("androids", d("saga_king_cold"), Set.of(d("saga_a19"), d("saga_drgero")), 18, 1095),
             new Window("cell_games", d("saga_cell_semiperfect"), Set.of(d("saga_cell_perfect")), 6, 10),
             new Window("buu", d("saga_cell_superperfect"), Set.of(d("saga_spopovitch"), d("saga_puipui"), d("saga_yakon"),
                     d("saga_dabura"), d("saga_babidi")), 21, 2555),
-            // 4.46: o Mundo Sagrado do Kaioshin (Espada Z, o Ancião Kaioshin); o Super Boo espera
+            // 5.0: o Mundo Sagrado do Kaioshin (Espada Z, o Ancião Kaioshin); o Super Boo espera
             new Window("kaioshin", d("saga_gotenks_ssj3"), Set.of(d("saga_gohan_end_ultimate"), d("saga_superbuu"),
                     d("saga_superbuu_gotenks"), d("saga_superbuu_gohan")), 12, 2),
             new Window("beerus", d("saga_kidbuu"), Set.of("dmzsparking:saga_beerus"), 5, 1460),

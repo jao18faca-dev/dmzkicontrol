@@ -94,6 +94,9 @@ jobs:
           set -euo pipefail
           JAR=$(ls build/libs/DragonMineZ-Evolution-*.jar | grep -v sources | head -1)
           VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          RNAME=$(grep '^release_name=' gradle.properties | cut -d= -f2- | tr -d '\r' || true)
+          TITLE="DragonMineZ Evolution $VERSION"
+          if [ -n "$RNAME" ]; then TITLE="$TITLE - $RNAME"; fi
           mkdir -p /tmp/pub && cp "$JAR" /tmp/pub/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -107,7 +110,7 @@ jobs:
           git commit -q -m "build $VERSION ($GITHUB_SHA)"
           git push -f origin builds-tmp:builds
           gh release delete "v$VERSION" -y --cleanup-tag 2>/dev/null || true
-          gh release create "v$VERSION" /tmp/pub/*.jar --title "DragonMineZ Evolution $VERSION" \
+          gh release create "v$VERSION" /tmp/pub/*.jar --title "$TITLE" \
             --notes "Build automatico do commit $GITHUB_SHA. Coloque o jar na pasta mods junto com o DragonMineZ (substitua versoes antigas, inclusive o antigo dmzkicontrol-*.jar)." --target "$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ github.token }}
