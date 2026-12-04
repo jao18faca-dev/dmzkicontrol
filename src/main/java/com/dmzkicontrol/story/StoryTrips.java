@@ -141,6 +141,8 @@ public final class StoryTrips {
     private static boolean inTripPlace(ServerPlayer sp) {
         String dim = sp.level().dimension().location().toString();
         if (dim.equals(KiControlConfig.get().planet.dimension)) return true;
+        // treino com o Whis: o Freeza Dourado chega na Terra
+        if (dim.equals("dmzsparking:beerus_planet")) return true;
         return sp.level().dimension().equals(Level.OVERWORLD) && sp.blockPosition().distSqr(SHIP) < 32 * 32;
     }
 
