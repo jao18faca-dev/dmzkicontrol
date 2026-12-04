@@ -44,6 +44,7 @@ public final class TrainingKit {
         }
         long amount = Math.max(1, Math.round(tp));
         // curva de treino da historia: o treino do prazo (drones na nave, Bubbles no planeta do Kaio...) conta e rende junto
+        amount = com.dmzkicontrol.story.StoryGains.scale(amount);
         amount = com.dmzkicontrol.story.StoryTraining.boost(sp, amount);
         d.getResources().addTrainingPoints((float) amount);
         // o TP novo aparece na hora no menu do DMZ (sem esperar a proxima sincronia)

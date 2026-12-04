@@ -518,11 +518,13 @@ public class KiControlConfig {
         public boolean timeChamberSlowsClock = true;
         /** As lutas da historia acontecem no lugar certo (Cell na Arena do Cell, Freeza em Namekusei...). */
         public boolean battleStages = true;
-        /** Vida dos chefes da historia (multiplica a da dificuldade escolhida no DMZ). 1.0 = so a dificuldade do DMZ
-         *  (desde a 4.40: com 3x por cima do Dificil, nem em dupla dava para passar do Raditz). */
-        public double bossHealthMultiplier = 1.0;
+        /** Vida dos chefes da historia (multiplica a da dificuldade escolhida no DMZ). */
+        public double bossHealthMultiplier = 3.0;
         /** Dano dos chefes da historia (multiplica o da dificuldade escolhida no DMZ). */
-        public double bossDamageMultiplier = 1.0;
+        public double bossDamageMultiplier = 2.0;
+        /** Ganhos equilibrados (4.40): TP e recompensas de atributo das missoes rendem raiz(vida x dano) vezes (3 e 2 =
+         *  2,45x), o quanto a mais de atributos esses chefes pedem. Mais dificil de lutar, sem virar parede de grind. */
+        public boolean balancedGains = true;
         /** true = com o DMZ Sparking, as paginas de missoes dele (Agora, Historia, Episodios, Missoes extras)
          *  abrem a arvore de missoes do proprio DragonMineZ. */
         public boolean keepDmzQuestMenu = true;
@@ -821,10 +823,8 @@ public class KiControlConfig {
             configVersion = 13;
         }
         if (configVersion < 14) {
-            // 4.40: balanceamento medido - a dificuldade do DMZ ja basta; curva de treino recalibrada
+            // 4.40: curva de treino recalibrada pelo balanceamento medido (os chefes continuam 3x/2x, ganhos equilibrados)
             if (story != null) {
-                if (Math.abs(story.bossHealthMultiplier - 3.0) < 1e-6) story.bossHealthMultiplier = 1.0;
-                if (Math.abs(story.bossDamageMultiplier - 2.0) < 1e-6) story.bossDamageMultiplier = 1.0;
                 java.util.Map<String, Double> old = new java.util.LinkedHashMap<>();
                 old.put("saiyans", 1.9); old.put("namek", 3.1); old.put("androids", 2.1); old.put("cell_games", 1.35);
                 old.put("buu", 1.5); old.put("beerus", 1.5); old.put("golden_frieza", 1.5);
