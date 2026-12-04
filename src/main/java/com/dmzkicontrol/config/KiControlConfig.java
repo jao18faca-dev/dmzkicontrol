@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 13;
+    public int configVersion = 14;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -518,10 +518,11 @@ public class KiControlConfig {
         public boolean timeChamberSlowsClock = true;
         /** As lutas da historia acontecem no lugar certo (Cell na Arena do Cell, Freeza em Namekusei...). */
         public boolean battleStages = true;
-        /** Vida dos chefes da historia (multiplica a da dificuldade escolhida no DMZ). */
-        public double bossHealthMultiplier = 3.0;
+        /** Vida dos chefes da historia (multiplica a da dificuldade escolhida no DMZ). 1.0 = so a dificuldade do DMZ
+         *  (desde a 4.40: com 3x por cima do Dificil, nem em dupla dava para passar do Raditz). */
+        public double bossHealthMultiplier = 1.0;
         /** Dano dos chefes da historia (multiplica o da dificuldade escolhida no DMZ). */
-        public double bossDamageMultiplier = 2.0;
+        public double bossDamageMultiplier = 1.0;
         /** true = com o DMZ Sparking, as paginas de missoes dele (Agora, Historia, Episodios, Missoes extras)
          *  abrem a arvore de missoes do proprio DragonMineZ. */
         public boolean keepDmzQuestMenu = true;
@@ -542,20 +543,23 @@ public class KiControlConfig {
          *  (o Goku chegando em Namekusei pronto para as Forcas Ginyu). O TP rende mais enquanto o jogador estiver atras
          *  do ritmo para alcancar o nivel da chegada. */
         public boolean trainingCurve = true;
-        /** Quanto o nivel cresce em cada prazo (forca do chefe de referencia da proxima parte / do chefe que abre o
-         *  prazo, nos numeros do proprio jogo): Raditz -> Vegeta, Vegeta -> Ginyu, Mecha Freeza -> Cell Semiperfeito,
-         *  Cell Semiperfeito -> Cell Perfeito, Cell Super Perfeito -> Boo. */
+        /** Classe Unversed com ~80% do especialista em cada atributo (no DMZ ela escala pior que todas em tudo). So
+         *  troca valores que ainda estao no padrao do DMZ. */
+        public boolean unversedRebalance = true;
+        /** Quanto o nivel cresce em cada prazo: atributos que o chefe de referencia pede / os que o chefe que abre o
+         *  prazo pede, medidos com as formulas do DMZ (4.40): Raditz -> Vegeta, Vegeta -> Ginyu (passando pelo Oozaru),
+         *  Mecha Freeza -> Cell Semiperfeito, Cell Semiperfeito -> Cell Super Perfeito, Cell -> Dabura/Boo Gordo. */
         public java.util.Map<String, Double> trainingGrowth = defaultTrainingGrowth();
         /** O maximo que o TP pode render em cada prazo (gravidade 10x do Kaio, 100x da nave...). */
         public java.util.Map<String, Double> trainingBoostCap = defaultTrainingBoostCap();
 
         public static java.util.Map<String, Double> defaultTrainingGrowth() {
             java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
-            m.put("saiyans", 1.9);
-            m.put("namek", 3.1);
-            m.put("androids", 2.1);
-            m.put("cell_games", 1.35);
-            m.put("buu", 1.5);
+            m.put("saiyans", 1.8);
+            m.put("namek", 2.4);
+            m.put("androids", 2.0);
+            m.put("cell_games", 1.5);
+            m.put("buu", 1.4);
             m.put("beerus", 1.5);
             m.put("golden_frieza", 1.5);
             return m;
@@ -815,6 +819,18 @@ public class KiControlConfig {
                 if (Math.abs(story.bossDamageMultiplier - 1.5) < 1e-6) story.bossDamageMultiplier = 2.0;
             }
             configVersion = 13;
+        }
+        if (configVersion < 14) {
+            // 4.40: balanceamento medido - a dificuldade do DMZ ja basta; curva de treino recalibrada
+            if (story != null) {
+                if (Math.abs(story.bossHealthMultiplier - 3.0) < 1e-6) story.bossHealthMultiplier = 1.0;
+                if (Math.abs(story.bossDamageMultiplier - 2.0) < 1e-6) story.bossDamageMultiplier = 1.0;
+                java.util.Map<String, Double> old = new java.util.LinkedHashMap<>();
+                old.put("saiyans", 1.9); old.put("namek", 3.1); old.put("androids", 2.1); old.put("cell_games", 1.35);
+                old.put("buu", 1.5); old.put("beerus", 1.5); old.put("golden_frieza", 1.5);
+                if (story.trainingGrowth == null || story.trainingGrowth.equals(old)) story.trainingGrowth = Story.defaultTrainingGrowth();
+            }
+            configVersion = 14;
         }
     }
 

@@ -92,17 +92,27 @@ public final class StoryTraining {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onTpGain(DMZEvent.TPGainEvent e) {
-        if (!(e.getPlayer() instanceof ServerPlayer sp) || !cfg().trainingCurve) return;
+        if (!(e.getPlayer() instanceof ServerPlayer sp)) return;
         int gain = e.getTpGain();
         if (gain <= 0) return;
+        long out = boost(sp, gain);
+        if (out != gain) e.setTpGain((int) Math.min(Integer.MAX_VALUE, out));
+    }
+
+    /**
+     * TP ganho agora com a curva do prazo: multiplicado se o jogador esta atras do ritmo e contado no que ele ja
+     * juntou. Vale para o TP do DMZ (evento) e para os treinos do add-on ({@code TrainingKit.reward}).
+     */
+    public static long boost(ServerPlayer sp, long gain) {
+        if (gain <= 0 || !cfg().trainingCurve) return gain;
         StoryDeadlines.Window w = StoryDeadlines.active(sp);
-        if (w == null) return;
+        if (w == null) return gain;
         CompoundTag t = data(sp);
         if (!w.id().equals(t.getString("id"))) {
             // prazo que ja corria antes desta versao
             begin(sp, w);
             t = data(sp);
-            if (!w.id().equals(t.getString("id"))) return;
+            if (!w.id().equals(t.getString("id"))) return gain;
         }
         long need = t.getLong("need"), earned = t.getLong("earned");
         double f = Math.max(0.05, StoryDeadlines.progress(sp));
@@ -110,11 +120,9 @@ public final class StoryTraining {
         double m = 1.0;
         if (earned < want) {
             double cap = from(cfg().trainingBoostCap, w.id(), 4.0);
-            m = Math.min(cap, want / Math.max(earned + gain, need * 0.01));
-            m = Math.max(1.0, m);
+            m = Math.max(1.0, Math.min(cap, want / Math.max(earned + gain, need * 0.01)));
         }
         long out = Math.min(Integer.MAX_VALUE, Math.round(gain * m));
-        if (m > 1.0) e.setTpGain((int) out);
         earned += out;
         t.putLong("earned", earned);
         if (earned >= need && !t.getBoolean("reached")) {
@@ -122,5 +130,6 @@ public final class StoryTraining {
             sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.train.reached", t.getInt("target")).withStyle(ChatFormatting.GREEN));
         }
         save(sp, t);
+        return out;
     }
 }

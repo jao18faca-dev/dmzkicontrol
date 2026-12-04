@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.39.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.40.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -212,6 +212,8 @@ Recursos:
 
 - **4.39.0 — curva de treino nos prazos.** `story/StoryTraining`: `begin` (no `StoryDeadlines.start`, ou na primeira TP de um prazo antigo) guarda `from` = `getTpCostTotalStats`, `target` = from × `trainingGrowth[id]` e `need` = soma de `getSingleStatCost` de from até target (amostrado em até 4.000 passos; compra manual desligada = sem curva), na tag `PlayerPersisted.dmzkicontrol_train`. `onTpGain` (`DMZEvent.TPGainEvent`, LOW): com prazo ativo, ritmo `want` = max(0,05, `StoryDeadlines.progress`) × need; atrás dele o ganho vira × min(cap, want / max(earned + ganho, need × 0,01)), teto `trainingBoostCap[id]`. Crescimento padrão pela força √(vida × dano) dos chefes das missões (DMZ + Sparking): Raditz 402 → Vegeta 755 (1,9); Vegeta → Ginyu 2366 (3,1); Mecha Freeza 11473 → Cell Semi 23597 (2,1); Cell Semi → Perfeito 31272 (1,35); Cell Super Perfeito 41711 → Boo Gordo 63253 (1,5); Beerus e Freeza Dourado 1,5. Tetos: Kaio e nave 10, Jogos do Cell 6, resto 4.
 
+- **4.40.0 — balanceamento medido.** Modelo (scratchpad `sim/`, não versionado) com as fórmulas do DMZ lidas do bytecode: custo = 16 + 1,25·S − desconto (140 − S) até o joelho em 5% de 6×maxValue; dano corpo a corpo = 1 + STR·STR_scaling·release; vida = 20 + curva(VIT, scaling, max, 16000); defesa = RES·DEF_scaling com redução D/(3600 + D) até 50% (Guerreiro); TP de abate = 25% da vida, 2 por golpe; recompensas de missão em pontos de atributo (Clássico 567, Saiyajin 247, Freeza 825, Androides 1064, Boo 3410). Resultado: com 3×/2× por cima do Difícil, o Raditz pedia ~1040 de atributos contra ~730 de quem pula o Clássico (o dono e a dupla não passavam). Mudanças: `bossHealthMultiplier`/`bossDamageMultiplier` padrão 1,0 (migração `configVersion` 14, só se estava em 3/2); `SagaBossTuning` guarda `dmzk_tuned_hp` e reescala chefe antigo (sem a tag = 3,0) ao carregar; `trainingGrowth` 1,8/2,4/2,0/1,5/1,4 (migração se estava nos valores da 4.39); `TrainingKit.reward` passa por `StoryTraining.boost` (o treino do add-on conta na curva); `race/UnversedTune` (Unversed ~80% do especialista, só valores no padrão, todas as raças; `story.unversedRebalance`). Estimativa: Saiyajin → fim do Boo em ~11–12 h treinando nos prazos (Normal ou Difícil, solo ou dupla); sem treinar nos prazos, 50–80 h com paredes de 5–10 h (Androide 18, Cell Super Perfeito, Kid Boo).
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -225,6 +227,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.40.0: Raditz passável no Difícil depois de pular o Clássico (sozinho e em dupla), chefe antigo com vida corrigida, treino de drones contando na curva, Unversed mais forte.
 - 4.39.0: curva de treino (mensagem no começo do prazo, TP rendendo mais quando atrás do ritmo, aviso de treino completo, chegar em Namekusei forte o bastante para as Forças Ginyu).
 - 4.38.0: tela de dificuldade abrindo sozinha em mundo novo (e reabrindo), peito reto da criança no modelo.
 - 4.37.0: lances de dupla (2 jogadores) em todas as lutas, lance da fusão e o parceiro assistindo pela câmera, ajudantes do Sparking escondidos e voltando no fim, raças do Ultra fora da criação (e personagem que era de uma delas).

@@ -57,6 +57,7 @@ public final class RaceInstaller {
         changed |= UltraRaceCleanup.run(dmzDir());
         KiControlConfig.FutureSaiyan fs = KiControlConfig.get().futureSaiyan;
         if (fs != null && fs.installRace) changed |= FutureSaiyanInstaller.install(dmzDir(), fs);
+        changed |= UnversedTune.run(dmzDir());
         KiControlConfig.Cerealian c = KiControlConfig.get().cerealian;
         if (!c.installRace) return changed;
         changed |= install("cerealian", c.raceKey, CEREALIAN_FILES);
