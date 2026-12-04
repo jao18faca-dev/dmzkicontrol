@@ -771,5 +771,12 @@
   "message.dmzkicontrol.age": "Story age: %s",
   "message.dmzkicontrol.age_none": "No age: story mode is off or no character yet.",
   "message.dmzkicontrol.age_forced": "Age set to %s (/dmzidade historia goes back to the story).",
-  "message.dmzkicontrol.age_story": "Age follows the story again."
+  "message.dmzkicontrol.age_story": "Age follows the story again.",
+  "race.dragonminez.futuresaiyan": "Future Saiyan",
+  "race.dragonminez.futuresaiyan.desc": "Saiyans from a destroyed timeline. They grew up fighting to survive and awaken a power no other Saiyan knows. No tail: no Great Ape and no Super Saiyan 4.",
+  "race.dragonminez.futuresaiyan.group.futureforms": "Future Power",
+  "race.dragonminez.futuresaiyan.form.futureforms.sobrevivente": "Survivor",
+  "race.dragonminez.futuresaiyan.form.futureforms.desespero": "Super Saiyan Despair",
+  "race.dragonminez.futuresaiyan.form.futureforms.ultimaesperanca": "Last Hope",
+  "race.dragonminez.futuresaiyan.form.futureforms.guardiaodotempo": "Time Guardian"
 }

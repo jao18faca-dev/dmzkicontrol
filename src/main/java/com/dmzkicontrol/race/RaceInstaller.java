@@ -53,9 +53,11 @@ public final class RaceInstaller {
     private static boolean runAll() {
         boolean aura = ensureAuraControlSkill(KiControlConfig.get());
         aura |= ensureBlindfoldKeepsHair();
-        KiControlConfig.Cerealian c = KiControlConfig.get().cerealian;
-        if (!c.installRace) return aura;
         boolean changed = aura;
+        KiControlConfig.FutureSaiyan fs = KiControlConfig.get().futureSaiyan;
+        if (fs != null && fs.installRace) changed |= FutureSaiyanInstaller.install(dmzDir(), fs);
+        KiControlConfig.Cerealian c = KiControlConfig.get().cerealian;
+        if (!c.installRace) return changed;
         changed |= install("cerealian", c.raceKey, CEREALIAN_FILES);
         changed |= patchCerealianDefaults(c.raceKey);
         changed |= addNewCerealianForms(c.raceKey);
@@ -388,7 +390,7 @@ public final class RaceInstaller {
      * "todo mundo" (Ki Divino, formas criadas...), mas so com as racas que conheciam. Se a lista tem todas as
      * racas mortais de base e nao tem a nossa, a nossa entra. Habilidades exclusivas de uma raca nao mudam.
      */
-    private static boolean ensureRaceAccess(String raceKey) {
+    static boolean ensureRaceAccess(String raceKey) {
         Path file = dmzDir().resolve("skills.json");
         if (!Files.exists(file) || raceKey == null || raceKey.isBlank()) return false;
         try {
@@ -421,7 +423,7 @@ public final class RaceInstaller {
     }
 
     /** Versao de config do DMZ instalado, lida em tempo de execucao. */
-    private static String dmzConfigVersion() {
+    static String dmzConfigVersion() {
         try {
             Object v = Class.forName("com.dragonminez.common.config.ConfigManager").getField("CONFIG_VERSION").get(null);
             return v instanceof String str ? str : null;

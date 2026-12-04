@@ -43,6 +43,17 @@ O medidor mostra a tensão, as marcas de 50% e 90%, o domínio e a Liberação. 
 Enquanto o selo está ativo, as bordas da tela ganham um brilho suave, que fica vermelho com a tensão alta.
 Lado, posição, escala e brilho ficam em `config/dmzkicontrol-client.toml`.
 
+## Raça Saiyajin do Futuro
+Uma variante de Saiyajin criada para este add-on (não existe no anime). São Saiyajins de uma linha do tempo destruída, **sem cauda**: não viram Oozaru nem Super Saiyajin 4. O add-on cria a raça em `config/dragonminez/races/futuresaiyan/` copiando o Saiyajin do seu jogo (aparência, atributos, Super Saiyajin com os graus 2 e 3, SSJ2, SSJ3, Deus e Blue). Só cria o que estiver faltando; para voltar aos padrões, apague a pasta.
+
+Formas só dela, no grupo **Poder do Futuro** (compradas com TP na árvore de formas):
+- **Sobrevivente** (saga do Futuro, missão 3): o cabelo continua normal, aura cinza-azulada. Atributos ×2.
+- **Super Saiyajin do Desespero** (missão 5): cabelo dourado-pálido, aura dourada com raios azuis. ×3,4.
+- **Última Esperança** (missão 7): cabelo longo branco-dourado, aura azul-clara com contorno brilhante. ×5.
+- **Guardião do Tempo** (depois da Última Esperança): cabelo prateado-violeta, aura divina violeta. ×6,6.
+
+Preços em `futureSaiyan.formCosts` (60 mil, 160 mil, 420 mil, 950 mil TP). Para não instalar a raça: `futureSaiyan.installRace = false`.
+
 ## Raça Cerealiana (Granolah)
 O add-on instala a raça **Cerealiano** no sistema de raças do DMZ (`config/dragonminez/races/cerealian/`). Ele só cria os arquivos que estiverem faltando, então suas edições são mantidas. Para voltar aos padrões, apague a pasta.
 - **Aparência:** modelo humano com orelhas pontudas e cabelo editável, um pouco mais baixo, e heterocromia (um olho bronze). As cores podem ser trocadas na criação do personagem.

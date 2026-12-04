@@ -17,6 +17,9 @@ import java.util.Map;
  */
 public final class LangPatch {
     private static final String FORM = "race.dragonminez.stack.form.";
+    /** Saiyajin do Futuro (4.35): o que a raca nao traduz por conta propria usa o texto do Saiyajin. */
+    private static final String FUTURE = "race.dragonminez.futuresaiyan.";
+    private static final String SAIYAN = "race.dragonminez.saiyan.";
     private static final Map<String, String> PT = new HashMap<>();
     private static final Map<String, String> EN = new HashMap<>();
 
@@ -61,12 +64,17 @@ public final class LangPatch {
             String f = fix.get(key);
             if (f != null) return f;
             if (key.startsWith(FORM) && !base.has(key)) return pretty(key.substring(key.lastIndexOf('.') + 1));
+            if (key.startsWith(FUTURE) && !base.has(key)) {
+                String s = SAIYAN + key.substring(FUTURE.length());
+                if (base.has(s)) return base.getOrDefault(s, fallback);
+            }
             return base.getOrDefault(key, fallback);
         }
 
         @Override
         public boolean has(String key) {
-            return fix.containsKey(key) || base.has(key) || key.startsWith(FORM);
+            return fix.containsKey(key) || base.has(key) || key.startsWith(FORM)
+                    || (key.startsWith(FUTURE) && base.has(SAIYAN + key.substring(FUTURE.length())));
         }
 
         @Override

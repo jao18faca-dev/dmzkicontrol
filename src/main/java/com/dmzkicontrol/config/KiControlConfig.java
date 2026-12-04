@@ -263,6 +263,18 @@ public class KiControlConfig {
     public Strain strain = new Strain();
     public Mastery mastery = new Mastery();
     public Cerealian cerealian = new Cerealian();
+
+    /** Raca Saiyajin do Futuro (4.35): Saiyajin sem cauda com as formas do Saiyajin e um grupo so dela. */
+    public static class FutureSaiyan {
+        /** Instala a raca em config/dragonminez/races/futuresaiyan (so os arquivos que faltarem). */
+        public boolean installRace = true;
+        /** Chave da raca no DMZ. */
+        public String raceKey = "futuresaiyan";
+        /** Preco em TP de cada nivel do Poder do Futuro (Sobrevivente, Desespero, Ultima Esperanca, Guardiao do Tempo). */
+        public java.util.List<Integer> formCosts = new java.util.ArrayList<>(java.util.List.of(60000, 160000, 420000, 950000));
+    }
+
+    public FutureSaiyan futureSaiyan = new FutureSaiyan();
     public Burst burst = new Burst();
 
     public Tier defaultTier = new Tier(0.35, 0.04, 0.02, 1.0);
