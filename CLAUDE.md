@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.44.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.45.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -26,7 +26,7 @@ Versão atual: **4.44.0** (`gradle.properties` → `mod_version`). A lista de re
   - instalação "DragonMine123", Forge 47.4.28, mundo "testess";
   - o jar vai em `D:\Jogos\Mine\Pasta 7\mods\DragonMineZ-Evolution-4.9.0.jar`. O nome do arquivo ficou fixo; o conteúdo é sobrescrito.
   - **Nunca sobrescrever o jar com o Minecraft aberto** (`Get-Process javaw`): o Forge carrega as classes aos poucos e o jogo trava com `NoClassDefFoundError` (aconteceu em 03/12/2026).
-- Mods junto na instância: dmzsparking 1.5.1, Dragon Block Noea 1.2.2 (`noeabosses`, desde 04/12/2026), geckolib 4.8.4, curios, embeddium, ferritecore, c2me, jei, TerraBlender, xaero minimap/worldmap.
+- Mods junto na instância: dmzsparking 1.5.1, Dragon Block Noea 1.2.2 (`noeabosses`, desde 04/12/2026; o espaço que vale é o dele), geckolib 4.8.4, curios, embeddium, ferritecore, c2me, jei, TerraBlender, xaero minimap/worldmap.
 
 ## Mapa do código (`src/main/java/com/dmzkicontrol/`)
 
@@ -222,6 +222,8 @@ Recursos:
 
 - **4.44.0 — metrópole nasce com o mundo.** Pedido do dono: "se for pra fazer a mega metrópole, faz ser gerada ao criar o mundo". `MetroBuilder`: `Data.judged/worldgen` — mundo só tem metrópole se, no primeiro tick com esta versão, não tinha metrópoles e o tempo do mundo era < 1200 ticks. Planeja pelo Sparking (`com.yami.dmzsparking.origin.StructureSite.start(OVERWORLD, Town.key())` para cada `Cities.ALL`, por reflexão, a cada 600 ticks; a busca perto dos jogadores fica de reserva) em `addMetro`. Bairros alinhados aos chunks (`align`, sempre para fora da cidade): cada pedaço de 16×16 é um chunk. `ChunkEvent.Load` com `isNewChunk` põe o chunk numa fila (thread-safe por causa do C2ME); `placeNew` no tick coloca o pedaço daquele chunk. Nada é construído perto do jogador depois (o `build` antigo ficou sem uso). `megaCities` volta a true (migração 16 liga de novo se rings 2).
 
+- **4.45.0 — espaço do Noea.** Pedido do dono: cápsula e voo alto vão para o espaço do Noea; Yardrat do Sparking na cápsula (Teletransporte). Noea: `DeepSpaceEvents.onPlayerTick` manda para `dmzsuper:space` quem está no overworld acima de y 500 (`DeepSpaceTravel.enterSpaceFromEarth`, com o gate da história). Sparking: `space/free` sobe floaters acima de 700 para `dmzsparking:space` (`SpaceFreeConfig.RISE`) e `travel/PodTakeover.takesOver(de, para)` assume a cápsula entre overworld/namek/vegeta pelo espaço dele. `compat/NoeaSpace` (com os dois mods e `integrations.noeaSpace`): `RISE.set(false)` no ServerAboutToStart; `mixin/SparkingPodTakeoverMixin` faz `takesOver` devolver false (a cápsula volta à viagem direta do DMZ). `data/dragonminez/spacepod/zzz_dmzkicontrol.json`: destino `evolution_yardrat` (`dmzsparking:yardrat`, 0,5 80 −33,5) liberado por `frieza_saga:15` ou pela marca do Sparking (os arquivos de destino só se somam; o `sparking_yardrat` fica preso à marca que vinha pelo espaço dele).
+
 ## Ainda não testado no jogo (o dono vai testar)
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
@@ -235,6 +237,7 @@ Recursos:
 - 4.24: golpes `mc_jab2`, `mc_front_kick_l`, `mc_roundhouse_l`; reações `rx_ribs_*`, `rx_chin`.
 - 4.25: chefe com golpes `mc_*` e reações `rx_*` (sinais dos eixos, cotovelo/joelho retos, mistura de entrada e saída).
 - 4.25.1–4.26.1: mocap do chefe e reação do jogador no combate aberto, passo do root no chefe, vento dos golpes, defesa do chefe (`block`), troca a distância nova, golpes `mc_uppercut2`/`mc_hook_l`/`mc_uppercut_l`, gestos `attack:dmz`. Se o chefe ficar estranho em algum modelo: `encounters.bossMocap = false`.
+- 4.45.0: voo alto e cápsula indo para o espaço do Noea (e não para o do Sparking), menu da cápsula viajando direto, Yardrat no menu depois do Freeza.
 - 4.44.0: metrópole em mundo novo (bairros aparecendo com o terreno, sem buraco perto da cidade, mundo velho sem metrópole).
 - 4.42.0: ritmo de ~30 h (TP ×1,96, curva mais curta).
 - 4.41.0: TP e atributos de missão ×2,45, compensação no login (mensagem), Raditz 3×/2× passável depois de pular o Clássico.

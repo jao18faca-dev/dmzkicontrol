@@ -9,6 +9,7 @@
     "DragonBallPackMixin",
     "SparkingSagaOrderMixin",
     "SparkingAllyStepMixin",
+    "SparkingPodTakeoverMixin",
     "UltraBleachSwitchMixin",
     "PartyTpShareMixin",
     "BattlePowerDisplayMixin",

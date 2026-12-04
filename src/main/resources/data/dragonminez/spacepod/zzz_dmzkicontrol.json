@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "destinations": [
+    {
+      "dimension": "dmzsparking:yardrat",
+      "icon_index": 3,
+      "id": "evolution_yardrat",
+      "name": "gui.dmzkicontrol.spacepod.yardrat",
+      "show_when_locked": false,
+      "translate": true,
+      "unlock_rules": {
+        "or": [
+          {
+            "tag": "dmzsparking.yardrat_unlocked"
+          },
+          {
+            "quest": "frieza_saga:15"
+          }
+        ]
+      },
+      "x": 0.5,
+      "y": 80.0,
+      "z": -33.5
+    }
+  ]
+}

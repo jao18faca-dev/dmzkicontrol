@@ -288,6 +288,14 @@ As cidades do Sparking (West City, Central City, East City e Satan City) viram m
 - **Monstros:** não nascem monstros nas ruas dos bairros.
 - **Ajustes:** `cities.buildMillisPerTick` (velocidade da construção), `cities.buildRadius` (distância em volta de cada jogador), `cities.groundOffset` (altura do chão). Para desligar: `cities.megaCities = false`.
 
+## Espaço do Dragon Block Noea (4.45)
+
+Com o DMZ Sparking e o Dragon Block Noea juntos, o espaço é o do Noea:
+- **Voando ou de cápsula:** passando da altura 500 na Terra, o Noea leva ao Espaço Profundo dele (depois que a história libera o voo espacial). O Sparking não leva mais ao espaço dele quem voa acima de 700.
+- **Menu da cápsula:** a viagem entre Terra, Namekusei e o planeta Vegeta não passa mais pelo espaço do Sparking; a cápsula viaja direto, como no DragonMineZ.
+- **Yardrat:** entra no menu da cápsula depois de derrotar o Freeza 100%, como o Goku foi parar lá. É lá que se aprende o Teletransporte.
+- Desligar: `integrations.noeaSpace = false`.
+
 ## Grupo (party) do DMZ
 
 - **TP dividido:** o DMZ 2.2.1 só dividia o TP com o grupo se quem ganhou tivesse a Transmissão Instantânea. Agora divide com quem está no mesmo mundo e dentro do alcance do grupo (`partyQuestShareRange` do DMZ), na proporção do DMZ (`partyTpShareRatio`). Desligar: `party.fixTpShare = false`.

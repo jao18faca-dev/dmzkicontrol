@@ -789,5 +789,6 @@
   "enc.dmzkicontrol.cap.fused_rush": "Faster than he can see",
   "story.dmzkicontrol.train.start": "Training until arrival: while you are behind the pace, TP gains are boosted until you can reach level %s (you are at %s).",
   "story.dmzkicontrol.train.reached": "Deadline training complete: you have earned the TP to reach level %s. TP gains are back to normal.",
-  "story.dmzkicontrol.gains.catchup": "Gains balanced for the stronger bosses: +%s attribute points for the quests you already finished."
+  "story.dmzkicontrol.gains.catchup": "Gains balanced for the stronger bosses: +%s attribute points for the quests you already finished.",
+  "gui.dmzkicontrol.spacepod.yardrat": "Yardrat"
 }

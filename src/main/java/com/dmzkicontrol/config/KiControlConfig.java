@@ -321,6 +321,10 @@ public class KiControlConfig {
 
     /** Integracao com outros add-ons (so vale quando eles estao instalados). */
     public static class Integrations {
+        /** DMZ Sparking + Dragon Block Noea (4.45): o espaco e o do Noea. A capsula do DMZ nao passa mais pelo espaco do
+         *  Sparking (viaja direto pelo menu, como no DMZ) e voar bem alto nao leva ao espaco do Sparking; acima da
+         *  altura 500 o Noea leva ao Espaco Profundo dele. Yardrat entra no menu da capsula depois do Freeza. */
+        public boolean noeaSpace = true;
         /** DMZ Sparking: meditar com a aura selada multiplica o treino do dominio. */
         public double sparkingMeditationTrainMultiplier = 2.0;
         /** DMZ Sparking: % de tensao aliviada por segundo meditando, mesmo selado. */
