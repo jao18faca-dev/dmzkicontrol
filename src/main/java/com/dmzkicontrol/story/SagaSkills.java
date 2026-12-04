@@ -53,6 +53,43 @@ public final class SagaSkills {
             new Grant("buu_saga", 39, "fusion", 1),
     };
 
+    private static final String[] ORDER = {"classic_saga", "saiyan_saga", "frieza_saga", "android_saga", "buu_saga"};
+
+    /** Missao feita, ou ja comecou uma saga depois dela (quem pula o Classico no Sparking). */
+    private static boolean done(PlayerQuestData q, Grant g) {
+        if (q.isQuestCompleted(PlayerQuestData.sagaQuestKey(g.saga, g.quest))) return true;
+        boolean after = false;
+        for (String saga : ORDER) {
+            if (after && q.isQuestCompleted(PlayerQuestData.sagaQuestKey(saga, 1))) return true;
+            if (saga.equals(g.saga)) after = true;
+        }
+        return false;
+    }
+
+    /**
+     * Loja do mestre: o proximo nivel desta habilidade vem por uma missao que ainda nao foi completa? Entao nao vende
+     * e diz onde se aprende.
+     */
+    public static boolean blockPurchase(ServerPlayer sp, StatsData d, String skill) {
+        try {
+            KiControlConfig.Story c = KiControlConfig.get().story;
+            if (!c.sagaSkills || !c.sagaSkillsOnlyStory || skill == null || d == null) return false;
+            PlayerQuestData q = d.getPlayerQuestData();
+            if (q == null) return false;
+            int next = d.getSkills().getSkillLevel(skill) + 1;
+            for (Grant g : TABLE) {
+                if (!g.skill.equals(skill) || g.level < next) continue;
+                if (done(q, g)) continue;
+                sp.displayClientMessage(Component.translatable("story.dmzkicontrol.skill_locked",
+                        Component.translatable("story.dmzkicontrol.skillname." + skill),
+                        Component.translatable("story.dmzkicontrol.skillwhere." + g.saga + "." + g.quest)).withStyle(ChatFormatting.GOLD), false);
+                return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer sp) || sp.tickCount % 40 != 7) return;
@@ -63,7 +100,7 @@ public final class SagaSkills {
             if (q == null || d.getSkills() == null) return;
             boolean changed = false;
             for (Grant g : TABLE) {
-                if (!q.isQuestCompleted(PlayerQuestData.sagaQuestKey(g.saga, g.quest))) continue;
+                if (!done(q, g)) continue;
                 if (d.getSkills().getSkillLevel(g.skill) >= g.level) continue;
                 d.grantSkillLevel(g.skill, g.level);
                 changed = true;

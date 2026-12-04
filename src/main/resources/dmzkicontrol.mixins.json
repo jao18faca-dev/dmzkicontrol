@@ -13,7 +13,8 @@
     "UltraBleachSwitchMixin",
     "PartyTpShareMixin",
     "BattlePowerDisplayMixin",
-    "CharacterAgeMixin"
+    "CharacterAgeMixin",
+    "SkillShopStoryLockMixin"
   ],
   "injectors": {
     "defaultRequire": 0

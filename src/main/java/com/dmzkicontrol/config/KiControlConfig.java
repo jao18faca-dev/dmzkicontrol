@@ -553,6 +553,10 @@ public class KiControlConfig {
         public boolean hideSparkingHelpers = true;
         /** Habilidades ganhas nas missoes em que o Goku aprende no anime (voo no Templo de Kami, Kaioken no Senhor Kaio...). */
         public boolean sagaSkills = true;
+        /** Os niveis que a historia da nao sao vendidos no mestre antes da missao. */
+        public boolean sagaSkillsOnlyStory = true;
+        /** Gravidade da nave rumo a Namekusei: 10x no comeco, subindo ate 100x no fim da viagem, como o Goku. */
+        public boolean shipGravity = true;
         /** Com o DMZ Sparking: abre sozinha a tela de dificuldade da historia quando ela ainda nao foi escolhida
          *  (sem a escolha o Sparking deixa o mundo esperando, o personagem preso e a camera girando). */
         public boolean promptStoryDifficulty = true;

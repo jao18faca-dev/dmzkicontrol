@@ -273,6 +273,8 @@ public final class StoryTrips {
         if (!lvl.isLoaded(dev)) return;
         boolean aboard = false;
         for (ServerPlayer p : lvl.players()) if (p.blockPosition().distSqr(SHIP) < 24 * 24) aboard = true;
+        if (!lvl.isLoaded(SHIP)) aboard = false;
+        shipGravity(lvl);
         if (!aboard) return;
         BlockEntity be = lvl.getBlockEntity(dev);
         if (be == null) return;
@@ -281,6 +283,52 @@ public final class StoryTrips {
                 if (e.receiveEnergy(Integer.MAX_VALUE, false) <= 0) break;
             }
         });
+    }
+
+    /** Gravidade da sala agora (0 = desligada). */
+    private static int shipG;
+    private static int shipCalm;
+
+    /**
+     * Gravidade da nave como no anime: o Goku comeca em 10x e vai subindo ate 100x nos 6 dias de viagem. O aparelho
+     * do DMZ so liga com a sala toda fechada (a porta da nave abre para o ceu) e pelo menu, entao a zona e registrada
+     * direto no GravityDeviceManager do DMZ, cobrindo a esfera. Sobe 10x por vez, de 15 em 15 s, so quando todos a
+     * bordo ja aguentam (gravidade liquida do DMZ abaixo de 40); o teto anda com o prazo: 10x no comeco, 100x no fim.
+     */
+    private static void shipGravity(ServerLevel lvl) {
+        List<ServerPlayer> aboard = new java.util.ArrayList<>();
+        for (ServerPlayer p : lvl.players())
+            if (!p.isSpectator() && p.position().distanceToSqr(SHIP.getX() + 0.5, SHIP.getY() + 0.5, SHIP.getZ() + 0.5) < 7.5 * 7.5) aboard.add(p);
+        if (aboard.isEmpty() || !cfg().shipGravity) {
+            if (shipG != 0) {
+                com.dragonminez.server.util.GravityDeviceManager.unregister(lvl, SHIP);
+                shipG = 0;
+            }
+            return;
+        }
+        double prog = 0;
+        for (ServerPlayer p : aboard) {
+            StoryDeadlines.Window w = StoryDeadlines.active(p);
+            if (w != null && w.id().equals("namek")) prog = Math.max(prog, StoryDeadlines.progress(p));
+        }
+        int top = (int) Math.min(100, 10 + Math.floor(prog * 10) * 10);
+        int was = shipG;
+        if (shipG == 0) shipG = 10;
+        else if (shipG > top) shipG = top;
+        else if (shipG < top && ++shipCalm >= 15) {
+            boolean ready = true;
+            for (ServerPlayer p : aboard)
+                if (com.dragonminez.server.util.GravityLogic.getNetGravity(p) > 40) ready = false;
+            if (ready) shipG += 10;
+            shipCalm = 0;
+        }
+        net.minecraft.world.phys.AABB room = new net.minecraft.world.phys.AABB(SHIP).inflate(7);
+        com.dragonminez.server.util.GravityDeviceManager.register(lvl, SHIP, room, shipG);
+        if (shipG != was) {
+            for (ServerPlayer p : aboard)
+                p.displayClientMessage(Component.translatable("story.dmzkicontrol.trip.ship_gravity", shipG).withStyle(ChatFormatting.GOLD), true);
+            lvl.playSound(null, SHIP, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1.0f, 0.5f + shipG / 200f);
+        }
     }
 
     // ------------------------------------------------------------ Namekusei explode
