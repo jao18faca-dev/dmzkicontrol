@@ -557,6 +557,8 @@ public class KiControlConfig {
         public boolean sagaSkillsOnlyStory = true;
         /** Gravidade da nave rumo a Namekusei: 10x no comeco, subindo ate 100x no fim da viagem, como o Goku. */
         public boolean shipGravity = true;
+        /** O ano no Senhor Kaio comeca no palacio do Enma, correndo o Caminho da Serpente (como o Goku). */
+        public boolean snakeWayTrip = true;
         /** Com o DMZ Sparking: abre sozinha a tela de dificuldade da historia quando ela ainda nao foi escolhida
          *  (sem a escolha o Sparking deixa o mundo esperando, o personagem preso e a camera girando). */
         public boolean promptStoryDifficulty = true;
@@ -691,6 +693,8 @@ public class KiControlConfig {
         /** Inclinacao (graus, contando do topo) a partir da qual o corpo deita com a curva do planeta. No topo,
          *  onde fica a casa, anda normal. */
         public double tiltDegrees = 30.0;
+        /** Gravidade do DMZ no planeta (o Senhor Kaio: dez vezes a da Terra). 0 desliga. */
+        public double dmzGravity = 10.0;
     }
 
     public Planet planet = new Planet();

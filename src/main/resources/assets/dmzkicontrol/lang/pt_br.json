@@ -970,6 +970,7 @@
   "story.dmzkicontrol.stage.namek": "Namekusei",
   "story.dmzkicontrol.trip.kaio": "Planeta do Senhor Kaio",
   "story.dmzkicontrol.trip.ship": "Nave rumo a Namekusei",
+  "story.dmzkicontrol.trip.snake_way": "Outro Mundo: corra o Caminho da Serpente até o planeta do Senhor Kaio.",
   "story.dmzkicontrol.trip.ship_gravity": "Gravidade da nave: %sx",
   "story.dmzkicontrol.trip.ship_hint": "A gravidade começa em 10x e sobe até 100x durante a viagem, quando você aguentar.",
   "story.dmzkicontrol.trip.blast": "Namekusei vai explodir",
@@ -1119,6 +1120,7 @@
   "trial.dmzkicontrol.time_chamber.goal": "Vá até o marco: %3$s blocos",
   "trial.dmzkicontrol.time_chamber.goal1": "Volte para a porta: %3$s blocos",
   "trial.dmzkicontrol.time_chamber.meter": "Frio",
+  "story.dmzkicontrol.skill.kamehameha": "Você aprendeu na história: Kamehameha (nível %s)",
   "story.dmzkicontrol.skill.sprint": "Você aprendeu na história: Corrida (nível %s)",
   "story.dmzkicontrol.skill.jump": "Você aprendeu na história: Salto (nível %s)",
   "story.dmzkicontrol.skill.afterimage": "Você aprendeu na história: Zanzoken (nível %s)",
@@ -1132,6 +1134,7 @@
   "story.dmzkicontrol.skill.instant_transmission": "Você aprendeu na história: Teletransporte (nível %s)",
   "story.dmzkicontrol.skill.fusion": "Você aprendeu na história: Fusão (nível %s)",
   "story.dmzkicontrol.skill_locked": "%s vem pela história: %s.",
+  "story.dmzkicontrol.skillname.kamehameha": "Kamehameha",
   "story.dmzkicontrol.skillname.sprint": "Corrida",
   "story.dmzkicontrol.skillname.jump": "Salto",
   "story.dmzkicontrol.skillname.afterimage": "Zanzoken",
@@ -1144,6 +1147,7 @@
   "story.dmzkicontrol.skillname.potentialunlock": "Poder Oculto",
   "story.dmzkicontrol.skillname.instant_transmission": "Teletransporte",
   "story.dmzkicontrol.skillname.fusion": "Fusão",
+  "story.dmzkicontrol.skillwhere.classic_saga.6": "encontro com o Mestre Kame",
   "story.dmzkicontrol.skillwhere.classic_saga.7": "entrega de leite do Mestre Kame",
   "story.dmzkicontrol.skillwhere.classic_saga.30": "treino com o casco pesado",
   "story.dmzkicontrol.skillwhere.classic_saga.31": "22º Torneio de Artes Marciais",
@@ -1154,5 +1158,6 @@
   "story.dmzkicontrol.skillwhere.frieza_saga.18": "visita ao Grande Patriarca",
   "story.dmzkicontrol.skillwhere.android_saga.2": "volta de Yardrat (Rei Cold)",
   "story.dmzkicontrol.skillwhere.buu_saga.36": "aulas de voo da Videl",
+  "story.dmzkicontrol.skillwhere.buu_saga.40": "Velho Kaioshin (Gohan Supremo)",
   "story.dmzkicontrol.skillwhere.buu_saga.39": "treino da Dança da Fusão"
 }

@@ -94,7 +94,7 @@ public final class StoryTrips {
     static void onStart(ServerPlayer sp, String window) {
         if (!cfg().tripScenes) return;
         boolean ok = switch (window) {
-            case "saiyans" -> toKaio(sp);
+            case "saiyans" -> toSnakeWay(sp) || toKaio(sp);
             case "namek" -> toShip(sp);
             default -> false;
         };
@@ -142,6 +142,25 @@ public final class StoryTrips {
     }
 
     // ------------------------------------------------------------ Planeta do Senhor Kaio
+
+    /**
+     * Como o Goku depois do Raditz: chega no palacio do Enma e corre o Caminho da Serpente ate o Senhor Kaio (o treino
+     * do Caminho, nivel 1). Se o treino nao comecar, vai direto para o planeta.
+     */
+    static boolean toSnakeWay(ServerPlayer sp) {
+        if (!cfg().snakeWayTrip) return false;
+        try {
+            com.dmzkicontrol.trial.Trial t = com.dmzkicontrol.trial.Trials.get("snake_way");
+            if (t == null) return false;
+            fade(sp);
+            if (!com.dmzkicontrol.trial.Trials.start(sp, t, null, null, true, 1)) return false;
+            sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.trip.snake_way").withStyle(ChatFormatting.GOLD));
+            return true;
+        } catch (Throwable ex) {
+            KiControlMod.LOGGER.warn("[Viagem] Caminho da Serpente: {}", ex.toString());
+            return false;
+        }
+    }
 
     static boolean toKaio(ServerPlayer sp) {
         KiControlConfig.Planet c = KiControlConfig.get().planet;

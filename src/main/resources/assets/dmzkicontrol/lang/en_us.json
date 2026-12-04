@@ -829,6 +829,7 @@
   "story.dmzkicontrol.stage.namek": "Namek",
   "story.dmzkicontrol.trip.kaio": "King Kai's planet",
   "story.dmzkicontrol.trip.ship": "Ship bound for Namek",
+  "story.dmzkicontrol.trip.snake_way": "Other World: run Snake Way to King Kai's planet.",
   "story.dmzkicontrol.trip.ship_gravity": "Ship gravity: %sx",
   "story.dmzkicontrol.trip.ship_hint": "Gravity starts at 10x and climbs to 100x during the trip, as you get used to it.",
   "story.dmzkicontrol.trip.blast": "Namek is going to explode",
@@ -978,6 +979,7 @@
   "trial.dmzkicontrol.time_chamber.goal": "Reach the marker: %3$s blocks",
   "trial.dmzkicontrol.time_chamber.goal1": "Back to the door: %3$s blocks",
   "trial.dmzkicontrol.time_chamber.meter": "Cold",
+  "story.dmzkicontrol.skill.kamehameha": "Learned through the story: Kamehameha (level %s)",
   "story.dmzkicontrol.skill.sprint": "Learned through the story: Sprint (level %s)",
   "story.dmzkicontrol.skill.jump": "Learned through the story: Jump (level %s)",
   "story.dmzkicontrol.skill.afterimage": "Learned through the story: Afterimage (level %s)",
@@ -991,6 +993,7 @@
   "story.dmzkicontrol.skill.instant_transmission": "Learned through the story: Instant Transmission (level %s)",
   "story.dmzkicontrol.skill.fusion": "Learned through the story: Fusion (level %s)",
   "story.dmzkicontrol.skill_locked": "%s comes through the story: %s.",
+  "story.dmzkicontrol.skillname.kamehameha": "Kamehameha",
   "story.dmzkicontrol.skillname.sprint": "Sprint",
   "story.dmzkicontrol.skillname.jump": "Jump",
   "story.dmzkicontrol.skillname.afterimage": "Afterimage",
@@ -1003,6 +1006,7 @@
   "story.dmzkicontrol.skillname.potentialunlock": "Potential Unlock",
   "story.dmzkicontrol.skillname.instant_transmission": "Instant Transmission",
   "story.dmzkicontrol.skillname.fusion": "Fusion",
+  "story.dmzkicontrol.skillwhere.classic_saga.6": "meeting Master Roshi",
   "story.dmzkicontrol.skillwhere.classic_saga.7": "Master Roshi milk delivery",
   "story.dmzkicontrol.skillwhere.classic_saga.30": "heavy shell training",
   "story.dmzkicontrol.skillwhere.classic_saga.31": "22nd World Tournament",
@@ -1013,5 +1017,6 @@
   "story.dmzkicontrol.skillwhere.frieza_saga.18": "visit to the Grand Elder",
   "story.dmzkicontrol.skillwhere.android_saga.2": "return from Yardrat (King Cold)",
   "story.dmzkicontrol.skillwhere.buu_saga.36": "Videl's flying lessons",
+  "story.dmzkicontrol.skillwhere.buu_saga.40": "Old Kai (Ultimate Gohan)",
   "story.dmzkicontrol.skillwhere.buu_saga.39": "Fusion Dance practice"
 }

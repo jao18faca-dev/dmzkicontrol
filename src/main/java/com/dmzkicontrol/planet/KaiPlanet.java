@@ -67,6 +67,35 @@ public final class KaiPlanet {
         sp.fallDistance = 0;
     }
 
+    private static double registered;
+
+    /**
+     * Como no anime, o planeta tem 10 vezes a gravidade da Terra: zona no GravityDeviceManager do DMZ (a mesma das
+     * salas de gravidade), cobrindo o planeta e a casa. Reposta a cada 5 s (o DMZ limpa as zonas ao reiniciar).
+     */
+    @SubscribeEvent
+    public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        net.minecraft.server.MinecraftServer server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null || server.getTickCount() % 100 != 13) return;
+        KiControlConfig.Planet c = cfg();
+        net.minecraft.server.level.ServerLevel lvl = server.getLevel(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.DIMENSION, new net.minecraft.resources.ResourceLocation(c.dimension)));
+        if (lvl == null) return;
+        net.minecraft.core.BlockPos key = net.minecraft.core.BlockPos.containing(center());
+        try {
+            if (c.dmzGravity <= 1.0001) {
+                if (registered > 0) com.dragonminez.server.util.GravityDeviceManager.unregister(lvl, key);
+                registered = 0;
+                return;
+            }
+            double r = c.radius + c.reach;
+            com.dragonminez.server.util.GravityDeviceManager.register(lvl, key, new net.minecraft.world.phys.AABB(key).inflate(r), c.dmzGravity);
+            registered = c.dmzGravity;
+        } catch (Throwable ignored) {
+        }
+    }
+
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
         if (inZone(event.getEntity().level(), event.getEntity().position(), 10)) event.setCanceled(true);

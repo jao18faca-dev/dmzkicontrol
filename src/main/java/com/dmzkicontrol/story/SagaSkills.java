@@ -28,6 +28,8 @@ public final class SagaSkills {
     private record Grant(String saga, int quest, String skill, int level) {}
 
     private static final Grant[] TABLE = {
+            // Goku copia o Kamehameha do Mestre Kame
+            new Grant("classic_saga", 6, "kamehameha", 1),
             // Mestre Kame: entrega de leite e casco pesado
             new Grant("classic_saga", 7, "sprint", 1), new Grant("classic_saga", 7, "jump", 1),
             new Grant("classic_saga", 30, "sprint", 2), new Grant("classic_saga", 30, "jump", 2),
@@ -42,13 +44,15 @@ public final class SagaSkills {
             // Kaioken x3 contra o Vegeta
             new Grant("saiyan_saga", 12, "kaioken", 2),
             // Grande Patriarca desperta o poder oculto
-            new Grant("frieza_saga", 18, "potentialunlock", 1),
+            new Grant("frieza_saga", 18, "potentialunlock", 3),
             // Kaioken x20 contra o Freeza
             new Grant("frieza_saga", 14, "kaioken", 3),
             // Yardrat: volta com o Teletransporte (chega na frente do Rei Cold)
             new Grant("android_saga", 2, "instant_transmission", 1),
             // Aulas de voo da Videl
             new Grant("buu_saga", 36, "fly", 2),
+            // Velho Kaioshin libera todo o potencial (Gohan Supremo)
+            new Grant("buu_saga", 40, "potentialunlock", 10),
             // Danca da Fusao
             new Grant("buu_saga", 39, "fusion", 1),
     };
