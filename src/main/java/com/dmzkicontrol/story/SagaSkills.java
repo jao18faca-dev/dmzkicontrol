@@ -127,6 +127,7 @@ public final class SagaSkills {
             StatsData d = StatsProvider.get(StatsCapability.INSTANCE, sp).resolve().orElse(null);
             PlayerQuestData q = d == null ? null : d.getPlayerQuestData();
             if (q == null || d.getSkills() == null) return;
+            if (d.getStatus() == null || !d.getStatus().isHasCreatedCharacter()) return;
             java.util.List<Component> got = new java.util.ArrayList<>();
             for (Grant g : TABLE) {
                 if (!done(sp, q, g)) continue;

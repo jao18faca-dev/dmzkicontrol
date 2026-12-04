@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.7.7** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.7.8** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -266,6 +266,7 @@ Recursos:
 - **5.7.5 — planeta do Bills no prazo `golden_frieza`.** `StoryTrips.onStart`: `golden_frieza` → `toBeerusPlanet` (`StoryStages.sendTo(sp, "beerus_planet", false)`), onde fica o Whis do treino `whis_hit`.
 - **5.7.6 — volta do planeta do Bills.** `StoryTrips.inTripPlace` conta `dmzsparking:beerus_planet`: no fim do prazo `golden_frieza` quem ainda está lá vai para o spawn do mundo normal (`home`), onde o Freeza chega.
 - **5.7.7 — planeta do Kaio antes do Bills.** `StoryTrips.onStart`: `beerus` → `toKaio`. No fim, `inTripPlace` (Outro Mundo) manda para o spawn do mundo normal (`home`), onde o Bills chega.
+- **5.7.8 — habilidades só com personagem criado.** `SagaSkills.onTick` sai se `Status.isHasCreatedCharacter()` é false.
 
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.7.7: começo do prazo do Bills levando ao planeta do Senhor Kaio e a volta no fim.
