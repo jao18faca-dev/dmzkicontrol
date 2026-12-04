@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.6.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.6.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -250,8 +250,10 @@ Recursos:
 - **5.5.1 — quicar na parede e no chão (combate aberto).** `combat/SmashBounce`: o golpe pesado (`CombatFlow.onDealt`, finalização) chama `track` (só mob; o voo do jogador é do cliente dele), 60 ticks. `LivingTickEvent` (antes do movimento): `horizontalCollision` com velocidade guardada > 0,55 = parede (eixo pela velocidade que zerou), `onGround` com queda/arrasto > 0,32 = chão; uma vez cada. Rachaduras só desenhadas (`destroyBlockProgress`, id por bloco a partir de 0x7D000000, disco no plano da batida, estágio 9 no centro), somem em 6 s; poeira do bloco, explosão, som de quebra + `enc.heavy`. Volta quicando para longe da parede (0,32 + 0,22·força, +0,28 para cima) ou para cima no chão; lentidão 22 ticks escondida; `CombatFlow.reopenChase` (dash persegue de novo por 20 ticks); `ComboHitS2C.BOUNCE` (cliente: `rx_stagger`, tranco, congela só ele, fundo raro) e `CombatFxS2C.SMASH` para quem bateu. Liga com `combat.impactFeel`. A defesa perfeita e o combo leve/pesado ficaram de fora: o DMZ já tem parry e `ComboState`.
 - **5.6.0 — planeta do Kaio com 10x, Caminho da Serpente na história, mais habilidades.** `KaiPlanet.onServerTick` (a cada 100 ticks): zona `GravityDeviceManager.register(otherworld, centro, AABB(centro).inflate(radius + reach), planet.dmzGravity)` (padrão 10; ≤ 1 desliga). `StoryTrips.toSnakeWay`: o prazo `saiyans` começa com `Trials.start(sp, snake_way, null, null, true, 1)` (palácio do Enma), senão `toKaio`; config `story.snakeWayTrip`. `SagaSkills`: + `kamehameha` em `classic_saga:6`, `potentialunlock` 3 no Grande Patriarca e 10 em `buu_saga:40` (Velho Kaioshin).
 - **5.6.1 — Kaioken e Genki Dama pelos treinos do Kaio.** `SagaSkills.Grant.alt`: `kaioken` 1 também com `GregoryTraining.levelDone ≥ 1`, `spiritbomb` com `Trials.cleared(genki_dama) ≥ 1`, `fly` 2 com `learn_to_fly`; a missão continua valendo para quem não treinou.
+- **5.6.2 — Kaioken do anime e guia do Sparking.** Formas do Kaioken do DMZ (`forms/kaioken.json`): nível 1 x2, 2 x3, 3 x4, 4 x10, 5 x20, 6 x100. `SagaSkills`: nível 3 em `saiyan_saga:11` (x3/x4 contra o Vegeta), 5 em `frieza_saga:14` (x10/x20); `spiritbomb_super` em `buu_saga:34`. Lang `gui.dmzsparking.menu.now.guide.bridge|chapter.dmzkicontrol_s1_moro|s2_granolah` (o `SelfTest` "d3 guide" do Sparking reclamava).
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.6.2: guia do Sparking (página Agora) mostrando o texto das sagas do Moro e do Granolah; Kaioken x4 depois do Vegeta, x20 depois do Freeza; Genki Dama Gigante.
 - 5.6.1: Kaioken ao vencer o Gregory, Genki Dama ao vencer o treino dela, Voo 2 no treino do Gohan.
 - 5.6.0: gravidade 10x no planeta do Kaio junto com a física da curva (pulo, andar de lado, voo), começo do prazo dos Saiyajins no Enma com o treino do Caminho, Kamehameha no Mestre Kame, Poder Oculto 3/10.
 - 5.5.1: inimigo arremessado batendo em parede e chão (rachaduras somem, volta quicando, perseguição de novo), sem falso choque ao andar encostado.

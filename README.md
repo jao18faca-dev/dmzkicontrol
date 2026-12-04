@@ -214,13 +214,14 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Encontro com o Mestre Kame | Kamehameha |
 | Treino no Templo de Kami | Voo, Sentir o Ki, Controle de Ki, Meditação |
 | Acertar o Gregory / treino da Genki Dama (ou a volta do Senhor Kaio) | Kaioken / Genki Dama, Sentir o Ki 2 |
-| Oozaru Vegeta | Kaioken 2 |
-| Freeza forma final | Kaioken 3 |
+| Luta com o Vegeta | Kaioken x3 e x4 |
+| Freeza forma final | Kaioken x10 e x20 |
 | Grande Patriarca | Poder Oculto 3 |
 | Rei Cold (volta de Yardrat) | Teletransporte |
 | Aulas de voo da Videl | Voo 2 |
 | Dança da Fusão | Fusão |
 | Velho Kaioshin (Gohan Supremo) | Poder Oculto 10 |
+| Fim do Kid Boo | Genki Dama Gigante |
 
 Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele na primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não vende esses níveis antes da hora (`story.sagaSkillsOnlyStory`); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
 

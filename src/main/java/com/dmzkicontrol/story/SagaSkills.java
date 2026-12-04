@@ -47,18 +47,20 @@ public final class SagaSkills {
             // treinos recebe quando o Goku chega com as sementes do Karin
             new Grant("saiyan_saga", 10, "kaioken", 1, "gregory"), new Grant("saiyan_saga", 10, "spiritbomb", 1, "trial:genki_dama"),
             new Grant("saiyan_saga", 10, "kisense", 2),
-            // Kaioken x3 contra o Vegeta
-            new Grant("saiyan_saga", 12, "kaioken", 2),
+            // Kaioken x3 e x4 contra o Vegeta (niveis 2 e 3 do Kaioken do DMZ)
+            new Grant("saiyan_saga", 11, "kaioken", 3),
             // Grande Patriarca desperta o poder oculto
             new Grant("frieza_saga", 18, "potentialunlock", 3),
-            // Kaioken x20 contra o Freeza
-            new Grant("frieza_saga", 14, "kaioken", 3),
+            // Kaioken x10 e x20 contra o Freeza (niveis 4 e 5)
+            new Grant("frieza_saga", 14, "kaioken", 5),
             // Yardrat: volta com o Teletransporte (chega na frente do Rei Cold)
             new Grant("android_saga", 2, "instant_transmission", 1),
             // Aulas de voo da Videl
             new Grant("buu_saga", 36, "fly", 2, "trial:learn_to_fly"),
             // Velho Kaioshin libera todo o potencial (Gohan Supremo)
             new Grant("buu_saga", 40, "potentialunlock", 10),
+            // Genki Dama gigante contra o Kid Boo
+            new Grant("buu_saga", 34, "spiritbomb_super", 1),
             // Danca da Fusao
             new Grant("buu_saga", 39, "fusion", 1),
     };

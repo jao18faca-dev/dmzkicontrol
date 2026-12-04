@@ -1018,5 +1018,13 @@
   "story.dmzkicontrol.skillwhere.android_saga.2": "return from Yardrat (King Cold)",
   "story.dmzkicontrol.skillwhere.buu_saga.36": "Videl's flying lessons (or Gohan's flying training)",
   "story.dmzkicontrol.skillwhere.buu_saga.40": "Old Kai (Ultimate Gohan)",
-  "story.dmzkicontrol.skillwhere.buu_saga.39": "Fusion Dance practice"
+  "story.dmzkicontrol.skillwhere.buu_saga.39": "Fusion Dance practice",
+  "gui.dmzsparking.menu.now.guide.bridge.dmzkicontrol_s1_moro": "After this, the Galactic Patrol comes to Earth: Jaco is at Kame House with news of an escaped prisoner, Moro.",
+  "gui.dmzsparking.menu.now.guide.chapter.dmzkicontrol_s1_moro": "The Galactic Patrol Prisoner - Jaco, Merus and the sorcerer Moro, who eats the energy of whole planets.",
+  "gui.dmzsparking.menu.now.guide.bridge.dmzkicontrol_s2_granolah": "After this, a stranger waits at Goku's house: Granolah, the last Cerealian, wants to be the strongest in the universe.",
+  "gui.dmzsparking.menu.now.guide.chapter.dmzkicontrol_s2_granolah": "Granolah the Survivor - the Heeters, Granolah's wish and the truth about the Cerealians, on Planet Cereal.",
+  "story.dmzkicontrol.skillwhere.saiyan_saga.11": "fight with Vegeta",
+  "story.dmzkicontrol.skillwhere.buu_saga.34": "final fight with Kid Buu",
+  "story.dmzkicontrol.skillname.spiritbomb_super": "Super Spirit Bomb",
+  "story.dmzkicontrol.skill.spiritbomb_super": "Learned through the story: Super Spirit Bomb (level %s)"
 }
