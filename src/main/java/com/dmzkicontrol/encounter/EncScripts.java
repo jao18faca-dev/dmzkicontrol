@@ -22,13 +22,19 @@ import static com.dmzkicontrol.encounter.EncScript.SELF;
  * deixas para cada um, combos em rodizio, golpe final todos juntos, e eventos que so existem com N jogadores.
  */
 public final class EncScripts {
-    private static final Map<String, EncScript> BY_ID = new LinkedHashMap<>();
-    private static final Map<String, EncScript> BY_BOSS = new LinkedHashMap<>();
+    private static volatile Map<String, EncScript> BY_ID = new LinkedHashMap<>();
+    private static volatile Map<String, EncScript> BY_BOSS = new LinkedHashMap<>();
+    /** Mapas sendo montados agora (o add() escreve aqui; no fim trocam de lugar com os de cima). */
+    private static Map<String, EncScript> buildId, buildBoss;
+    /** Ritmo e janela do servidor (no cliente conectado num servidor; null = a config local). */
+    private static volatile Double tempoOverride, windowOverride;
+    private static double builtTempo = -1;
 
     private EncScripts() {}
 
     /** Ritmo das cenas (1 = original; 1.6 = 60% mais lentas). O mesmo valor no servidor e no cliente. */
     public static double tempo() {
+        if (tempoOverride != null) return Math.max(1.0, Math.min(3.0, tempoOverride));
         try {
             return Math.max(1.0, Math.min(3.0, com.dmzkicontrol.config.KiControlConfig.get().encounters.slowMotion));
         } catch (Throwable t) {
@@ -163,7 +169,8 @@ public final class EncScripts {
                 if (!orig.isEmpty() && !shotInside(orig, at - 2, at + pc.len + 2)) {
                     pieceShot(b, at, pc, st, k);
                     EncScript.Shot back = activeShot(orig, at + pc.len);
-                    if (back != null) b.addShot(new EncScript.Shot(at + pc.len, 0, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
+                    // volta deslizando (dois cortes secos seguidos por lance confundiam)
+                    if (back != null) b.addShot(new EncScript.Shot(at + pc.len, 10, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
                 }
                 // respiro entre um lance e outro: no anime eles se medem antes do proximo
                 at += pc.len + REST;
@@ -172,7 +179,7 @@ public final class EncScripts {
     }
 
     /** Pausa entre dois lances seguidos. */
-    private static final int REST = 6;
+    private static final int REST = 16;
 
     private static boolean shotInside(java.util.List<EncScript.Shot> shots, int a, int b) {
         for (EncScript.Shot sh : shots) if (sh.t() > a && sh.t() < b) return true;
@@ -187,7 +194,8 @@ public final class EncScripts {
 
     /** Plano do lance: gigante visto de baixo, rajadas de perfil e aberto, golpe de perto de perfil e baixo. */
     private static void pieceShot(Beat b, int at, BossStyle.Piece pc, BossStyle st, int k) {
-        double side = k % 2 == 0 ? 1 : -1;
+        // sempre do mesmo lado (regra dos 180 graus): trocar de lado a cada lance invertia quem estava a esquerda
+        double side = 1;
         if (st.giant) {
             b.shot(at, 0, "group", side * 2.2, 0.4, 3.8, "boss", 0, 2.6, 0, 1.15f, (float) (side * 4));
             return;
@@ -514,6 +522,46 @@ public final class EncScripts {
         }
     }
 
+    /** Janela das deixas (1.0 = normal), a mesma do servidor. */
+    public static double windowScale() {
+        if (windowOverride != null) return windowOverride;
+        try {
+            return com.dmzkicontrol.config.KiControlConfig.get().encounters.windowScale;
+        } catch (Throwable t) {
+            return 1.0;
+        }
+    }
+
+    /**
+     * Cliente: usa o ritmo e a janela do servidor. Os roteiros saem da config de cada um; com o ritmo diferente
+     * (config do amigo diferente da do dono), as deixas dele caiam fora do tempo do servidor e so o dono acertava.
+     */
+    public static synchronized void useServer(double tempo, double window) {
+        tempoOverride = tempo;
+        windowOverride = window;
+        if (Math.abs(tempo() - builtTempo) > 1e-6) buildAll();
+    }
+
+    private static synchronized void buildAll() {
+        buildId = new LinkedHashMap<>();
+        buildBoss = new LinkedHashMap<>();
+        reactionTurn = 0;
+        builtTempo = tempo();
+        add(friezaBase());
+        add(friezaFullPower());
+        add(cellPerfect());
+        add(cellSuperPerfect());
+        add(friezaSecond());
+        add(vegetaMajin());
+        add(superBuu());
+        add(kidBuu());
+        add(beerus());
+        for (EncScript x : EncSagaScripts.build()) add(x);
+        BY_ID = buildId;
+        BY_BOSS = buildBoss;
+        buildId = buildBoss = null;
+    }
+
     static void add(EncScript s) {
         EncDuo.weave(s);
         flyDash(s);
@@ -521,9 +569,9 @@ public final class EncScripts {
         reactions(s);
         holdStrikes(s);
         s.widenClashes(18);
-        s.slow(tempo());
-        BY_ID.put(s.id, s);
-        BY_BOSS.put(s.bossType, s);
+        s.slow(builtTempo);
+        buildId.put(s.id, s);
+        buildBoss.put(s.bossType, s);
     }
 
     public static EncScript byId(String id) {
@@ -1577,15 +1625,6 @@ public final class EncScripts {
 
     // registra por ultimo: os campos estaticos acima (sons, poses) precisam existir antes de montar os roteiros
     static {
-        add(friezaBase());
-        add(friezaFullPower());
-        add(cellPerfect());
-        add(cellSuperPerfect());
-        add(friezaSecond());
-        add(vegetaMajin());
-        add(superBuu());
-        add(kidBuu());
-        add(beerus());
-        for (EncScript x : EncSagaScripts.build()) add(x);
+        buildAll();
     }
 }

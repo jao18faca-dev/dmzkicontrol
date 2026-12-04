@@ -508,6 +508,10 @@ public class KiControlConfig {
         public int destructionRestoreSeconds = 8;
         /** Maximo de blocos quebrados por luta. */
         public int destructionMaxBlocks = 800;
+        /** Chao reto em volta do chefe durante as cenas (volta ao normal quando o chefe cai). */
+        public boolean flatArena = true;
+        /** Raio maximo (blocos) do chao reto. */
+        public int flatArenaRadius = 22;
     }
 
     public Encounters encounters = new Encounters();

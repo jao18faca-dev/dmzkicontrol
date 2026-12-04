@@ -193,6 +193,8 @@ public final class EncClient {
     public static void onState(EncStateS2C m) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
+        // o roteiro e a janela seguem o servidor (a config deste PC pode ter outro ritmo)
+        if (!m.end()) com.dmzkicontrol.encounter.EncScripts.useServer(m.tempo(), m.window());
         if (m.end()) {
             if (S != null && S.id == m.id()) stop();
             return;
@@ -467,7 +469,7 @@ public final class EncClient {
     // ------------------------------------------------------------------ teclas e julgamento
 
     public static int window(Cue c) {
-        return Math.max(2, Math.round(c.win * (float) com.dmzkicontrol.config.KiControlConfig.get().encounters.windowScale));
+        return Math.max(2, Math.round(c.win * (float) com.dmzkicontrol.encounter.EncScripts.windowScale()));
     }
 
     /** Tecla que esta deixa pede para este jogador (DODGE vira esquerda/direita conforme a faixa). */

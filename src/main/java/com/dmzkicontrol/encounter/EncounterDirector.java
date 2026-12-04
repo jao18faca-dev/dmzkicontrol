@@ -128,6 +128,8 @@ public final class EncounterDirector {
         long allDoneAt = -1;
         float[] mult;
         final List<Object[]> scheduled = new ArrayList<>();
+        /** Respostas recebidas por jogador (acertos, erros) e deixas que fecharam sem resposta dele. */
+        final java.util.Map<String, int[]> answers = new java.util.LinkedHashMap<>();
 
         Run(int id, EncScript script, int phaseIdx, ServerLevel level, LivingEntity boss, List<ServerPlayer> players, Vec3 origin, double fx, double fz) {
             this.id = id;
@@ -322,6 +324,12 @@ public final class EncounterDirector {
             p.fallDistance = 0;
         }
         RUNS.put(run.id, run);
+        // chao reto para a cena (volta ao normal quando o chefe cai)
+        try {
+            EncFloor.prepare(run);
+        } catch (Throwable t) {
+            KiControlMod.LOGGER.warn("[Lutas] nao deu para aplainar a arena ({}).", t.toString());
+        }
         KiControlMod.LOGGER.info("[Lutas] {} fase {} com {} jogador(es). Chefe id {} em {} (vivo={}, rastreado={}).", script.id, phaseIdx + 1, ps.size(),
                 boss.getId(), boss.blockPosition(), boss.isAlive(), boss.level().getEntity(boss.getId()) == boss);
         beginBeat(run, 0, 0);
@@ -482,6 +490,7 @@ public final class EncounterDirector {
             }
         }
         EncWreck.tickRestore();
+        EncFloor.tick();
         if (RUNS.isEmpty()) return;
         for (Run run : new ArrayList<>(RUNS.values())) {
             try {
@@ -691,6 +700,7 @@ public final class EncounterDirector {
     private static void finish(Run run, boolean aborted) {
         RUNS.remove(run.id);
         EncWreck.finish(run);
+        EncFloor.touched(run);
         LivingEntity boss = run.boss;
         CompoundTag lock = boss.getPersistentData().getCompound(LOCK);
         restoreBoss(boss, lock);
@@ -716,6 +726,12 @@ public final class EncounterDirector {
             boss.discard();
         } else if (boss instanceof Mob mob && !run.players.isEmpty()) mob.setTarget(run.players.get(0));
         KiControlMod.LOGGER.info("[Lutas] {} fase {} {}.", run.script.id, run.phaseIdx + 1, aborted ? "interrompida" : "concluida");
+        if (run.players.size() > 1 || !run.answers.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            for (var en : run.answers.entrySet()) sb.append(en.getKey()).append(": ").append(en.getValue()[0]).append(" acertos, ")
+                    .append(en.getValue()[1]).append(" erros, ").append(en.getValue()[2]).append(" sem resposta; ");
+            KiControlMod.LOGGER.info("[Lutas] teclas por jogador - {}", sb);
+        }
     }
 
     /**
@@ -947,7 +963,13 @@ public final class EncounterDirector {
     // ------------------------------------------------------------------ deixas
 
     private static boolean ready(Run run, Cue c, int t) {
-        if (t > c.t + c.win + GRACE) return true;
+        // janela igual a do cliente + folga + o ping de quem responde (o aperto do amigo chega depois do dono)
+        int win = Math.max(2, Math.round(c.win * (float) EncScripts.windowScale()));
+        int lag = 0;
+        for (int role : involved(run, c)) {
+            if (role < run.n()) lag = Math.max(lag, Math.min(30, run.players.get(role).latency / 50 + 2));
+        }
+        if (t > c.t + win + GRACE + lag) return true;
         for (int role : involved(run, c)) if (run.res[c.index][role] == RES_NONE) return false;
         return true;
     }
@@ -964,7 +986,10 @@ public final class EncounterDirector {
                 res[r] = RES_NONE;
                 continue;
             }
-            if (res[r] == RES_NONE) res[r] = RES_MISS;
+            if (res[r] == RES_NONE) {
+                res[r] = RES_MISS;
+                if (r < run.n()) run.answers.computeIfAbsent(run.players.get(r).getGameProfile().getName(), k -> new int[3])[2]++;
+            }
             boolean hit = res[r] >= RES_HIT;
             if (!hit && c.chain >= 0) run.broken.add(r * 10000 + c.chain);
             if (hit) {
@@ -1005,6 +1030,7 @@ public final class EncounterDirector {
         if (role < 0 || !b.cues.get(cue).involves(role, run.n())) return;
         if (run.res[cue][role] != RES_NONE) return;
         run.res[cue][role] = (byte) Mth.clamp(result, RES_MISS, RES_PERFECT);
+        run.answers.computeIfAbsent(sp.getGameProfile().getName(), k -> new int[3])[run.res[cue][role] >= RES_HIT ? 0 : 1]++;
         run.off[cue][role] = offset;
     }
 
@@ -1104,7 +1130,8 @@ public final class EncounterDirector {
         int[] ids = new int[run.players.size()];
         for (int i = 0; i < ids.length; i++) ids[i] = run.players.get(i).getId();
         return new EncStateS2C(run.id, run.script.id, run.phaseIdx, run.beatIdx, run.variant, run.beatStart,
-                run.origin.x, run.origin.y, run.origin.z, (float) run.fx, (float) run.fz, run.boss.getId(), ids, end);
+                run.origin.x, run.origin.y, run.origin.z, (float) run.fx, (float) run.fz, run.boss.getId(), ids, end,
+                (float) EncScripts.tempo(), (float) EncScripts.windowScale());
     }
 
     private static void send(Run run, Object msg) {
@@ -1141,6 +1168,7 @@ public final class EncounterDirector {
     public static void onStopping(ServerStoppingEvent event) {
         for (Run run : new ArrayList<>(RUNS.values())) finish(run, true);
         EncWreck.restoreAllNow();
+        EncFloor.restoreAllNow();
         PENDING.clear();
     }
 }

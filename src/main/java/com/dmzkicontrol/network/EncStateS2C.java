@@ -9,7 +9,8 @@ import java.util.function.Supplier;
 
 /** Servidor -> Cliente: luta cinematografica comecou / mudou de cena / acabou. Estado completo (idempotente). */
 public record EncStateS2C(int id, String script, int phase, int beat, int variant, long start,
-                          double ox, double oy, double oz, float fx, float fz, int bossId, int[] players, boolean end) {
+                          double ox, double oy, double oz, float fx, float fz, int bossId, int[] players, boolean end,
+                          float tempo, float window) {
     public static void encode(EncStateS2C m, FriendlyByteBuf buf) {
         buf.writeVarInt(m.id);
         buf.writeUtf(m.script, 64);
@@ -25,12 +26,14 @@ public record EncStateS2C(int id, String script, int phase, int beat, int varian
         buf.writeVarInt(m.bossId);
         buf.writeVarIntArray(m.players);
         buf.writeBoolean(m.end);
+        buf.writeFloat(m.tempo);
+        buf.writeFloat(m.window);
     }
 
     public static EncStateS2C decode(FriendlyByteBuf buf) {
         return new EncStateS2C(buf.readVarInt(), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(), buf.readByte(), buf.readLong(),
                 buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readVarInt(),
-                buf.readVarIntArray(8), buf.readBoolean());
+                buf.readVarIntArray(8), buf.readBoolean(), buf.readFloat(), buf.readFloat());
     }
 
     public static void handle(EncStateS2C m, Supplier<NetworkEvent.Context> ctx) {

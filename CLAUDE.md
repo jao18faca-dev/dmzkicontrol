@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.0.0 — Timing Update** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.0.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -226,7 +226,14 @@ Recursos:
 
 - **5.0.0 — Timing Update: curva de treino sem paredes.** (Saiu antes como 4.46.0; o dono chamou de 5.0. `release_name` em `gradle.properties` vai no título da Release.) O dono quis a dificuldade como estava (chefes 3×/2×) e só a curva melhor. O realismo do Noea (`RealisticProgression`: TP ×`storyTpGainMultiplier`, vida ×`storyEnemyHealthMultiplier` em todo `Enemy`) só vale com `RealisticModeSavedData.progression` (arquivo `data/noeabosses_realistic_mode.dat`), desligado nos mundos do dono. Modelo (scratchpad `sim/sim8.py`, `sim11.py`): na 4.42 o grind ficava em paredes de 3–7 h (Freeza base e 100%, A17, Kid Boo). Agora cada prazo leva até o fim do arco seguinte, e há dois prazos novos em `StoryDeadlines.WINDOWS`: `zenkai` (cápsula médica, gatilho `saga_ginyu_goku`, segura `saga_frieza_*`, 1 dia da história) e `kaioshin` (Mundo Sagrado, gatilho `saga_gotenks_ssj3`, segura Gohan Supremo e os Super Boo, 2 dias). Dias: nave 6, cápsula 6, Androides 18, Jogos do Cell 6, Boo 21, Mundo Sagrado 12. Crescimento 1,35/1,9/1,45/1,6/1,2/1,32/1,15; teto ×8 (Kaio 10, Beerus e Freeza Dourado 4). Migração `configVersion` 17 só troca o que estava no padrão da 4.42 (`trainingGrowth`, `trainingBoostCap`, `deadlineDays`); `fillMissing` completa chaves novas. Estimativa: ~28 h sozinho ou em dupla, nenhuma parede acima de 10 min.
 
+- **5.0.1 — dupla, chão reto, câmera e efeitos (pedido do dono em 04/12/2026).**
+  - Dupla: `EncScripts.tempo()` e a janela vinham da config de cada PC; com o `slowMotion`/`windowScale` diferentes no amigo, os roteiros dele tinham outro tempo. `EncStateS2C` leva `tempo`/`window` do servidor; `EncScripts.useServer` refaz os roteiros (`buildAll` troca os mapas inteiros; `reactionTurn` zera). `ready()` usa a janela escalada + `GRACE` + ping do jogador (`latency/50 + 2`, até 30). Protocolo do canal = versão do mod (era "10" desde a 4.34: jar antigo do amigo entrava). Log `[Lutas] teclas por jogador` no fim de cada fase (acertos, erros, sem resposta).
+  - `encounter/EncFloor`: na primeira cena de um chefe, disco de raio `maxDist + 6` (gigante + 9; 12 a `flatArenaRadius`) em volta da origem: limpa 12 acima (gigante 20), piso com o material de baixo do chefe, enche até 4 abaixo; sem item, sem vizinhos, pula block entity/indestrutível/duas partes e posição com alguém. Fora no planeta do Kaio e em luta toda no ar. Volta `destructionRestoreSeconds + 3` s depois que o chefe morre (ou 10 min sem cena); servidor fechando devolve na hora. Não sobrevive a queda do servidor.
+  - Câmera (`EncCamera`): olho/alvo suavizados (constante 1/14 s; corte seco e troca de batida com corte não suavizam); colisão encosta na hora e solta em 1/5 s. `pieceShot` sempre do mesmo lado e volta com blend 10; `REST` 6 → 16. `EncHud`: tremor com teto de 2,2°, roll ×0,3; impacto 3 = 1 tick invertido + clarão (sem preto/vermelho), no máximo a cada 120 ticks; impacto 2 mais leve.
+  - `DifficultyPrompt`: abre sem esperar missão aceita (o mundo solo novo do amigo girava a câmera antes da primeira missão); reabre a cada 20 s.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.0.1: dupla (log `teclas por jogador`, os dois acertando), chão reto (aparece, some depois do chefe), câmera suave e sem pulo na parede, efeitos de impacto, tela de dificuldade em mundo novo, jar de versão diferente barrado.
 - 5.0.0: prazos novos (cápsula médica depois do Ginyu-Goku, Mundo Sagrado depois do Gotenks SSJ3) segurando o Freeza e o Super Boo, prazos mais longos, ganho de TP no ritmo (×8), chegar no Freeza, no A17 e no Kid Boo sem parede.
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.

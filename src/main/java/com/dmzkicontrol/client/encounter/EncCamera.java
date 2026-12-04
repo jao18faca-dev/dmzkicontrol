@@ -31,6 +31,12 @@ public final class EncCamera {
     /** Decisao de corte seco do enquadramento atual (tomada uma vez por troca). */
     private static int cutKey = Integer.MIN_VALUE;
     private static boolean cutShot;
+    /** Camera suavizada (tira o tremido de seguir corpos que pulam e o pulo da colisao com parede). */
+    private static Vec3 smEye, smAt;
+    private static double clipLen = -1;
+    private static long lastNanos;
+    /** Este quadro e um corte seco: a suavizacao nao arrasta a camera do plano anterior. */
+    private static boolean freshCut;
 
     private EncCamera() {}
 
@@ -146,6 +152,7 @@ public final class EncCamera {
             if (ck != cutKey) {
                 cutKey = ck;
                 cutShot = cur.blend() == 0 && bigChange(pf[0], pf[1], eye, at);
+                if (cutShot) freshCut = true;
             }
             double u = cutShot ? 1 : Mth.clamp((t - cur.t()) / Math.max(cur.blend(), 8), 0, 1);
             u = u * u * u * (u * (u * 6 - 15) + 10);
@@ -162,13 +169,18 @@ public final class EncCamera {
             carryEye = null;
             lastEye = null;
             cutKey = Integer.MIN_VALUE;
+            smEye = null;
+            clipLen = -1;
         }
         if (key != beatKey) {
             beatKey = key;
             carryEye = lastEye;
             carryAt = lastAt;
             carryFov = lastFov;
-            if (carryEye != null && i == 0 && cur.blend() == 0 && bigChange(carryEye, carryAt, eye, at)) carryEye = null;
+            if (carryEye != null && i == 0 && cur.blend() == 0 && bigChange(carryEye, carryAt, eye, at)) {
+                carryEye = null;
+                freshCut = true;
+            }
         }
         if (carryEye != null && t < 10) {
             double u = Mth.clamp(t / 10.0, 0, 1);
@@ -177,17 +189,34 @@ public final class EncCamera {
             at = carryAt.lerp(at, u);
             fov = Mth.lerp((float) u, carryFov, fov);
         }
+        // suaviza: seguir corpos que dao zanzoken e saltos fazia a camera tremer; corte seco continua seco
+        long nowN = System.nanoTime();
+        double dt = lastNanos == 0 ? 0.05 : Mth.clamp((nowN - lastNanos) / 1e9, 0.0, 0.1);
+        lastNanos = nowN;
+        boolean snap = smEye == null || freshCut;
+        freshCut = false;
+        if (snap) {
+            smEye = eye;
+            smAt = at;
+        } else {
+            double a = 1 - Math.exp(-dt * 14.0);
+            smEye = smEye.lerp(eye, a);
+            smAt = smAt.lerp(at, a);
+        }
+        eye = smEye;
+        at = smAt;
         // nunca dentro do corpo de ninguem (cabeca do Cell, braco do jogador)
         eye = outOfBodies(s, eye, at, partial);
         // ninguem (nem o cabelo dele) entre a camera e quem ela mostra
         eye = unblock(s, eye, at, partial);
-        // nao atravessa paredes
+        // nao atravessa paredes: encosta na hora quando bate e volta devagar quando libera (sem pulo)
         BlockHitResult hit = mc.level.clip(new ClipContext(at, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
-        if (hit.getType() != HitResult.Type.MISS) {
-            Vec3 dir = eye.subtract(at);
-            double len = Math.max(0.4, hit.getLocation().distanceTo(at) - 0.25);
-            eye = at.add(dir.normalize().scale(len));
-        }
+        Vec3 dirC = eye.subtract(at);
+        double full = dirC.length();
+        double allowed = hit.getType() != HitResult.Type.MISS ? Math.max(0.4, hit.getLocation().distanceTo(at) - 0.25) : full;
+        if (clipLen < 0 || snap || allowed < clipLen) clipLen = allowed;
+        else clipLen += (allowed - clipLen) * (1 - Math.exp(-dt * 5.0));
+        if (full > 1e-4 && clipLen < full - 1e-3) eye = at.add(dirC.scale(clipLen / full));
         eye = aboveGround(mc, eye);
         // cena de transformacao por cima da camera da luta (mistura na saida)
         Object[] cine = EncTransformCine.camera(s, partial);

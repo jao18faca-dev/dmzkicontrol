@@ -169,10 +169,11 @@ public final class EncHud implements IGuiOverlay {
         double since = now(partial) - shakeAt;
         // tranco forte no contato que some rapido (queda quadratica), em vez de um tremor que se arrasta
         double u = Math.max(0, 1 - since / 12.0);
-        float k = shakeAmp * (float) (u * u) * 1.25f;
+        // teto de 2,2 graus: tremor maior que isso tirava o alvo da tela e enjoava; o giro (roll) e mais leve
+        float k = Math.min(2.2f, shakeAmp * (float) (u * u) * 1.25f);
         if (k <= 0.01f) return new float[]{0, 0, 0};
         double t = now(partial);
-        return new float[]{(float) (Math.sin(t * 9.7) * k), (float) (Math.cos(t * 8.3) * k * 0.8), (float) (Math.sin(t * 6.1) * k * 0.6)};
+        return new float[]{(float) (Math.sin(t * 9.7) * k), (float) (Math.cos(t * 8.3) * k * 0.8), (float) (Math.sin(t * 6.1) * k * 0.3)};
     }
 
     /** Congela a camera logo depois de um impacto (1,5 a 4 ticks, conforme a forca). */
@@ -569,29 +570,26 @@ public final class EncHud implements IGuiOverlay {
      */
     private static void impactFrames(GuiGraphics g, double now, int w, int h) {
         double since = now - impactAt;
-        if (impactLevel <= 0 || since < 0 || since > 14) return;
+        if (impactLevel <= 0 || since < 0 || since > 12) return;
         int seed = (int) impactAt;
         int level = impactLevel;
         if (level >= 3) {
-            if (bigFrameAt != impactAt && impactAt - bigFrameAt < 80) level = 2;
+            // o quadro invertido e raro: no maximo um a cada 6 s (o resto vira golpe forte comum)
+            if (bigFrameAt != impactAt && impactAt - bigFrameAt < 120) level = 2;
             else bigFrameAt = impactAt;
         }
         switch (level) {
             case 1 -> {
             }
             case 2 -> {
-                if (since < 2) g.fill(0, 0, w, h, DmzStyle.argb((float) (0.28 * (1 - since / 2.0)), 0xFFFFFF));
-                if (since < 7) SceneOverlay.focusLines(g, w, h, (float) (0.7 * (1 - since / 7.0)), seed, 0xFFFFFF);
+                if (since < 1.5) g.fill(0, 0, w, h, DmzStyle.argb((float) (0.16 * (1 - since / 1.5)), 0xFFFFFF));
+                if (since < 6) SceneOverlay.focusLines(g, w, h, (float) (0.5 * (1 - since / 6.0)), seed, 0xFFFFFF);
             }
             default -> {
-                if (since < 1.2) invert(g, w, h);
-                else if (since < 2.6) {
-                    g.fill(0, 0, w, h, 0xFF000000);
-                    SceneOverlay.focusLines(g, w, h, 1f, seed + 3, 0xFFFFFF);
-                    g.fill(0, 0, w, h, 0x50FF0000);
-                } else if (since < 3.6) invert(g, w, h);
-                else if (since < 10) g.fill(0, 0, w, h, DmzStyle.argb((float) (0.6 * (1 - (since - 3.6) / 6.4)), 0xFFFFFF));
-                if (since > 2.6 && since < 14) SceneOverlay.focusLines(g, w, h, (float) (1 - (since - 2.6) / 11.4), seed + 7, 0xFFFFFF);
+                // um instante invertido e um clarao que some (antes: invertido, preto e vermelho, invertido de novo)
+                if (since < 1.0) invert(g, w, h);
+                else if (since < 7) g.fill(0, 0, w, h, DmzStyle.argb((float) (0.35 * (1 - (since - 1.0) / 6.0)), 0xFFFFFF));
+                if (since > 1.0 && since < 12) SceneOverlay.focusLines(g, w, h, (float) (0.85 * (1 - (since - 1.0) / 11.0)), seed + 7, 0xFFFFFF);
             }
         }
     }

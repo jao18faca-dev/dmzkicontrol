@@ -8,7 +8,20 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Canal proprio do addon (a wiki do DMZ pede: nunca registre pacotes no canal do DMZ). */
 public final class KiControlNetwork {
-    private static final String PROTOCOL = "10";
+    /**
+     * Versao do protocolo = versao do mod: jars diferentes nao entram juntos (antes o "10" deixava um amigo com
+     * jar antigo entrar, e as lutas dele seguiam outro roteiro).
+     */
+    private static final String PROTOCOL = protocol();
+
+    private static String protocol() {
+        try {
+            return net.minecraftforge.fml.ModList.get().getModContainerById(KiControlMod.MODID)
+                    .map(c -> c.getModInfo().getVersion().toString()).orElse("11");
+        } catch (Throwable t) {
+            return "11";
+        }
+    }
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(KiControlMod.MODID, "main"),

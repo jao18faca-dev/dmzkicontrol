@@ -16,15 +16,15 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Com o DMZ Sparking, enquanto a dificuldade da historia nao e escolhida o mundo fica "aguardando a resposta": o
- * personagem fica preso e a camera gira sem parar (visto em 03/12/2026 em dois mundos novos). Assim que a historia
- * comeca (alguma missao de saga aceita ou feita) e a dificuldade ainda falta, a tela de dificuldade do Sparking abre
- * sozinha. Fechou sem escolher: abre de novo depois de um tempo.
+ * personagem fica preso e a camera gira sem parar (visto em 03/12/2026 em dois mundos novos). Assim que o personagem
+ * existe e a dificuldade ainda falta, a tela de dificuldade do Sparking abre sozinha. Fechou sem escolher: abre de
+ * novo depois de um tempo.
  */
 @Mod.EventBusSubscriber(modid = KiControlMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class DifficultyPrompt {
     private DifficultyPrompt() {}
 
-    private static final int AGAIN_TICKS = 45 * 20;
+    private static final int AGAIN_TICKS = 20 * 20;
     private static long nextAt;
     private static Boolean sparking;
 
@@ -52,7 +52,7 @@ public final class DifficultyPrompt {
         }
     }
 
-    /** Personagem criado, historia ligada e ja comecada, dificuldade ainda nao escolhida. */
+    /** Personagem criado, historia ligada, dificuldade ainda nao escolhida. */
     private static boolean waiting(Minecraft mc) {
         try {
             StatsData data = StatsProvider.get(StatsCapability.INSTANCE, mc.player).resolve().orElse(null);
@@ -63,8 +63,8 @@ public final class DifficultyPrompt {
             } catch (Throwable ignored) {
             }
             PlayerQuestData q = data.getPlayerQuestData();
-            if (q == null || q.isDifficultyChosen()) return false;
-            return !q.getCompletedQuestIds().isEmpty() || !q.getAcceptedQuestIds().isEmpty();
+            // sem esperar a primeira missao: num mundo novo a camera ja girava antes dela (visto em 04/12/2026)
+            return q != null && !q.isDifficultyChosen();
         } catch (Throwable t) {
             return false;
         }
