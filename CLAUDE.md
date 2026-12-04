@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.6.8** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.6.9** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -257,8 +257,10 @@ Recursos:
 - **5.6.6 — Água Ultra Divina.** `potentialunlock` 1 em `classic_saga:40` (derrota para o Piccolo Daimaoh) ou ao vencer o treino `karin_ultra`. O `ultimate` (Gohan Supremo) o DMZ dá no diálogo do Velho Kaioshin (`NPCActionC2S`, `meetsOldKaiRequirements`). No PC do dono o `general-server.json` do DMZ tinha `partyQuestShareRange` com 20 dígitos (Integer): o DMZ usava os padrões do arquivo inteiro desde 10/11; trocado por 2000000000 (backup `general-server.json.bak_evolution_5_6`).
 - **5.6.7 — rajadas na nave.** `StoryTrips.onDeviceClick`: agachar + clicar no `gravity_device` com `aboardShip` (a até 7,5 do centro da nave) cancela o clique e chama `Trials.start(sp, ship_rebound, null, pos, false, 0)`, sem o mestre Goku.
 - **5.6.8 — nível da história nunca passa do máximo.** `SagaSkills`: nível da tabela limitado por `Skills.getMaxSkillLevel` (quando > 0), para config com menos níveis.
+- **5.6.9 — botão da Água Sagrada.** `TrialTab.ROOT` do Karin: `sacred_water` antes da `karin_ultra`; `TrialTab.run` manda `/dmzkarin pegar` (sem op: `KarinTower.playerWater`, Karin a até 10 blocos, regras normais; clicar de novo durante o treino desiste). `subida`/`agua` continuam só para op.
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.6.9: botão "Pegar a Água Sagrada" na lista do Karin.
 - 5.6.7: agachar e clicar no aparelho da nave começa o treino das rajadas (sem abrir o menu do aparelho).
 - 5.6.2: guia do Sparking (página Agora) mostrando o texto das sagas do Moro e do Granolah; Kaioken x4 depois do Vegeta, x20 depois do Freeza; Genki Dama Gigante.
 - 5.6.1: Kaioken ao vencer o Gregory, Genki Dama ao vencer o treino dela, Voo 2 no treino do Gohan.

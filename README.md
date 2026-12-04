@@ -160,7 +160,7 @@ Como o Goku criança na Torre Karin.
   8 blocos também. A música "Climbing The Tower" do DMZ toca durante a subida. 5 níveis: 60, 45, 34, 26 e
   20 segundos. A escada do DMZ termina numa sala embaixo da plataforma (o resto do caminho só voando); quem
   chega no topo da escada sai no piso, ao lado do Karin. Guarda o seu recorde.
-- **Água Sagrada:** depois de subir sem voar, agache e clique no Karin. Ele pula pela plataforma quando
+- **Água Sagrada:** depois de subir sem voar, escolha "Pegar a Água Sagrada" no diálogo do Karin (ou agache e clique nele). Ele pula pela plataforma quando
   você chega perto; um golpe que encoste nele vence. 60 segundos, 5 níveis, 10 minutos de descanso
   depois de pegar. Cair da plataforma encerra.
 - Recompensa: TP do DMZ (subida: 1,4 a 3 pontos de atributo no seu nível; Água Sagrada: 2 a 4), a

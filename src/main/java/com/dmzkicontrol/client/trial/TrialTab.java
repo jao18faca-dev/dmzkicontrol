@@ -21,7 +21,7 @@ public final class TrialTab {
     /** Mestres sem a aba "Treinar" no DMZ (Enma, Karin, Mr. Popo): a opcao vai na lista principal. */
     private static final Map<String, String[]> ROOT = Map.of(
             "enma", new String[]{"snake_way"},
-            "karin", new String[]{"karin_ultra"},
+            "karin", new String[]{"sacred_water", "karin_ultra"},
             "popo", new String[]{"time_chamber"});
 
     private TrialTab() {}
@@ -38,6 +38,7 @@ public final class TrialTab {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         mc.setScreen(null);
-        mc.player.connection.sendCommand("dmztreino " + id);
+        // a Agua Sagrada (5.2) tem motor proprio (training/karin)
+        mc.player.connection.sendCommand(id.equals("sacred_water") ? "dmzkarin pegar" : "dmztreino " + id);
     }
 }

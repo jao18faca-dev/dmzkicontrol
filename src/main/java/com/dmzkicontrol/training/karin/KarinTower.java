@@ -605,6 +605,19 @@ public final class KarinTower {
         return notFound(sp);
     }
 
+    /** Botao do dialogo do Karin: a Agua Sagrada com as regras normais (subida feita, descanso), perto dele. */
+    static int playerWater(ServerPlayer sp) {
+        Entity karin = karinNear(sp.serverLevel(), sp.position(), 10, 10);
+        if (karin == null) return notFound(sp);
+        Water old = WATERS.get(sp.getUUID());
+        if (old != null) {
+            endWater(sp, old, "left");
+            return 1;
+        }
+        startWater(sp, karin, false);
+        return 1;
+    }
+
     /** /dmzkarin agua: leva para perto do Karin e comeca, sem pedir a subida nem o descanso. */
     static int testWater(ServerPlayer sp) {
         Entity karin = karinNear(sp.serverLevel(), sp.position(), 96, 160);
