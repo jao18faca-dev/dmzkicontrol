@@ -279,6 +279,8 @@ O pacote **DMZ HD Texturepack 2.1, do ZoneMC**, vem dentro do mod, já ligado e 
 
 ## Metrópoles (4.9, precisa do DMZ Sparking)
 
+**Desligado desde a 4.43:** os bairros cresciam em volta do jogador sem parar (24 bairros do tamanho da West City, ~2.800 blocos). O que já foi construído fica. Para ligar de novo: `cities.megaCities = true` (com `cities.rings = 1` fica uma cidade de 3×3 bairros).
+
 As cidades do Sparking (West City, Central City, East City e Satan City) viram metrópoles **enormes**. Em volta de cada uma nascem bairros inteiros, cada um uma West City completa, montada com os próprios pedaços de 16×16 do Sparking (lidos do jar dele, nada é copiado) e girada para os bairros não ficarem iguais.
 
 - **Tamanho:** com 2 anéis (padrão), a cidade vira 5×5 bairros, uns 2800 × 2800 blocos. Com 3 anéis, 7×7 (`cities.rings`).

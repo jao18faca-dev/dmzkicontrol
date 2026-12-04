@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 15;
+    public int configVersion = 16;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -642,8 +642,9 @@ public class KiControlConfig {
 
     /** Metropoles (precisa do DMZ Sparking): bairros inteiros crescem em volta das cidades dele. */
     public static class Cities {
-        /** true = as cidades do Sparking viram metropoles enormes. */
-        public boolean megaCities = true;
+        /** true = as cidades do Sparking viram metropoles enormes (bairros que nao acabam mais, cada um uma West City
+         *  inteira). Desligado desde a 4.43: o dono achou que a cidade gerava sem parar. Para voltar: true e rings 1. */
+        public boolean megaCities = false;
         /** Aneis de bairros em volta da cidade: 1 = 3x3 (~1700 blocos), 2 = 5x5 (~2800 blocos), 3 = 7x7. */
         public int rings = 2;
         /** Milissegundos por tick para construir os bairros perto dos jogadores (mais = mais rapido, mais pesado). */
@@ -846,6 +847,11 @@ public class KiControlConfig {
                 if (story.trainingGrowth == null || story.trainingGrowth.equals(old)) story.trainingGrowth = Story.defaultTrainingGrowth();
             }
             configVersion = 15;
+        }
+        if (configVersion < 16) {
+            // 4.43: metropole desligada (a cidade crescia sem parar em volta do jogador); so se estava no padrao antigo
+            if (cities != null && cities.megaCities && cities.rings == 2) cities.megaCities = false;
+            configVersion = 16;
         }
     }
 
