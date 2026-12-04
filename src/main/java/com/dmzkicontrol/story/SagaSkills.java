@@ -33,8 +33,8 @@ public final class SagaSkills {
     }
 
     private static final Grant[] TABLE = {
-            // Goku copia o Kamehameha do Mestre Kame
-            new Grant("classic_saga", 6, "kamehameha", 1),
+            // Goku copia o Kamehameha do Mestre Kame (o Controle de Ki do DMZ e o que libera as tecnicas)
+            new Grant("classic_saga", 6, "kamehameha", 1), new Grant("classic_saga", 6, "kicontrol", 1),
             // Mestre Kame: entrega de leite e casco pesado
             new Grant("classic_saga", 7, "sprint", 1), new Grant("classic_saga", 7, "jump", 1),
             new Grant("classic_saga", 30, "sprint", 2), new Grant("classic_saga", 30, "jump", 2),
@@ -42,7 +42,7 @@ public final class SagaSkills {
             new Grant("classic_saga", 31, "afterimage", 1),
             // Kami no Templo: voar, sentir e controlar o ki, meditar
             new Grant("classic_saga", 46, "fly", 1), new Grant("classic_saga", 46, "kisense", 1),
-            new Grant("classic_saga", 46, "kicontrol", 1), new Grant("classic_saga", 46, "meditation", 1),
+            new Grant("classic_saga", 46, "meditation", 1),
             // Senhor Kaio: Kaioken depois de acertar o Gregory, Genki Dama depois do treino dela; quem nao fez os
             // treinos recebe quando o Goku chega com as sementes do Karin
             new Grant("saiyan_saga", 10, "kaioken", 1, "gregory"), new Grant("saiyan_saga", 10, "spiritbomb", 1, "trial:genki_dama"),
@@ -68,7 +68,7 @@ public final class SagaSkills {
 
     private static final String[] ORDER = {"classic_saga", "saiyan_saga", "frieza_saga", "android_saga", "buu_saga"};
 
-    /** Missao feita, ou ja comecou uma saga depois dela (quem pula o Classico no Sparking). */
+    /** Missao feita, ou ja pegou a primeira missao de uma saga depois dela (quem pula o Classico no Sparking). */
     private static boolean done(ServerPlayer sp, PlayerQuestData q, Grant g) {
         if (q.isQuestCompleted(PlayerQuestData.sagaQuestKey(g.saga, g.quest))) return true;
         if (g.alt != null) {
@@ -80,7 +80,8 @@ public final class SagaSkills {
         }
         boolean after = false;
         for (String saga : ORDER) {
-            if (after && q.isQuestCompleted(PlayerQuestData.sagaQuestKey(saga, 1))) return true;
+            String first = PlayerQuestData.sagaQuestKey(saga, 1);
+            if (after && (q.isQuestCompleted(first) || q.isQuestAccepted(first))) return true;
             if (saga.equals(g.saga)) after = true;
         }
         return false;
@@ -94,6 +95,10 @@ public final class SagaSkills {
         try {
             KiControlConfig.Story c = KiControlConfig.get().story;
             if (!c.sagaSkills || !c.sagaSkillsOnlyStory || skill == null || d == null) return false;
+            // o Controle de Ki libera todas as tecnicas do DMZ: nunca fica preso
+            if (skill.equals("kicontrol")) return false;
+            // sem o modo historia do DMZ a loja fica como era
+            if (Boolean.FALSE.equals(com.dragonminez.common.config.ConfigManager.getServerConfig().getGameplay().getStoryModeEnabled())) return false;
             PlayerQuestData q = d.getPlayerQuestData();
             if (q == null) return false;
             int next = d.getSkills().getSkillLevel(skill) + 1;

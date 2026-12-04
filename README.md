@@ -211,8 +211,8 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Entrega de leite (Mestre Kame) | Corrida e Salto 1 |
 | Casco pesado | Corrida e Salto 2 |
 | 22º Torneio | Zanzoken |
-| Encontro com o Mestre Kame | Kamehameha |
-| Treino no Templo de Kami | Voo, Sentir o Ki, Controle de Ki, Meditação |
+| Encontro com o Mestre Kame | Kamehameha, Controle de Ki |
+| Treino no Templo de Kami | Voo, Sentir o Ki, Meditação |
 | Acertar o Gregory / treino da Genki Dama (ou a volta do Senhor Kaio) | Kaioken / Genki Dama, Sentir o Ki 2 |
 | Luta com o Vegeta | Kaioken x3 e x4 |
 | Freeza forma final | Kaioken x10 e x20 |
@@ -223,7 +223,7 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Ida ao Mundo Sagrado (Velho Kaioshin) | Poder Oculto 10 |
 | Fim do Kid Boo | Genki Dama Gigante |
 
-Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele na primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não vende esses níveis antes da hora (`story.sagaSkillsOnlyStory`); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
+Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele ao pegar a primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não vende esses níveis antes da hora (`story.sagaSkillsOnlyStory`; o Controle de Ki, que libera as técnicas, sempre está à venda; sem o modo história do DMZ a loja fica como era); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
 
 ## Ano dos Saiyajins como no anime (5.6)
 
