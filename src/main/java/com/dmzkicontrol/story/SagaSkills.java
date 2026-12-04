@@ -128,10 +128,14 @@ public final class SagaSkills {
             boolean changed = false;
             for (Grant g : TABLE) {
                 if (!done(sp, q, g)) continue;
-                if (d.getSkills().getSkillLevel(g.skill) >= g.level) continue;
-                d.grantSkillLevel(g.skill, g.level);
+                int lvl = g.level;
+                // config do dono com menos niveis: para no maximo dela
+                int max = d.getSkills().getMaxSkillLevel(g.skill);
+                if (max > 0) lvl = Math.min(lvl, max);
+                if (d.getSkills().getSkillLevel(g.skill) >= lvl) continue;
+                d.grantSkillLevel(g.skill, lvl);
                 changed = true;
-                sp.displayClientMessage(Component.translatable("story.dmzkicontrol.skill." + g.skill, g.level)
+                sp.displayClientMessage(Component.translatable("story.dmzkicontrol.skill." + g.skill, lvl)
                         .withStyle(ChatFormatting.AQUA), false);
             }
             if (changed) NetworkHandler.sendToTrackingEntityAndSelf(new ProgressionSyncS2C(sp), sp);
