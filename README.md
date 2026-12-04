@@ -226,6 +226,10 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 
 Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele ao pegar a primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não ensina essas habilidades antes da hora (subir de nível continua à venda) (`story.sagaSkillsOnlyStory`; o Controle de Ki, que libera as técnicas, sempre está à venda; sem o modo história do DMZ a loja fica como era); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
 
+## Antes do Bills (5.7)
+
+Depois do Kid Boo, como o Goku, você vai treinar no planeta do Senhor Kaio; quando o prazo acaba, volta para a Terra, onde o Bills chega.
+
 ## Templo de Kami antes dos Jogos do Cell (5.7)
 
 Depois do Cell Semi-Perfeito, como o Vegeta e o Trunks, você vai para o Templo de Kami: a Sala do Espírito e do Tempo segura o relógio do prazo.
