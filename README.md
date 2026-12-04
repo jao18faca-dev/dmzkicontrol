@@ -211,16 +211,22 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Entrega de leite (Mestre Kame) | Corrida e Salto 1 |
 | Casco pesado | Corrida e Salto 2 |
 | 22º Torneio | Zanzoken |
+| Encontro com o Mestre Kame | Kamehameha |
 | Treino no Templo de Kami | Voo, Sentir o Ki, Controle de Ki, Meditação |
 | Volta do Senhor Kaio (sementes do Karin) | Kaioken, Genki Dama, Sentir o Ki 2 |
 | Oozaru Vegeta | Kaioken 2 |
 | Freeza forma final | Kaioken 3 |
-| Grande Patriarca | Poder Oculto |
+| Grande Patriarca | Poder Oculto 3 |
 | Rei Cold (volta de Yardrat) | Teletransporte |
 | Aulas de voo da Videl | Voo 2 |
 | Dança da Fusão | Fusão |
+| Velho Kaioshin (Gohan Supremo) | Poder Oculto 10 |
 
 Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele na primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não vende esses níveis antes da hora (`story.sagaSkillsOnlyStory`); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
+
+## Ano dos Saiyajins como no anime (5.6)
+
+Depois do Raditz você chega no palácio do Enma e corre o Caminho da Serpente até o Senhor Kaio (`story.snakeWayTrip`). O planeta dele tem 10x a gravidade da Terra, usando a gravidade do DMZ (`planet.dmzGravity`, 0 desliga).
 
 ## Gravidade na nave rumo a Namekusei (5.5)
 
