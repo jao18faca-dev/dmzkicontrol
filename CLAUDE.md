@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **4.45.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **4.46.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -224,7 +224,10 @@ Recursos:
 
 - **4.45.0 — espaço do Noea.** Pedido do dono: cápsula e voo alto vão para o espaço do Noea; Yardrat do Sparking na cápsula (Teletransporte). Noea: `DeepSpaceEvents.onPlayerTick` manda para `dmzsuper:space` quem está no overworld acima de y 500 (`DeepSpaceTravel.enterSpaceFromEarth`, com o gate da história). Sparking: `space/free` sobe floaters acima de 700 para `dmzsparking:space` (`SpaceFreeConfig.RISE`) e `travel/PodTakeover.takesOver(de, para)` assume a cápsula entre overworld/namek/vegeta pelo espaço dele. `compat/NoeaSpace` (com os dois mods e `integrations.noeaSpace`): `RISE.set(false)` no ServerAboutToStart; `mixin/SparkingPodTakeoverMixin` faz `takesOver` devolver false (a cápsula volta à viagem direta do DMZ). `data/dragonminez/spacepod/zzz_dmzkicontrol.json`: destino `evolution_yardrat` (`dmzsparking:yardrat`, 0,5 80 −33,5) liberado por `frieza_saga:15` ou pela marca do Sparking (os arquivos de destino só se somam; o `sparking_yardrat` fica preso à marca que vinha pelo espaço dele).
 
+- **4.46.0 — curva de treino sem paredes.** O dono quis a dificuldade como estava (chefes 3×/2×) e só a curva melhor. O realismo do Noea (`RealisticProgression`: TP ×`storyTpGainMultiplier`, vida ×`storyEnemyHealthMultiplier` em todo `Enemy`) só vale com `RealisticModeSavedData.progression` (arquivo `data/noeabosses_realistic_mode.dat`), desligado nos mundos do dono. Modelo (scratchpad `sim/sim8.py`, `sim11.py`): na 4.42 o grind ficava em paredes de 3–7 h (Freeza base e 100%, A17, Kid Boo). Agora cada prazo leva até o fim do arco seguinte, e há dois prazos novos em `StoryDeadlines.WINDOWS`: `zenkai` (cápsula médica, gatilho `saga_ginyu_goku`, segura `saga_frieza_*`, 1 dia da história) e `kaioshin` (Mundo Sagrado, gatilho `saga_gotenks_ssj3`, segura Gohan Supremo e os Super Boo, 2 dias). Dias: nave 6, cápsula 6, Androides 18, Jogos do Cell 6, Boo 21, Mundo Sagrado 12. Crescimento 1,35/1,9/1,45/1,6/1,2/1,32/1,15; teto ×8 (Kaio 10, Beerus e Freeza Dourado 4). Migração `configVersion` 17 só troca o que estava no padrão da 4.42 (`trainingGrowth`, `trainingBoostCap`, `deadlineDays`); `fillMissing` completa chaves novas. Estimativa: ~28 h sozinho ou em dupla, nenhuma parede acima de 10 min.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 4.46.0: prazos novos (cápsula médica depois do Ginyu-Goku, Mundo Sagrado depois do Gotenks SSJ3) segurando o Freeza e o Super Boo, prazos mais longos, ganho de TP no ritmo (×8), chegar no Freeza, no A17 e no Kid Boo sem parede.
 - Combate aberto 4.17 e o jolt.
 - Gravidade do planeta: sinal do roll, câmera, física, puxão do servidor, corpo na visão em primeira pessoa do DMZ.
 - Correções da 4.18.1 e o multiplicador de BP.

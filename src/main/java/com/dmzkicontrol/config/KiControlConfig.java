@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 16;
+    public int configVersion = 17;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -557,7 +557,7 @@ public class KiControlConfig {
         /** Classe Unversed com ~80% do especialista em cada atributo (no DMZ ela escala pior que todas em tudo). So
          *  troca valores que ainda estao no padrao do DMZ. */
         public boolean unversedRebalance = true;
-        /** Quanto o nivel cresce em cada prazo: atributos que o chefe de referencia pede / os que o chefe que abre o
+        /** Quanto o nivel cresce em cada prazo (4.46: o bastante para o arco seguinte inteiro). Antes (4.40): atributos que o chefe de referencia pede / os que o chefe que abre o
          *  prazo pede, medidos com as formulas do DMZ (4.40): Raditz -> Vegeta, Vegeta -> Ginyu (passando pelo Oozaru),
          *  Mecha Freeza -> Cell Semiperfeito, Cell Semiperfeito -> Cell Super Perfeito, Cell -> Dabura/Boo Gordo. */
         public java.util.Map<String, Double> trainingGrowth = defaultTrainingGrowth();
@@ -567,10 +567,12 @@ public class KiControlConfig {
         public static java.util.Map<String, Double> defaultTrainingGrowth() {
             java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
             m.put("saiyans", 1.35);
-            m.put("namek", 1.55);
-            m.put("androids", 1.4);
+            m.put("namek", 1.9);
+            m.put("zenkai", 1.45);
+            m.put("androids", 1.6);
             m.put("cell_games", 1.2);
-            m.put("buu", 1.2);
+            m.put("buu", 1.32);
+            m.put("kaioshin", 1.15);
             m.put("beerus", 1.2);
             m.put("golden_frieza", 1.2);
             return m;
@@ -579,10 +581,12 @@ public class KiControlConfig {
         public static java.util.Map<String, Double> defaultTrainingBoostCap() {
             java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
             m.put("saiyans", 10.0);
-            m.put("namek", 10.0);
-            m.put("androids", 4.0);
-            m.put("cell_games", 6.0);
-            m.put("buu", 4.0);
+            m.put("namek", 8.0);
+            m.put("zenkai", 8.0);
+            m.put("androids", 8.0);
+            m.put("cell_games", 8.0);
+            m.put("buu", 8.0);
+            m.put("kaioshin", 8.0);
             m.put("beerus", 4.0);
             m.put("golden_frieza", 4.0);
             return m;
@@ -600,10 +604,12 @@ public class KiControlConfig {
         public static java.util.Map<String, Double> defaultDeadlineDays() {
             java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
             m.put("saiyans", 5.0);
-            m.put("namek", 2.5);
-            m.put("androids", 6.0);
-            m.put("cell_games", 3.0);
-            m.put("buu", 6.0);
+            m.put("namek", 6.0);
+            m.put("zenkai", 6.0);
+            m.put("androids", 18.0);
+            m.put("cell_games", 6.0);
+            m.put("buu", 21.0);
+            m.put("kaioshin", 12.0);
             m.put("beerus", 5.0);
             m.put("golden_frieza", 3.0);
             return m;
@@ -858,6 +864,25 @@ public class KiControlConfig {
             if (cities != null && cities.rings == 2) cities.megaCities = true;
             configVersion = 16;
         }
+        if (configVersion < 17) {
+            // 4.46: curva de treino sem paredes - prazos mais longos que levam ate o fim do arco seguinte, e dois prazos
+            // novos (capsula medica e Mundo Sagrado). So troca o que ainda esta no padrao antigo.
+            if (story != null) {
+                java.util.Map<String, Double> g = new java.util.LinkedHashMap<>();
+                g.put("saiyans", 1.35); g.put("namek", 1.55); g.put("androids", 1.4); g.put("cell_games", 1.2);
+                g.put("buu", 1.2); g.put("beerus", 1.2); g.put("golden_frieza", 1.2);
+                if (story.trainingGrowth == null || story.trainingGrowth.equals(g)) story.trainingGrowth = Story.defaultTrainingGrowth();
+                java.util.Map<String, Double> c = new java.util.LinkedHashMap<>();
+                c.put("saiyans", 10.0); c.put("namek", 10.0); c.put("androids", 4.0); c.put("cell_games", 6.0);
+                c.put("buu", 4.0); c.put("beerus", 4.0); c.put("golden_frieza", 4.0);
+                if (story.trainingBoostCap == null || story.trainingBoostCap.equals(c)) story.trainingBoostCap = Story.defaultTrainingBoostCap();
+                java.util.Map<String, Double> d = new java.util.LinkedHashMap<>();
+                d.put("saiyans", 5.0); d.put("namek", 2.5); d.put("androids", 6.0); d.put("cell_games", 3.0);
+                d.put("buu", 6.0); d.put("beerus", 5.0); d.put("golden_frieza", 3.0);
+                if (story.deadlineDays == null || story.deadlineDays.equals(d)) story.deadlineDays = Story.defaultDeadlineDays();
+            }
+            configVersion = 17;
+        }
     }
 
     private void fillMissing() {
@@ -870,6 +895,10 @@ public class KiControlConfig {
         if (story == null) story = new Story();
         if (story.deadlineDays == null) story.deadlineDays = Story.defaultDeadlineDays();
         for (java.util.Map.Entry<String, Double> e : Story.defaultDeadlineDays().entrySet()) story.deadlineDays.putIfAbsent(e.getKey(), e.getValue());
+        if (story.trainingGrowth == null) story.trainingGrowth = Story.defaultTrainingGrowth();
+        for (java.util.Map.Entry<String, Double> e : Story.defaultTrainingGrowth().entrySet()) story.trainingGrowth.putIfAbsent(e.getKey(), e.getValue());
+        if (story.trainingBoostCap == null) story.trainingBoostCap = Story.defaultTrainingBoostCap();
+        for (java.util.Map.Entry<String, Double> e : Story.defaultTrainingBoostCap().entrySet()) story.trainingBoostCap.putIfAbsent(e.getKey(), e.getValue());
         if (combat == null) combat = new Combat();
         if (textures == null) textures = new Textures();
         if (cities == null) cities = new Cities();
