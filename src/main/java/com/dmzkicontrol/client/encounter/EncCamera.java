@@ -112,6 +112,8 @@ public final class EncCamera {
         }
         // rosto do jogador: a pele do Minecraft e de poucos pixels, de perto demais vira um borrao
         if (!looksPast && (f.equals("me") || (f.startsWith("p") && f.length() == 2))) {
+            // de tres quartos, nunca bem de frente: as maos do Kamehameha e da guarda ficam na frente do rosto
+            if (Math.abs(ox) < 0.9) ox = ox < 0 ? -0.9 : 0.9;
             double hz = Math.sqrt(ox * ox + oz * oz);
             if (hz < 1.8) {
                 if (hz < 1e-3) { oz = -1.8; } else { ox *= 1.8 / hz; oz *= 1.8 / hz; }
@@ -140,6 +142,8 @@ public final class EncCamera {
         double curEnd = i + 1 < beat.shots.size() ? beat.shots.get(i + 1).t() : beat.len;
         Vec3[] fr = frame(s, cur, i, partial, (t - cur.t()) / Math.max(1, curEnd - cur.t()));
         Vec3 eye = fr[0], at = fr[1];
+        // o chefe nunca sai de quadro (o roteiro mira num ponto fixo e ele anda nas trocas)
+        at = keepBoss(s, cur, eye, at, partial);
         float fov = cur.fov(), roll = cur.roll();
         int key = s.phaseIdx * 10000 + s.beatIdx * 10 + s.variant;
         if (i > 0) {
@@ -276,6 +280,28 @@ public final class EncCamera {
         double k = anchor(s, sh.from(), partial).subtract(at).dot(right);
         double side = Math.abs(k) > 0.4 ? Math.signum(k) : (idx % 2 == 0 ? 1 : -1);
         return at.add(right.scale(side * Math.min(dist * 0.11, 1.6)));
+    }
+
+    /**
+     * Gira o olhar so o necessario para o chefe ficar dentro da tela (com folga da borda). Close do rosto de alguem
+     * (o olhar no proprio dono do plano) fica como esta.
+     */
+    private static Vec3 keepBoss(EncClient.State s, Shot sh, Vec3 eye, Vec3 at, float partial) {
+        if (sh.at().equals("boss") || sh.at().equals(sh.from())) return at;
+        Entity b = s.boss();
+        if (b == null) return at;
+        Vec3 bp = b.getPosition(partial).add(0, b.getBbHeight() * 0.55, 0);
+        Vec3 d = at.subtract(eye), w = bp.subtract(eye);
+        double dl = d.length(), wl = w.length();
+        if (dl < 1e-3 || wl < 1e-3) return at;
+        Vec3 dn = d.scale(1 / dl), wn = w.scale(1 / wl);
+        double ang = Math.toDegrees(Math.acos(Mth.clamp(dn.dot(wn), -1, 1)));
+        // meia largura da tela ~ 35 graus no fov normal; deixa 8 de folga
+        double limit = 27 * Math.max(0.5, sh.fov());
+        if (ang <= limit || ang > 150) return at;
+        double u = (ang - limit) / ang;
+        Vec3 nd = dn.scale(1 - u).add(wn.scale(u)).normalize();
+        return eye.add(nd.scale(dl));
     }
 
     /** Troca grande de enquadramento (angulo do olhar ou posicao da camera): vale um corte seco. */

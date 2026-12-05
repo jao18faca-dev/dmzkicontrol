@@ -630,6 +630,13 @@ public final class EncClient {
                 if (c > 0) com.dmzkicontrol.client.body.BossMoves.attack(e, ev.bossAnim.substring(c + 1));
                 else com.dmzkicontrol.client.body.BossMoves.attack(e, ev.fx != null);
             }
+            // ataque de ki do chefe com a animacao do ataque dele (Kamehameha do Cell, Galick Gun do Vegeta...):
+            // carrega na carga e solta no disparo, segurando o braco esticado enquanto o raio dura
+            if (role < 0 && e != null) {
+                if ("charge_on".equals(ev.bossAnim) && chargeFx(ev.fx)) com.dmzkicontrol.client.body.BossMoves.cast(e, ev.fxDur);
+                else if ("charge_off".equals(ev.bossAnim) || (ev.bossAnim == null && beamFx(ev.fx)))
+                    com.dmzkicontrol.client.body.BossMoves.fire(e, Math.max(20, ev.fxDur));
+            }
             if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim) && e instanceof software.bernie.geckolib.animatable.GeoEntity geo
                     && !com.dmzkicontrol.client.body.BossMoves.hurt(e, ev.bossAnim)) {
                 try {
@@ -646,6 +653,30 @@ public final class EncClient {
             if (role >= 0 && ev.hurt > 0) com.dmzkicontrol.client.anime.AnimeFx.jolt(e, Math.min(1.2f, 0.5f + ev.hurt * 4f), S.boss(), stop);
         }
         if (mine && ev.hurt > 0) EncHud.hurtFlash();
+        // carga de ataque grande (de quem for): o cenario escurece na cor do ki
+        if (S.participant() && ev.fx != null && ev.fxDur >= 20) {
+            int col = switch (ev.fx) {
+                case "kame_charge" -> 0x3FA0FF;
+                case "makanko_charge" -> 0xFFE45A;
+                case "hakai" -> 0xB04CFF;
+                case "boss_charge" -> 0xFF5A3C;
+                case "charge" -> 0xFFC040;
+                case "genki", "genki_clash" -> 0x8FD8FF;
+                case "clash" -> 0xFFFFFF;
+                default -> -1;
+            };
+            if (col >= 0) EncHud.mood(Math.min(ev.fxDur, 140), col);
+        }
+    }
+
+    /** Carga de um ataque de ki (esfera ou raio) do chefe. */
+    private static boolean chargeFx(String fx) {
+        return fx != null && (fx.equals("boss_charge") || fx.equals("kame_charge") || fx.equals("hakai") || fx.equals("makanko_charge"));
+    }
+
+    /** Raio ou esfera do chefe saindo (choque de feixes, Hakai, Genki Dama segurada). */
+    private static boolean beamFx(String fx) {
+        return fx != null && (fx.equals("clash") || fx.equals("hakai_clash") || fx.equals("genki_clash"));
     }
 
     /** Reacoes de golpe do chefe que cada cliente toca sozinho, no tempo dele (o servidor nao manda mais essas). */

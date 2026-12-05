@@ -77,6 +77,42 @@ public final class BossStyle {
         return null;
     }
 
+    /**
+     * Carga e disparo do ataque de ki de cada chefe, com as animacoes do jogador no DMZ ({@code ki.*}) e no Sparking
+     * (Death Ball, Eraser Cannon...). Cada par vem com reservas: o primeiro que existir vale (sem o Sparking cai na
+     * do DMZ). null = o chefe nao tem gesto de ki proprio (gigantes usam a boca).
+     */
+    public static String[][] ki(String entityId) {
+        if (entityId == null) return null;
+        String id = entityId.substring(entityId.indexOf(':') + 1);
+        if (id.contains("ozaru") || id.contains("cell_max")) return null;
+        if (id.contains("golden")) return pairs("golden_death_ball", "death_ball", "large_ball");
+        if (id.contains("frieza") || id.contains("freeza")) return pairs("death_ball", "large_ball");
+        if (id.contains("cell") || id.contains("ginyu_goku") || id.contains("black")) return pairs("kameha");
+        if (id.contains("vegeta")) return pairs("galick", "finalflash");
+        // Break Cannon do Nappa, Eraser Gun do Recoome e a onda pela boca do Dodoria
+        if (id.contains("nappa") || id.contains("recoome") || id.contains("dodoria")) return pairs("mouth_blast", "large_ball");
+        if (id.contains("a19")) return pairs("laser", "large_ball");
+        if (id.contains("broly")) return pairs("eraser_cannon", "omega_blaster", "large_ball");
+        if (id.contains("jiren")) return pairs("power_blitz", "large_ball");
+        if (id.contains("beerus")) return pairs("beerus_ball", "bigbang", "large_ball");
+        // Kid Boo e Super Boo: Vanishing Ball; o gordo usa a esfera comum
+        if ((id.contains("buu") || id.contains("boo")) && !id.contains("fat")) return pairs("vanishing_ball", "large_ball");
+        if (id.contains("granolah") || id.contains("gamma")) return pairs("laser", "dodonpa", "large_ball");
+        if (id.contains("raditz") || id.contains("jeice")) return pairs("large_ball");
+        return pairs("large_ball");
+    }
+
+    /** {cast...}, {fire...} para os nomes dados, na ordem de preferencia. */
+    private static String[][] pairs(String... names) {
+        String[] cast = new String[names.length], fire = new String[names.length];
+        for (int i = 0; i < names.length; i++) {
+            cast[i] = "ki." + names[i] + "_cast";
+            fire[i] = "ki." + names[i] + "_fire";
+        }
+        return new String[][]{cast, fire};
+    }
+
     /** Estilo pelo id da entidade (com ou sem dominio). */
     public static BossStyle of(String entityId) {
         if (entityId == null) return DEFAULT;

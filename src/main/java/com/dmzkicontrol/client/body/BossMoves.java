@@ -28,6 +28,12 @@ import java.util.Optional;
  */
 public final class BossMoves {
     private static final ResourceLocation FILE = new ResourceLocation("dmzkicontrol", "animations/cutscene.animation.json");
+    /** Animacoes do jogador no DMZ e no Sparking (ki, golpes especiais, combate): o chefe tem os mesmos ossos. */
+    private static final ResourceLocation[] PLAYER_FILES = {
+            new ResourceLocation("dragonminez", "animations/entity/races/ki.animation.json"),
+            new ResourceLocation("dragonminez", "animations/entity/races/skp.animation.json"),
+            new ResourceLocation("dragonminez", "animations/entity/races/combat.animation.json"),
+            new ResourceLocation("dmzsparking", "animations/entity/races/sparking.animation.json")};
     private static final String[] BONES = {"root", "waist", "head", "right_arm", "left_arm", "right_leg", "left_leg"};
     /** Cotovelo e joelho do chefe ficam retos no golpe (a animacao do DMZ podia deixar dobrados no meio do soco). */
     private static final String[] STRAIGHT = {"right_forearm", "left_forearm", "right_knee", "left_knee"};
@@ -62,11 +68,14 @@ public final class BossMoves {
         /** Reacao (rx_): entra em 1 tick, a pancada estala; golpe entra em 2. */
         final boolean snap;
         double paused, last = -1;
+        /** Segura o ultimo quadro ate esta idade (ticks): carga do Kamehameha, raio no choque de feixes. */
+        double hold;
 
         Play(String name, Clip clip, double start, boolean snap) {
             this.name = name;
             this.clip = clip;
             this.start = start;
+            this.hold = clip.length() * 20.0;
             this.born = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() + Minecraft.getInstance().getFrameTime() : start;
             this.snap = snap;
         }
@@ -197,6 +206,31 @@ public final class BossMoves {
         return play(boss, name, 0);
     }
 
+    /** Carga do ataque de ki do chefe (Kamehameha do Cell, Galick Gun do Vegeta, Death Ball do Freeza...). */
+    public static boolean cast(Entity boss, int ticks) {
+        return kiMove(boss, 0, ticks);
+    }
+
+    /** Disparo do ataque de ki do chefe, segurando a pose enquanto o raio dura. */
+    public static boolean fire(Entity boss, int ticks) {
+        return kiMove(boss, 1, ticks);
+    }
+
+    private static boolean kiMove(Entity boss, int which, int ticks) {
+        if (boss == null) return false;
+        String[][] k = com.dmzkicontrol.encounter.BossStyle.ki(net.minecraft.world.entity.EntityType.getKey(boss.getType()).toString());
+        if (k == null) return false;
+        for (String name : k[which]) {
+            if (clip(name) == null) continue;
+            if (!play(boss, name, 0)) return false;
+            Play pl = PLAYS.get(boss.getId());
+            if (pl != null) pl.hold = Math.max(pl.hold, ticks);
+            LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
+            return true;
+        }
+        return false;
+    }
+
     private static boolean play(Entity boss, String name, int skip) {
         Minecraft mc = Minecraft.getInstance();
         if (boss == null || mc.level == null || !enabled()) return false;
@@ -204,7 +238,7 @@ public final class BossMoves {
         if (c == null) return false;
         double now = mc.level.getGameTime() + mc.getFrameTime();
         // quem nao e chefe do DMZ nunca chega no apply: limpa os antigos
-        PLAYS.values().removeIf(p -> now - p.start > 200 || now < p.start - 40);
+        PLAYS.values().removeIf(p -> now - p.start > Math.max(200, p.hold + 20) || now < p.start - 40);
         PLAYS.put(boss.getId(), new Play(name, c, now - Math.min(skip, 8), name.startsWith("rx_")));
         return true;
     }
@@ -245,7 +279,8 @@ public final class BossMoves {
         if (pl.last >= 0 && stop) pl.paused += Math.max(0, raw - pl.last);
         pl.last = raw;
         double age = raw - pl.start - pl.paused;
-        double total = pl.clip.length() * 20.0;
+        double clipLen = pl.clip.length() * 20.0;
+        double total = Math.max(clipLen, pl.hold);
         if (age >= total || age < -40) {
             PLAYS.remove(e.getId());
             return;
@@ -253,7 +288,8 @@ public final class BossMoves {
         if (age < 0) age = 0;
         double in = Math.max(0, Math.min(age, raw - pl.born));
         float k = (float) Math.min(Mth.clamp(in / (pl.snap ? 1.0 : 2.0), 0, 1), Mth.clamp((total - age) / 3.0, 0, 1));
-        double t = age / 20.0;
+        // depois do fim do clipe segura o ultimo quadro (o braco do Kamehameha continua esticado no raio)
+        double t = Math.min(age, clipLen) / 20.0;
         for (String name : BONES) {
             CoreGeoBone b = processor.getBone(name);
             float[][] keys = pl.clip.rot().get(name);
@@ -283,8 +319,8 @@ public final class BossMoves {
             root.setPosZ(Mth.lerp(k, root.getPosZ(), init.getOffsetZ() + v[2]));
             root.markPositionAsChanged();
         }
-        tail(processor, pl.name, t, total / 20.0, k);
-        jaw(processor, pl.name, t, total / 20.0, k);
+        tail(processor, pl.name, t, clipLen / 20.0, k);
+        jaw(processor, pl.name, t, clipLen / 20.0, k);
         for (String name : STRAIGHT) {
             CoreGeoBone b = processor.getBone(name);
             if (b == null) continue;
@@ -350,11 +386,16 @@ public final class BossMoves {
         return CLIPS.get(name);
     }
 
-    /** Le so as rotacoes dos golpes mc_* e reacoes rx_* do nosso arquivo de animacoes. */
+    /** Le as rotacoes dos nossos golpes (mc_, rx_, bx_, sx_) e das animacoes de ki e golpe do DMZ e do Sparking. */
     private static void load() {
         loaded = true;
+        readFile(FILE, true);
+        for (ResourceLocation f : PLAYER_FILES) readFile(f, false);
+    }
+
+    private static void readFile(ResourceLocation file, boolean ours) {
         try {
-            Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(FILE);
+            Optional<Resource> res = Minecraft.getInstance().getResourceManager().getResource(file);
             if (res.isEmpty()) return;
             JsonObject anims;
             try (Reader r = res.get().openAsReader()) {
@@ -362,40 +403,75 @@ public final class BossMoves {
             }
             for (Map.Entry<String, JsonElement> a : anims.entrySet()) {
                 String full = a.getKey();
-                if (!full.startsWith("dmzkicontrol.cs.mc_") && !full.startsWith("dmzkicontrol.cs.rx_")
-                        && !full.startsWith("dmzkicontrol.cs.bx_") && !full.startsWith("dmzkicontrol.cs.sx_")) continue;
-                JsonObject o = a.getValue().getAsJsonObject();
-                float len = o.has("animation_length") ? o.get("animation_length").getAsFloat() : 0.5f;
-                Map<String, float[][]> rot = new HashMap<>();
-                JsonObject bones = o.getAsJsonObject("bones");
-                for (String bone : BONES) {
-                    if (!bones.has(bone)) continue;
-                    JsonObject bo = bones.getAsJsonObject(bone);
-                    if (!bo.has("rotation") || !bo.get("rotation").isJsonObject()) continue;
-                    List<float[]> keys = new ArrayList<>();
-                    for (Map.Entry<String, JsonElement> k : bo.getAsJsonObject("rotation").entrySet()) {
-                        JsonElement v = k.getValue();
-                        JsonArray arr = v.isJsonArray() ? v.getAsJsonArray() : v.getAsJsonObject().getAsJsonArray("vector");
-                        keys.add(new float[]{Float.parseFloat(k.getKey()), arr.get(0).getAsFloat(), arr.get(1).getAsFloat(), arr.get(2).getAsFloat()});
-                    }
-                    keys.sort((p, q) -> Float.compare(p[0], q[0]));
-                    if (!keys.isEmpty()) rot.put(bone, keys.toArray(new float[0][]));
+                String name;
+                if (ours) {
+                    if (!full.startsWith("dmzkicontrol.cs.mc_") && !full.startsWith("dmzkicontrol.cs.rx_")
+                            && !full.startsWith("dmzkicontrol.cs.bx_") && !full.startsWith("dmzkicontrol.cs.sx_")) continue;
+                    name = full.substring("dmzkicontrol.cs.".length());
+                } else {
+                    if (!full.startsWith("ki.") && !full.startsWith("skp.") && !full.startsWith("combat.")) continue;
+                    name = full;
                 }
-                float[][] rootPos = null;
-                if (bones.has("root") && bones.getAsJsonObject("root").has("position") && bones.getAsJsonObject("root").get("position").isJsonObject()) {
-                    List<float[]> keys = new ArrayList<>();
-                    for (Map.Entry<String, JsonElement> k : bones.getAsJsonObject("root").getAsJsonObject("position").entrySet()) {
-                        JsonElement v = k.getValue();
-                        JsonArray arr = v.isJsonArray() ? v.getAsJsonArray() : v.getAsJsonObject().getAsJsonArray("vector");
-                        keys.add(new float[]{Float.parseFloat(k.getKey()), arr.get(0).getAsFloat(), arr.get(1).getAsFloat(), arr.get(2).getAsFloat()});
-                    }
-                    keys.sort((p, q) -> Float.compare(p[0], q[0]));
-                    if (!keys.isEmpty()) rootPos = keys.toArray(new float[0][]);
+                try {
+                    CLIPS.put(name, parse(a.getValue().getAsJsonObject()));
+                } catch (Throwable ignored) {
+                    // uma animacao com formato estranho nao derruba as outras
                 }
-                CLIPS.put(full.substring("dmzkicontrol.cs.".length()), new Clip(len, rot, rootPos));
             }
         } catch (Throwable t) {
-            // arquivo diferente do esperado: o chefe segue com as animacoes do DMZ
+            // arquivo diferente do esperado (ou mod ausente): o chefe segue com o que ja tem
+        }
+    }
+
+    private static Clip parse(JsonObject o) {
+        float len = o.has("animation_length") ? o.get("animation_length").getAsFloat() : 0.5f;
+        Map<String, float[][]> rot = new HashMap<>();
+        JsonObject bones = o.getAsJsonObject("bones");
+        for (String bone : BONES) {
+            if (!bones.has(bone)) continue;
+            JsonObject bo = bones.getAsJsonObject(bone);
+            if (!bo.has("rotation") || !bo.get("rotation").isJsonObject()) continue;
+            float[][] keys = keys(bo.getAsJsonObject("rotation"));
+            if (keys != null) rot.put(bone, keys);
+        }
+        float[][] rootPos = null;
+        if (bones.has("root") && bones.getAsJsonObject("root").has("position") && bones.getAsJsonObject("root").get("position").isJsonObject())
+            rootPos = keys(bones.getAsJsonObject("root").getAsJsonObject("position"));
+        return new Clip(len, rot, rootPos);
+    }
+
+    private static float[][] keys(JsonObject frames) {
+        List<float[]> keys = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> k : frames.entrySet()) {
+            JsonElement v = k.getValue();
+            JsonArray arr = vec(v);
+            if (arr == null && v.isJsonObject() && v.getAsJsonObject().has("post")) arr = vec(v.getAsJsonObject().get("post"));
+            if (arr == null || arr.size() < 3) continue;
+            keys.add(new float[]{Float.parseFloat(k.getKey()), num(arr.get(0)), num(arr.get(1)), num(arr.get(2))});
+        }
+        if (keys.isEmpty()) return null;
+        keys.sort((p, q) -> Float.compare(p[0], q[0]));
+        return keys.toArray(new float[0][]);
+    }
+
+    private static JsonArray vec(JsonElement v) {
+        if (v.isJsonArray()) return v.getAsJsonArray();
+        if (v.isJsonObject() && v.getAsJsonObject().has("vector") && v.getAsJsonObject().get("vector").isJsonArray())
+            return v.getAsJsonObject().getAsJsonArray("vector");
+        return null;
+    }
+
+    /** Numero do quadro; nas formulas do Blockbench ("42+math.sin(query.anim_time*600)*1.2") fica a parte fixa. */
+    private static float num(JsonElement e) {
+        if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber()) return e.getAsFloat();
+        String s = e.getAsString().trim();
+        int i = 0;
+        if (i < s.length() && (s.charAt(i) == '-' || s.charAt(i) == '+')) i++;
+        while (i < s.length() && (Character.isDigit(s.charAt(i)) || s.charAt(i) == '.')) i++;
+        try {
+            return i == 0 ? 0f : Float.parseFloat(s.substring(0, i));
+        } catch (NumberFormatException ex) {
+            return 0f;
         }
     }
 }

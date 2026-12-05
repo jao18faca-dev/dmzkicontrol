@@ -71,6 +71,7 @@ public final class EncHud implements IGuiOverlay {
     // ------------------------------------------------------------------ gatilhos
 
     public static void reset() {
+        moodFrom = moodUntil = -1;
         LINES.clear();
         SFX.clear();
         STAMPS.clear();
@@ -119,6 +120,20 @@ public final class EncHud implements IGuiOverlay {
         float left = shakeAmp * (float) (u * u);
         shakeAmp = Math.max(left, amp);
         shakeAt = now(0);
+    }
+
+    private static double moodFrom = -1, moodUntil = -1;
+    private static int moodColor = 0xFFC040;
+
+    /**
+     * Carga de um ataque grande (Kamehameha, Galick Gun, Death Ball, Makankosappo): como no anime, o cenario
+     * escurece e a borda da tela brilha na cor do ki enquanto dura.
+     */
+    public static void mood(int ticks, int color) {
+        double n = now(0);
+        if (n > moodUntil) moodFrom = n;
+        moodUntil = Math.max(moodUntil, n + ticks);
+        moodColor = color;
     }
 
     public static void hurtFlash() {
@@ -219,6 +234,14 @@ public final class EncHud implements IGuiOverlay {
             float k = (float) Math.min(1, Math.min(t / 10.0, (beat.len - t) / 10.0));
             g.fill(0, 0, w, h, DmzStyle.argb(0.22f * k, 0x000010));
             SceneOverlay.vignette(g, w, h, 0xFFC040, 0.55f * k);
+        }
+        // carga de ataque grande: cenario escuro e borda na cor do ki
+        if (moodUntil > now) {
+            float k = (float) Math.min(1, Math.min((now - moodFrom) / 8.0, (moodUntil - now) / 8.0));
+            if (k > 0) {
+                g.fill(0, 0, w, h, DmzStyle.argb(0.30f * k, 0x05040C));
+                SceneOverlay.vignette(g, w, h, moodColor, 0.45f * k);
+            }
         }
         // dano tomado: borda vermelha
         double hs = now - hurtAt;

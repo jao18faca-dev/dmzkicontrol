@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.15.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.16.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -304,7 +304,15 @@ Recursos:
   - Parceiro: `EncClient.Body` por papel (âncora, velocidade, lado do salto, giro, `pos`); `moveBody` vale para todos os papéis e `placeOthers` põe o colega na marca simulada todo tick (`setPos`, olhando o chefe). Os dois PCs mostram a mesma coreografia e as âncoras da câmera (`group`, `mid`, `p0`) não seguem mais a posição da rede. `TO_ROLE` usa a marca simulada.
   - Trocas: `EncScripts.duo` (depois de cada `piece`): nos lances do grupo (`FLIP_KICK`, `DROPKICK`, `SPIN_HEEL`, `SPIN_BACKFIST`, `CLASH`, `VOLLEY_BACK`) as evs `ALL` viram solo (`n(1,1)`), uma cópia para quem bate (`k % 2`, `n(2,2)`) e outra para 3+; quem cobre recua (`LANE`), solta `kiblast` no contato + 1, chefe defende e leva `burst` em + 9. `Ev.copy`. Buraco precisa de `DUO_TAIL` = 8 a mais.
 
+- **5.16.0 — animações de ki do DMZ/Sparking no chefe, luz e câmera.** Pedido do dono: combate "paradão", Cell sem preparar o Kamehameha, animação atrasada/travada, melhorar câmera e iluminação.
+  - `BossMoves` também lê `dragonminez:animations/entity/races/{ki,skp,combat}.animation.json` e `dmzsparking:animations/entity/races/sparking.animation.json` (nomes completos `ki.*`, `skp.*`, `combat.*`; fórmula Molang vira a parte fixa, `num`; quadro em `post`). `Play.hold`: segura o último quadro até N ticks. `cast`/`fire` pelo `BossStyle.ki(id)` (pares com reserva: Cell/Black/Ginyu-Goku `kameha`, Vegeta `galick`, Freeza `death_ball` (dourado `golden_death_ball`), Nappa/Recoome/Dodoria `mouth_blast`, A19 `laser`, Broly `eraser_cannon`, Jiren `power_blitz`, Bills `beerus_ball`, Kid/Super Boo `vanishing_ball`, Granolah/Gamma `laser`, resto `large_ball`; gigantes null). `EncClient.fire`: chefe com `charge_on` + fx de carga (`boss_charge`, `kame_charge`, `hakai`, `makanko_charge`) → `cast`; `charge_off` ou `clash`/`hakai_clash`/`genki_clash` sem anim → `fire` segurando `fxDur`. Antes o `charge_on` só ligava a aura do DMZ (`setKiCharge`). O Sparking não tem golpes corpo a corpo próprios (só ki e trabalho).
+  - Jogador: Makankosappo e Final Flash com `ki.makkako_*`/`ki.finalflash_*` do DMZ (eram poses nossas). `ArmAnimDriver`: pedido não corre durante o congelamento (`AnimeFx.stopped` estende o fim; golpe curto sumia na metade); mistura de pose 3 e de loop 4 ticks (eram 5/7), golpes ficam em 2 (contato calibrado).
+  - `EncHud.mood`: carga de ataque grande (`fxDur` ≥ 20) escurece 30% e põe vinheta na cor do ki (Kamehameha azul, Makankosappo amarelo, Hakai roxo, carga do chefe vermelha, choque branco), até 140 ticks. `EncCamera.keepBoss`: gira o olhar o mínimo para o chefe ficar a ≤ 27°×fov do centro (fora planos no chefe e close do próprio dono). Close do rosto do jogador com |ox| ≥ 0,9.
+  - Testado no cliente de dev (`gradlew runClient`, JDK 17 em `~/.gradle/gradle.properties`) com `/dmzluta cell 3` e `/dmzdemo`: Cell na pose do Kamehameha, choque de raios, cena escurecendo.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.16.0: chefes com a animação de ki deles (Vegeta, Freeza, Broly, Jiren, Bills, Boo; com o Sparking), Makankosappo/Final Flash do jogador, poses que não somem no impacto, câmera mantendo o chefe em quadro.
+- Missão 11 do Granolah (`dmzkicontrol_11_monaito_will_not_leave`): recompensa `dragonminez:cereal_dball_radar` não existe no DMZ 2.2.1 (aviso no chat ao entrar).
 - 5.15.0: luta em dupla (parceiro no lugar certo, câmera sem tranco, um bate e o outro cobre nas trocas); sem voar, dash ou andar na cena (nem carregando o ki); voo voltando no fim para quem voava.
 - 5.14.4: aviso de "treino do prazo completo" só quando o TP (saldo + gasto em atributos) chega mesmo ao pedido; TP voltando a render mais no prazo dos Saiyajins.
 - 5.14.3: ir ao Outro Mundo (Caminho da Serpente) sem o jogo parar de carregar.

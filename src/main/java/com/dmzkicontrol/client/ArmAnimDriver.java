@@ -179,7 +179,7 @@ public final class ArmAnimDriver {
                     double tempo = encPose(p) ? beatTempo() : 1.0;
                     state.getController().setAnimationSpeed(snap || strike ? 1.0 : 1.0 / tempo);
                     // reacao entra de estalo (o golpe empurra); golpe rapido; pose de cena mesclando devagar
-                    state.getController().transitionLength(snap ? 1 : strike ? 2 : looping ? 7 : 5);
+                    state.getController().transitionLength(snap ? 1 : strike ? 2 : looping ? 4 : 3);
                     RawAnimation raw = looping ? RawAnimation.begin().thenLoop(want)
                             : strike ? RawAnimation.begin().thenPlayAndHold(want)
                             : want.contains("_fire") ? RawAnimation.begin().thenPlay(want) : RawAnimation.begin().thenPlayAndHold(want);
@@ -205,6 +205,15 @@ public final class ArmAnimDriver {
         SealAnimations.ensureInjected();
         for (AbstractClientPlayer p : mc.level.players()) attach(p);
         long now = mc.level.getGameTime();
+        // congelamento do impacto: a animacao para junto (AnimClock), entao o pedido tambem nao corre; antes o
+        // golpe de 8 ticks com 5 de congelamento sumia na metade e parecia que a animacao nem tinha saido
+        for (Map.Entry<Integer, Object[]> en : REQUESTS.entrySet()) {
+            Entity who = mc.level.getEntity(en.getKey());
+            try {
+                if (who != null && com.dmzkicontrol.client.anime.AnimeFx.stopped(who, 0f)) en.getValue()[1] = (long) en.getValue()[1] + 1;
+            } catch (Throwable ignored) {
+            }
+        }
         REQUESTS.entrySet().removeIf(en -> now > (long) en.getValue()[1] + 1);
         hitReactions(mc, now);
     }

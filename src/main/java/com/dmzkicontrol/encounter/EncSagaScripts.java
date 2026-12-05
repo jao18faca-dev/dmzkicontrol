@@ -378,7 +378,7 @@ final class EncSagaScripts {
     /** Pose e efeito do golpe de energia dos jogadores. */
     enum Style {
         KAME("ki.kameha_cast", "ki.kameha_fire", "kame_charge"),
-        FLASH("dbz_flash_charge_loop", "dbz_flash_fire", "charge"),
+        FLASH("ki.finalflash_cast", "ki.finalflash_fire", "charge"),
         ONE_HAND("dbz_kame_onehand_loop", "dbz_kame_onehand_loop", "kame_charge");
 
         final String cast, fire, chargeFx;
@@ -511,10 +511,10 @@ final class EncSagaScripts {
             b.ev(0, 0).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.9f).move(MoveKind.ABS, 0, p.lift, -1.0, 1f).pose("clench", 70).n(2, 4);
             b.ev(6, 0).impact(2).shake(2f).snd(d("block3")).n(2, 4);
             b.ev(8, BOSS).boss("hurt_down").n(2, 4);
-            b.ev(10, 1).pose("dbz_makanko_charge_loop", 60).fx("makanko_charge", 60).size(0.8f).snd(d("ki_charge_loop"), 0.8f, 1.2f).n(2, 4);
-            b.ev(10, OTHERS).pose("dbz_makanko_charge_loop", 60).fx("makanko_charge", 60).size(0.7f).n(3, 4);
+            b.ev(10, 1).pose("ki.makkako_cast", 60).fx("makanko_charge", 60).size(0.8f).snd(d("ki_charge_loop"), 0.8f, 1.2f).n(2, 4);
+            b.ev(10, OTHERS).pose("ki.makkako_cast", 60).fx("makanko_charge", 60).size(0.7f).n(3, 4);
         }
-        b.ev(10, 0).pose("dbz_makanko_charge_loop", 60).fx("makanko_charge", 60).size(0.8f).snd(d("ki_charge_loop"), 0.8f, 1.2f).n(1, 1);
+        b.ev(10, 0).pose("ki.makkako_cast", 60).fx("makanko_charge", 60).size(0.8f).snd(d("ki_charge_loop"), 0.8f, 1.2f).n(1, 1);
         b.ev(30, BOSS).boss("attack:mc_cross").shake(1f);
 
         Beat m = p.beat(Kind.MASH, 200).caption(cap(hold ? "hold" : "mash")).tug(0.011f, 0.045f).start(0.45f).surge(60, 92).surge(130, 166);
@@ -531,9 +531,9 @@ final class EncSagaScripts {
         win.shot(0, 0, "mid", 5.5, 1.4, 1.0, "mid", 0, 1.5, 0, 1.0f, 5f);
         face(win, 14, 0, faceH, -6f);
         win.shot(30, 10, "boss", 2.0, 1.0, -3.4, "boss", 0, 1.4, 0, 0.95f);
-        win.ev(0, 1).pose("dbz_makanko_fire", 30).fx("makanko", 40, BOSS).size(1.2f).impact(3).shake(4f).snd(d("laserbeam"), 1.2f, 0.7f).n(2, 4);
-        win.ev(0, OTHERS).pose("dbz_makanko_fire", 30).fx("makanko", 40, BOSS).size(1.0f).n(3, 4);
-        win.ev(0, 0).pose("dbz_makanko_fire", 30).fx("makanko", 40, BOSS).size(1.2f).impact(3).shake(4f).snd(d("laserbeam"), 1.2f, 0.7f).n(1, 1);
+        win.ev(0, 1).pose("ki.makkako_fire", 30).fx("makanko", 40, BOSS).size(1.2f).impact(3).shake(4f).snd(d("laserbeam"), 1.2f, 0.7f).n(2, 4);
+        win.ev(0, OTHERS).pose("ki.makkako_fire", 30).fx("makanko", 40, BOSS).size(1.0f).n(3, 4);
+        win.ev(0, 0).pose("ki.makkako_fire", 30).fx("makanko", 40, BOSS).size(1.2f).impact(3).shake(4f).snd(d("laserbeam"), 1.2f, 0.7f).n(1, 1);
         win.ev(2, BOSS).fx("impact_star", 14).size(2f).boss("knocked_out").snd(d("ki_explosion_impact"), 1.2f, 0.7f);
         if (hold) win.ev(4, 0).pose("base.flyback", 30).fx("burst", 10).size(0.6f).move(MoveKind.OFFSET, 0, 0.4, 2.5, 0.3f).n(2, 4);
         win.ev(60, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 18);
@@ -881,14 +881,14 @@ final class EncSagaScripts {
         face(b, 30, 0, 1.8, -4f);
         b.shot(50, 0, "p0", 0.25, 1.6, -0.9, "p0", 0, 1.4, 0, 0.55f, 6f);
         b.shot(68, 10, "mid", 16, 1.0, 0, "mid", 0, 1.8, 0, 1.05f);
-        b.ev(0, ALL).pose("dbz_flash_charge_loop", 90).fx("charge", 90).snd(d("ki_charge_loop"), 1f, 0.8f);
+        b.ev(0, ALL).pose("ki.finalflash_cast", 90).fx("charge", 90).snd(d("ki_charge_loop"), 1f, 0.8f);
         b.ev(30, BOSS).boss("charge_on").fx("boss_charge", 50);
         b.ev(70, ALL).fx("rage", 20).shake(2f);
         Beat m = p.beat(Kind.MASH, 200).caption(cap("mash")).tug(0.010f, 0.045f).start(0.45f).surge(70, 104).surge(140, 170);
         m.shot(0, 0, "mid", 16, 1.2, 0, "mid", 0, 1.8, 0, 1.05f)
                 .shot(80, 20, "boss", -1.6, 1.8, -3, "mid", 0, 1.8, 0, 0.9f, -4f)
                 .shot(150, 20, "group", 1.0, 0.6, 3.4, "mid", 0, 2.2, 0, 0.85f, 6f);
-        m.ev(0, ALL).pose("dbz_flash_fire", 200).impact(3).shake(3f).snd(d("ki_kame_fire"), 1.3f, 0.7f);
+        m.ev(0, ALL).pose("ki.finalflash_fire", 200).impact(3).shake(3f).snd(d("ki_kame_fire"), 1.3f, 0.7f);
         m.ev(0, BOSS).fx("clash", 200).size(1.2f).boss("charge_off");
         Beat win = m.onWin(80, 0.2f);
         win.shot(0, 0, "group", 1.0, 0.8, 3.0, "boss", 0, 1.6, 0, 0.9f, 5f);
