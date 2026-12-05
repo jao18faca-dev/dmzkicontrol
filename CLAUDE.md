@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.14.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.14.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -297,7 +297,10 @@ Recursos:
 
 - **5.14.3 — Outro Mundo travando com o Noea + C2ME.** Deadlock achado por thread dump no Caminho da Serpente: `OtherworldHeightmapRepair.completed` do Noea (`static synchronized`) chama `setUnsaved(true)` na thread do C2ME, que trava o mapa de autosave; o servidor, segurando esse mapa no `runOneChunkAutoSave`, chama `normalSaveResult` (mesmo lock). `mixin/NoeaHeightmapRepairMixin` (redirect do `m_8092_` no `completed`) joga o `setUnsaved` para o começo do tick do servidor (`compat/NoeaHeightmapDeadlock`). Os avisos de heightmap (43 × 37) continuam: o Noea muda a altura do Outro Mundo para 896 e o gerador do DMZ é de 448; inofensivos.
 
+- **5.14.4 — treino do prazo conta o TP de verdade.** O dono viu "Treino do prazo completo" sem ter o TP (log: ~120 mil de treinos visíveis contra 1,8 milhão pedidos). A curva somava o que passava pelo `TPGainEvent`, e TP que outro mod reduzia ou cancelava depois contava igual. `StoryTraining.real`: saldo de TP agora − `tp0` (guardado no `begin`) + `tpBetween(from, nível de agora)`; o ritmo e o aviso usam isso, e o `reached` volta a false se o real cair abaixo do pedido. Prazo antigo sem `tp0`: começa a contar do saldo de agora.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.14.4: aviso de "treino do prazo completo" só quando o TP (saldo + gasto em atributos) chega mesmo ao pedido; TP voltando a render mais no prazo dos Saiyajins.
 - 5.14.3: ir ao Outro Mundo (Caminho da Serpente) sem o jogo parar de carregar.
 - 5.14.1: árvore de formas com "Instinto Superior"/"Ultra Ego" traduzidos nos grupos normais e o stack só com o Instinto Verdadeiro (sem a linha do Ultra Ego), no menu do Sparking e no do DMZ.
 - 5.14.0/5.14.2: os 4 discos no minigame de ritmo (aparecem na lista sem o disco no inventário, notas geradas, música toca até o fim) e na jukebox.

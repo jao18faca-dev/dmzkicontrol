@@ -69,6 +69,24 @@ public final class StoryTraining {
         return sum;
     }
 
+    /**
+     * TP que o jogador juntou de verdade desde o comeco do prazo: saldo de agora menos o do comeco, mais o gasto em
+     * atributos desde entao. Antes somava o que passava pelo evento de TP, e TP que outro mod reduzia ou cancelava
+     * depois contava igual (o "treino completo" chegava sem o jogador ter o TP).
+     */
+    private static long real(ServerPlayer sp, CompoundTag t) {
+        StatsData d = stats(sp);
+        if (d == null) return t.getLong("earned");
+        double tp = d.getResources().getTrainingPointsExact();
+        if (!t.contains("tp0")) {
+            // prazo comecado antes da 5.14.4: conta so o gasto em atributos daqui para frente
+            t.putDouble("tp0", tp);
+        }
+        int from = t.getInt("from"), now = d.getTpCostTotalStats();
+        long spent = Math.max(0, tpBetween(d, from, now));
+        return Math.max(0, Math.round(tp - t.getDouble("tp0")) + spent);
+    }
+
     /** Comeco de um prazo: guarda o nivel de agora, o nivel da chegada e o TP que falta. */
     static void begin(ServerPlayer sp, StoryDeadlines.Window w) {
         if (!cfg().trainingCurve || sp == null || w == null) return;
@@ -85,6 +103,7 @@ public final class StoryTraining {
         t.putInt("target", target);
         t.putLong("need", need);
         t.putLong("earned", 0);
+        t.putDouble("tp0", d.getResources().getTrainingPointsExact());
         save(sp, t);
         sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.train.start", target, l0).withStyle(ChatFormatting.AQUA));
         KiControlMod.LOGGER.info("[Treino] {}: prazo {} - nivel {} -> {} ({} TP).", sp.getGameProfile().getName(), w.id(), l0, target, need);
@@ -114,7 +133,8 @@ public final class StoryTraining {
             t = data(sp);
             if (!w.id().equals(t.getString("id"))) return gain;
         }
-        long need = t.getLong("need"), earned = t.getLong("earned");
+        long need = t.getLong("need");
+        long earned = real(sp, t);
         double f = Math.max(0.05, StoryDeadlines.progress(sp));
         double want = f * need;
         double m = 1.0;
@@ -125,6 +145,7 @@ public final class StoryTraining {
         long out = Math.min(Integer.MAX_VALUE, Math.round(gain * m));
         earned += out;
         t.putLong("earned", earned);
+        if (earned < need && t.getBoolean("reached")) t.putBoolean("reached", false);
         if (earned >= need && !t.getBoolean("reached")) {
             t.putBoolean("reached", true);
             sp.sendSystemMessage(Component.translatable("story.dmzkicontrol.train.reached", t.getInt("target")).withStyle(ChatFormatting.GREEN));
