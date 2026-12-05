@@ -304,6 +304,13 @@ public final class ClientSetup {
             ChargeMovement.onMovement(event);
         }
 
+        /** Luta cinematografica: o proprio corpo anda so pelo roteiro (depois de tudo, logo antes de andar). */
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void onLocalLivingTick(net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent event) {
+            if (event.getEntity() instanceof net.minecraft.client.player.LocalPlayer lp && lp == net.minecraft.client.Minecraft.getInstance().player)
+                com.dmzkicontrol.client.encounter.EncClient.onLocalTick(lp);
+        }
+
         /** Durante a cena o personagem fica parado. */
         @SubscribeEvent
         public static void onMovement(MovementInputUpdateEvent event) {

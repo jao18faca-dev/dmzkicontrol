@@ -321,6 +321,7 @@ public final class EncounterDirector {
         for (ServerPlayer p : ps) {
             p.getPersistentData().putBoolean(PLAYER_LOCK, p.isNoGravity());
             p.setNoGravity(true);
+            EncLock.begin(p);
             p.fallDistance = 0;
         }
         RUNS.put(run.id, run);
@@ -788,6 +789,7 @@ public final class EncounterDirector {
         CompoundTag pd = p.getPersistentData();
         p.setNoGravity(pd.getBoolean(PLAYER_LOCK));
         pd.remove(PLAYER_LOCK);
+        EncLock.end(p);
         p.fallDistance = 0;
     }
 

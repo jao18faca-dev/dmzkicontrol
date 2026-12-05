@@ -24,7 +24,8 @@ public final class ChargeMovement {
 
     public static void onMovement(MovementInputUpdateEvent event) {
         KiControlConfig.Movement cfg = KiControlConfig.get().movement;
-        if (!cfg.moveWhileChargingKi || CutsceneController.isActive() || com.dmzkicontrol.client.scene.ScenePlayback.isLocalActive()) return;
+        if (!cfg.moveWhileChargingKi || CutsceneController.isActive() || com.dmzkicontrol.client.scene.ScenePlayback.isLocalActive()
+                || com.dmzkicontrol.client.encounter.EncClient.active()) return;
         Player p = event.getEntity();
         Minecraft mc = Minecraft.getInstance();
         if (p != mc.player || mc.screen != null) return;

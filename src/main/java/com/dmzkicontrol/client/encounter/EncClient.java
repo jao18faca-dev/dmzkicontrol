@@ -71,16 +71,19 @@ public final class EncClient {
         public byte[] mashRecent = new byte[0];
         public int mashResult = -1;
         public byte[] charged = new byte[4];
-        // movimento local
-        Vec3 anchor;
-        float speed = 0.25f;
-        int hopSide = 1;
-        /** Ultimo tick em que o roteiro mexeu no meu lugar (parado ha muito tempo: o corpo flutua sozinho). */
-        long lastMoveAt;
-        /** Giro pela perna: inicio (tick), duracao, voltas, raio e angulo inicial. */
-        long swingStart = -1;
-        int swingDur;
-        double swingTurns, swingR, swingAng0;
+        /**
+         * Lugar de cada jogador pelo roteiro. Cada cliente move todos: o proprio corpo pelo movimento e os colegas
+         * direto na marca (a posicao que chega pela rede vem atrasada e aos trancos, e a dupla nao parecia junta).
+         */
+        Body[] bodies = new Body[0];
+
+        Body body(int role) {
+            return role >= 0 && role < bodies.length ? bodies[role] : null;
+        }
+
+        Body me() {
+            return body(myRole);
+        }
 
         public int n() {
             return players.length;
@@ -157,6 +160,26 @@ public final class EncClient {
         }
     }
 
+    /** Lugar de um jogador na arena pelo roteiro. */
+    static final class Body {
+        final int role;
+        Vec3 anchor;
+        float speed = 0.22f;
+        int hopSide = 1;
+        /** Ultimo tick em que o roteiro mexeu neste lugar (parado ha muito tempo: o corpo flutua sozinho). */
+        long lastMoveAt;
+        /** Giro pela perna: inicio (tick), duracao, voltas, raio e angulo inicial. */
+        long swingStart = -1;
+        int swingDur;
+        double swingTurns, swingR, swingAng0;
+        /** Posicao simulada (mundo) de um colega. */
+        Vec3 pos;
+
+        Body(int role) {
+            this.role = role;
+        }
+    }
+
     private static State S;
     private static CameraType previousCamera;
     private static int previousSlot = -1;
@@ -224,7 +247,6 @@ public final class EncClient {
         }
         S.beatIdx = m.beat();
         S.variant = m.variant();
-        S.lastMoveAt = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime();
         S.start = m.start();
         S.origin = new Vec3(m.ox(), m.oy(), m.oz());
         S.fx = m.fx();
@@ -253,15 +275,27 @@ public final class EncClient {
             S.watching = me >= 0;
         }
         S.myRole = me;
+        long gt = mc.level.getGameTime();
+        if (fresh || newPhase || S.bodies.length != S.n()) {
+            Body[] old = S.bodies;
+            S.bodies = new Body[S.n()];
+            for (int i = 0; i < S.n(); i++) {
+                Body b = new Body(i);
+                b.anchor = new Vec3(EncScript.laneX(i, S.n()), S.phase.lift, S.phase.distance);
+                b.hopSide = i % 2 == 0 ? 1 : -1;
+                // mesma pessoa no mesmo papel: continua de onde o corpo estava
+                if (!fresh && i < old.length) {
+                    b.hopSide = old[i].hopSide;
+                    b.pos = old[i].pos;
+                }
+                S.bodies[i] = b;
+            }
+        }
+        for (Body b : S.bodies) b.lastMoveAt = gt;
         if (newPhase && me >= 0) {
-            S.anchor = new Vec3(EncScript.laneX(me, S.n()), S.phase.lift, S.phase.distance);
-            S.speed = 0.22f;
             if (S.phase.title != null) EncHud.onPhaseStart(S);
         }
         if (fresh && me >= 0) {
-            S.anchor = new Vec3(EncScript.laneX(me, S.n()), S.phase.lift, S.phase.distance);
-            S.speed = 0.22f;
-            S.hopSide = me % 2 == 0 ? 1 : -1;
             if (previousCamera == null) previousCamera = mc.options.getCameraType();
             // a espada/item na mao atravessava os closes: na cena a mao fica vazia (volta depois)
             if (previousSlot < 0 && !mc.player.getMainHandItem().isEmpty()) {
@@ -458,8 +492,8 @@ public final class EncClient {
                 KiControlNetwork.CHANNEL.sendToServer(new EncMashC2S(S.id, S.beatIdx, chargeBuffer));
                 chargeBuffer = 0;
             }
-            moveLocal(mc.player);
         }
+        placeOthers(mc);
         S.progressShown += (S.progress - S.progressShown) * 0.35f;
         EncFx.tick(S);
         EncRocks.tick(S);
@@ -477,10 +511,11 @@ public final class EncClient {
         if (c.sense) return EncScript.senseKey(S.id, S.phaseIdx, S.beatIdx, c.index);
         if (c.chain >= 0) return EncScript.chainKey(S.id, S.phaseIdx, S.beatIdx, c.chainFirst, c.chainPos);
         if (c.key != Key.DODGE) return c.key;
-        double x = S.anchor == null ? 0 : S.anchor.x;
+        Body me = S.me();
+        double x = me == null || me.anchor == null ? 0 : me.anchor.x;
         if (x > 0.3) return Key.LEFT;
         if (x < -0.3) return Key.RIGHT;
-        return S.hopSide > 0 ? Key.LEFT : Key.RIGHT;
+        return me == null || me.hopSide > 0 ? Key.LEFT : Key.RIGHT;
     }
 
     /** Tecla de uma deixa como os colegas veem (a esquiva aparece como esquerda). */
@@ -562,7 +597,8 @@ public final class EncClient {
             if (ev.pose != null && e instanceof AbstractClientPlayer acp) {
                 String pose = ev.pose;
                 if ("dodge".equals(pose)) {
-                    double x = role == S.myRole && S.anchor != null ? S.anchor.x : S.local(acp.position()).x;
+                    Body bd = S.body(role);
+                    double x = bd != null && bd.anchor != null ? bd.anchor.x : S.local(acp.position()).x;
                     pose = x > 0.3 || (Math.abs(x) <= 0.3 && role % 2 == 0) ? "base.dodge_left" : "base.dodge_right";
                 }
                 // nome com ponto = animacao do proprio DMZ (base., combat., ki., skp., evs.); senao, pose nossa
@@ -586,7 +622,7 @@ public final class EncClient {
                     for (int d : targets(ev.fxTo, self, n)) EncFx.spawn(ev.fx, e, d < 0 ? S.boss() : S.player(d), ev.fxDur, ev.fxSize, delay);
                 }
             }
-            if (ev.move != null && role >= 0 && role == S.myRole && !S.watching) moveMine(ev.move, self);
+            if (ev.move != null && role >= 0) moveBody(S.body(role), ev.move, self);
             // reacao do chefe na hora do contato, aqui mesmo (vinda do servidor ela chegava atrasada)
             // ataque do chefe: soco ou chute de verdade (mocap) no lugar do balanco de braco
             if (role < 0 && ev.bossAnim != null && ev.bossAnim.startsWith("attack") && e != null) {
@@ -641,28 +677,30 @@ public final class EncClient {
         return p != null ? p.getDisplayName() : Component.literal("?");
     }
 
-    private static void moveMine(Move m, int self) {
-        if (S.anchor == null) return;
+    private static void moveBody(Body bd, Move m, int self) {
+        if (bd == null || bd.anchor == null) return;
         Minecraft mc = Minecraft.getInstance();
-        Vec3 a = S.anchor;
+        int role = bd.role;
+        Vec3 a = bd.anchor;
         switch (m.kind()) {
-            case LANE -> a = new Vec3(EncScript.laneX(S.myRole, S.n()) + m.x(), S.phase.lift + m.y(), S.phase.distance + m.z());
+            case LANE -> a = new Vec3(EncScript.laneX(role, S.n()) + m.x(), S.phase.lift + m.y(), S.phase.distance + m.z());
             case MIRROR -> {
                 if (Math.abs(a.x) > 0.3) a = new Vec3(-a.x, a.y, a.z);
                 else {
-                    a = new Vec3(S.hopSide > 0 ? -2.4 : 2.4, a.y, a.z);
+                    a = new Vec3(bd.hopSide > 0 ? -2.4 : 2.4, a.y, a.z);
                 }
-                S.hopSide = -S.hopSide;
+                bd.hopSide = -bd.hopSide;
             }
             case HOP -> {
-                double side = a.x > 0.3 ? -1 : a.x < -0.3 ? 1 : -S.hopSide;
+                double side = a.x > 0.3 ? -1 : a.x < -0.3 ? 1 : -bd.hopSide;
                 a = a.add(side * m.x(), 0, 0);
             }
             case OFFSET -> a = a.add(m.x(), m.y(), m.z());
             case TO_ROLE -> {
                 int ref = m.ref() == EncScript.SELF ? self : m.ref();
-                Entity p = S.player(ref);
-                if (p != null && mc.player != null && p != mc.player) a = S.local(p.position()).add(m.x(), m.y(), m.z());
+                // a marca do colega pelo roteiro (igual nos dois PCs), nao a posicao atrasada da rede
+                Vec3 at = placeOf(ref);
+                if (ref != role && at != null) a = S.local(at).add(m.x(), m.y(), m.z());
             }
             case ABS -> a = new Vec3(m.x(), m.y(), m.z());
             case LUNGE -> {
@@ -674,82 +712,124 @@ public final class EncClient {
             case SWING -> {
                 Entity b = S.boss();
                 Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, a.y, 0);
-                S.swingStart = mc.level == null ? -1 : mc.level.getGameTime();
-                S.swingDur = Math.max(4, (int) m.z());
-                S.swingTurns = m.y();
-                S.swingR = m.x() * bossScale(b);
-                S.swingAng0 = Math.atan2(a.x - bl.x, a.z - bl.z);
+                bd.swingStart = mc.level == null ? -1 : mc.level.getGameTime();
+                bd.swingDur = Math.max(4, (int) m.z());
+                bd.swingTurns = m.y();
+                bd.swingR = m.x() * bossScale(b);
+                bd.swingAng0 = Math.atan2(a.x - bl.x, a.z - bl.z);
             }
             case CLOSE -> {
                 Entity b = S.boss();
                 Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
                 // x > 0: distancia exata do golpe (centro a centro), medida para o membro encostar no chefe
                 double reach = m.x() > 0 ? m.x() * bossScale(b) : 0.8 + (b != null ? b.getBbWidth() * 0.5 : 0.3);
-                double ang = Math.toRadians(((S.n() - 1) / 2.0 - S.myRole) * 40.0);
+                double ang = Math.toRadians(((S.n() - 1) / 2.0 - role) * 40.0);
                 a = bl.add(Math.sin(ang) * reach, m.y(), Math.cos(ang) * reach + m.z());
             }
+            default -> {}
         }
-        S.anchor = a;
-        S.speed = m.speed();
-        S.lastMoveAt = mc.level == null ? 0 : mc.level.getGameTime();
+        bd.anchor = a;
+        bd.speed = m.speed();
+        bd.lastMoveAt = mc.level == null ? 0 : mc.level.getGameTime();
+    }
+
+    /** Onde o jogador deste papel esta agora pela cena (o proprio corpo, ou a marca simulada do colega). */
+    private static Vec3 placeOf(int role) {
+        Body bd = S.body(role);
+        if (bd == null) return null;
+        Minecraft mc = Minecraft.getInstance();
+        if (role == S.myRole && !S.watching && mc.player != null) return mc.player.position();
+        if (bd.pos != null) return bd.pos;
+        Entity e = S.player(role);
+        return e == null ? null : e.position();
     }
 
     /**
      * Entre as teclas ninguem fica parado como estatua: depois de um tempo sem ordem do roteiro, o corpo
      * circula devagar em volta do lugar, sobe e desce no ar (guarda de luta). Perto do chefe o giro e menor.
      */
-    private static Vec3 sway(LocalPlayer lp) {
+    private static Vec3 sway(Body bd, long now) {
         if (S.variant != 0 || S.beat().kind != com.dmzkicontrol.encounter.EncScript.Kind.PROMPT) return Vec3.ZERO;
-        long now = lp.level().getGameTime();
-        double k = Mth.clamp((now - S.lastMoveAt - 14) / 20.0, 0, 1);
+        double k = Mth.clamp((now - bd.lastMoveAt - 14) / 20.0, 0, 1);
         if (k <= 0) return Vec3.ZERO;
         Entity b = S.boss();
         Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
-        double dist = Math.hypot(S.anchor.x - bl.x, S.anchor.z - bl.z);
+        double dist = Math.hypot(bd.anchor.x - bl.x, bd.anchor.z - bl.z);
         double amp = k * Mth.clamp((dist - 1.2) / 2.5, 0.3, 1.0);
-        double ph = now * 0.07 + S.myRole * 1.7;
+        double ph = now * 0.07 + bd.role * 1.7;
         double up = S.phase.lift > 0.5 ? Math.sin(ph * 1.6) * 0.25 : 0;
         return new Vec3(Math.sin(ph) * 0.9 * amp, up * k, (1 - Math.cos(ph * 0.5)) * 0.25 * amp);
     }
 
-    private static void moveLocal(LocalPlayer lp) {
-        if (S.anchor == null) return;
-        if (EncHud.hitstop(0)) {
-            // hitstop: o corpo para junto com o quadro
-            lp.setDeltaMovement(Vec3.ZERO);
-            return;
-        }
-        if (S.swingStart >= 0) {
+    /** Quanto este corpo anda neste tick, de "from" ate a marca do roteiro. */
+    private static Vec3 step(Body bd, Vec3 from, long now) {
+        if (EncHud.hitstop(0)) return Vec3.ZERO; // hitstop: o corpo para junto com o quadro
+        if (bd.swingStart >= 0) {
             // pego pela perna: roda em volta do chefe, cada vez mais rapido, na altura da mao dele
-            long now = lp.level().getGameTime();
-            double u = Mth.clamp((now - S.swingStart) / (double) S.swingDur, 0, 1);
+            double u = Mth.clamp((now - bd.swingStart) / (double) bd.swingDur, 0, 1);
             Entity b = S.boss();
             Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
             double hand = b != null ? b.getBbHeight() * 0.55 : 1.2;
-            double ang = S.swingAng0 + Math.PI * 2 * S.swingTurns * (u * u);
-            Vec3 at = new Vec3(bl.x + Math.sin(ang) * S.swingR, bl.y + hand, bl.z + Math.cos(ang) * S.swingR);
-            S.anchor = at;
-            Vec3 w = S.world(at.x, at.y, at.z);
-            lp.setDeltaMovement(w.subtract(lp.position()));
-            lp.fallDistance = 0;
-            faceBoss(lp);
-            if (u >= 1) S.swingStart = -1;
-            return;
+            double ang = bd.swingAng0 + Math.PI * 2 * bd.swingTurns * (u * u);
+            Vec3 at = new Vec3(bl.x + Math.sin(ang) * bd.swingR, bl.y + hand, bl.z + Math.cos(ang) * bd.swingR);
+            bd.anchor = at;
+            if (u >= 1) bd.swingStart = -1;
+            return S.world(at.x, at.y, at.z).subtract(from);
         }
-        Vec3 at = S.anchor.add(sway(lp));
-        Vec3 want = S.world(at.x, at.y, at.z);
-        Vec3 d = want.subtract(lp.position());
+        Vec3 at = bd.anchor.add(sway(bd, now));
+        Vec3 d = S.world(at.x, at.y, at.z).subtract(from);
         Vec3 v;
-        if (S.speed < 0) {
-            double step = -S.speed;
-            v = d.length() <= step ? d : d.normalize().scale(step);
+        if (bd.speed < 0) {
+            double st = -bd.speed;
+            v = d.length() <= st ? d : d.normalize().scale(st);
         } else {
-            v = d.scale(Math.min(1f, S.speed));
+            v = d.scale(Math.min(1f, bd.speed));
         }
         if (v.length() > 3.0) v = v.normalize().scale(3.0);
-        lp.setDeltaMovement(v);
+        return v;
+    }
+
+    /**
+     * Tick do proprio jogador, logo antes do corpo andar (LivingTickEvent, depois de tudo do DMZ): o movimento
+     * e so o do roteiro, sem colisao (parede ou pilar nao segura ninguem fora da marca), sem voo nem tecla.
+     */
+    public static void onLocalTick(LocalPlayer lp) {
+        if (!active() || S.watching || lp.level() == null) return;
+        Body bd = S.me();
+        if (bd == null || bd.anchor == null || Minecraft.getInstance().isPaused()) return;
+        lp.noPhysics = true;
+        lp.setDeltaMovement(step(bd, lp.position(), lp.level().getGameTime()));
         lp.fallDistance = 0;
+        lp.setSprinting(false);
         faceBoss(lp);
+    }
+
+    /** Colegas direto na marca do roteiro, todo tick (a rede so traz a posicao atrasada). */
+    private static void placeOthers(Minecraft mc) {
+        if (S.myRole < 0 || mc.isPaused()) return;
+        long now = mc.level.getGameTime();
+        Entity b = S.boss();
+        for (Body bd : S.bodies) {
+            if (bd.role == S.myRole && !S.watching) continue;
+            Entity e = S.player(bd.role);
+            if (!(e instanceof AbstractClientPlayer p) || p == mc.player || bd.anchor == null) {
+                bd.pos = null;
+                continue;
+            }
+            if (bd.pos == null || bd.pos.distanceToSqr(p.position()) > 40 * 40) bd.pos = p.position();
+            bd.pos = bd.pos.add(step(bd, bd.pos, now));
+            p.setPos(bd.pos.x, bd.pos.y, bd.pos.z);
+            p.setDeltaMovement(Vec3.ZERO);
+            if (b != null) {
+                Vec3 d = b.position().add(0, b.getBbHeight() * 0.7, 0).subtract(p.getEyePosition());
+                float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
+                float pitch = (float) (-Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
+                p.setYRot(yaw);
+                p.setXRot(pitch);
+                p.yHeadRot = yaw;
+                p.yBodyRot = yaw;
+            }
+        }
     }
 
     /** O personagem sempre encara o chefe (durante a cena o mouse nao gira o corpo). */

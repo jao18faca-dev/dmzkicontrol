@@ -225,6 +225,16 @@ public final class EncScript {
             this.who = who;
         }
 
+        /** Copia com outro tempo e outro dono (a dupla reveza o mesmo lance). */
+        public Ev copy(int t, int who) {
+            Ev e = new Ev(t, who);
+            e.pose = pose; e.poseTicks = poseTicks; e.snd = snd; e.vol = vol; e.pitch = pitch;
+            e.fx = fx; e.fxTo = fxTo; e.fxDur = fxDur; e.fxSize = fxSize; e.text = text; e.sfx = sfx;
+            e.impact = impact; e.shake = shake; e.move = move; e.dmg = dmg; e.hurt = hurt;
+            e.minN = minN; e.maxN = maxN; e.bossAnim = bossAnim; e.shove = shove;
+            return e;
+        }
+
         public Ev pose(String p, int ticks) { this.pose = p; this.poseTicks = ticks; return this; }
 
         public Ev snd(String id) { this.snd = id; return this; }

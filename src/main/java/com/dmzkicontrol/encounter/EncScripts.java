@@ -156,7 +156,7 @@ public final class EncScripts {
                 BossStyle.Piece pc = null;
                 for (int i = 0; i < set.length; i++) {
                     BossStyle.Piece c = set[(turn[0] + i) % set.length];
-                    if (at + c.len <= t - 2) {
+                    if (at + c.len + (duoStrike(c) ? DUO_TAIL : 0) <= t - 2) {
                         pc = c;
                         turn[0] += i + 1;
                         break;
@@ -164,7 +164,9 @@ public final class EncScripts {
                 }
                 if (pc == null) break;
                 int k = turn[0];
+                int i0 = b.evs.size();
                 piece(b, at, pc, st, melee, k);
+                duo(b, i0, at, pc, k, melee);
                 // corte de camera para o lance e volta ao plano do roteiro no fim
                 if (!orig.isEmpty() && !shotInside(orig, at - 2, at + pc.len + 2)) {
                     pieceShot(b, at, pc, st, k);
@@ -176,6 +178,59 @@ public final class EncScripts {
                 at += pc.len + REST;
             }
         }
+    }
+
+    /** Lances em que o grupo bate (em dupla um bate e o outro cobre). */
+    private static boolean duoStrike(BossStyle.Piece pc) {
+        return switch (pc) {
+            case FLIP_KICK, DROPKICK, SPIN_HEEL, SPIN_BACKFIST, CLASH, VOLLEY_BACK -> true;
+            default -> false;
+        };
+    }
+
+    /** Folga a mais no buraco para a rajada de cobertura da dupla. */
+    private static final int DUO_TAIL = 8;
+
+    /**
+     * Dupla de verdade nas trocas: em vez dos dois fazerem o mesmo golpe juntos (clones), um bate e o outro cobre
+     * com uma rajada logo depois do contato, como o Piccolo e o Goku contra o Raditz. Quem bate alterna a cada lance.
+     * Sozinho (ou com 3 ou mais) o lance continua igual.
+     */
+    private static void duo(Beat b, int i0, int at, BossStyle.Piece pc, int k, boolean melee) {
+        if (!duoStrike(pc)) return;
+        int striker = Math.floorMod(k, 2), cover = 1 - striker;
+        java.util.List<EncScript.Ev> made = new java.util.ArrayList<>(b.evs.subList(i0, b.evs.size()));
+        int contact = -1;
+        for (EncScript.Ev e : made) {
+            if (e.who == ALL) {
+                int lo = e.minN, hi = e.maxN;
+                if (lo <= 2 && hi >= 2) b.evs.add(e.copy(e.t, striker).n(2, 2));
+                // com 3 ou mais continua o lance de todos
+                if (hi >= 3) b.evs.add(e.copy(e.t, ALL).n(Math.max(3, lo), hi));
+                if (lo <= 1) e.n(1, 1);
+                else e.n(9, 9);
+            }
+            if (e.who == BOSS && contact < 0 && e.fx != null && (e.fx.equals("impact_star") || e.fx.equals("deflect_spark")
+                    || e.fx.equals("fist_clash") || e.fx.equals("burst"))) contact = e.t;
+        }
+        if (contact < 0) contact = at + 6;
+        if (pc == BossStyle.Piece.VOLLEY_BACK) {
+            // as duas esferas uma atras da outra: a segunda pega o chefe ainda segurando a primeira
+            b.ev(at + 5, cover).pose("dbz_ki_volley_loop", 12).fx("kiblast", 8, BOSS).size(0.8f).snd(d("kiblast_shoot"), 0.8f, 1.1f).n(2, 2);
+            b.ev(at + 13, BOSS).fx("burst", 8).size(0.6f).shake(0.5f).snd(d("ki_explosion_impact"), 0.6f, 1.3f).impact(1).n(2, 2);
+            return;
+        }
+        // quem cobre recua um pouco para abrir espaco e solta a rajada no chefe logo depois do contato
+        b.ev(at, cover).move(MoveKind.LANE, 0, 0.3, 0, 0.3f).n(2, 2);
+        b.ev(contact + 1, cover).pose("dbz_ki_volley_loop", 10).fx("kiblast", 8, BOSS).size(0.7f).snd(d("kiblast_shoot"), 0.8f, 1.2f).n(2, 2);
+        b.ev(contact + 7, BOSS).boss("block").n(2, 2);
+        b.ev(contact + 9, BOSS).fx("burst", 8).size(0.6f).shake(0.5f).snd(d("ki_explosion_impact"), 0.6f, 1.2f).impact(1).n(2, 2);
+        home(b, contact + 13, cover, melee);
+    }
+
+    private static void home(Beat b, int t, int who, boolean melee) {
+        if (melee) b.ev(t, who).move(MoveKind.CLOSE, 0, 0, 0, 0.4f).n(2, 2);
+        else b.ev(t, who).move(MoveKind.LANE, 0, 0, 0, 0.3f).n(2, 2);
     }
 
     /** Pausa entre dois lances seguidos. */

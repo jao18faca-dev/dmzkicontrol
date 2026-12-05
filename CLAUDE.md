@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.14.4** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.15.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -299,7 +299,13 @@ Recursos:
 
 - **5.14.4 — treino do prazo conta o TP de verdade.** O dono viu "Treino do prazo completo" sem ter o TP (log: ~120 mil de treinos visíveis contra 1,8 milhão pedidos). A curva somava o que passava pelo `TPGainEvent`, e TP que outro mod reduzia ou cancelava depois contava igual. `StoryTraining.real`: saldo de TP agora − `tp0` (guardado no `begin`) + `tpBetween(from, nível de agora)`; o ritmo e o aviso usam isso, e o `reached` volta a false se o real cair abaixo do pedido. Prazo antigo sem `tp0`: começa a contar do saldo de agora.
 
+- **5.15.0 — dupla e corpo preso nas lutas.** Pedido do dono: em dupla não parecia dupla, a câmera bugava e dava para voar/sair da marca.
+  - Corpo: `EncClient.onLocalTick` (LivingTickEvent LOWEST no cliente, `ClientSetup.onLocalLivingTick`) põe o passo do roteiro no `deltaMovement` logo antes de andar, com `noPhysics` (parede/pilar não seguram); `ChargeMovement` não devolve o andar na cena. `encounter/EncLock`: no servidor `noPhysics` + voo do DMZ desligado (`fly` `setActive(false)`, `mayfly`/`flying` false, `ProgressionSyncS2C`) e dash cancelado enquanto `isLocked`; `begin`/`end` no `start`/`restorePlayer` (quem voava volta voando, tag `dmzk_enc_fly`).
+  - Parceiro: `EncClient.Body` por papel (âncora, velocidade, lado do salto, giro, `pos`); `moveBody` vale para todos os papéis e `placeOthers` põe o colega na marca simulada todo tick (`setPos`, olhando o chefe). Os dois PCs mostram a mesma coreografia e as âncoras da câmera (`group`, `mid`, `p0`) não seguem mais a posição da rede. `TO_ROLE` usa a marca simulada.
+  - Trocas: `EncScripts.duo` (depois de cada `piece`): nos lances do grupo (`FLIP_KICK`, `DROPKICK`, `SPIN_HEEL`, `SPIN_BACKFIST`, `CLASH`, `VOLLEY_BACK`) as evs `ALL` viram solo (`n(1,1)`), uma cópia para quem bate (`k % 2`, `n(2,2)`) e outra para 3+; quem cobre recua (`LANE`), solta `kiblast` no contato + 1, chefe defende e leva `burst` em + 9. `Ev.copy`. Buraco precisa de `DUO_TAIL` = 8 a mais.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.15.0: luta em dupla (parceiro no lugar certo, câmera sem tranco, um bate e o outro cobre nas trocas); sem voar, dash ou andar na cena (nem carregando o ki); voo voltando no fim para quem voava.
 - 5.14.4: aviso de "treino do prazo completo" só quando o TP (saldo + gasto em atributos) chega mesmo ao pedido; TP voltando a render mais no prazo dos Saiyajins.
 - 5.14.3: ir ao Outro Mundo (Caminho da Serpente) sem o jogo parar de carregar.
 - 5.14.1: árvore de formas com "Instinto Superior"/"Ultra Ego" traduzidos nos grupos normais e o stack só com o Instinto Verdadeiro (sem a linha do Ultra Ego), no menu do Sparking e no do DMZ.
