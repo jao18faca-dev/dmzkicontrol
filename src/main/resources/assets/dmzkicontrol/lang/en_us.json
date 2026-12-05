@@ -845,7 +845,7 @@
   "message.dmzkicontrol.age_forced": "Age set to %s (/dmzidade historia goes back to the story).",
   "message.dmzkicontrol.age_story": "Age follows the story again.",
   "race.dragonminez.futuresaiyan": "Future Saiyan",
-  "race.dragonminez.futuresaiyan.desc": "Saiyans from a destroyed timeline. They grew up fighting to survive and awaken a power no other Saiyan knows. No tail: no Great Ape and no Super Saiyan 4.",
+  "race.dragonminez.futuresaiyan.desc": "Saiyans from a destroyed timeline. They grew up fighting to survive and awaken a power no other Saiyan knows. No tail: no Great Ape and no Super Saiyan 4. Passives on strike techniques (Kaioken Attack, Dragon Fist...): War-Trained, always +8%; Strength of Despair, up to +15% at low health; Chained Strikes, each technique that lands gives +4% to the next ones (up to 3 times, for 8 s).",
   "race.dragonminez.futuresaiyan.group.futureforms": "Future Power",
   "race.dragonminez.futuresaiyan.form.futureforms.sobrevivente": "Survivor",
   "race.dragonminez.futuresaiyan.form.futureforms.desespero": "Super Saiyan Despair",

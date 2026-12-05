@@ -274,6 +274,18 @@ public class KiControlConfig {
          *  Vingador, Esperanca Eterna, Paradoxo, Alem do Tempo). Nivel sem preco aqui usa o padrao. */
         public java.util.List<Integer> formCosts = new java.util.ArrayList<>(java.util.List.of(60000, 160000, 420000, 950000,
                 1600000, 2600000, 4000000, 6000000));
+        /** Passivas da raca (5.9.0), so nas tecnicas de golpe do DMZ (Ataque Kaioken, Punho do Dragao...). */
+        public boolean passives = true;
+        /** Treinado na Guerra: tecnica de golpe sempre +8%. */
+        public double strikeBonus = 0.08;
+        /** Forca do Desespero: ate +15% com a vida em 25% ou menos (comeca em 75%). */
+        public double lowHpStrikeBonus = 0.15;
+        /** Golpes em Sequencia: cada tecnica de golpe que acerta da uma carga (+4%) para as proximas. */
+        public double chainBonusPerStack = 0.04;
+        public int chainMaxStacks = 3;
+        public int chainSeconds = 8;
+        /** Danca da Fusao entre Saiyajin e Saiyajin do Futuro (o DMZ so funde a mesma raca). */
+        public boolean fuseWithSaiyan = true;
     }
 
     public FutureSaiyan futureSaiyan = new FutureSaiyan();

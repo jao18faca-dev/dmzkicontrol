@@ -58,6 +58,17 @@ Formas só dela, no grupo **Poder do Futuro** (compradas com TP na árvore de fo
 
 Uma forma leva à próxima. Preços em `futureSaiyan.formCosts` (60 mil, 160 mil, 420 mil, 950 mil, 1,6 mi, 2,6 mi, 4 mi e 6 mi de TP). Para não instalar a raça: `futureSaiyan.installRace = false`.
 
+**Corpo do Saiyajin (5.9.0):** a raça usa o modelo e os corpos do Saiyajin do DMZ (`"customModel": "saiyan"` no `character.json`), como na tela "Tipo de corpo" do Saiyajin. Antes ela só mostrava a skin do jogador.
+
+**Passivas (5.9.0)**, só nas técnicas de golpe do DMZ (Ataque Kaioken, Punho do Dragão…), por cima da passiva da classe e do Zenkai:
+- **Treinado na Guerra:** +8% sempre (`futureSaiyan.strikeBonus`).
+- **Força do Desespero:** até +15% conforme a vida cai de 75% para 25% (`lowHpStrikeBonus`).
+- **Golpes em Sequência:** cada técnica de golpe que acerta dá uma carga, até 3, que some 8 s depois da última; cada carga dá +4% às próximas técnicas (`chainBonusPerStack`, `chainMaxStacks`, `chainSeconds`). Os vários acertos de uma mesma técnica contam uma carga só.
+
+No máximo +39% (sequência cheia e vida baixa); com vida cheia, de +8% a +21%. A raça não tem cauda (sem Oozaru, SSJ4, Lendário e Besta), então o bônus fica nos golpes. Desliga com `futureSaiyan.passives = false`.
+
+**Fusão com o Saiyajin (5.9.0):** a Dança da Fusão do DMZ só funde a mesma raça; Saiyajin e Saiyajin do Futuro agora se fundem entre si (as outras regras do DMZ continuam: mesma forma, diferença de poder). Desliga com `futureSaiyan.fuseWithSaiyan = false`.
+
 **Marca Majin do Saiyajin removida (4.36):** a forma Majin (grupo `corruptedforms`) sai da árvore do Saiyajin pela curadoria de formas; o arquivo vai para `config/dragonminez/_removidos_evolution`.
 
 ## Raça Cerealiana (Granolah)

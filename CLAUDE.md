@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.8.5** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.9.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -281,7 +281,10 @@ Recursos:
 
 - **5.8.6 — pernas junto do corpo nos chefes do Moro e do Granolah.** Os 17 modelos `dmzk_saga_*` tinham as pernas fora do `root` e a cintura com pivô 0: o passo e o giro do `root` (mocap do `BossMoves`, voo, desmaio) levavam só o tronco. Agora pernas no `root` e `waist` com pivô 12, como os chefes do DMZ. Cotovelo e joelho ficaram de fora (braço e perna são um cubo só; separar seria cortar cubos). O `DMZHairLayer` só serve para jogador e o `DBSagasRenderer` não tem camada de cabelo: sem caminho para o cabelo do DMZ.
 
+- **5.9.0 — Saiyajin do Futuro: corpo do Saiyajin, passivas e fusão.** Pedido do dono. Corpo: o DMZ desenha raça que não é dele com a skin do jogador (`SkinGathererProvider.rendersPlayerSkin`: raça fora de `BUILTIN_RACES` com `useVanillaSkin`) e conta os corpos por `TextureCounter.normalizeRace` (só `saiyan*`/`human` vão para `humansaiyan`); com `"customModel": "saiyan"` a tela (`getEffectiveModelBase`), o modelo (`DMZPlayerModel.resolveCustomModel`) e as camadas (`activeLogicKey`) usam o Saiyajin. A cauda segue `hasSaiyanTail` (false). `FutureSaiyanInstaller`: novo `character.json` já vem com ele; `saiyanBody` troca o vazio uma vez (estado `futureSaiyanBody` em `dmzkicontrol_state.json`). Passivas (`race/FutureSaiyanPassives`, `LivingHurtEvent` LOW, só `MainDamageTypes.isStrikeAttackDamage` e atacante da raça): ×(1 + `strikeBonus` 0,08) × (1 + `lowHpStrikeBonus` 0,15 · vida de 75% a 25%) × (1 + `chainBonusPerStack` 0,04 · cargas); carga ganha no máximo uma a cada 20 ticks (`burst`: acertos da mesma técnica usam as cargas de antes), até `chainMaxStacks` 3, somem `chainSeconds` 8 depois. Fusão: `mixin/FusionRaceMixin` redireciona o único `String.equals` de `FusionLogic.metamoruBlocker` (a conta da raça; só o servidor confere) para `FutureSaiyanPassives.sameFusionRace` (Saiyajin ↔ Saiyajin do Futuro, `futureSaiyan.fuseWithSaiyan`). Texto da raça (`race.dragonminez.futuresaiyan.desc`) cita as passivas.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.9.0: tela "Tipo de corpo" do Saiyajin do Futuro com os corpos do Saiyajin (personagem já criado: escolher o corpo de novo), sem cauda; dano das técnicas de golpe maior (+8%, mais com pouca vida e em sequência); Dança da Fusão entre Saiyajin e Saiyajin do Futuro.
 - 5.8.6: Moro, Gas e Granolah socando, voando e caindo com as pernas junto do corpo.
 - 5.8.5: Genki Dama perdendo energia ao andar, pairar do Aprender a voar (pulo não conta), Arar o campo com o clique segurado, nível 5 do peixe, da Água Ultra Divina e da Espada Z, rajadas da nave acertando.
 - 5.8.3: com a história do Sparking, chefes do Cell Perfeito ao Bills aparecendo onde o Sparking monta a cena (ninguém é levado).

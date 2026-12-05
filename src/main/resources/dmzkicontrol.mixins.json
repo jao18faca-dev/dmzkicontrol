@@ -14,7 +14,8 @@
     "PartyTpShareMixin",
     "BattlePowerDisplayMixin",
     "CharacterAgeMixin",
-    "SkillShopStoryLockMixin"
+    "SkillShopStoryLockMixin",
+    "FusionRaceMixin"
   ],
   "injectors": {
     "defaultRequire": 0

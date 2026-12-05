@@ -50,6 +50,7 @@ final class FutureSaiyanInstaller {
             }
             if (Files.isDirectory(dir)) changed |= skills(dmz.resolve("skills.json"), key, cfg);
             if (Files.isDirectory(dir)) changed |= addNewForms(dmz, dir, cfg);
+            if (Files.isDirectory(dir)) changed |= saiyanBody(dmz, dir);
             if (Files.isDirectory(dir)) changed |= RaceInstaller.ensureRaceAccess(key);
         } catch (Exception e) {
             KiControlMod.LOGGER.warn("Nao consegui instalar a raca Saiyajin do Futuro: {}", e.toString());
@@ -72,6 +73,8 @@ final class FutureSaiyanInstaller {
         if (Files.exists(to)) return false;
         JsonObject c = read(from);
         c.addProperty("hasSaiyanTail", false);
+        // corpo do Saiyajin do DMZ (humansaiyan): raca nova sem modelo proprio cairia na skin do jogador
+        c.addProperty("customModel", "saiyan");
         c.addProperty("defaultAuraColor", "#9FD8FF");
         JsonObject costs = c.has("formSkillsCosts") && c.get("formSkillsCosts").isJsonObject() ? c.getAsJsonObject("formSkillsCosts") : new JsonObject();
         for (String g : NOT_OURS) costs.remove(g);
@@ -178,6 +181,31 @@ final class FutureSaiyanInstaller {
             }
         }
         return formsDirty || other;
+    }
+
+    /**
+     * 5.9.0: quem ja tinha a raca ficava com "customModel" vazio, e o DMZ desenha raca que nao e dele com a skin do
+     * jogador (tela "Tipo de corpo" so com a skin). Com "saiyan" o DMZ usa o modelo e os corpos do Saiyajin. Uma vez
+     * so (config/dmzkicontrol_state.json): se o dono trocar depois, fica.
+     */
+    private static boolean saiyanBody(Path dmz, Path dir) throws Exception {
+        Path charFile = dir.resolve("character.json");
+        if (!Files.isRegularFile(charFile)) return false;
+        Path stateFile = dmz.getParent().resolve("dmzkicontrol_state.json");
+        JsonObject state = Files.exists(stateFile) ? read(stateFile) : new JsonObject();
+        if (state.has("futureSaiyanBody")) return false;
+        JsonObject ch = read(charFile);
+        boolean changed = false;
+        String model = ch.has("customModel") && ch.get("customModel").isJsonPrimitive() ? ch.get("customModel").getAsString() : "";
+        if (model.isBlank()) {
+            ch.addProperty("customModel", "saiyan");
+            Files.writeString(charFile, GSON.toJson(ch), StandardCharsets.UTF_8);
+            KiControlMod.LOGGER.info("Saiyajin do Futuro: corpo do Saiyajin do DMZ em {}", charFile);
+            changed = true;
+        }
+        state.addProperty("futureSaiyanBody", true);
+        Files.writeString(stateFile, GSON.toJson(state), StandardCharsets.UTF_8);
+        return changed;
     }
 
     private static boolean copy(Path from, Path to) throws Exception {

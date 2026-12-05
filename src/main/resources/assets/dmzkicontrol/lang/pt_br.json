@@ -986,7 +986,7 @@
   "message.dmzkicontrol.age_forced": "Idade fixada em %s anos (/dmzidade historia volta a seguir a história).",
   "message.dmzkicontrol.age_story": "A idade volta a seguir a história.",
   "race.dragonminez.futuresaiyan": "Saiyajin do Futuro",
-  "race.dragonminez.futuresaiyan.desc": "Saiyajins de uma linha do tempo destruída. Cresceram lutando para sobreviver e despertam um poder que nenhum outro Saiyajin conhece. Não têm cauda: sem Oozaru e sem Super Saiyajin 4.",
+  "race.dragonminez.futuresaiyan.desc": "Saiyajins de uma linha do tempo destruída. Cresceram lutando para sobreviver e despertam um poder que nenhum outro Saiyajin conhece. Não têm cauda: sem Oozaru e sem Super Saiyajin 4. Passivas nas técnicas de golpe (Ataque Kaioken, Punho do Dragão...): Treinado na Guerra, +8% sempre; Força do Desespero, até +15% com pouca vida; Golpes em Sequência, cada técnica que acerta dá +4% às próximas (até 3 vezes, por 8 s).",
   "race.dragonminez.futuresaiyan.group.futureforms": "Poder do Futuro",
   "race.dragonminez.futuresaiyan.form.futureforms.sobrevivente": "Sobrevivente",
   "race.dragonminez.futuresaiyan.form.futureforms.desespero": "Super Saiyajin do Desespero",
