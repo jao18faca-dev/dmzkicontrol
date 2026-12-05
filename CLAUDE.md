@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.20.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.21.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -323,8 +323,17 @@ Recursos:
   - `EncClient`: estalo `NOTE_BLOCK_HAT` quando a tecla aparece (só a 1ª da cadeia; sentir o ki tem o dele); perfeito = orbe + `AMETHYST_BLOCK_HIT`, tom +0,05 por acerto seguido até 8; erro = baixo + `SHIELD_BLOCK`.
   - Roteiro por lugar: `EncScript.at(dimensao)` (`place`), `EncScripts.forBoss(tipo, dimensao)` (chave `tipo@dim`, senão o comum), usado no `tryStart`. `superbuu_chamber` (`dragonminez:time_chamber`, missão `buu_saga:22`) = Super Boo + fase 0,12 `EncFinales.buuChamberScream` (`Phase.story()`: o `EncDuo.weave` não põe dupla/fusão nela). `Beat.killAtEnd`: CINE que acaba com `killPending` (o chefe cai e a missão conta). Fx `rift` (`EncFx.riftDark` com `RenderType.debugQuads` antes do lote aditivo: preto não sai em brilho; `riftGlow` borda roxa): plano virado para o grupo em `world(0, lift + 1,4, −3,4)`, abre em 30%, fecha nos últimos 18%, 9 rachaduras em zigue-zague; chefe invisível depois de 66%. `/dmzluta buusala`. O Sparking não tem essa cena (só narra outras do Boo).
   - Visto no dev: rasgo com rachaduras e o Boo passando; teclas com o alvo e o erro vermelho. O close do rosto entrava no corpo do Boo e virou um plano a 2,6 blocos.
+- **5.21.0 — momentos épicos que faltavam.** Pedido do dono: "todos os momentos considerados épicos" (listas da CBR, WatchMojo, Comicbook; o Reddit não apareceu na busca). Cruzado com o que já existe (Kienzan, SSJ do Goku, Pai e Filho, Genki Dama, Final Flash, Makankosappo, Hakai, Super Hero…) e com o Sparking (narra em texto; não desenha). Chefes sem luta que tinham um momento marcante viraram roteiros em `EncSagaScripts`:
+  - `mecha_frieza` (`saga_mecha_frieza`): fase 0,6 (abertura, raio da morte, sentir o ki) e 0,22 `trunks_sword` — Supernova (`hakai`) que o grupo segura com uma mão (`dbz_kame_onehand_loop`, MASH), três cortes com zanzoken (`cut`, ABS em volta do chefe), corte final junto, `blastThrough`.
+  - `king_cold`: o golpe da espada parado (`base.block` + `deflect_spark`), `blastThrough`.
+  - `cell_jr`: fase 0,7 `story()` — tremor, olhos, `rage`, `evs.rage_scream`, `aura_burst`, onda e cratera (Gohan SSJ2), `transformWindow`; fase 0,3 um soco no estômago e `disintegrate` com `killAtEnd`.
+  - `yakon`: aura do Super Saiyajin, ele ruge e come a luz; MASH `finisher` — vence: ele brilha (`disintegrate`), estoura (`burst` 3,2, onda); perde: ruge e joga o grupo longe.
+  - `puipui`: abertura, sentir o ki, `blastThrough`.
+  - `blastThrough(fase, len, pose, size)`: CINE `killAtEnd` com `dmz_beam` e `disintegrate`. Fx `ball_end` (`EncFx.spawn`): tira `hakai`/`hakai_clash` da tela na hora (a esfera cobria a cena seguinte). Aliases `freezamecha`, `reicold`, `celljr`, `puipui`, `yakon`.
+  - Visto no dev: Freeza Mecha inteiro (perdendo o cabo de guerra), Cell Jr. até a janela, Yakon perdendo, Rei Cold até a morte. Não vi a vitória dos cabos de guerra (o espaço pelo controle remoto não conta como apertar).
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.21.0: vencer o cabo de guerra da Supernova e o do Yakon (ele estourando de luz), o combo da espada acertando, Pui Pui inteiro; com a história do Sparking, se os ajudantes dele atrapalham o Pui Pui/Yakon.
 - 5.20.0: estouro do acerto/perfeito, sequência de acertos e o som subindo (não deu para acertar no tempo pelo controle remoto); cena do grito na Sala do Tempo de verdade (fundo branco, missão 22 contando depois do rasgo).
 - 5.19.0: combos de dupla nas trocas (lança e martelo com Kamehameha na queda, chute de volta, segura e bate) com o chefe subindo e descendo no lugar certo; golpes com pausa no impacto e volta macia.
 - 5.18.1: socos, chutes, mortais e reações de captura sem braço/perna rodopiando, no jogador e nos chefes (Raditz, Nappa, Vegeta, Freeza, Cell…).

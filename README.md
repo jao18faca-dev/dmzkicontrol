@@ -383,6 +383,13 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
 - **Destruição de verdade (4.33):** quem atravessa parede, morro ou o piso da arena arremessado (ou voando rápido) quebra os blocos no caminho, e os golpes mais fortes abrem uma cratera debaixo de quem apanhou. Nada vira item. Uns segundos depois da luta o lugar volta como estava. Config: `encounters.destruction`, `encounters.destructionRestore` (false = a destruição fica), `encounters.destructionRestoreSeconds`, `encounters.destructionMaxBlocks`.
 - **Teclas mais gostosas de acertar (5.20):** um anel dourado parado marca onde o anel que fecha tem que chegar, o anel fica dourado quando é a hora, e depois do instante certo o que sobra da janela some num arco. Acerto estoura a tecla (anel e raios; no perfeito, dourado e duplo, com som de cristal), erro racha a tecla em vermelho e ela treme. Acertos seguidos aparecem do lado (x3, x8 dourado, x15 azul) e o som sobe com eles; errar derruba o número.
 - **Super Boo na Sala do Espírito e do Tempo (5.20):** quando a luta é dentro da sala, no fim ele grita até a dimensão rachar: o branco se abre num rasgo escuro, ele atravessa e o rasgo fecha atrás dele. A missão conta como derrotado. Teste: `/dmzluta buusala 2`.
+- **Momentos do anime que faltavam (5.21):** lutas novas com a cena marcante de cada uma.
+  - Freeza Mecha: o Trunks segura a Supernova com uma mão, corta o Freeza com a espada de todos os lados e apaga o que sobrou com uma rajada.
+  - Rei Cold: a lâmina para na mão e a rajada atravessa o peito.
+  - Cell Jr.: o Gohan chega ao limite e explode em Super Saiyajin 2 (raios, cratera, janela de transformação); depois um golpe só acaba com ele.
+  - Yakon: ele come a luz do Super Saiyajin; o grupo dá luz demais (cabo de guerra) e ele estoura.
+  - Pui Pui: ele vem com tudo e uma rajada só acaba com ele.
+  - Teste: `/dmzluta freezamecha|reicold|celljr|yakon|puipui`.
 - **Vida do chefe em destaque (4.22):** barra grossa no topo da tela, com o nome, a porcentagem, o pedaço perdido descendo em vermelho e marcas onde a luta muda de fase.
 - **Golpes mais rápidos (4.21.1):** o golpe sai logo depois do botão e não fica parado na pose; a câmera não entra mais no cabelo dos personagens nem no chão.
 - **Efeitos:** impact frames (tela invertida, quadro preto com linhas de impacto, clarão), câmera que congela um instante nos golpes fortes (hitstop) e entorta de leve, tela tremendo, faixas de cinema e sons do próprio DMZ.

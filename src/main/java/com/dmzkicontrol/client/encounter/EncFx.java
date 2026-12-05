@@ -78,6 +78,11 @@ public final class EncFx {
     public static void spawn(String kind, Entity src, Entity dst, int dur, float size, int delay) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        // a esfera grande acabou (segurada ou estourou): some na hora, sem cobrir a cena seguinte
+        if (kind.equals("ball_end")) {
+            FX.removeIf(x -> x.kind.equals("hakai") || x.kind.equals("hakai_clash"));
+            return;
+        }
         Fx f = new Fx(kind, src, dst, dur, size, mc.level.getGameTime());
         f.delay = Math.max(0, Math.min(delay, f.travel - 3));
         if (src != null) settleBlasts(kind, src.getId(), f.start);

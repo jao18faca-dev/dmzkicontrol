@@ -46,12 +46,13 @@ public final class EncounterCommand {
             Map.entry("gamma", "gamma2"), Map.entry("cellmax", "cell_max"),
             Map.entry("cui", "cui"), Map.entry("dodoria", "dodoria"), Map.entry("zarbon", "zarbon"),
             Map.entry("zarbonmonstro", "zarbon_monster"), Map.entry("guldo", "guldo"), Map.entry("recoome", "recoome"),
-            Map.entry("burter", "burter"), Map.entry("jeice", "jeice"), Map.entry("ginyugoku", "ginyu_goku"));
+            Map.entry("burter", "burter"), Map.entry("freezamecha", "mecha_frieza"), Map.entry("reicold", "king_cold"),
+            Map.entry("celljr", "cell_jr"), Map.entry("puipui", "puipui"), Map.entry("yakon", "yakon"), Map.entry("jeice", "jeice"), Map.entry("ginyugoku", "ginyu_goku"));
     private static final List<String> NAMES = List.of("raditz", "nappa", "vegeta", "oozaru", "ginyu", "freeza1", "freeza2",
             "freeza3", "freeza", "freeza100", "a19", "cellimperfeito", "cellsemi", "cell", "cellsuper", "dabura", "vegetamajin",
             "boogordo", "superbuu", "buusala", "kidbuu", "beerus", "freezadourado", "hit", "black", "zamasu", "jiren", "broly", "moro",
             "gas", "granolah", "gamma", "cellmax", "cui", "dodoria", "zarbon", "zarbonmonstro", "guldo", "recoome", "burter",
-            "jeice", "ginyugoku");
+            "jeice", "ginyugoku", "freezamecha", "reicold", "celljr", "puipui", "yakon");
 
     private EncounterCommand() {}
 
