@@ -281,6 +281,13 @@ public final class ClientSetup {
         public static void onGeoRender(software.bernie.geckolib.event.GeoRenderEvent.Entity.Pre event) {
             com.dmzkicontrol.client.body.BossPose.face(event.getEntity(), net.minecraft.client.Minecraft.getInstance().getFrameTime());
             com.dmzkicontrol.client.encounter.EncCamera.onGeoRender(event);
+            // inchaco da cena empilha antes do tranco do AnimeFx (LOWEST) e sai depois dele
+            com.dmzkicontrol.client.encounter.EncProps.geoPre(event);
+        }
+
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void onGeoRenderProps(software.bernie.geckolib.event.GeoRenderEvent.Entity.Post event) {
+            com.dmzkicontrol.client.encounter.EncProps.geoPost(event);
         }
 
         @SubscribeEvent(priority = EventPriority.LOWEST)

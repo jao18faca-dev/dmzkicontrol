@@ -377,6 +377,7 @@ public final class EncClient {
         SCHEDULED.clear();
         EncTransformCine.reset();
         EncBeams.clear();
+        EncProps.clear();
         com.dmzkicontrol.client.body.BodyDent.clear();
         com.dmzkicontrol.client.body.BossPose.clear();
         com.dmzkicontrol.client.body.BossMoves.clear();
@@ -675,6 +676,7 @@ public final class EncClient {
                 case "kame_charge" -> 0x3FA0FF;
                 case "makanko_charge" -> 0xFFE45A;
                 case "hakai" -> 0xB04CFF;
+                case "supernova", "supernova_hold" -> 0xFF7A20;
                 case "boss_charge" -> 0xFF5A3C;
                 case "charge" -> 0xFFC040;
                 case "genki", "genki_clash" -> 0x8FD8FF;
@@ -687,7 +689,8 @@ public final class EncClient {
 
     /** Carga de um ataque de ki (esfera ou raio) do chefe. */
     private static boolean chargeFx(String fx) {
-        return fx != null && (fx.equals("boss_charge") || fx.equals("kame_charge") || fx.equals("hakai") || fx.equals("makanko_charge"));
+        return fx != null && (fx.equals("boss_charge") || fx.equals("kame_charge") || fx.equals("hakai") || fx.equals("makanko_charge")
+                || fx.equals("supernova"));
     }
 
     /** Raio ou esfera do chefe saindo (choque de feixes, Hakai, Genki Dama segurada). */

@@ -136,6 +136,16 @@ final class EncFinales {
         g.onSync(16, BOSS).move(MoveKind.ABS, 0, p.lift + 0.5, -5, 0.3f);
         g.onPartial(6, BOSS).fx("impact_star", 10).size(1.4f).impact(2).shake(2.5f).boss("hurt_down").snd(d("critic_punch1"));
         miss(g);
+        // o Ataque Kaioken (tecnica do DMZ): aura vermelha e a sequencia inteira de golpes ate ele voar longe
+        Beat k = p.beat(Kind.CINE, 60);
+        k.shot(0, 0, "mid", 4.8, 1.0, 0.6, "mid", 0, 1.5, 0, 0.95f, 5f)
+                .shot(30, 0, "boss", 1.6, 1.0, 1.6, "boss", 0, 1.3, 0, 0.75f, -6f);
+        k.ev(0, ALL).fx("rage", 50).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).pose("skp.kaioken_attack", 46).snd(d("aura_start"), 1f, 1.4f);
+        for (int i = 0; i < 5; i++) {
+            k.ev(8 + i * 7, BOSS).fx("dmz_impact", 8).size(1f + 0.15f * i).boss(com.dmzkicontrol.encounter.EncScripts.HURTS[i % 6])
+                    .impact(i == 4 ? 3 : 1).shake(1.2f + 0.5f * i).snd(i == 4 ? d("critic_punch2") : d("critic_punch1"), 1f, 0.8f + i * 0.05f);
+        }
+        k.ev(40, BOSS).move(MoveKind.ABS, 0, p.lift + 1, -6, 0.5f).boss("knocked_out").fx("dmz_shockwave", 14).size(2.4f);
         recover(p, -1);
     }
 
@@ -856,7 +866,7 @@ final class EncFinales {
         Key[] ks = {Key.UP, Key.DODGE, Key.UP};
         for (int i = 0; i < ks.length; i++) {
             Cue c = q.cue(22 + i * 18, Mode.TURN, ks[i], 4).lead(12).hurt(0.05f);
-            c.tell(-6, BOSS).boss("attack:bx_palm");
+            c.tell(-6, BOSS).boss("attack:skp.gum_punch");
             c.tell(-3, BOSS).fx("speedlines", 6);
             if (ks[i] == Key.UP) {
                 c.onHit(0, SELF).pose("float_spread", 10).move(MoveKind.OFFSET, 0, 1.8, 0, 0.8f).fx("afterimage", 8).snd(ZANZOKEN);

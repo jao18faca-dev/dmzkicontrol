@@ -85,6 +85,7 @@ public final class EncHud implements IGuiOverlay {
 
     public static void reset() {
         moodFrom = moodUntil = -1;
+        darkFrom = darkUntil = -1;
         LINES.clear();
         SFX.clear();
         STAMPS.clear();
@@ -149,6 +150,14 @@ public final class EncHud implements IGuiOverlay {
         if (n > moodUntil) moodFrom = n;
         moodUntil = Math.max(moodUntil, n + ticks);
         moodColor = color;
+    }
+
+    private static double darkFrom = -1, darkUntil = -1;
+
+    /** O lugar fica escuro (o planeta do Yakon): so quem brilha aparece. */
+    public static void dark(int ticks) {
+        darkFrom = now(0);
+        darkUntil = darkFrom + ticks;
     }
 
     public static void hurtFlash() {
@@ -275,6 +284,13 @@ public final class EncHud implements IGuiOverlay {
                 SceneOverlay.vignette(g, w, h, moodColor, 0.45f * k);
             }
         }
+        if (darkUntil > now) {
+            float k = (float) Math.min(1, Math.min((now - darkFrom) / 10.0, (darkUntil - now) / 10.0));
+            if (k > 0) {
+                g.fill(0, 0, w, h, DmzStyle.argb(0.62f * k, 0x020208));
+                SceneOverlay.vignette(g, w, h, 0x000000, 0.8f * k);
+            }
+        }
         // dano tomado: borda vermelha
         double hs = now - hurtAt;
         if (hs >= 0 && hs < 12) SceneOverlay.vignette(g, w, h, 0xFF0000, (float) (0.9 * (1 - hs / 12.0)));
@@ -292,12 +308,15 @@ public final class EncHud implements IGuiOverlay {
         if (ps >= 0 && ps < 70 && s.phase.title != null) {
             float a = (float) Math.min(1, Math.min(ps / 6.0, (70 - ps) / 10.0));
             float slide = (float) Math.max(0, 1 - ps / 8.0) * 40f;
-            DmzStyle.text(g, Component.translatable(s.phase.title), w / 2f - slide, h * 0.40f, 3.0f, 0.5f, GOLD, a);
+            // o titulo cabe na tela (antes ia a 3x e cortava em janela pequena)
+            Component title = Component.translatable(s.phase.title);
+            float ts = Math.min(2.0f, w * 0.7f / Math.max(1, Minecraft.getInstance().font.width(title)));
+            DmzStyle.text(g, title, w / 2f - slide, h * 0.40f, ts, 0.5f, GOLD, a);
             // "fase X de N" so quando as fases sao cenas separadas (a finalizacao encadeada e uma cena so)
             boolean chain = false;
             for (var ph : s.script.phases) if (ph.chained) chain = true;
             if (!chain) DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.phase", s.phaseIdx + 1, s.script.phases.size()),
-                    w / 2f + slide, h * 0.40f + 30, 1.0f, 0.5f, 0xFFFFFF, a * 0.85f);
+                    w / 2f + slide, h * 0.40f + 10 * ts + 6, 0.85f, 0.5f, 0xFFFFFF, a * 0.85f);
         }
         // legenda da cena (o que fazer)
         if (beat.caption != null && barH > 6 && !EncClient.demo()) {

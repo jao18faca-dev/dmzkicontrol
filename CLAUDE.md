@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.21.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.22.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -331,8 +331,17 @@ Recursos:
   - `puipui`: abertura, sentir o ki, `blastThrough`.
   - `blastThrough(fase, len, pose, size)`: CINE `killAtEnd` com `dmz_beam` e `disintegrate`. Fx `ball_end` (`EncFx.spawn`): tira `hakai`/`hakai_clash` da tela na hora (a esfera cobria a cena seguinte). Aliases `freezamecha`, `reicold`, `celljr`, `puipui`, `yakon`.
   - Visto no dev: Freeza Mecha inteiro (perdendo o cabo de guerra), Cell Jr. até a janela, Yakon perdendo, Rei Cold até a morte. Não vi a vitória dos cabos de guerra (o espaço pelo controle remoto não conta como apertar).
+- **5.22.0 — cenas completas com golpes e efeitos do DMZ.** Pedido do dono: "não simplifica as partes, tem que ser completo"; usar as animações e efeitos das habilidades de combate (Punho do Dragão, Ataque Kaioken, espadas) nas QTEs e cenas.
+  - `client/encounter/EncProps`: objeto na mão (`fx("prop:<item>", dur)`, `prop_end`) — jogador pela camada do `BonePoints` (jeito do `ItemInHandLayer`), chefe GeckoLib pela matriz do `right_forearm`/`right_arm` (`setTrackingMatrices` no Pre, item no Post LOWEST, `ClientSetup.onGeoRenderProps`); inchaço (`swell`, push/pop no Pre/Post, continua de onde está). Espada = `dragonminez:brave_sword` (`SWORD`), sons `sword_out`/`sword_in`/`sword_slash`.
+  - `EncFx`: `supernova`/`supernova_hold`/`supernova_throw` (bola do DMZ com cores do sol, `SUN`), `light_feed`, `gravity`, `dragon_fist`/`ozaru_fist` (fantoches `SPDragonFistEntity`/`OzaruFistEntity` no `EncBeams`, `DRAGON`/`OZARU_FIST`), `darkness` (`EncHud.dark`), `dmz_*` (`dmzVfx`: `ClawSlashEffect`, `ImpactBurstEffect`, `ShockwaveEffect`, `RageScreamEffect` do DMZ). `ball_end` também tira as supernovas.
+  - Golpes das habilidades no chefe/jogador por nome completo: `skp.shining_sword_attack`, `skp.kaioken_attack` (nova CINE em `EncFinales.vegetaKaioken`), `skp.gum_punch` (`superBuuStretch`), `combat.*_slash_*`, `combat.pose_two_handed_sword`, `combat.dual_handed_slash_cross`.
+  - Roteiros refeitos: Freeza Mecha (Supernova crescendo, MASH segurando e devolvendo, espada sacada, 4 cortes em TURN, X junto, finalização com a espada brilhante e o corpo em pedaços), Rei Cold (pega a espada do grupo, golpe vertical parado na mão, rajada à queima-roupa, cratera, espada de volta), Cell Jr. (`dmz_rage`, onda, contra-ataque no estômago), Pui Pui (gravidade do Zoon, `speedDuel`, rajada rebatida, soco que joga para o céu), Yakon (escuridão 600 ticks, inchaço até 1,45 no MASH e 1,95 ao estourar; perder murcha).
+  - `EncHud`: título da fase cabe na tela (`ts = min(2, w·0,7/largura)`).
+  - Punho do Dragão: efeito pronto, sem luta (é canônico só contra o Hirudegarn e no GT, sem roteiro aqui).
+  - Visto no dev: Freeza Mecha (título, Supernova laranja, cortes, finalização), Rei Cold com a espada na mão e a do jogador, Yakon (escuro, perdendo), Cell Jr. até a janela.
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.22.0: Supernova vencida no cabo de guerra, espada na mão do Rei Cold de perto (ângulo da lâmina), Yakon inchando e estourando (vitória), Ataque Kaioken na finalização do Vegeta, Punho de Borracha do Super Boo, efeitos do DMZ (cortes, impacto, onda, grito) nas cenas.
 - 5.21.0: vencer o cabo de guerra da Supernova e o do Yakon (ele estourando de luz), o combo da espada acertando, Pui Pui inteiro; com a história do Sparking, se os ajudantes dele atrapalham o Pui Pui/Yakon.
 - 5.20.0: estouro do acerto/perfeito, sequência de acertos e o som subindo (não deu para acertar no tempo pelo controle remoto); cena do grito na Sala do Tempo de verdade (fundo branco, missão 22 contando depois do rasgo).
 - 5.19.0: combos de dupla nas trocas (lança e martelo com Kamehameha na queda, chute de volta, segura e bate) com o chefe subindo e descendo no lugar certo; golpes com pausa no impacto e volta macia.

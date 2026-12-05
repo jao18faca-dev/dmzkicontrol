@@ -38,7 +38,7 @@ public final class EncBeams {
      */
     public record Proj(String key, int kind, Vec3 pos, Vec3 dir, float size, int[] col, float length, int age) {}
 
-    public static final int BLAST = 0, DISK = 1, LASER = 2, EXPLOSION = 3;
+    public static final int BLAST = 0, DISK = 1, LASER = 2, EXPLOSION = 3, DRAGON = 4, OZARU_FIST = 5;
     /** Rajada comum (amarela), Kienzan (amarelo claro), Raio da Morte (rosa). */
     public static final int[] YELLOW = {0xFFFFE6, 0xFFD54A, 0xFF9A00};
     public static final int[] DISK_COL = {0xFFFFF2, 0xFFE47A, 0xFFB000};
@@ -216,6 +216,9 @@ public final class EncBeams {
                     case DISK -> new com.dragonminez.common.init.entities.ki.KiDiskEntity(MainEntities.KI_DISC.get(), mc.level);
                     case LASER -> new com.dragonminez.common.init.entities.ki.KiLaserEntity(MainEntities.KI_LASER.get(), mc.level);
                     case EXPLOSION -> new com.dragonminez.common.init.entities.ki.KiExplosionVisualEntity(MainEntities.KI_EXPLOSION_VISUAL.get(), mc.level);
+                    // o dragao do Punho do Dragao e o punho gigante do Oozaru (as tecnicas do DMZ)
+                    case DRAGON -> new com.dragonminez.common.init.entities.ki.SPDragonFistEntity(MainEntities.SP_DRAGON_FIST.get(), mc.level);
+                    case OZARU_FIST -> new com.dragonminez.common.init.entities.ki.OzaruFistEntity(MainEntities.SP_OZARU_FIST.get(), mc.level);
                     default -> new KiBlastEntity(MainEntities.KI_BLAST.get(), mc.level);
                 });
                 Vec3 d = q.dir() == null || q.dir().lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : q.dir().normalize();
@@ -238,6 +241,9 @@ public final class EncBeams {
                     kl.setFiring(true);
                     kl.setBeamLength(q.length());
                     laserAngles(kl, yaw, pitch);
+                } else if (e instanceof com.dragonminez.common.init.entities.ki.SPDragonFistEntity df && mc.player != null) {
+                    try { df.setupDragonFist(mc.player, yaw, pitch); } catch (Throwable ignored) {}
+                    df.tickCount = q.age();
                 } else if (e instanceof com.dragonminez.common.init.entities.ki.KiExplosionVisualEntity kx) {
                     if (kx.getMaxSize() != q.size()) kx.setupExplosion(q.col()[0], q.col()[1], q.col()[2], q.size());
                     kx.tickCount = q.age();

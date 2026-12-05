@@ -80,9 +80,16 @@ public final class EncFx {
         if (mc.level == null) return;
         // a esfera grande acabou (segurada ou estourou): some na hora, sem cobrir a cena seguinte
         if (kind.equals("ball_end")) {
-            FX.removeIf(x -> x.kind.equals("hakai") || x.kind.equals("hakai_clash"));
+            FX.removeIf(x -> x.kind.startsWith("hakai") || x.kind.equals("supernova") || x.kind.equals("supernova_hold"));
             return;
         }
+        // estados da cena (nada desenhado aqui): objeto na mao, corpo inchando, escuridao
+        if (kind.startsWith("prop:")) { EncProps.hold(src, kind.substring(5), dur); return; }
+        if (kind.equals("prop_end")) { EncProps.drop(src); return; }
+        if (kind.equals("swell")) { EncProps.swell(src, dur, size); return; }
+        if (kind.equals("darkness")) { EncHud.dark(dur); return; }
+        // efeitos das tecnicas do proprio DMZ (corte, estouro, onda, grito), chamados direto no cliente
+        if (kind.startsWith("dmz_") && !kind.equals("dmz_beam") && dmzVfx(kind, src, dur, size)) return;
         Fx f = new Fx(kind, src, dst, dur, size, mc.level.getGameTime());
         f.delay = Math.max(0, Math.min(delay, f.travel - 3));
         if (src != null) settleBlasts(kind, src.getId(), f.start);
@@ -685,6 +692,49 @@ public final class EncFx {
                     bolts(r, p.subtract(0, 1.6, 0), 3.2, now + 1, f.seed + 3, new float[]{1f, 0.9f, 0.45f}, fade * 0.8f);
                 }
                 case "rift" -> riftGlow(r, f, s, now);
+                case "gravity" -> {
+                    // gravidade do planeta mudando (Babidi): riscos caindo pesados em volta do grupo
+                    Vec3 g = EncCamera.group(s, partial);
+                    RandomSource rr = RandomSource.create(f.seed);
+                    for (int i = 0; i < 40; i++) {
+                        double ang = rr.nextDouble() * Math.PI * 2, rad = 1.5 + rr.nextDouble() * 6;
+                        double t = ((now * (0.05 + rr.nextDouble() * 0.04)) + rr.nextDouble()) % 1.0;
+                        Vec3 top = g.add(Math.cos(ang) * rad, 7 - t * 9, Math.sin(ang) * rad);
+                        streak(r, top, top.add(0, -1.6, 0), 0.04, new float[]{0.75f, 0.95f, 0.6f}, fade * 0.7f, 0f);
+                    }
+                }
+                case "light_feed" -> {
+                    // a luz do Super Saiyajin saindo de quem brilha e sendo engolida pela boca do chefe
+                    Entity b = s.boss();
+                    if (b == null) continue;
+                    Vec3 mouth = b.getPosition(partial).add(0, b.getBbHeight() * 0.82, 0).add(s.dir(0, 0, 1).scale(b.getBbWidth() * 0.4));
+                    for (int i = 0; i < s.n(); i++) {
+                        Vec3 from = chest(s.player(i) == null ? -1 : s.player(i).getId(), null, partial);
+                        if (from == null) continue;
+                        Vec3 d = mouth.subtract(from);
+                        for (int k = 0; k < 14; k++) {
+                            double t = ((now * 0.09) + k / 14.0) % 1.0;
+                            Vec3 side = new Vec3(-d.z, 0, d.x).normalize().scale(Math.sin(t * Math.PI * 3 + k) * 0.35 * (1 - t));
+                            Vec3 q = from.add(d.scale(t)).add(side).add(0, Math.sin(t * Math.PI) * 0.6, 0);
+                            glow(r, q, 0.22 * sz * (1 - 0.5 * t), new float[]{1f, 0.95f, 0.55f}, fade * 0.9f);
+                        }
+                        streak(r, from, mouth, 0.12 * sz, new float[]{1f, 0.9f, 0.5f}, fade * 0.35f, fade * 0.6f);
+                    }
+                    glow(r, mouth, 0.7 * sz, new float[]{1f, 1f, 0.8f}, fade * 0.8f);
+                }
+                case "supernova", "supernova_hold", "supernova_throw" -> {
+                    // brilho em volta da Supernova (a esfera em si e a do DMZ, desenhada no outro passo)
+                    Vec3 p = supernovaPos(f, s, partial, u);
+                    double rad = supernovaRad(f, u);
+                    float flick = (float) (0.8 + 0.2 * Math.sin(now * 1.9));
+                    glow(r, p, rad * 2.1, new float[]{1f, 0.45f, 0.1f}, fade * 0.35f * flick);
+                    bolts(r, p.subtract(0, rad * 0.9, 0), rad * 1.8, now, f.seed, new float[]{1f, 0.55f, 0.2f}, fade * 0.6f);
+                    if (f.kind.equals("supernova_throw") && u > 0.7) {
+                        double k = (u - 0.7) / 0.3;
+                        glow(r, p, rad * (1.4 + 6 * easeOut(k)), new float[]{1f, 0.85f, 0.5f}, (float) (1 - k));
+                        ring(r, p, rad * (1.6 + 9 * easeOut(k)), 0.8, new float[]{1f, 0.6f, 0.25f}, (float) (1 - k), new Vec3(0, 1, 0));
+                    }
+                }
                 default -> {}
             }
         }
@@ -859,6 +909,64 @@ public final class EncFx {
         };
     }
 
+    static final int[] YELLOW_GOLD = {0xFFFDE8, 0xFFD54A, 0xFF9A00};
+
+    /** Efeitos de tecnica do DMZ: corte de espada, estouro de impacto, onda de choque, grito de furia. */
+    private static boolean dmzVfx(String kind, Entity src, int dur, float size) {
+        Vec3 c = src == null ? null : src.position().add(0, src.getBbHeight() * 0.62, 0);
+        if (c == null) return true;
+        EncClient.State s = EncClient.state();
+        Vec3 d = s == null ? new Vec3(0, 0, 1) : (s.bossId == src.getId() ? s.dir(0, 0, 1) : s.dir(0, 0, -1));
+        try {
+            switch (kind) {
+                case "dmz_slash" -> com.dragonminez.client.render.effects.ClawSlashEffect.spawn(c.x, c.y, c.z, size, 0xEAF6FF, Math.max(6, dur), 3, true);
+                case "dmz_impact" -> com.dragonminez.client.render.effects.ImpactBurstEffect.spawn(c.x, c.y, c.z, (float) d.x, (float) d.y, (float) d.z,
+                        size, 0xFFFFFF, 0xFFC040, true, Math.max(6, dur));
+                case "dmz_shockwave" -> com.dragonminez.client.render.effects.ShockwaveEffect.spawn(src.getX(), src.getY() + 0.1, src.getZ(), size, 0xFFFFFF, Math.max(8, dur));
+                case "dmz_rage" -> com.dragonminez.client.render.effects.RageScreamEffect.start(src.getId(), Math.max(10, dur));
+                default -> {
+                    return false;
+                }
+            }
+        } catch (Throwable t) {
+            // DMZ diferente: fica sem o efeito dele
+        }
+        return true;
+    }
+
+    /** Supernova do Freeza: sol laranja, branco no centro. */
+    static final int[] SUN = {0xFFFDE8, 0xFFB040, 0xFF4A10};
+
+    private static double supernovaRad(Fx f, double u) {
+        return f.kind.equals("supernova") ? (0.3 + 2.2 * easeOut(Math.min(1, u * 1.4))) * f.size : 2.5 * f.size;
+    }
+
+    /**
+     * Supernova: cresce em cima do dedo do chefe; desce e fica em cima da mao de quem segura (mais baixa quando o
+     * grupo esta perdendo); no fim sobe longe e estoura no ceu.
+     */
+    private static Vec3 supernovaPos(Fx f, EncClient.State s, float partial, double u) {
+        Entity b = s.boss();
+        Vec3 bf = b != null ? b.getPosition(partial) : s.world(0, s.phase.lift, 0);
+        double h = b != null ? b.getBbHeight() : 2.0;
+        Vec3 over = bf.add(0, h + 0.6 + supernovaRad(f, 1), 0);
+        Vec3 g = EncCamera.group(s, partial);
+        Vec3 held = g.add(0, 2.1 + 2.5 * f.size, 0);
+        switch (f.kind) {
+            case "supernova_hold" -> {
+                double pr = Mth.clamp(s.progressShown, 0f, 1f);
+                Vec3 at = held.subtract(0, (1 - pr) * 1.2, 0);
+                return u < 0.12 ? over.lerp(at, easeOut(u / 0.12)) : at;
+            }
+            case "supernova_throw" -> {
+                return held.lerp(held.add(s.dir(0, 26, -10)), easeOut(Math.min(1, u / 0.7)));
+            }
+            default -> {
+                return over;
+            }
+        }
+    }
+
     /** Esfera da Destruicao: em cima do Beerus, empurrada pelo grupo, e devolvida a ele na vitoria. */
     private static Vec3 hakaiPos(Fx f, EncClient.State s, float partial, double u) {
         Entity b = s.boss();
@@ -951,6 +1059,11 @@ public final class EncFx {
                     double rad = genkiRad(f, u) * (f.kind.equals("genki_win") ? 1 + 0.6 * Mth.clamp((u - 0.4) / 0.6, 0, 1) : 1);
                     if (a * k > 0.05f) EncBeams.ball("genki", genkiPos(f, s, partial, u), (float) (rad * a * k), EncBeams.GENKI_TYPE, EncBeams.GENKI);
                 }
+                case "supernova", "supernova_hold", "supernova_throw" -> {
+                    double u = Mth.clamp(age / f.dur, 0, 1);
+                    float a = f.kind.equals("supernova_throw") ? (float) Mth.clamp(1 - (u - 0.7) / 0.3, 0, 1) : 1f;
+                    if (a * k > 0.05f) EncBeams.ball("supernova", supernovaPos(f, s, partial, u), (float) (supernovaRad(f, u) * a * k), EncBeams.LARGE_TYPE, SUN);
+                }
                 case "hakai", "hakai_clash", "hakai_win" -> {
                     double u = Mth.clamp(age / f.dur, 0, 1);
                     float a = f.kind.equals("hakai_win") ? (float) Mth.clamp(1 - (u - 0.5) / 0.5, 0, 1) : 1f;
@@ -975,6 +1088,16 @@ public final class EncFx {
                     if (bp == null) continue;
                     Vec3 p = bp[0], dir = bp[1];
                     EncBeams.proj("kb" + f.seed, EncBeams.BLAST, p, dir, 0.55f * f.size, f.src == s.bossId ? bossBeam(s) : EncBeams.YELLOW, 0, (int) age);
+                }
+                case "dragon_fist", "ozaru_fist" -> {
+                    // o dragao (ou o punho) sai de quem bate e atravessa o alvo
+                    Vec3 from = chest(f.src, f.srcSnap, partial), to = chest(f.dst, f.dstSnap, partial);
+                    if (from == null || to == null) continue;
+                    double uu = Mth.clamp(age / f.travel, 0, 1.3);
+                    Vec3 dir = to.subtract(from);
+                    Vec3 p = from.add(dir.scale(easeOut(Math.min(1, uu)))).add(dir.normalize().scale(Math.max(0, uu - 1) * 6));
+                    EncBeams.proj((f.kind.equals("dragon_fist") ? "df" : "of") + f.seed, f.kind.equals("dragon_fist") ? EncBeams.DRAGON : EncBeams.OZARU_FIST,
+                            p, dir, f.size, YELLOW_GOLD, 0, (int) age);
                 }
                 case "ki_rain" -> {
                     double u = Mth.clamp(age / f.dur, 0, 1);

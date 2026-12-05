@@ -390,6 +390,14 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Yakon: ele come a luz do Super Saiyajin; o grupo dá luz demais (cabo de guerra) e ele estoura.
   - Pui Pui: ele vem com tudo e uma rajada só acaba com ele.
   - Teste: `/dmzluta freezamecha|reicold|celljr|yakon|puipui`.
+- **Cenas completas, com os golpes do DMZ (5.22):** as cinco cenas da 5.21 refeitas sem atalho.
+  - Freeza Mecha: a Supernova laranja cresce em cima dele e cai, o grupo segura e devolve, saca a espada de verdade na mão, quatro cortes e o X junto, e o golpe da espada brilhante do DMZ fatiando ele em pedaços.
+  - Rei Cold: ele pega a espada do grupo, desce o golpe e a lâmina para na mão; a rajada joga ele na cratera e a espada volta.
+  - Cell Jr.: grito de fúria do DMZ, onda de choque e a cratera; o golpe final é um contra-ataque no estômago.
+  - Yakon: a arena escurece, ele vai inchando de luz e estoura.
+  - Pui Pui: gravidade do Zoon, duelo de velocidade, rajada rebatida e o soco que manda ele pro céu.
+  - Golpes e efeitos das habilidades do DMZ nas cenas: Ataque Kaioken na finalização do Vegeta, Punho de Borracha no Super Boo, cortes, impactos e ondas do DMZ.
+  - Título da fase menor, cabendo na tela.
 - **Vida do chefe em destaque (4.22):** barra grossa no topo da tela, com o nome, a porcentagem, o pedaço perdido descendo em vermelho e marcas onde a luta muda de fase.
 - **Golpes mais rápidos (4.21.1):** o golpe sai logo depois do botão e não fica parado na pose; a câmera não entra mais no cabelo dos personagens nem no chão.
 - **Efeitos:** impact frames (tela invertida, quadro preto com linhas de impacto, clarão), câmera que congela um instante nos golpes fortes (hitstop) e entorta de leve, tela tremendo, faixas de cinema e sons do próprio DMZ.

@@ -92,6 +92,7 @@ public final class BonePoints {
                 model.rightArm.translateAndRotate(pose);
                 Matrix4f arm = new Matrix4f(pose.last().pose());
                 pose.popPose();
+                com.dmzkicontrol.client.encounter.EncProps.renderPlayer(pose, buffers, light, player, model);
                 POINTS.put(player.getId(), new Points(
                         world(arm, RIGHT_HAND),
                         world(head, RIGHT_EYE),
