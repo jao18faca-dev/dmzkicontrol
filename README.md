@@ -216,7 +216,7 @@ Cada treino tem 5 níveis. Ninguém morre treinando: quem cairia fica com um pou
 | Entrega de leite | Mestre Kame | O treino antigo do casco, agora também na aba. |
 | O peixe gigante | Goku | Agarrar o peixe gigante do DMZ na água, segurar (agachar) enquanto ele se debate e levar para a terra firme. |
 | Rajadas que ricocheteiam | Goku | O treino da nave: as esferas batem nas paredes e voltam; desviar até o fim. |
-| Transformado o tempo todo | Goku | Ficar transformado até o tempo acabar. Na Sala do Espírito e do Tempo rende 50% a mais. |
+| Transformado o tempo todo | Goku | Ficar transformado até o tempo acabar. Vencer dá domínio da forma: +2 no nível 1, +1 a cada nível (+6 no 5). Na Sala do Espírito e do Tempo rende 50% a mais (TP e domínio). |
 | Sozinho na natureza | Piccolo | Como o Gohan: com fome, sem voar e sem sair da área, aguentar os dinossauros do DMZ; maçãs caem das árvores. |
 | Esquiva do Piccolo | Piccolo | O treino antigo das rajadas, agora também na aba. |
 | Aprender a voar | Gohan | Como a Videl: pairar parado e baixo, depois passar voando pelos aros. |

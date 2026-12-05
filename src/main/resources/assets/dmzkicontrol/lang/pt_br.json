@@ -1095,7 +1095,7 @@
   "trial.dmzkicontrol.ship_rebound.goal": "Atingido %1$s vezes (máximo %2$s) • esferas: %3$s",
   "trial.dmzkicontrol.full_power.name": "Transformado o tempo todo",
   "trial.dmzkicontrol.full_power.sub": "Não destransforme • nível %s",
-  "trial.dmzkicontrol.full_power.desc": "Fique transformado até o fim. Na Sala do Espírito e do Tempo rende mais.",
+  "trial.dmzkicontrol.full_power.desc": "Fique transformado até o fim: ganha domínio da forma (+2 no nível 1, +1 a cada nível). Na Sala do Espírito e do Tempo rende mais.",
   "trial.dmzkicontrol.full_power.goal": "Transformado: %1$s de %2$s s",
   "trial.dmzkicontrol.learn_to_fly.name": "Aprender a voar",
   "trial.dmzkicontrol.learn_to_fly.sub": "Como a Videl com o Gohan • nível %s",
@@ -1198,5 +1198,6 @@
   "story.dmzkicontrol.skill.kiboost": "Recuperação de Ki (nível %s)",
   "story.dmzkicontrol.skillname.kiboost": "Recuperação de Ki",
   "story.dmzkicontrol.skill.kaioken_attack": "Ataque Kaioken (nível %s)",
-  "story.dmzkicontrol.skillname.kaioken_attack": "Ataque Kaioken"
+  "story.dmzkicontrol.skillname.kaioken_attack": "Ataque Kaioken",
+  "trial.dmzkicontrol.full_power.mastery": "Domínio da forma +%s."
 }

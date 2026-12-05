@@ -13,7 +13,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Transformado o tempo todo (saga do Cell: o Goku e o Gohan vivem como Super Saiyajin para a forma nao pesar mais).
  * Comece ja transformado (qualquer forma do DMZ) e nao destransforme ate o tempo acabar - pode treinar, lutar, andar.
- * Na Sala do Espirito e do Tempo o TP rende 50% a mais.
+ * Na Sala do Espirito e do Tempo o TP rende 50% a mais. Vencer da dominio na forma em que esta (5.13.0, pedido do
+ * dono): +2 no nivel 1, +1 a cada nivel (+6 no 5), x1,5 na Sala do Tempo, pela conta do DMZ ({@code gainMastery}: bonus
+ * da raca, teto da forma, forma somada no dominio dela).
  */
 final class FullPower extends Trial {
     private static final ResourceLocation CHAMBER = new ResourceLocation("dragonminez", "time_chamber");
@@ -68,6 +70,31 @@ final class FullPower extends Trial {
             if (now % 20 == 0 && !transformed(sp)) return "lost_form";
             if (now % 40 == 0) sp.serverLevel().sendParticles(ParticleTypes.END_ROD, sp.getX(), sp.getY() + 1, sp.getZ(), 3, 0.4, 0.6, 0.4, 0.02);
             return null;
+        }
+
+        /** Dominio ganho ao vencer este nivel. */
+        double mastery() {
+            double m = 2 + (lvl - 1);
+            return chamber ? m * 1.5 : m;
+        }
+
+        @Override
+        public void cleanup(ServerPlayer sp, boolean win) {
+            if (!win) return;
+            StatsData d = StatsProvider.get(StatsCapability.INSTANCE, sp).resolve().orElse(null);
+            if (d == null) return;
+            try {
+                com.dragonminez.common.stats.character.Character c = d.getCharacter();
+                if (!c.hasActiveForm()) return;
+                double add = mastery();
+                c.gainMastery(c.getActiveFormGroup(), c.getActiveForm(), add);
+                String sg = c.getActiveStackFormGroup(), sf = c.getActiveStackForm();
+                if (sg != null && !sg.isEmpty() && sf != null && !sf.isEmpty()) c.gainMastery(sg, sf, add);
+                com.dragonminez.common.network.NetworkHandler.sendToTrackingEntityAndSelf(new com.dragonminez.common.network.S2C.StatsSyncS2C(sp), sp);
+                sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("trial.dmzkicontrol.full_power.mastery",
+                        String.format(java.util.Locale.ROOT, "%.1f", add).replace(".0", "")).withStyle(net.minecraft.ChatFormatting.AQUA), false);
+            } catch (Throwable ignored) {
+            }
         }
 
         @Override

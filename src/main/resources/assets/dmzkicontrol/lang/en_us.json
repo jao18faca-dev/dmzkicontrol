@@ -954,7 +954,7 @@
   "trial.dmzkicontrol.ship_rebound.goal": "Hit %1$s times (max %2$s) • blasts: %3$s",
   "trial.dmzkicontrol.full_power.name": "Transformed all the time",
   "trial.dmzkicontrol.full_power.sub": "Do not power down • level %s",
-  "trial.dmzkicontrol.full_power.desc": "Stay transformed until the end. Pays more in the Hyperbolic Time Chamber.",
+  "trial.dmzkicontrol.full_power.desc": "Stay transformed until the end. Pays more in the Hyperbolic Time Chamber. Winning gives form mastery (+2 at level 1, +1 per level).",
   "trial.dmzkicontrol.full_power.goal": "Transformed: %1$s of %2$s s",
   "trial.dmzkicontrol.learn_to_fly.name": "Learning to fly",
   "trial.dmzkicontrol.learn_to_fly.sub": "Like Videl with Gohan • level %s",
@@ -1057,5 +1057,6 @@
   "story.dmzkicontrol.skill.kiboost": "Ki Boost (level %s)",
   "story.dmzkicontrol.skillname.kiboost": "Ki Boost",
   "story.dmzkicontrol.skill.kaioken_attack": "Kaioken Attack (level %s)",
-  "story.dmzkicontrol.skillname.kaioken_attack": "Kaioken Attack"
+  "story.dmzkicontrol.skillname.kaioken_attack": "Kaioken Attack",
+  "trial.dmzkicontrol.full_power.mastery": "Form mastery +%s."
 }
