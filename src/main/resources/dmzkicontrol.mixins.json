@@ -16,6 +16,9 @@
     "CharacterAgeMixin",
     "SkillShopStoryLockMixin",
     "FusionRaceMixin",
+    "SparkingDivineFormsMixin",
+    "NoeaDivineFormsMixin",
+    "NoeaAbsorbedFormsMixin",
     "SkillBalanceMixin"
   ],
   "injectors": {

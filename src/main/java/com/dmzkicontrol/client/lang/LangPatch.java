@@ -34,6 +34,21 @@ public final class LangPatch {
         EN.put(FORM + "ultrainstinct.true", "True UI");
         EN.put(FORM + "ultraego.sign", "Ego Sign");
         EN.put(FORM + "ultraego.mastered", "Ultra Ego");
+        // 5.12: Instinto e Ultra Ego como formas normais do Saiyajin e do Saiyajin do Futuro
+        for (String race : new String[]{SAIYAN, FUTURE}) {
+            PT.put(race + "group.instinctforms", "Instinto Superior");
+            PT.put(race + "form.instinctforms.sign", "Instinto Presságio");
+            PT.put(race + "form.instinctforms.mastered", "Instinto Completo");
+            PT.put(race + "group.egoforms", "Ultra Ego");
+            PT.put(race + "form.egoforms.sign", "Ego Presságio");
+            PT.put(race + "form.egoforms.mastered", "Ultra Ego");
+            EN.put(race + "group.instinctforms", "Ultra Instinct");
+            EN.put(race + "form.instinctforms.sign", "UI Sign");
+            EN.put(race + "form.instinctforms.mastered", "Mastered UI");
+            EN.put(race + "group.egoforms", "Ultra Ego");
+            EN.put(race + "form.egoforms.sign", "Ego Sign");
+            EN.put(race + "form.egoforms.mastered", "Ultra Ego");
+        }
     }
 
     private LangPatch() {}

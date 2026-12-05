@@ -71,6 +71,22 @@ No máximo +39% (sequência cheia e vida baixa); com vida cheia, de +8% a +21%. 
 
 **Marca Majin do Saiyajin removida (4.36):** a forma Majin (grupo `corruptedforms`) sai da árvore do Saiyajin pela curadoria de formas; o arquivo vai para `config/dragonminez/_removidos_evolution`.
 
+## Instinto Superior e Ultra Ego como formas normais (5.12)
+O Instinto Presságio, o Instinto Completo, o Ego Presságio e o Ultra Ego saíram do stack e viraram formas normais do Saiyajin e do Saiyajin do Futuro (grupos **Instinto Superior** e **Ultra Ego** no menu de formas). Antes eram somadas por cima de outra forma e ficavam atrás do Místico. Agora:
+
+| Forma | Força, técnica e poder | Defesa | Velocidade |
+|---|---|---|---|
+| Instinto Presságio | ×7,4 | ×6 | ×1,35 |
+| Instinto Completo | ×8,6 | ×7,2 | ×1,5 |
+| Ego Presságio | ×7,8 | ×5,4 | ×1,25 |
+| Ultra Ego | ×9 | ×6,2 | ×1,35 |
+
+Para comparar: Blue Evolution ×6,8; Místico ×2 somado. As formas usam a mesma habilidade de antes (liberada nos treinos do Whis e do Beerus) e o mesmo visual. O Completo pede 25% de domínio no Presságio; o Ultra Ego, 25% no Ego Presságio.
+
+O **Instinto Verdadeiro** continua somado (stack) e libera com 50% de domínio no Instinto Completo. O domínio que você já tinha nas formas somadas passa para as normais ao entrar no mundo. O desvio do Instinto e a raiva do Ultra Ego (DMZ Sparking) e o Instinto Verdadeiro do Noea continuam valendo nas formas normais.
+
+Os valores ficam em `config/dragonminez/races/<raça>/forms/instinctforms.json` e `egoforms.json`, criados uma vez. Desliga com `divineForms.normalForms = false` (as quatro voltam ao stack).
+
 ## Raça Cerealiana (Granolah)
 O add-on instala a raça **Cerealiano** no sistema de raças do DMZ (`config/dragonminez/races/cerealian/`). Ele só cria os arquivos que estiverem faltando, então suas edições são mantidas. Para voltar aos padrões, apague a pasta.
 - **Aparência:** modelo humano com orelhas pontudas e cabelo editável, um pouco mais baixo, e heterocromia (um olho bronze). As cores podem ser trocadas na criação do personagem.

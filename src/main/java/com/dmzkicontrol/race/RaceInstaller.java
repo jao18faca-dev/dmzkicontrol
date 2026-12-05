@@ -58,6 +58,7 @@ public final class RaceInstaller {
         KiControlConfig.FutureSaiyan fs = KiControlConfig.get().futureSaiyan;
         if (fs != null && fs.installRace) changed |= FutureSaiyanInstaller.install(dmzDir(), fs);
         changed |= UnversedTune.run(dmzDir());
+        changed |= DivineFormsInstaller.run(dmzDir());
         changed |= SkillTune.run(dmzDir());
         KiControlConfig.Cerealian c = KiControlConfig.get().cerealian;
         if (!c.installRace) return changed;

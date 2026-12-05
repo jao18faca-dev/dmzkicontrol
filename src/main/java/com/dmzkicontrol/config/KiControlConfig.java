@@ -290,7 +290,7 @@ public class KiControlConfig {
 
     public FutureSaiyan futureSaiyan = new FutureSaiyan();
 
-    /** Instinto Superior e Ultra Ego (5.10.0, pedido do dono). */
+    /** Instinto Superior e Ultra Ego (5.12.0, pedido do dono). */
     public static class DivineForms {
         /** Instinto Pressagio, Instinto Completo, Ego Pressagio e Ultra Ego viram formas normais do Saiyajin e do
          *  Saiyajin do Futuro (grupos "instinctforms" e "egoforms"); so o Instinto Verdadeiro fica somado (stack).
@@ -933,7 +933,7 @@ public class KiControlConfig {
             configVersion = 17;
         }
         if (configVersion < 18) {
-            // 5.10: Instinto e Ultra Ego como formas normais ("instinctforms", "egoforms"): mesmas regras do selo,
+            // 5.12: Instinto e Ultra Ego como formas normais ("instinctforms", "egoforms"): mesmas regras do selo,
             // antes da regra generica "mastered"
             if (rules != null) {
                 int at = 0;
