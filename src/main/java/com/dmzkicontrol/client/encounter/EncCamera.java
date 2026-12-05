@@ -33,6 +33,11 @@ public final class EncCamera {
     private static boolean cutShot;
     /** Camera suavizada (tira o tremido de seguir corpos que pulam e o pulo da colisao com parede). */
     private static Vec3 smEye, smAt;
+
+    /** Para onde a camera da cena esta olhando agora (null fora das cenas): os pilares no caminho somem. */
+    public static Vec3 target() {
+        return EncClient.state() == null ? null : smAt;
+    }
     private static double clipLen = -1;
     private static long lastNanos;
     /** Este quadro e um corte seco: a suavizacao nao arrasta a camera do plano anterior. */

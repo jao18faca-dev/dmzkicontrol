@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.22.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.23.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -340,7 +340,18 @@ Recursos:
   - Punho do Dragão: efeito pronto, sem luta (é canônico só contra o Hirudegarn e no GT, sem roteiro aqui).
   - Visto no dev: Freeza Mecha (título, Supernova laranja, cortes, finalização), Rei Cold com a espada na mão e a do jogador, Yakon (escuro, perdendo), Cell Jr. até a janela.
 
+- **5.23.0 — Cell se explodindo, Explosão Final e Vegetto.** Pedido do dono: "faz mais alterações até atingir o 100%". Faltavam os momentos citados na nota da 5.21.
+  - Animações do DMZ achadas: `base.explodecell` (Cell inchando, em `movement.animation.json`), `ki.explosion_cast/fire` (Explosão Final), `base.fusion_pothala_left/right` (Potara), `skp.deadly_dance_vegetto`, `skp.beam_sword_slash` (espada de ki), `evs.dimensional_teleport` (gesto de sumir). `BossMoves` lê também `movement` e `evs` (prefixos `base.`/`evs.`); pose parada (`{"vector": ...}` sem quadros) vira um quadro só; `attack:nome@N` segura o último quadro até N ticks.
+  - `EncFinales.cellSelfDestruct` (fim do `cell_perfect`, depois do Kamehameha, que virou `mustWin` e não mata mais): soco no estômago em ALL (`gut_dent`, `rocks_blast`), Cell inchando (`base.explodecell@460` + `swell` 2,3 + `boss_charge`), Teletransporte (`cap.teleport`, UP em ALL), CINE `killAtEnd`: todos somem (`vanish`), o chefe vai para (0, 18, −64) e explode lá (`sky_explosion` 7, `whiteout`). O `disintegrate` do Kamehameha saiu (esconde o chefe até o fim).
+  - `EncFinales.buuFinalExplosion` (fase nova 0,40 `story()` do `buu_fat`, título `final_explosion`): CINE com `ki.explosion_cast`, MASH `endure`; vencer = explosão 8 (`whiteout` 50, cratera, pilares, Boo `disintegrate` + `vanish` 70, volta com `swell` 0,25 → 1); perder = explosão 4,5, ele só cai.
+  - `EncFinales.vegitoPotara` + `vegitoApart` (Super Boo, só `DUO`, antes da absorção): brincos (p0 esquerda, p1 direita), p1 some (`vanish` 900) no clarão, PROMPT `cap.vegito` com a dança (4 contatos) e a espada de ki (`dmz_slash` 2×); `vegitoApart` faz o p1 voltar (`appear`) antes do `drain`.
+  - Fx novos: `whiteout` (`EncHud.white`, tela branca), `vanish`/`appear` (`EncProps.HIDDEN`, invisível só no desenho, repõe toda tick e volta sozinho; `EncProps.tick` no `clientTick`), `rocks_blast` (`EncRocks.blast`: derruba todos os pilares de pé para fora).
+  - `EncRocks`: pilar entre a câmera e o alvo dela (`EncCamera.target()` = `smAt`) não é desenhado; pedaço a menos de tamanho + 1,2 da câmera também não.
+  - Cabo de guerra: `EncClient` conta `keyJump.consumeClick()` (todo toque) em vez de só a borda do `isDown` por tick (perdia toques acima de ~10/s); a contagem é esvaziada todo tick para não acumular de antes.
+  - Visto no dev (`/dmzdemo` ganha os cabos de guerra): Cell inteiro até a morte no golpe final (soco, inchando de pé, explosão no horizonte), Explosão Final vencida (plano aberto com a cratera e os pilares no chão, Boo voltando rosa). Vegetto não testado (precisa de dois jogadores).
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.23.0: Vegetto em dupla (brincos, o segundo sumindo e voltando antes da absorção, golpes e espada encostando), Cell inchando visto de perto (tamanho), Explosão Final perdida (explosão menor), cabo de guerra com toques rápidos de espaço.
 - 5.22.0: Supernova vencida no cabo de guerra, espada na mão do Rei Cold de perto (ângulo da lâmina), Yakon inchando e estourando (vitória), Ataque Kaioken na finalização do Vegeta, Punho de Borracha do Super Boo, efeitos do DMZ (cortes, impacto, onda, grito) nas cenas.
 - 5.21.0: vencer o cabo de guerra da Supernova e o do Yakon (ele estourando de luz), o combo da espada acertando, Pui Pui inteiro; com a história do Sparking, se os ajudantes dele atrapalham o Pui Pui/Yakon.
 - 5.20.0: estouro do acerto/perfeito, sequência de acertos e o som subindo (não deu para acertar no tempo pelo controle remoto); cena do grito na Sala do Tempo de verdade (fundo branco, missão 22 contando depois do rasgo).

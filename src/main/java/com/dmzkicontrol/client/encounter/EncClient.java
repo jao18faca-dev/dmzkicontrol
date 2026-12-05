@@ -402,6 +402,9 @@ public final class EncClient {
         int attacks = 0;
         while (mc.options.keyAttack.consumeClick()) attacks++;
         while (mc.options.keyUse.consumeClick()) { /* nao usa itens no meio da cena */ }
+        // toques do espaco desde o ultimo tick (o pulo do Minecraft usa so o isDown: a contagem fica para nos)
+        int jumps = 0;
+        while (mc.options.keyJump.consumeClick()) jumps++;
         KeyMapping[] keys = {mc.options.keyLeft, mc.options.keyRight, mc.options.keyUp, mc.options.keyDown, mc.options.keyJump, mc.options.keyAttack};
         Key[] map = {Key.LEFT, Key.RIGHT, Key.UP, Key.DOWN, Key.JUMP, Key.ATTACK};
         List<Key> pressed = new ArrayList<>();
@@ -416,8 +419,11 @@ public final class EncClient {
         if (S.variant == 0 && beat.kind == Kind.PROMPT) {
             for (Key k : pressed) press(k);
         } else if (S.variant == 0 && beat.kind == Kind.MASH) {
-            for (Key k : pressed) if (k == Key.ATTACK || k == Key.JUMP) mashBuffer++;
-            if (!pressed.isEmpty()) EncHud.onMash();
+            // o espaco conta cada toque (o isDown por tick perdia os toques rapidos: so ~10 por segundo)
+            boolean edge = pressed.contains(Key.JUMP);
+            mashBuffer += Math.max(jumps, edge ? 1 : 0);
+            for (Key k : pressed) if (k == Key.ATTACK) mashBuffer++;
+            if (!pressed.isEmpty() || jumps > 0) EncHud.onMash();
         } else if (S.variant == 0 && beat.kind == Kind.CHARGE) {
             KeyMapping ki = dmzKey("key.dragonminez.ki_charge");
             if ((ki != null && ki.isDown()) || mc.options.keyAttack.isDown()) chargeBuffer++;
@@ -501,6 +507,7 @@ public final class EncClient {
         placeOthers(mc);
         S.progressShown += (S.progress - S.progressShown) * 0.35f;
         EncFx.tick(S);
+        EncProps.tick();
         EncRocks.tick(S);
         EncHud.tick(S);
     }

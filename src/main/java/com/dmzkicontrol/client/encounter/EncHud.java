@@ -86,6 +86,7 @@ public final class EncHud implements IGuiOverlay {
     public static void reset() {
         moodFrom = moodUntil = -1;
         darkFrom = darkUntil = -1;
+        whiteFrom = whiteUntil = -1;
         LINES.clear();
         SFX.clear();
         STAMPS.clear();
@@ -158,6 +159,14 @@ public final class EncHud implements IGuiOverlay {
     public static void dark(int ticks) {
         darkFrom = now(0);
         darkUntil = darkFrom + ticks;
+    }
+
+    private static double whiteFrom = -1, whiteUntil = -1;
+
+    /** Clarao que cobre a tela inteira (a Explosao Final, o Cell explodindo): sobe em 4 ticks e some devagar. */
+    public static void white(int ticks) {
+        whiteFrom = now(0);
+        whiteUntil = whiteFrom + ticks;
     }
 
     public static void hurtFlash() {
@@ -290,6 +299,11 @@ public final class EncHud implements IGuiOverlay {
                 g.fill(0, 0, w, h, DmzStyle.argb(0.62f * k, 0x020208));
                 SceneOverlay.vignette(g, w, h, 0x000000, 0.8f * k);
             }
+        }
+        if (whiteUntil > now) {
+            double u = now - whiteFrom, left = whiteUntil - now;
+            float k = (float) Math.min(1, Math.min(u / 4.0, left / Math.max(1, (whiteUntil - whiteFrom) * 0.6)));
+            if (k > 0) g.fill(0, 0, w, h, DmzStyle.argb(0.96f * k, 0xFFFBEF));
         }
         // dano tomado: borda vermelha
         double hs = now - hurtAt;

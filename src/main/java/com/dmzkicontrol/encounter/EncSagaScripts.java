@@ -1254,6 +1254,10 @@ final class EncSagaScripts {
         speedDuel(p, 100, new Key[]{Key.ATTACK, Key.DOWN, Key.ATTACK, Key.LEFT}, 0.006f, true);
         EncFinales.buuRubber(p);
 
+        // a Explosao Final: o grupo explode junto com ele, ele vira pedacos e se refaz
+        p = s.phase(0.40f, t("final_explosion")).distance(7).lift(0.5).story();
+        EncFinales.buuFinalExplosion(p);
+
         p = s.phase(0.20f, t("buu_ball")).distance(12).lift(1.5);
         ballDuel(p, 1.0f, false);
         return s;

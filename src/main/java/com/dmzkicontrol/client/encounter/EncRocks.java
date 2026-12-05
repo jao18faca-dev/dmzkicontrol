@@ -252,6 +252,18 @@ public final class EncRocks {
         }
     }
 
+    /** Uma onda (o soco no estomago do Cell, a Explosao Final) derruba todos os pilares de pe, de dentro para fora. */
+    public static void blast(Vec3 center, double power) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || center == null) return;
+        for (Spire sp : SPIRES) {
+            if (sp.broken) continue;
+            Vec3 d = new Vec3(sp.base.x - center.x, 0, sp.base.z - center.z);
+            Vec3 dir = d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize();
+            shatter(level, sp, new Vec3(sp.base.x, sp.base.y + 1.2, sp.base.z), dir, power);
+        }
+    }
+
     private static void shatter(ClientLevel level, Spire sp, Vec3 at, Vec3 dir, double speed) {
         sp.broken = true;
         RandomSource r = level.random;
@@ -320,6 +332,20 @@ public final class EncRocks {
 
     // ------------------------------------------------------------------ desenho
 
+    /** O pilar corta a linha da camera ate o alvo (no plano do chao, e alto o bastante naquele ponto)? */
+    private static boolean blocks(Spire sp, Vec3 cam, Vec3 at) {
+        double dx = at.x - cam.x, dz = at.z - cam.z;
+        double len2 = dx * dx + dz * dz;
+        if (len2 < 1e-4) return false;
+        double u = ((sp.base.x - cam.x) * dx + (sp.base.z - cam.z) * dz) / len2;
+        if (u <= 0 || u >= 1) return false;
+        double px = cam.x + dx * u - sp.base.x, pz = cam.z + dz * u - sp.base.z;
+        double r = sp.radius + 0.9;
+        if (px * px + pz * pz > r * r) return false;
+        double y = cam.y + (at.y - cam.y) * u;
+        return y < sp.base.y + sp.height + 0.5;
+    }
+
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         if (SPIRES.isEmpty() && CHUNKS.isEmpty()) return;
@@ -330,11 +356,14 @@ public final class EncRocks {
         PoseStack ps = event.getPoseStack();
         MultiBufferSource.BufferSource bs = mc.renderBuffers().bufferSource();
         var dispatcher = mc.getBlockRenderer();
+        Vec3 target = EncCamera.target();
         for (Spire sp : SPIRES) {
             if (sp.broken) continue;
             // camera encostada no pilar (plano por tras do grupo ou do chefe): some para nao tapar a cena
             double hx = cam.x - sp.base.x, hz = cam.z - sp.base.z;
             if (hx * hx + hz * hz < (sp.radius + 2.6) * (sp.radius + 2.6) && cam.y < sp.base.y + sp.height + 1.5) continue;
+            // pilar entre a camera e quem ela olha: some (o chefe inchando atras dele, o plano aberto da arena)
+            if (target != null && blocks(sp, cam, target)) continue;
             int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(sp.base.x, sp.base.y + 0.5, sp.base.z));
             ps.pushPose();
             ps.translate(sp.base.x - cam.x, sp.base.y - cam.y, sp.base.z - cam.z);
@@ -354,6 +383,9 @@ public final class EncRocks {
             float ang = ch.pang + (ch.ang - ch.pang) * partial;
             float s = ch.s * (ch.age > ch.life - 10 ? Math.max(0f, (ch.life - ch.age - partial) / 10f) : 1f);
             if (s <= 0.01f) continue;
+            // pedaco colado na camera tapa a cena inteira: some
+            double cx = x - cam.x, cy = y - cam.y, cz = z - cam.z;
+            if (cx * cx + cy * cy + cz * cz < (s + 1.2) * (s + 1.2)) continue;
             ps.pushPose();
             ps.translate(x - cam.x, y - cam.y, z - cam.z);
             ps.mulPose(new Quaternionf().rotateAxis(ang, ch.ax, ch.ay, ch.az));

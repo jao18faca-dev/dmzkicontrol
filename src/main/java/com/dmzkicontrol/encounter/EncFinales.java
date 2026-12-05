@@ -1282,4 +1282,197 @@ final class EncFinales {
         e.ev(2, BOSS).fx("aura_burst", 14).size(0.9f).impact(2).shake(1.5f).boss("knocked_out").snd(d("ki_explosion_impact"), 0.7f, 1.5f);
         e.ev(20, ALL).pose("dbz_guard", 10);
     }
+
+    // ================================================================== momentos grandes (5.23)
+
+    /**
+     * Cell Perfeito, depois do Kamehameha: o soco no estomago que faz ele vomitar a Androide 18, o corpo inchando
+     * para explodir a Terra e o Teletransporte: o grupo encosta nele e some junto; a explosao e la longe.
+     */
+    static void cellSelfDestruct(Phase p) {
+        Beat q = p.beat(Kind.PROMPT, 74).caption(cap("counter"));
+        q.shot(0, 0, "mid", 4.4, 1.2, 0.8, "mid", 0, 1.4, 0, 0.95f, 4f)
+                .shot(34, 0, "boss", 1.1, 1.1, 1.7, "boss", 0, 1.2, 0, 0.6f, -5f)
+                .shot(52, 0, "group", 0.6, 1.0, 3.0, "boss", 0, 1.3, 0, 0.85f, 3f);
+        q.ev(0, BOSS).boss("reset").move(MoveKind.ABS, 0, 0, 0, 0.2f).fx("rage", 24).snd(d("aura_start"), 1f, 0.6f);
+        Cue k = together(q, 28, Key.ATTACK, 0.04f);
+        k.tell(-12, BOSS).moveTo(0, 0, 0, -1.5, 1f).fx("afterimage", 8).snd(ZANZOKEN, 0.9f, 0.8f);
+        k.tell(-4, BOSS).boss("attack:in4");
+        k.onHit(0, SELF).pose("dbz_gut_punch", 16).move(MoveKind.CLOSE, 1.74, 0, 0, 0.9f);
+        k.onSync(6, BOSS).fx("gut_dent", 24).size(1.3f).impact(3).shake(4.5f).boss("hurt_top2").snd(d("critic_punch2"), 1.4f, 0.6f);
+        k.onSync(7, BOSS).fx("dmz_impact", 16).size(1.5f);
+        k.onSync(8, BOSS).fx("shockwave", 16).size(1.2f);
+        k.onSync(9, BOSS).fx("rocks_blast", 1).size(1.6f);
+        k.onPartial(6, BOSS).fx("gut_dent", 14).size(0.9f).impact(2).shake(2f).boss("hurt_top2").snd(d("punch4"));
+        miss(k);
+        // ele se dobra, cambaleia para tras e devolve a 18 (o corpo perde a forma perfeita)
+        q.ev(44, BOSS).boss("hurt_top2").move(MoveKind.ABS, 0, 0, -1.6, 0.18f);
+        q.ev(56, BOSS).fx("burst", 10).size(0.6f).shake(1.2f).snd(d("knockback_character"), 0.8f, 0.6f);
+        q.ev(62, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 12);
+
+        // o corpo inchando: rindo, cada vez maior, brilhando
+        Beat b = p.beat(Kind.CINE, 140);
+        b.shot(0, 0, "boss", 0.9, 1.5, 2.8, "boss", 0, 1.5, 0, 0.85f, 3f);
+        face(b, 28, 6, 1.75, -5f);
+        b.shot(56, 8, "group", 0.8, 1.0, 3.6, "boss", 0, 2.4, 0, 1.0f, 4f);
+        eyes(b, 88, 4f);
+        b.shot(108, 6, "group", 0, 2.2, 7.5, "boss", 0, 2.6, 0, 1.1f);
+        b.ev(0, BOSS).boss("reset").move(MoveKind.ABS, 0, 0, -1.6, 0.3f);
+        b.ev(10, BOSS).boss("attack:base.explodecell@460").snd(d("ki_explosion_charge"), 1.1f, 0.45f);
+        b.ev(10, BOSS).fx("swell", 400).size(2.3f);
+        b.ev(10, BOSS).fx("rocks_blast", 1).size(0.8f);
+        b.ev(16, BOSS).fx("boss_charge", 420).size(1.7f);
+        b.ev(40, BOSS).shake(1f).snd(d("ki_charge_loop"), 0.7f, 0.5f);
+        b.ev(80, BOSS).shake(1.6f);
+        b.ev(118, BOSS).shake(2.2f).snd(d("ki_explosion_charge"), 1.2f, 0.6f);
+        b.ev(60, ALL).pose("dbz_guard", 70);
+
+        // o Teletransporte: dois dedos na testa, encosta nele e some junto
+        Beat t = p.beat(Kind.PROMPT, 80).caption(cap("teleport"));
+        t.shot(0, 0, "mid", 5.2, 1.4, 0.8, "mid", 0, 1.8, 0, 1.0f, 3f)
+                .shot(40, 0, "boss", 1.4, 1.6, 2.4, "boss", 0, 2.0, 0, 0.9f, -4f);
+        t.ev(0, BOSS).shake(2.6f);
+        Cue c = t.cue(30, Mode.ALL, Key.UP, 6).lead(22).hurt(0.18f);
+        c.tell(-20, SELF).pose("evs.dimensional_teleport", 20).fx("charge", 18).size(0.5f).snd(d("ki_charge_loop"), 0.6f, 1.6f);
+        c.onHit(0, SELF).fx("afterimage", 8).move(MoveKind.CLOSE, 1.1, 0, 0, 1f).snd(ZANZOKEN, 1f, 0.8f);
+        c.onHit(1, SELF).pose("base.block", 30);
+        // atrasou: a onda da explosao comeca e pega quem nao chegou
+        c.onMiss(0, BOSS).fx("burst", 12).size(1.6f).impact(2).shake(3f).snd(d("ki_explosion_impact"), 1f, 0.8f);
+        c.onMiss(2, SELF).pose("base.flyback", 16).move(MoveKind.OFFSET, 0, 0.6, 2.6, 0.4f);
+        c.onMiss(18, SELF).fx("afterimage", 8).move(MoveKind.CLOSE, 1.1, 0, 0, 1f).snd(ZANZOKEN, 1f, 0.8f);
+
+        // somem os dois; a explosao acontece longe, no horizonte, e quem foi volta
+        Beat f = p.beat(Kind.CINE, 130).killAtEnd();
+        f.shot(0, 0, "boss", 2.6, 1.4, 3.0, "boss", 0, 1.6, 0, 0.9f, 3f)
+                .shot(12, 0, "arena", 0, 2.0, 7.0, "arena", 0, 2.0, 0, 1.05f)
+                .shot(34, 0, "arena", 0, 1.2, 6.0, "arena", 0, 14, -60, 1.0f, -2f)
+                .shot(96, 10, "group", 0.8, 1.2, 3.6, "group", 0, 1.4, 0, 0.9f, 3f);
+        f.ev(2, ALL).fx("vanish", 82).snd(d("tp_short"), 1f, 0.9f);
+        f.ev(2, BOSS).fx("vanish", 400);
+        f.ev(3, BOSS).fx("afterimage", 8);
+        f.ev(6, BOSS).move(MoveKind.ABS, 0, 18, -64, 1f);
+        f.ev(44, BOSS).fx("sky_explosion", 60).size(7f).snd(d("ki_explosion_impact"), 1.8f, 0.35f);
+        f.ev(44, ALL).fx("whiteout", 26).shake(2.5f);
+        f.ev(46, BOSS).fx("shockwave", 30).size(6f);
+        f.ev(84, ALL).fx("afterimage", 8).pose("base.fly_idle", 40).snd(ZANZOKEN, 0.8f, 1.2f);
+    }
+
+    /**
+     * Boo Gordo: a Explosao Final. O grupo junta tudo o que tem num ponto so e explode junto com o Boo; ele vira
+     * pedacos, os pedacos se juntam e ele volta rindo.
+     */
+    static void buuFinalExplosion(Phase p) {
+        Beat b = p.beat(Kind.CINE, 110);
+        b.shot(0, 0, "boss", 0.9, 1.4, 2.6, "boss", 0, 1.3, 0, 0.8f, 3f);
+        eyes(b, 30, -3f);
+        b.shot(56, 8, "group", 0.6, 0.8, 3.0, "group", 0, 1.4, 0, 0.8f, 5f);
+        b.shot(84, 0, "group", 0, 3.0, 8.0, "group", 0, 1.2, 0, 1.1f);
+        b.ev(0, BOSS).boss("attack:dmz").snd(d("aura_start"), 0.8f, 1.4f);
+        b.ev(20, ALL).move(MoveKind.CLOSE, 2.4, 0, 0, 0.3f);
+        b.ev(30, ALL).pose("ki.explosion_cast", 200).fx("aura_burst", 24).size(1.8f).impact(2).shake(2f).snd(d("transform_on"), 1f, 0.8f);
+        b.ev(36, ALL).fx("charge", 200).size(1.6f).snd(d("ki_charge_loop"), 1f, 0.7f);
+        b.ev(60, BOSS).boss("hurt_left").shake(1.5f);
+        b.ev(84, ALL).fx("rage", 26).shake(2f);
+
+        Beat m = p.beat(Kind.MASH, 140).caption(cap("endure")).tug(0.010f, 0.045f).start(0.5f).surge(50, 80).surge(100, 125);
+        m.shot(0, 0, "mid", 5.4, 1.0, 0.6, "mid", 0, 1.6, 0, 1.0f, 4f)
+                .shot(70, 20, "group", 0.4, 0.6, 2.6, "group", 0, 1.5, 0, 0.7f, -5f);
+        m.ev(0, ALL).pose("ki.explosion_cast", 140).fx("aura_burst", 140).size(2.2f).shake(1.5f);
+        m.ev(0, BOSS).boss("attack:dmz").fx("boss_charge", 140).size(1.2f);
+        m.ev(50, ALL).shake(2.5f).fx("shockwave", 16).size(2f);
+        m.ev(100, ALL).shake(3.2f).fx("shockwave", 16).size(2.6f);
+
+        Beat win = m.onWin(170, 0.10f);
+        finalExplosion(p, win, 8f, true);
+        Beat lose = m.onLose(170, 0.16f);
+        finalExplosion(p, lose, 4.5f, false);
+    }
+
+    private static void finalExplosion(Phase p, Beat e, float size, boolean apart) {
+        e.shot(0, 0, "group", 0, 1.6, 6, "group", 0, 1.4, 0, 1.05f)
+                .shot(6, 0, "arena", 0, 9, 17, "arena", 0, 1.5, 0, 1.15f)
+                .shot(80, 10, "boss", 1.4, 0.6, 3.4, "boss", 0, 0.9, 0, 0.9f, 4f)
+                .shot(140, 8, "group", 0.8, 1.0, 4.0, "boss", 0, 1.4, 0, 0.95f, -3f);
+        e.ev(0, ALL).pose("ki.explosion_fire", 60).impact(3).shake(6f).snd(d("ki_explosion_impact"), 1.8f, 0.4f);
+        e.ev(0, ALL).fx("whiteout", apart ? 50 : 30);
+        e.ev(1, ALL).fx("burst", 40).size(size);
+        e.ev(2, BOSS).fx("rocks_blast", 1).size(2f);
+        e.ev(2, ALL).fx("dmz_shockwave", 34).size(size * 1.2f);
+        e.ev(3, BOSS).fx("crater", 80).size(size * 0.5f);
+        e.ev(4, BOSS).fx("sky_explosion", 40).size(size * 0.6f);
+        e.ev(6, ALL).fx("shockwave", 30).size(size);
+        e.ev(60, ALL).pose("base.hurt_down", 60).hurt(0.08f);
+        if (apart) {
+            // em pedacos: some, os pedacos se juntam e ele volta crescendo
+            e.ev(2, BOSS).fx("disintegrate", 40).size(2.2f).boss("knocked_out");
+            e.ev(30, BOSS).fx("vanish", 70);
+            e.ev(80, BOSS).fx("swell", 1).size(0.25f);
+            e.ev(100, BOSS).fx("swell", 50).size(1f);
+            e.ev(100, BOSS).fx("charge", 50).size(1.2f).boss("reset").snd(d("ki_charge_loop"), 0.8f, 1.6f);
+        } else {
+            e.ev(2, BOSS).boss("knocked_out").shove(2f);
+            e.ev(90, BOSS).fx("charge", 40).size(1f).boss("reset").snd(d("ki_charge_loop"), 0.8f, 1.6f);
+        }
+        e.ev(150, BOSS).boss("attack:dmz").move(MoveKind.ABS, 0, p.lift, 0, 0.2f).snd(d("aura_start"), 0.8f, 1.5f);
+        e.ev(150, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("dbz_guard", 18);
+    }
+
+    /**
+     * Super Boo em dupla: os brincos Potara. Um poe o brinco, os dois viram um so (o segundo some) e o Vegetto bate
+     * no Boo como quer: a danca de golpes dele e a espada de ki. Depois a absorcao separa os dois de novo.
+     */
+    static void vegitoPotara(Phase p) {
+        int duo = EncScript.DUO;
+        Beat b = p.beat(Kind.CINE, 96).groups(duo);
+        b.shot(0, 0, "group", 0, 1.4, 4.4, "group", 0, 1.5, 0, 0.85f, 3f)
+                .shot(22, 0, "p0", 0.35, 1.65, 1.0, "p0", 0, 1.62, 0, 0.5f, -4f)
+                .shot(46, 4, "group", 2.4, 1.2, 3.0, "group", 0, 1.4, 0, 0.9f, 4f)
+                .shot(70, 0, "p0", 0.6, 1.5, 2.6, "p0", 0, 1.4, 0, 0.75f, -3f);
+        b.ev(0, 1).moveTo(0, 2.0, 0, 0, 0.3f);
+        b.ev(6, 0).pose("base.fusion_pothala_left", 56).snd(d("tp_short"), 0.6f, 1.6f);
+        b.ev(6, 1).pose("base.fusion_pothala_right", 56);
+        b.ev(40, 1).moveTo(0, 0, 0, 0, 0.35f);
+        b.ev(52, 0).fx("whiteout", 14).impact(3).shake(3f).snd(d("transform_on"), 1.2f, 0.9f);
+        b.ev(52, 1).fx("vanish", 900);
+        b.ev(54, 0).fx("aura_burst", 30).size(2.4f);
+        b.ev(58, 0).fx("dmz_shockwave", 24).size(3f);
+        b.ev(72, BOSS).boss("hurt_down").shake(1f);
+
+        Beat q = p.beat(Kind.PROMPT, 130).caption(cap("vegito")).groups(duo);
+        q.shot(0, 0, "boss", 2.4, 1.3, 2.4, "boss", 0, 1.4, 0, 0.85f, 4f)
+                .shot(60, 0, "mid", 4.4, 1.2, 0.8, "mid", 0, 1.4, 0, 0.95f, -4f)
+                .shot(96, 0, "boss", -1.8, 1.6, 2.0, "boss", 0, 1.5, 0, 0.8f, 5f);
+        // a danca: golpes seguidos, cada um num lado
+        Cue c = q.cue(24, Mode.EACH, Key.ATTACK, 5).lead(14).dmg(0.03f).hurt(0.03f);
+        c.tell(-8, SELF).fx("afterimage", 8).move(MoveKind.CLOSE, 1.3, 0, 0, 1f).snd(ZANZOKEN, 0.9f, 1.1f);
+        c.onHit(0, SELF).pose("skp.deadly_dance_vegetto", 40);
+        int[] at = {6, 13, 20, 30};
+        String[] rx = {"hurt_left", "hurt_right", "hurt_top", "hurt_top2"};
+        for (int i = 0; i < at.length; i++)
+            c.onHit(at[i], BOSS).fx("impact_star", 8).size(1.2f + i * 0.2f).impact(i == 3 ? 3 : 1).shake(1f + i * 0.6f)
+                    .boss(rx[i]).snd(PUNCH[i % PUNCH.length], 1f, 1f);
+        c.onHit(31, BOSS).shove(2.2f);
+        c.onMiss(0, BOSS).boss("attack:in2");
+        c.onMiss(2, SELF).pose("base.flyback", 12).impact(1).move(MoveKind.OFFSET, 0, 0.4, 2, 0.4f);
+        // a espada de ki
+        Cue k = q.cue(90, Mode.EACH, Key.ATTACK, 5).lead(18).dmg(0.04f).hurt(0.04f);
+        k.tell(-16, SELF).fx("charge", 14).size(0.7f).snd(d("ki_charge_loop"), 0.8f, 1.5f);
+        k.tell(-6, SELF).fx("afterimage", 6).move(MoveKind.CLOSE, 1.6, 0, 0, 1f).snd(ZANZOKEN, 0.9f, 1.1f);
+        k.onHit(0, SELF).pose("skp.beam_sword_slash", 24).snd(d("sword_slash"), 1f, 0.9f);
+        k.onHit(6, BOSS).fx("dmz_slash", 14).size(1.6f).impact(2).shake(2f).boss("hurt_left");
+        k.onHit(12, BOSS).fx("dmz_slash", 14).size(2f).impact(3).shake(3.5f).boss("knocked_out").shove(3f).snd(d("critic_punch2"), 1.2f, 0.8f);
+        k.onMiss(0, BOSS).boss("attack:in2");
+        k.onMiss(2, SELF).pose("base.flyback", 14).impact(1).move(MoveKind.OFFSET, 0, 0.4, 2.4, 0.4f);
+        q.ev(124, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("dbz_guard", 12);
+        q.ev(124, BOSS).boss("reset").move(MoveKind.ABS, 0, p.lift, 0, 0.2f);
+    }
+
+    /** Dentro do Boo a fusao se desfaz: o segundo volta antes da absorcao. */
+    static void vegitoApart(Phase p) {
+        Beat b = p.beat(Kind.CINE, 24).groups(EncScript.DUO);
+        b.shot(0, 0, "group", 0, 1.4, 4.4, "group", 0, 1.5, 0, 0.9f, 3f);
+        b.ev(0, 1).fx("appear", 1);
+        b.ev(1, 1).fx("afterimage", 8).move(MoveKind.LANE, 0, 0, 0, 0.6f).snd(ZANZOKEN, 0.8f, 1.2f);
+        b.ev(1, 0).fx("aura_burst", 10).size(1f).impact(1);
+    }
 }

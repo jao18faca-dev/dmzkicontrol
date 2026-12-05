@@ -30,6 +30,8 @@ public final class EncProps {
     private static final Map<Integer, Swell> SWELL = new HashMap<>();
     /** Entidades que empilharam o inchaco neste desenho (o Post desempilha). */
     private static final Map<Integer, Boolean> PUSHED = new HashMap<>();
+    /** Quem sumiu (Teletransporte, o Boo em pedacos) e ate quando. */
+    private static final Map<Integer, Double> HIDDEN = new HashMap<>();
 
     private EncProps() {}
 
@@ -39,6 +41,12 @@ public final class EncProps {
     }
 
     public static void clear() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) for (Integer id : HIDDEN.keySet()) {
+            Entity e = mc.level.getEntity(id);
+            if (e != null) e.setInvisible(false);
+        }
+        HIDDEN.clear();
         HELD.clear();
         SWELL.clear();
         PUSHED.clear();
@@ -60,6 +68,36 @@ public final class EncProps {
     static void swell(Entity e, int dur, float size) {
         // continua de onde o corpo esta (inchar mais, ou murchar de volta)
         if (e != null) SWELL.put(e.getId(), new Swell(now(), Math.max(1, dur), swellOf(e), size));
+    }
+
+    /** Some da tela por {@code dur} ticks (so no desenho deste cliente) e volta sozinho. */
+    static void vanish(Entity e, int dur) {
+        if (e == null) return;
+        e.setInvisible(true);
+        HIDDEN.put(e.getId(), now() + Math.max(1, dur));
+    }
+
+    static void appear(Entity e) {
+        if (e == null || HIDDEN.remove(e.getId()) == null) return;
+        e.setInvisible(false);
+    }
+
+    /** A cada tick: mantem quem sumiu invisivel (o servidor pode reenviar a marca) e devolve quem ja voltou. */
+    public static void tick() {
+        if (HIDDEN.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            HIDDEN.clear();
+            return;
+        }
+        double n = now();
+        HIDDEN.entrySet().removeIf(en -> {
+            Entity e = mc.level.getEntity(en.getKey());
+            if (e == null) return true;
+            boolean over = n > en.getValue();
+            e.setInvisible(!over);
+            return over;
+        });
     }
 
     private static ItemStack held(Entity e) {

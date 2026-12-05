@@ -398,6 +398,14 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Pui Pui: gravidade do Zoon, duelo de velocidade, rajada rebatida e o soco que manda ele pro céu.
   - Golpes e efeitos das habilidades do DMZ nas cenas: Ataque Kaioken na finalização do Vegeta, Punho de Borracha no Super Boo, cortes, impactos e ondas do DMZ.
   - Título da fase menor, cabendo na tela.
+- **Os momentos mais lembrados (5.23):**
+  - Cell Perfeito: o Kamehameha queima ele, mas ele levanta. Vem o soco no estômago, que derruba os pilares da arena com a onda, e depois o corpo inchando para explodir a Terra. O grupo encosta nele com o Teletransporte e some junto; a explosão aparece longe, no horizonte.
+  - Boo Gordo: a Explosão Final. O grupo junta tudo e explode junto com ele: clarão branco, cratera, o Boo em pedaços, e os pedaços se juntam com ele rindo de novo.
+  - Super Boo em dupla: os brincos Potara. Os dois viram o Vegetto, que bate no Boo com a sequência de golpes e a espada de ki. Dentro do Boo a fusão se desfaz.
+  - Animações do próprio DMZ: o Cell inchando, a Explosão Final, os brincos Potara, os golpes e a espada do Vegetto.
+  - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
+  - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
+  - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
 - **Vida do chefe em destaque (4.22):** barra grossa no topo da tela, com o nome, a porcentagem, o pedaço perdido descendo em vermelho e marcas onde a luta muda de fase.
 - **Golpes mais rápidos (4.21.1):** o golpe sai logo depois do botão e não fica parado na pose; a câmera não entra mais no cabelo dos personagens nem no chão.
 - **Efeitos:** impact frames (tela invertida, quadro preto com linhas de impacto, clarão), câmera que congela um instante nos golpes fortes (hitstop) e entorta de leve, tela tremendo, faixas de cinema e sons do próprio DMZ.

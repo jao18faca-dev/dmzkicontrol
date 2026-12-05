@@ -88,6 +88,10 @@ public final class EncFx {
         if (kind.equals("prop_end")) { EncProps.drop(src); return; }
         if (kind.equals("swell")) { EncProps.swell(src, dur, size); return; }
         if (kind.equals("darkness")) { EncHud.dark(dur); return; }
+        if (kind.equals("whiteout")) { EncHud.white(dur); return; }
+        if (kind.equals("rocks_blast")) { if (src != null) EncRocks.blast(src.position(), size); return; }
+        if (kind.equals("vanish")) { EncProps.vanish(src, dur); return; }
+        if (kind.equals("appear")) { EncProps.appear(src); return; }
         // efeitos das tecnicas do proprio DMZ (corte, estouro, onda, grito), chamados direto no cliente
         if (kind.startsWith("dmz_") && !kind.equals("dmz_beam") && dmzVfx(kind, src, dur, size)) return;
         Fx f = new Fx(kind, src, dst, dur, size, mc.level.getGameTime());

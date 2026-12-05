@@ -33,6 +33,8 @@ public final class BossMoves {
             new ResourceLocation("dragonminez", "animations/entity/races/ki.animation.json"),
             new ResourceLocation("dragonminez", "animations/entity/races/skp.animation.json"),
             new ResourceLocation("dragonminez", "animations/entity/races/combat.animation.json"),
+            new ResourceLocation("dragonminez", "animations/entity/races/movement.animation.json"),
+            new ResourceLocation("dragonminez", "animations/entity/races/evs.animation.json"),
             new ResourceLocation("dmzsparking", "animations/entity/races/sparking.animation.json")};
     private static final String[] BONES = {"root", "waist", "head", "right_arm", "left_arm", "right_leg", "left_leg"};
     /** Cotovelo e joelho do chefe ficam retos no golpe (a animacao do DMZ podia deixar dobrados no meio do soco). */
@@ -118,6 +120,16 @@ public final class BossMoves {
         if (boss == null) return;
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
         if ("dmz".equals(strike)) return;
+        // "nome@N": segura o ultimo quadro ate N ticks (o Cell inchado, a pose da Explosao Final)
+        int hold = -1;
+        int at = strike.indexOf('@');
+        if (at > 0) {
+            try {
+                hold = Integer.parseInt(strike.substring(at + 1));
+            } catch (NumberFormatException ignored) {
+            }
+            strike = strike.substring(0, at);
+        }
         // "inN": golpe do rodizio que encosta em N ticks (a deixa do roteiro: o golpe chega quando o jogador defende)
         com.dmzkicontrol.encounter.BossStyle st = style(boss);
         int lead = -1;
@@ -138,7 +150,10 @@ public final class BossMoves {
         Integer c = CONTACT.get(strike);
         int skip = lead >= 0 && c != null ? Math.max(0, c - lead) : 0;
         if (!play(boss, strike, skip)) attack(boss, false);
-        else whoosh(boss);
+        else if (hold > 0) {
+            Play pl = PLAYS.get(boss.getId());
+            if (pl != null) pl.hold = Math.max(pl.hold, hold);
+        } else whoosh(boss);
     }
 
     /**
@@ -411,7 +426,8 @@ public final class BossMoves {
                             && !full.startsWith("dmzkicontrol.cs.bx_") && !full.startsWith("dmzkicontrol.cs.sx_")) continue;
                     name = full.substring("dmzkicontrol.cs.".length());
                 } else {
-                    if (!full.startsWith("ki.") && !full.startsWith("skp.") && !full.startsWith("combat.")) continue;
+                    if (!full.startsWith("ki.") && !full.startsWith("skp.") && !full.startsWith("combat.")
+                            && !full.startsWith("base.") && !full.startsWith("evs.")) continue;
                     name = full;
                 }
                 try {
@@ -444,12 +460,22 @@ public final class BossMoves {
 
     private static float[][] keys(JsonObject frames) {
         List<float[]> keys = new ArrayList<>();
+        // pose parada (sem quadros): {"vector": [x, y, z]}
+        JsonArray still = vec(frames);
+        if (still != null && still.size() >= 3)
+            return new float[][]{{0f, num(still.get(0)), num(still.get(1)), num(still.get(2))}};
         for (Map.Entry<String, JsonElement> k : frames.entrySet()) {
             JsonElement v = k.getValue();
             JsonArray arr = vec(v);
             if (arr == null && v.isJsonObject() && v.getAsJsonObject().has("post")) arr = vec(v.getAsJsonObject().get("post"));
             if (arr == null || arr.size() < 3) continue;
-            keys.add(new float[]{Float.parseFloat(k.getKey()), num(arr.get(0)), num(arr.get(1)), num(arr.get(2))});
+            float time;
+            try {
+                time = Float.parseFloat(k.getKey());
+            } catch (NumberFormatException ex) {
+                continue;
+            }
+            keys.add(new float[]{time, num(arr.get(0)), num(arr.get(1)), num(arr.get(2))});
         }
         if (keys.isEmpty()) return null;
         keys.sort((p, q) -> Float.compare(p[0], q[0]));

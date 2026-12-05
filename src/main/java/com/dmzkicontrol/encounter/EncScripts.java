@@ -1263,7 +1263,7 @@ public final class EncScripts {
         b.ev(46, ALL).pose("ki.kameha_cast", 54).fx("kame_charge", 54).snd(d("ki_kame_charge"), 1f, 1.1f);
         b.ev(70, ALL).fx("rage", 30).shake(1f);
 
-        Beat m = p.beat(Kind.MASH, 320).caption("enc.dmzkicontrol.cap.mash").tug(0.011f, 0.036f).surge(90, 130).surge(190, 230).surge(270, 300).finisher();
+        Beat m = p.beat(Kind.MASH, 320).caption("enc.dmzkicontrol.cap.mash").tug(0.011f, 0.036f).surge(90, 130).surge(190, 230).surge(270, 300).mustWin();
         m.shot(0, 0, "mid", 11, 1.0, 0, "mid", 0, 1.8, 0, 1.0f)
                 .shot(70, 20, "group", 1.2, 0.5, 3.4, "mid", 0, 2.2, 0, 0.85f, 6f)
                 .shot(130, 0, "boss", -1.6, 1.8, -3, "mid", 0, 1.8, 0, 0.9f, -4f)
@@ -1275,22 +1275,25 @@ public final class EncScripts {
         m.ev(190, BOSS).shake(2.5f).fx("boss_charge", 40);
         m.ev(270, ALL).fx("rage", 30).shake(3f).impact(1);
         Beat win = m.onWin(84, 0.0f);
-        // o rosto do Cell se desfazendo dentro do Kamehameha (o proprio modelo do DMZ, bem de perto, tremendo)
+        // o Kamehameha queima metade do corpo; ele cai, se levanta furioso (e vai explodir)
         win.shot(0, 0, "group", 1.0, 0.8, 3.0, "boss", 0, 1.6, 0, 0.9f, 5f)
                 .shot(12, 4, "boss", 1.9, 1.7, 0.5, "boss", 0, 1.75, 0, 0.45f, -5f)
                 .shot(32, 6, "boss", 2.4, 1.2, -4, "boss", 0, 1.6, 0, 0.95f)
-                .shot(52, 18, "mid", 0, 9, 22, "boss", 0, 1, 0, 1.15f);
+                .shot(58, 10, "boss", 1.6, 0.6, 2.6, "boss", 0, 0.8, 0, 0.85f, 4f);
+        win.ev(0, BOSS).fx("beam_win", 40).size(1.4f).impact(3).shake(5f).snd(d("ki_explosion_impact"), 1.3f, 0.7f).boss("knocked_out").shove(2.5f);
         win.ev(14, BOSS).impact(2).shake(3.5f);
+        win.ev(14, BOSS).fx("burst", 16).size(1.4f);
         win.ev(22, BOSS).shake(2.5f);
-        win.ev(0, BOSS).fx("beam_win", 60).size(1.4f).impact(3).shake(5f).snd(d("ki_explosion_impact"), 1.3f, 0.7f).boss("knocked_out").shove(2.5f);
-        win.ev(14, BOSS).fx("disintegrate", 40).size(1.4f);
-        win.ev(50, BOSS).fx("sky_explosion", 34).size(2.2f).impact(3).shake(4f).snd(d("ki_explosion_impact"), 1.4f, 0.6f);
-        win.ev(66, ALL).pose("base.fly_idle", 18);
+        win.ev(40, BOSS).move(MoveKind.ABS, 0, 0, -1, 0.3f);
+        win.ev(48, BOSS).fx("crater", 30).size(1.2f).shake(2f);
+        win.ev(66, ALL).pose("base.fly_idle", 18).move(MoveKind.LANE, 0, -1.5, 0, 0.2f);
         Beat lose = m.onLose(56, 0.16f);
         lose.shot(0, 0, "group", 3, 2, 6, "group", 0, 1.2, 0, 1.1f);
         lose.ev(0, ALL).fx("beam_lose", 30).pose("base.flyback", 30).impact(2).shake(3.5f).move(MoveKind.OFFSET, 0, 1, 6, 0.35f)
                 .snd(d("ki_explosion_impact"));
         lose.ev(34, ALL).move(MoveKind.LANE, 0, 0, 0, 0.2f).pose("base.fly_idle", 20);
+        // o soco no estomago, o corpo inchando e o Teletransporte
+        EncFinales.cellSelfDestruct(p);
         return s;
     }
 
@@ -1588,6 +1591,9 @@ public final class EncScripts {
         back.onPartial(8, BOSS).fx("burst", 12).size(1f).impact(2).shake(2f).boss("hurt_left");
         back.onMiss(0, SELF).fx("burst", 12).pose("hit_recoil", 12).impact(2).shake(2.5f);
 
+        // em dupla: os brincos Potara e o Vegetto; dentro do Boo a fusao se desfaz
+        EncFinales.vegitoPotara(p);
+        EncFinales.vegitoApart(p);
         // a absorcao: ele agarra um e tenta engolir; quem foi pego se solta
         EncSagaScripts.drain(p, 170);
         // o braco que estica de longe e o chute que joga ele contra o chao
