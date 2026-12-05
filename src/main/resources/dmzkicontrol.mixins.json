@@ -15,6 +15,7 @@
     "BattlePowerDisplayMixin",
     "CharacterAgeMixin",
     "RhythmDiscMixin",
+    "NoeaHeightmapRepairMixin",
     "SkillShopStoryLockMixin",
     "FusionRaceMixin",
     "SparkingDivineFormsMixin",

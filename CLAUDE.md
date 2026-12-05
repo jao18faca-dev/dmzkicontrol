@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.14.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.14.3** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -295,7 +295,10 @@ Recursos:
 
 - **5.14.2 — discos sempre no minigame de ritmo.** Os discos não apareciam: com `requireDiscInInventory` (padrão do DMZ, `config/dragonminez/training.json`) o `RythmGameScreen.buildTracks` só lista disco no inventário ou música em `Character.getLearnedSongs`, e o `MinigameSessionManager.start` recusa (`reject.no_disc`) pelo `isSongLearned` + inventário. `mixin/RhythmDiscMixin` (RETURN dos dois no `Character`) conta os ids de `registry/DiscKeys` como aprendidos; nada é salvo no personagem.
 
+- **5.14.3 — Outro Mundo travando com o Noea + C2ME.** Deadlock achado por thread dump no Caminho da Serpente: `OtherworldHeightmapRepair.completed` do Noea (`static synchronized`) chama `setUnsaved(true)` na thread do C2ME, que trava o mapa de autosave; o servidor, segurando esse mapa no `runOneChunkAutoSave`, chama `normalSaveResult` (mesmo lock). `mixin/NoeaHeightmapRepairMixin` (redirect do `m_8092_` no `completed`) joga o `setUnsaved` para o começo do tick do servidor (`compat/NoeaHeightmapDeadlock`). Os avisos de heightmap (43 × 37) continuam: o Noea muda a altura do Outro Mundo para 896 e o gerador do DMZ é de 448; inofensivos.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.14.3: ir ao Outro Mundo (Caminho da Serpente) sem o jogo parar de carregar.
 - 5.14.1: árvore de formas com "Instinto Superior"/"Ultra Ego" traduzidos nos grupos normais e o stack só com o Instinto Verdadeiro (sem a linha do Ultra Ego), no menu do Sparking e no do DMZ.
 - 5.14.0/5.14.2: os 4 discos no minigame de ritmo (aparecem na lista sem o disco no inventário, notas geradas, música toca até o fim) e na jukebox.
 - 5.13.0: vencer o "Transformado o tempo todo" (Goku) subindo o domínio da forma (+2 no nível 1 até +6 no 5, ×1,5 na Sala do Tempo) e o aviso no chat.
