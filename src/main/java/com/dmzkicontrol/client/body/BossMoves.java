@@ -60,7 +60,8 @@ public final class BossMoves {
     private static final Map<Integer, com.dmzkicontrol.encounter.BossStyle> STYLE = new HashMap<>();
 
     /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo; e o passo do root (pixels). */
-    private record Clip(float length, Map<String, float[][]> rot, float[][] rootPos) {}
+    private record Clip(float length, Map<String, float[][]> rot, float[][] rootPos,
+                        Map<String, float[][]> pos, Map<String, float[][]> scale) {}
 
     private static final class Play {
         final String name;
@@ -336,6 +337,8 @@ public final class BossMoves {
             root.setPosZ(Mth.lerp(k, root.getPosZ(), init.getOffsetZ() + v[2]));
             root.markPositionAsChanged();
         }
+        // o corpo vai inchando aos poucos (cerca de 3 s), nao de uma vez
+        if (pl.name.startsWith("base.")) whole(processor, pl.clip, t, k * (float) Mth.clamp(age / 60.0, 0, 1));
         tail(processor, pl.name, t, clipLen / 20.0, k);
         jaw(processor, pl.name, t, clipLen / 20.0, k);
         for (String name : STRAIGHT) {
@@ -398,6 +401,31 @@ public final class BossMoves {
         return new float[]{l[1], l[2], l[3]};
     }
 
+    /** Animacao de corpo do DMZ (o Cell virando balao): posicao e escala de cada osso, como o GeckoLib faria. */
+    private static void whole(AnimationProcessor<?> processor, Clip clip, double t, float k) {
+        for (Map.Entry<String, float[][]> en : clip.pos().entrySet()) {
+            if (en.getKey().equals("root")) continue;
+            CoreGeoBone b = processor.getBone(en.getKey());
+            if (b == null) continue;
+            float[] v = sample(en.getValue(), t);
+            BoneSnapshot init = b.getInitialSnapshot();
+            b.setPosX(Mth.lerp(k, b.getPosX(), init.getOffsetX() + v[0]));
+            b.setPosY(Mth.lerp(k, b.getPosY(), init.getOffsetY() + v[1]));
+            b.setPosZ(Mth.lerp(k, b.getPosZ(), init.getOffsetZ() + v[2]));
+            b.markPositionAsChanged();
+        }
+        for (Map.Entry<String, float[][]> en : clip.scale().entrySet()) {
+            CoreGeoBone b = processor.getBone(en.getKey());
+            if (b == null) continue;
+            float[] v = sample(en.getValue(), t);
+            BoneSnapshot init = b.getInitialSnapshot();
+            b.setScaleX(Mth.lerp(k, b.getScaleX(), init.getScaleX() * v[0]));
+            b.setScaleY(Mth.lerp(k, b.getScaleY(), init.getScaleY() * v[1]));
+            b.setScaleZ(Mth.lerp(k, b.getScaleZ(), init.getScaleZ() * v[2]));
+            b.markScaleAsChanged();
+        }
+    }
+
     private static Clip clip(String name) {
         if (!loaded) load();
         return CLIPS.get(name);
@@ -455,7 +483,21 @@ public final class BossMoves {
         float[][] rootPos = null;
         if (bones.has("root") && bones.getAsJsonObject("root").has("position") && bones.getAsJsonObject("root").get("position").isJsonObject())
             rootPos = keys(bones.getAsJsonObject("root").getAsJsonObject("position"));
-        return new Clip(len, rot, rootPos);
+        // posicao e escala de todos os ossos (so usadas nas animacoes de corpo do DMZ, "base.": o Cell inchando)
+        Map<String, float[][]> pos = new HashMap<>(), scale = new HashMap<>();
+        for (Map.Entry<String, JsonElement> be : bones.entrySet()) {
+            if (!be.getValue().isJsonObject()) continue;
+            JsonObject bo = be.getValue().getAsJsonObject();
+            if (bo.has("position") && bo.get("position").isJsonObject()) {
+                float[][] k = keys(bo.getAsJsonObject("position"));
+                if (k != null) pos.put(be.getKey(), k);
+            }
+            if (bo.has("scale") && bo.get("scale").isJsonObject()) {
+                float[][] k = keys(bo.getAsJsonObject("scale"));
+                if (k != null) scale.put(be.getKey(), k);
+            }
+        }
+        return new Clip(len, rot, rootPos, pos, scale);
     }
 
     private static float[][] keys(JsonObject frames) {

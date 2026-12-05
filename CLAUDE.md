@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.23.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.23.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -350,7 +350,12 @@ Recursos:
   - Cabo de guerra: `EncClient` conta `keyJump.consumeClick()` (todo toque) em vez de só a borda do `isDown` por tick (perdia toques acima de ~10/s); a contagem é esvaziada todo tick para não acumular de antes.
   - Visto no dev (`/dmzdemo` ganha os cabos de guerra): Cell inteiro até a morte no golpe final (soco, inchando de pé, explosão no horizonte), Explosão Final vencida (plano aberto com a cratera e os pilares no chão, Boo voltando rosa). Vegetto não testado (precisa de dois jogadores).
 
+- **5.23.1 — Cell inchando de verdade e Kamehameha que acaba.** O dono viu o Cell sem inchar e o Kamehameha durando demais.
+  - `BossMoves.whole`: em clipe `base.*` aplica também posição e escala de todos os ossos (o `base.explodecell` do DMZ: tronco ×3 como balão, braços e pernas para fora), entrando aos poucos em 60 ticks. O `swell` do `EncProps` ficou em 1,45 em 110 ticks (era 2,3 em 400: em 140 ticks visíveis só chegava a ~1,15).
+  - `EncFx.endHeld` no `MASH_END`: choque de raios, cargas, auras e `light_feed` da disputa acabam em 4 ticks (o `clash` de 320 seguia por cima da cena depois da vitória). O vencer do Cell põe `base.fly_idle` (a pose do Kamehameha também durava 320).
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.23.1: Cell virando balão (tronco do DMZ crescendo, braços e pernas abertos) e o Kamehameha sumindo logo depois do cabo de guerra, em todas as lutas com cabo de guerra.
 - 5.23.0: Vegetto em dupla (brincos, o segundo sumindo e voltando antes da absorção, golpes e espada encostando), Cell inchando visto de perto (tamanho), Explosão Final perdida (explosão menor), cabo de guerra com toques rápidos de espaço.
 - 5.22.0: Supernova vencida no cabo de guerra, espada na mão do Rei Cold de perto (ângulo da lâmina), Yakon inchando e estourando (vitória), Ataque Kaioken na finalização do Vegeta, Punho de Borracha do Super Boo, efeitos do DMZ (cortes, impacto, onda, grito) nas cenas.
 - 5.21.0: vencer o cabo de guerra da Supernova e o do Yakon (ele estourando de luz), o combo da espada acertando, Pui Pui inteiro; com a história do Sparking, se os ajudantes dele atrapalham o Pui Pui/Yakon.

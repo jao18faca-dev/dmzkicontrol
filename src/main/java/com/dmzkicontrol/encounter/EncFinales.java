@@ -1319,7 +1319,7 @@ final class EncFinales {
         b.shot(108, 6, "group", 0, 2.2, 7.5, "boss", 0, 2.6, 0, 1.1f);
         b.ev(0, BOSS).boss("reset").move(MoveKind.ABS, 0, 0, -1.6, 0.3f);
         b.ev(10, BOSS).boss("attack:base.explodecell@460").snd(d("ki_explosion_charge"), 1.1f, 0.45f);
-        b.ev(10, BOSS).fx("swell", 400).size(2.3f);
+        b.ev(10, BOSS).fx("swell", 110).size(1.45f);
         b.ev(10, BOSS).fx("rocks_blast", 1).size(0.8f);
         b.ev(16, BOSS).fx("boss_charge", 420).size(1.7f);
         b.ev(40, BOSS).shake(1f).snd(d("ki_charge_loop"), 0.7f, 0.5f);

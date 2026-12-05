@@ -36,7 +36,7 @@ public final class EncFx {
         final int src, dst;
         final Vec3 srcSnap, dstSnap;
         final double start;
-        final int dur;
+        int dur;
         /** Tempo de voo de um projetil ate o alvo (o resto do efeito e ele passando direto). */
         final int travel;
         /** Ponto onde o projetil trava a mira (pouco antes de chegar): quem desvia sai da frente e ele passa. */
@@ -69,6 +69,24 @@ public final class EncFx {
 
     public static void clear() {
         FX.clear();
+    }
+
+    private static final java.util.Set<String> HELD_BEAMS = java.util.Set.of("clash", "hakai_clash", "genki_clash", "fist_clash",
+            "dmz_beam", "kame_charge", "charge", "boss_charge", "aura_burst", "light_feed", "supernova_hold", "makanko");
+
+    /**
+     * Fim do cabo de guerra: o choque de raios, as cargas e as auras postos para a disputa inteira acabam agora
+     * (antes o Kamehameha seguia na tela ate completar o tempo maximo, por cima da cena seguinte).
+     */
+    public static void endHeld() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        double now = mc.level.getGameTime();
+        for (Fx f : FX) {
+            if (!HELD_BEAMS.contains(f.kind)) continue;
+            int left = (int) Math.ceil(f.start + f.dur - now);
+            if (left > 4) f.dur = (int) Math.ceil(now - f.start) + 4;
+        }
     }
 
     public static void spawn(String kind, Entity src, Entity dst, int dur, float size) {

@@ -1280,6 +1280,7 @@ public final class EncScripts {
                 .shot(12, 4, "boss", 1.9, 1.7, 0.5, "boss", 0, 1.75, 0, 0.45f, -5f)
                 .shot(32, 6, "boss", 2.4, 1.2, -4, "boss", 0, 1.6, 0, 0.95f)
                 .shot(58, 10, "boss", 1.6, 0.6, 2.6, "boss", 0, 0.8, 0, 0.85f, 4f);
+        win.ev(0, ALL).pose("base.fly_idle", 30);
         win.ev(0, BOSS).fx("beam_win", 40).size(1.4f).impact(3).shake(5f).snd(d("ki_explosion_impact"), 1.3f, 0.7f).boss("knocked_out").shove(2.5f);
         win.ev(14, BOSS).impact(2).shake(3.5f);
         win.ev(14, BOSS).fx("burst", 16).size(1.4f);

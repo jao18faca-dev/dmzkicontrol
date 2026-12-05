@@ -347,6 +347,7 @@ public final class EncClient {
             case EncEventS2C.MASH_END -> {
                 S.progress = m.f();
                 S.mashResult = m.a();
+                EncFx.endHeld();
             }
             case EncEventS2C.CHARGED -> {
                 if (m.a() >= 0 && m.a() < 4) S.charged[m.a()] = m.b();
