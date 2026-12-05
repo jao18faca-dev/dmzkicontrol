@@ -40,12 +40,13 @@ public final class BossMoves {
 
     /** Golpes do chefe em rodizio (soco e chute) e so socos para quando ele atira ki. */
     private static final String[] STRIKES = {"mc_jab", "mc_cross", "mc_hook", "mc_roundhouse", "mc_jab2", "mc_hook_l", "mc_front_kick_l",
-            "mc_cross2", "mc_uppercut2", "mc_roundhouse_l"};
+            "mc_cross2", "mc_uppercut2", "mc_roundhouse_l", "mc_roundhouse2", "mc_uppercut_l2"};
     private static final String[] THRUSTS = {"mc_cross", "mc_jab2", "mc_cross2", "mc_jab"};
     /** Tick do contato de cada golpe no chefe (o do jogador menos os 2 de transicao do GeckoLib). */
     private static final Map<String, Integer> CONTACT = Map.ofEntries(Map.entry("mc_jab", 2), Map.entry("mc_cross", 3),
             Map.entry("mc_hook", 2), Map.entry("mc_roundhouse", 5), Map.entry("mc_jab2", 2), Map.entry("mc_hook_l", 3),
             Map.entry("mc_front_kick_l", 6), Map.entry("mc_cross2", 3), Map.entry("mc_uppercut2", 4), Map.entry("mc_roundhouse_l", 5),
+            Map.entry("mc_roundhouse2", 5), Map.entry("mc_uppercut_l2", 3),
             // golpes do anime (tools/animation/signature_moves.py)
             Map.entry("bx_stomp", 8), Map.entry("bx_swat", 7), Map.entry("bx_roar", 4), Map.entry("bx_mouth_beam", 6),
             Map.entry("bx_finger_beam", 2), Map.entry("bx_palm", 3), Map.entry("bx_two_fingers", 5), Map.entry("bx_double_arms", 3),
@@ -85,7 +86,8 @@ public final class BossMoves {
     private static final Map<Integer, Play> PLAYS = new HashMap<>();
     /** Ultimo ataque de cada chefe (o balanco que o servidor manda depois nao repete o golpe). */
     private static final Map<Integer, Long> LAST_ATTACK = new HashMap<>();
-    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_head_left", "rx_ribs_right", "rx_chin", "rx_head_left", "rx_ribs_left"};
+    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_big_hit", "rx_head_left", "rx_ribs_right", "rx_chin",
+            "rx_head_left", "rx_uppercut_face", "rx_ribs_left"};
     private static boolean loaded;
     private static int turn, reactTurn;
 
@@ -184,7 +186,7 @@ public final class BossMoves {
         String rx = switch (dmzAnim) {
             case "hurt_left" -> "rx_head_left";
             case "hurt_right" -> "rx_head_right";
-            case "hurt_top" -> "rx_chin";
+            case "hurt_top" -> (reactTurn++ & 1) == 0 ? "rx_chin" : "rx_uppercut_face";
             case "hurt_top2" -> "rx_gut";
             // defesa do chefe nas trocas: bracos cruzados e o corpo escorrega para tras
             case "block" -> "rx_block_push";

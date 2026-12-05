@@ -524,6 +524,8 @@ public final class EncScripts {
             Map.entry("rx_head_right", 12), Map.entry("rx_head_left", 12), Map.entry("rx_gut", 15),
             Map.entry("rx_stagger", 19), Map.entry("rx_block_push", 11), Map.entry("rx_launched", 20),
             Map.entry("rx_ribs_right", 14), Map.entry("rx_ribs_left", 14), Map.entry("rx_chin", 15),
+            // captura do Mixamo (tools/animation/mixamo_moves.py)
+            Map.entry("mc_roundhouse2", 13), Map.entry("mc_uppercut_l2", 9), Map.entry("rx_big_hit", 14), Map.entry("rx_uppercut_face", 14),
             // golpes do anime (tools/animation/signature_moves.py)
             Map.entry("sx_flip_kick", 26), Map.entry("sx_spin_heel", 12), Map.entry("sx_dropkick", 12),
             Map.entry("sx_spin_backfist", 11), Map.entry("sx_axe_kick", 12));
@@ -552,8 +554,8 @@ public final class EncScripts {
         reactions(b.lose);
     }
 
-    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_head_left", "rx_ribs_right", "rx_chin", "rx_head_left",
-            "rx_ribs_left", "rx_gut"};
+    private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_big_hit", "rx_head_left", "rx_ribs_right", "rx_chin",
+            "rx_head_left", "rx_uppercut_face", "rx_ribs_left", "rx_gut"};
 
     private static void react(EncScript.Ev e, boolean miss) {
         // faisca de defesa no chefe sem reacao marcada: ele defende com o corpo (bracos cruzados, escorrega)
@@ -674,10 +676,10 @@ public final class EncScripts {
             new Strike("sx_axe_kick", 1.50, 8),
             new Strike("mc_uppercut2", 1.24, 6),
             new Strike("mc_hook", 1.30, 4),
-            new Strike("sx_spin_heel", 1.50, 7),
+            new Strike("mc_roundhouse2", 1.40, 7),
             new Strike("mc_roundhouse", 1.40, 7),
             new Strike("sx_dropkick", 1.60, 6),
-            new Strike("mc_uppercut_l", 1.24, 4),
+            new Strike("mc_uppercut_l2", 1.24, 5),
             new Strike("dbz_gut_punch", 1.74, 6)};
     /** Martelo duplo do golpe final: mergulha ate ficar 1,44 bloco na frente e 1,38 acima do chefe. */
     static final double HAMMER_REACH = 1.44, HAMMER_UP = 1.38;

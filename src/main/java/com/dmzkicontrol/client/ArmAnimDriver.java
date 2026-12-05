@@ -219,8 +219,9 @@ public final class ArmAnimDriver {
     }
 
     /** Reacoes de quem apanha no combate aberto, em rodizio (cabeca, estomago, costelas, queixo). */
-    private static final String[] HIT_RX = {"rx_head_right", "rx_gut", "rx_head_left", "rx_ribs_right", "rx_chin", "rx_ribs_left"};
-    private static final int[] HIT_RX_TICKS = {12, 15, 12, 14, 15, 14};
+    private static final String[] HIT_RX = {"rx_head_right", "rx_gut", "rx_big_hit", "rx_head_left", "rx_ribs_right", "rx_chin",
+            "rx_uppercut_face", "rx_ribs_left"};
+    private static final int[] HIT_RX_TICKS = {12, 15, 14, 12, 14, 15, 14, 14};
     private static final Map<Integer, Long> LAST_HIT = new HashMap<>();
     private static int hitTurn;
 

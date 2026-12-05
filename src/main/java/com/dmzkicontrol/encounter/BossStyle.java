@@ -48,7 +48,8 @@ public final class BossStyle {
         return s;
     }
 
-    private static final String[] FIGHTER = m("mc_front_kick_l", "mc_roundhouse", "mc_uppercut2", "mc_cross", "mc_roundhouse_l", "mc_hook", "mc_jab2");
+    private static final String[] FIGHTER = m("mc_front_kick_l", "mc_roundhouse2", "mc_uppercut2", "mc_cross", "mc_roundhouse_l", "mc_hook", "mc_uppercut_l2",
+            "mc_jab2", "mc_roundhouse");
     static final BossStyle DEFAULT = new BossStyle(false, FIGHTER, null, "kiblast",
             p(Piece.FLIP_KICK, Piece.DROPKICK, Piece.SPIN_HEEL, Piece.CLASH, Piece.SPIN_BACKFIST),
             p(Piece.BLAST, Piece.VOLLEY_BACK, Piece.AFTERIMAGE_BLAST));

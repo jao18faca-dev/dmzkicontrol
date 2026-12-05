@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.17.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.18.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -312,7 +312,10 @@ Recursos:
 
 - **5.17.0 — mortal e chute giratório do Mixamo.** `tools/animation/to_bvh.py` (Blender 5.3 em `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`, sem janela: FBX/GLB → BVH) e `mixamo_moves.py` (pasta dos BVH → `cutscene.animation.json`). `retarget.to_anim(full_root=True)`: root gira em todos os eixos pela bacia (linha dos quadris + `Spine1`), posição compensada porque o pivô do root fica nos pés (quadril a 12 px), ângulos contínuos (`_euler_near`); mapa `mixamo` tira o prefixo `mixamorig:`. Trocados mantendo nome e contato: `sx_flip_kick` (Flip Kick, pé esquerdo, contato 0,92 s) e `sx_spin_heel` (Mma Spinning Back Kick, pé direito, 0,26 s, ×1,54). FBX baixados (sem skin, 30 fps) em `C:/Users/Simpson gamer/dmz-mocap/mixamo` (fora do repo: a Adobe não deixa redistribuir o arquivo): também Hurricane Kick, Roundhouse Kick, Spin Flip Kick, Flying Bicycle Kick, Drop Kick (lento demais para o contato 6 do `sx_dropkick`), Punch Combo, Uppercut, Big Hit To Head, Receive Uppercut To The Face, Male Action Pose (2 quadros). Quaternius UAL 2 grátis (CC0) em `Downloads` sem uso ainda: só 42 animações, poucas de luta.
 
+- **5.18.0 — golpes e reações do Mixamo no rodízio.** `mixamo_moves.py` aceita contato fixo (membro None) e velocidade livre (contato pedido None). `mc_roundhouse2` (Roundhouse Kick, root completo, contato 7 no jogador / 5 no chefe, 13 ticks), `mc_uppercut_l2` (Uppercut, root só com giro: o root completo travava os eixos perto de 90° de giro e a mistura para a guarda passava por ângulos loucos; contato 5/3, 9 ticks), `rx_big_hit` e `rx_uppercut_face` (14 ticks, root completo: o tronco vai para trás). Nome com `mc_`/`rx_` porque o código reconhece golpe e reação pelo prefixo (gigante, vento, transição). `COMBO`: os dois no lugar do 2º `sx_spin_heel` e do `mc_uppercut_l`; `BossStyle.FIGHTER` e `BossMoves.STRIKES`/`CONTACT`; as reações em `EncScripts.LIGHT`, `BossMoves.LIGHT` (e `hurt_top` alterna `rx_chin`/`rx_uppercut_face`) e `ArmAnimDriver.HIT_RX`.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.18.0: chute circular e uppercut novos no combo (encostando no chefe no tempo da tecla) e nos chefes; reações novas (soco forte, uppercut no queixo) no jogador, nos inimigos e nos chefes.
 - 5.17.0: mortal chutando (`sx_flip_kick`: Freeza forma final, combos e lances do grupo) e chute giratório (`sx_spin_heel`: lances de dupla e finalizações) com o corpo girando no ar, golpe no tempo da tecla.
 - 5.16.0: chefes com a animação de ki deles (Vegeta, Freeza, Broly, Jiren, Bills, Boo; com o Sparking), Makankosappo/Final Flash do jogador, poses que não somem no impacto, câmera mantendo o chefe em quadro.
 - Missão 11 do Granolah (`dmzkicontrol_11_monaito_will_not_leave`): recompensa `dragonminez:cereal_dball_radar` não existe no DMZ 2.2.1 (aviso no chat ao entrar).
