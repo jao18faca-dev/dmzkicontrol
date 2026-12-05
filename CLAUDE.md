@@ -1,13 +1,13 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.13.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.14.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
 - **Fiel ao Dragon Ball**: nada inventado (fan-made) nem recurso duplicado. Exemplo: não refazer a câmera por cima do ombro do DMZ, que já existe.
 - **Nada de falas na tela nem de texto/onomatopeia em japonês** nas cenas.
-- Só assets gratuitos e com crédito (sons Kenney CC0, pacote HD do ZoneMC com permissão, sagas do DMZ Ultra com permissão).
+- Só assets gratuitos e com crédito (sons Kenney CC0, pacote HD do ZoneMC com permissão, sagas do DMZ Ultra com permissão, músicas do Iku the Kid e do Yung Exu com permissão dos artistas, segundo o dono em 05/12/2026).
 - Quando ele diz "deixa que eu testo", entregar o jar e **não** assumir o PC dele.
 - **Direitos autorais**: não desenhar nem "melhorar" o visual (modelo, textura, rosto, pixel art) de personagens conhecidos, como o Granolah, nem criar visual novo de forma de chefe.
   - Pode: trabalho técnico em modelo que já existe (separar ossos, animar, escala, hitbox, corrigir bug, usar o cabelo do DMZ).
@@ -289,7 +289,10 @@ Recursos:
 
 - **5.13.0 — treino "Transformado o tempo todo" dá domínio.** Pedido do dono. `trial/FullPower` (`cleanup` com vitória): `Character.gainMastery(grupo, forma, 2 + (nível − 1))` na forma ativa (e na somada, se houver), ×1,5 na Sala do Tempo; a conta do DMZ aplica o bônus da raça e o teto (`maxMastery`) e manda a forma somada para o domínio dela. `StatsSyncS2C` e aviso `trial.dmzkicontrol.full_power.mastery`.
 
+- **5.14.0 — discos de música no minigame de ritmo.** Pedido do dono (permissão dos artistas, conversada por ele). O `RythmGameScreen` do DMZ lista todo `RecordItem` do registro e o `RhythmClientCharts.analyze` gera as notas pelo áudio do `SoundEvent` (guarda em `rhythm_charts` local). `ModRegistry.disc(id, segundos)`: `SOUNDS` (`music.<id>`, `stream`) + `RecordItem` (comparador 15, raro), modelo com textura de disco do vanilla, nome `item.dmzkicontrol.<id>.desc`. Arquivos em `sounds/music/` (.ogg Vorbis estéreo 44,1 kHz, convertidos pelo dono de `D:\Musicas`): `disc_romance_da_0` 155 s, `disc_set_002_radio_meia_noite` 362 s, `disc_deixe_inflamar` 158 s, `disc_quem_matou_mario_covas` 172 s. Aba de Ferramentas do criativo.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.14.0: os 4 discos no minigame de ritmo (aparecem na lista, notas geradas, música toca até o fim) e na jukebox.
 - 5.13.0: vencer o "Transformado o tempo todo" (Goku) subindo o domínio da forma (+2 no nível 1 até +6 no 5, ×1,5 na Sala do Tempo) e o aviso no chat.
 - 5.12.0: grupos Instinto Superior e Ultra Ego no menu de formas do Saiyajin e do Saiyajin do Futuro (nomes, visual, multiplicadores), Sinal/Completo/Ego sumidos do stack, Instinto Verdadeiro liberando pelo Completo normal, domínio antigo passado no login, desvio do Instinto e raiva do Ultra Ego do Sparking nas formas normais, treinos do Whis e do Beerus subindo a habilidade.
 - 5.11.0: habilidades chegando nas missões até o Kid Boo (aviso no chat), mestre recusando qualquer nível antes da missão (mensagem com o nome da missão), Proteção/Infusão de Ki mais fortes, técnicas de golpe fracas com mais dano.

@@ -70,5 +70,37 @@
    }
   ],
   "subtitle": "subtitles.dmzkicontrol.enc"
+ },
+ "music.disc_romance_da_0": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:music/disc_romance_da_0",
+    "stream": true
+   }
+  ]
+ },
+ "music.disc_set_002_radio_meia_noite": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:music/disc_set_002_radio_meia_noite",
+    "stream": true
+   }
+  ]
+ },
+ "music.disc_deixe_inflamar": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:music/disc_deixe_inflamar",
+    "stream": true
+   }
+  ]
+ },
+ "music.disc_quem_matou_mario_covas": {
+  "sounds": [
+   {
+    "name": "dmzkicontrol:music/disc_quem_matou_mario_covas",
+    "stream": true
+   }
+  ]
  }
 }

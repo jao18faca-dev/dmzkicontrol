@@ -536,6 +536,15 @@ A sincronização com o cliente usa o próprio delta-sync do DMZ.
 Licença: GPL-3.0-or-later, a mesma família do DragonMineZ.
 
 
+## Discos de música (5.14)
+
+Quatro discos novos, que aparecem sozinhos no minigame de ritmo do DragonMineZ (o DMZ monta as notas de cada música pelo áudio) e tocam na jukebox. Ficam na aba de Ferramentas do criativo:
+
+- Iku the Kid — Romance da 0
+- Iku the Kid — Set 002 Rádio Meia Noite
+- Iku the Kid — Deixe Inflamar (prod. Ohayomatsu)
+- Yung Exu — Quem Matou Mário Covas
+
 ## Creditos
 
 - Sagas do Moro e do Granolah, modelos e texturas dos personagens delas e o Planeta Cereal: **DMZ Ultra**, de DarkForest, usados com permissão.
@@ -553,4 +562,5 @@ Licença: GPL-3.0-or-later, a mesma família do DragonMineZ.
 - **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu), criado com o apoio da NSF EIA-0196217, de uso livre: base dos socos e chutes das lutas (`tools/animation/mocap_strikes.py`). As reações de quem apanha foram animadas à mão (`tools/animation/reactions.py`).
 - **Impact Sounds**, de **Kenney** (kenney.nl), licença CC0: os socos das lutas, misturados com camadas sintetizadas (`tools/sounds/make_sounds.py`).
 - **DMZ HD Texturepack 2.1**, de **ZoneMC**: as texturas HD dos personagens, raças, sagas, mestres, roupas e telas vêm embutidas no mod como um pacote de recursos que já fica ligado. Incluído com permissão do autor. Os arquivos que não servem mais no DragonMineZ 2.2.1 (5ª forma dos Demônios do Gelo e Janemba, cujos modelos mudaram) ficaram de fora. Para desligar: `textures.hdPack = false` (reinicie o jogo).
+- **Músicas dos discos** (minigame de ritmo do DragonMineZ), usadas com permissão dos artistas: **Iku the Kid** — "Romance da 0", "Set 002 Rádio Meia Noite" e "Deixe Inflamar" (prod. Ohayomatsu); **Yung Exu** — "Quem Matou Mário Covas".
 - **DragonMineZ**, base de tudo.

@@ -1058,5 +1058,13 @@
   "story.dmzkicontrol.skillname.kiboost": "Ki Boost",
   "story.dmzkicontrol.skill.kaioken_attack": "Kaioken Attack (level %s)",
   "story.dmzkicontrol.skillname.kaioken_attack": "Kaioken Attack",
-  "trial.dmzkicontrol.full_power.mastery": "Form mastery +%s."
+  "trial.dmzkicontrol.full_power.mastery": "Form mastery +%s.",
+  "item.dmzkicontrol.disc_romance_da_0": "Music Disc",
+  "item.dmzkicontrol.disc_romance_da_0.desc": "Iku the Kid - Romance da 0",
+  "item.dmzkicontrol.disc_set_002_radio_meia_noite": "Music Disc",
+  "item.dmzkicontrol.disc_set_002_radio_meia_noite.desc": "Iku the Kid - Set 002 Rádio Meia Noite",
+  "item.dmzkicontrol.disc_deixe_inflamar": "Music Disc",
+  "item.dmzkicontrol.disc_deixe_inflamar.desc": "Iku the Kid - Deixe Inflamar (prod. Ohayomatsu)",
+  "item.dmzkicontrol.disc_quem_matou_mario_covas": "Music Disc",
+  "item.dmzkicontrol.disc_quem_matou_mario_covas.desc": "Yung Exu - Quem Matou Mário Covas"
 }

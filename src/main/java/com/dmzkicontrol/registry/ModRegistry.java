@@ -17,6 +17,7 @@ import net.minecraftforge.registries.RegistryObject;
 /** Itens e entidades do add-on. */
 public final class ModRegistry {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, KiControlMod.MODID);
+    public static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, KiControlMod.MODID);
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, KiControlMod.MODID);
 
     public static final RegistryObject<Item> CEREAL_SCOPE = ITEMS.register("cereal_scope",
@@ -63,10 +64,32 @@ public final class ModRegistry {
     public static final RegistryObject<Item> SCOUTER_RECORDING = ITEMS.register("scouter_recording",
             () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
+    /**
+     * Discos de musica (5.14.0, pedido do dono, com permissao dos artistas Iku the Kid e Yung Exu). O minigame de ritmo
+     * do DMZ ({@code RythmGameScreen}) lista todo {@code RecordItem} registrado e monta as notas sozinho pelo audio
+     * ({@code RhythmClientCharts.analyze}).
+     */
+    public static final java.util.List<RegistryObject<Item>> DISCS = new java.util.ArrayList<>();
+
+    private static RegistryObject<Item> disc(String id, int seconds) {
+        RegistryObject<net.minecraft.sounds.SoundEvent> sound = SOUNDS.register("music." + id,
+                () -> net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new net.minecraft.resources.ResourceLocation(KiControlMod.MODID, "music." + id)));
+        RegistryObject<Item> item = ITEMS.register(id, () -> new net.minecraft.world.item.RecordItem(15, sound,
+                new Item.Properties().stacksTo(1).rarity(Rarity.RARE), seconds * 20));
+        DISCS.add(item);
+        return item;
+    }
+
+    public static final RegistryObject<Item> DISC_ROMANCE_DA_0 = disc("disc_romance_da_0", 156);
+    public static final RegistryObject<Item> DISC_SET_002_RADIO_MEIA_NOITE = disc("disc_set_002_radio_meia_noite", 363);
+    public static final RegistryObject<Item> DISC_DEIXE_INFLAMAR = disc("disc_deixe_inflamar", 159);
+    public static final RegistryObject<Item> DISC_QUEM_MATOU_MARIO_COVAS = disc("disc_quem_matou_mario_covas", 173);
+
     private ModRegistry() {}
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
+        SOUNDS.register(modBus);
         ENTITIES.register(modBus);
         modBus.addListener(ModRegistry::addToTabs);
         modBus.addListener(ModRegistry::attributes);
@@ -83,6 +106,7 @@ public final class ModRegistry {
             event.accept(CEREAL_SCOPE);
             event.accept(BLINDFOLD);
             event.accept(SCOUTER_RECORDING);
+            for (RegistryObject<Item> d : DISCS) event.accept(d);
         }
     }
 }
