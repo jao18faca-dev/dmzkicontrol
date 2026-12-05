@@ -299,6 +299,11 @@ def anim_json(times, out, loop=False, hold_end=0.0):
             b[ch] = {key(t): {"vector": [round(v, 2) for v in out[src][i]]} for i, t in enumerate(times)}
         if b:
             bones[bone] = b
+    # bracos e pernas sem rodopio quando a escrita do angulo troca de um quadro para o outro (fix_flips)
+    from fix_flips import fix_channel
+    for b in ("right_arm", "left_arm", "right_leg", "left_leg"):
+        if b in bones and "rotation" in bones[b]:
+            bones[b]["rotation"], _ = fix_channel(bones[b]["rotation"])
     a = {"animation_length": round(length, 4), "bones": bones}
     if loop:
         a["loop"] = True
