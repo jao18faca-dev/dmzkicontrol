@@ -166,16 +166,24 @@ public final class EncScripts {
                 int k = turn[0];
                 int i0 = b.evs.size();
                 piece(b, at, pc, st, melee, k);
-                duo(b, i0, at, pc, k, melee);
+                int len = pc.len;
+                // em dupla, nos lances do grupo: combo de dupla de verdade (um lanca, o outro continua), se couber
+                if (duoStrike(pc) && !st.giant && at + RELAY_LEN <= t - 2) {
+                    notDuo(b, i0);
+                    relay(b, at, k, melee);
+                    len = Math.max(len, RELAY_LEN);
+                } else {
+                    duo(b, i0, at, pc, k, melee);
+                }
                 // corte de camera para o lance e volta ao plano do roteiro no fim
-                if (!orig.isEmpty() && !shotInside(orig, at - 2, at + pc.len + 2)) {
+                if (!orig.isEmpty() && !shotInside(orig, at - 2, at + len + 2)) {
                     pieceShot(b, at, pc, st, k);
-                    EncScript.Shot back = activeShot(orig, at + pc.len);
+                    EncScript.Shot back = activeShot(orig, at + len);
                     // volta deslizando (dois cortes secos seguidos por lance confundiam)
-                    if (back != null) b.addShot(new EncScript.Shot(at + pc.len, 10, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
+                    if (back != null) b.addShot(new EncScript.Shot(at + len, 10, back.from(), back.off(), back.at(), back.atOff(), back.fov(), back.roll()));
                 }
                 // respiro entre um lance e outro: no anime eles se medem antes do proximo
-                at += pc.len + REST;
+                at += len + REST;
             }
         }
     }
@@ -226,6 +234,98 @@ public final class EncScripts {
         b.ev(contact + 7, BOSS).boss("block").n(2, 2);
         b.ev(contact + 9, BOSS).fx("burst", 8).size(0.6f).shake(0.5f).snd(d("ki_explosion_impact"), 0.6f, 1.2f).impact(1).n(2, 2);
         home(b, contact + 13, cover, melee);
+    }
+
+    /** Duracao dos combos de dupla ({@link #relay}). */
+    private static final int RELAY_LEN = 44;
+
+    /** O lance do grupo continua para 1 e para 3 ou mais; com 2 entra o combo de dupla no lugar. */
+    private static void notDuo(Beat b, int i0) {
+        java.util.List<EncScript.Ev> made = new java.util.ArrayList<>(b.evs.subList(i0, b.evs.size()));
+        for (EncScript.Ev e : made) {
+            int lo = e.minN, hi = e.maxN;
+            if (lo > 2 || hi < 2) continue;
+            if (hi >= 3) b.evs.add(e.copy(e.t, e.who).n(3, hi));
+            if (lo <= 1) e.n(lo, 1);
+            else e.n(9, 9);
+        }
+    }
+
+    /**
+     * Combo de dupla (so com 2 jogadores), como no anime: um prepara o golpe e o outro continua de onde o chefe
+     * foi parar, nunca os dois batendo juntos. Quem comeca alterna a cada lance.
+     * <ol>
+     *   <li>Lanca e martelo: uppercut joga o chefe para o alto, o outro aparece em cima e crava ele no chao com o
+     *   martelo de dois bracos; o primeiro ja carregou o Kamehameha e solta na queda.</li>
+     *   <li>Chute de volta: chute circular joga o chefe de lado, o outro aparece do lado de la e devolve girando;
+     *   o primeiro fecha com a rajada.</li>
+     *   <li>Segura e bate: um prende o chefe por tras, o outro bate no estomago duas vezes; o primeiro solta e o
+     *   outro lanca com o uppercut.</li>
+     * </ol>
+     * Contatos: golpe do jogador no tick do clipe + 2 (transicao do GeckoLib).
+     */
+    private static void relay(Beat b, int at, int k, boolean melee) {
+        int a = Math.floorMod(k, 2), o = 1 - a;
+        double s = Math.floorMod(k / 2, 2) == 0 ? 1 : -1;
+        switch (Math.floorMod(k / 2, 3)) {
+            case 0 -> {
+                // uppercut (contato 6) e o chefe sobe
+                b.ev(at, a).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.CLOSE, 1.2, 0, 0, 1f).pose("mc_uppercut2", 10).n(2, 2);
+                b.ev(at + 6, BOSS).fx("impact_star", 9).size(1.1f).impact(2).shake(1.8f).boss("hurt_top")
+                        .snd(d("critic_punch1"), 0.9f, 1.0f).move(MoveKind.OFFSET, 0, 3.0, 0, 0.45f).n(2, 2);
+                // o outro aparece em cima dele e desce o martelo (contato 6)
+                b.ev(at + 10, o).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).pose("base.fly_idle", 4)
+                        .move(MoveKind.CLOSE, HAMMER_REACH, HAMMER_UP + 0.4, 0, 1f).n(2, 2);
+                b.ev(at + 14, o).pose("dbz_hammer", 14).move(MoveKind.CLOSE, HAMMER_REACH, HAMMER_UP, 0, 0.85f).n(2, 2);
+                b.ev(at + 20, BOSS).fx("impact_star", 12).size(1.6f).impact(3).shake(3.5f).boss("hurt_down")
+                        .snd(d("critic_punch2"), 1f, 0.8f).move(MoveKind.OFFSET, 0, -3.0, 0, 0.6f).n(2, 2);
+                b.ev(at + 24, BOSS).fx("shockwave", 12).size(1.2f).snd(d("ki_explosion_impact"), 0.8f, 0.7f).n(2, 2);
+                // quem lancou recua e carrega o Kamehameha enquanto o chefe cai
+                b.ev(at + 8, a).move(MoveKind.LANE, 0, 0.4, 0, 0.35f).n(2, 2);
+                b.ev(at + 12, a).pose("ki.kameha_cast", 16).fx("kame_charge", 16).size(0.8f).snd(d("ki_kame_charge"), 0.8f, 1.2f).n(2, 2);
+                b.ev(at + 28, a).pose("ki.kameha_fire", 12).fx("dmz_beam", 10, BOSS).size(1.0f).shake(2f).snd(d("ki_kame_fire"), 0.9f, 1.0f).n(2, 2);
+                b.ev(at + 30, o).fx("afterimage", 8).snd(ZANZOKEN, 0.5f, 1.2f).move(MoveKind.LANE, 0, 0.4, 0, 1f).n(2, 2);
+                b.ev(at + 32, BOSS).fx("impact_star", 12).size(1.5f).impact(2).shake(2.5f).boss("hurt_top2").shove(0.6f)
+                        .snd(d("ki_explosion_impact"), 1f, 0.8f).n(2, 2);
+                home(b, at + 40, a, melee);
+                home(b, at + 40, o, melee);
+            }
+            case 1 -> {
+                // chute circular (contato 7) joga o chefe de lado
+                b.ev(at, a).move(MoveKind.CLOSE, 1.4, 0, 0, 0.8f).pose("mc_roundhouse2", 13).n(2, 2);
+                b.ev(at + 7, BOSS).fx("impact_star", 9).size(1.1f).impact(2).shake(1.8f).boss(s > 0 ? "hurt_right" : "hurt_left")
+                        .snd(d("critic_punch1"), 0.9f, 1.0f).move(MoveKind.OFFSET, s * 3.2, 0.4, 0, 0.5f).n(2, 2);
+                // o outro ja esta la e devolve com o calcanhar (contato 7)
+                b.ev(at + 9, o).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.CLOSE, 1.5, 0, 0, 1f).n(2, 2);
+                b.ev(at + 11, o).pose("sx_spin_heel", 12).n(2, 2);
+                b.ev(at + 18, BOSS).fx("impact_star", 10).size(1.3f).impact(2).shake(2.2f).boss(s > 0 ? "hurt_left" : "hurt_right")
+                        .snd(d("critic_punch2"), 0.9f, 0.9f).move(MoveKind.OFFSET, -s * 3.2, -0.4, 0, 0.55f).n(2, 2);
+                // e o primeiro recebe com a rajada
+                b.ev(at + 12, a).move(MoveKind.LANE, 0, 0.3, 0, 0.4f).n(2, 2);
+                b.ev(at + 20, a).pose("dbz_ki_volley_loop", 12).fx("kiblast", 8, BOSS).size(0.9f).snd(d("kiblast_shoot"), 0.8f, 1.0f).n(2, 2);
+                b.ev(at + 28, BOSS).fx("burst", 10).size(0.9f).impact(1).shake(1.2f).boss("hurt_top2").snd(d("ki_explosion_impact"), 0.8f, 1.0f).n(2, 2);
+                home(b, at + 36, a, melee);
+                home(b, at + 36, o, melee);
+            }
+            default -> {
+                // um prende o chefe por tras
+                b.ev(at, a).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.0f).move(MoveKind.CLOSE, 0.9, 0, -1.8, 1f).pose("clench", 24).n(2, 2);
+                b.ev(at + 2, BOSS).boss("hurt_down").impact(1).snd(d("block3"), 0.7f, 1.0f).n(2, 2);
+                // o outro bate no estomago: direto (contato 5) e gancho (contato 4)
+                b.ev(at + 4, o).move(MoveKind.CLOSE, 1.3, 0, 0, 0.9f).pose("mc_cross", 8).n(2, 2);
+                b.ev(at + 9, BOSS).fx("gut_dent", 8).size(0.9f).impact(1).shake(1f).boss("hurt_top2").snd(PUNCH[k % PUNCH.length], 0.9f, 0.9f).n(2, 2);
+                b.ev(at + 12, o).pose("mc_hook", 8).n(2, 2);
+                b.ev(at + 16, BOSS).fx("impact_star", 8).size(0.9f).impact(2).shake(1.4f).boss("hurt_left").snd(PUNCH[(k + 1) % PUNCH.length], 0.9f, 1.0f).n(2, 2);
+                // solta no ultimo instante e o outro lanca com o uppercut (contato 6)
+                b.ev(at + 22, a).pose("dodge", 8).fx("afterimage", 8).snd(ZANZOKEN, 0.6f, 1.3f).move(MoveKind.OFFSET, s * 1.8, 0.6, 0, 1f).n(2, 2);
+                b.ev(at + 22, o).pose("mc_uppercut2", 10).n(2, 2);
+                b.ev(at + 28, BOSS).fx("impact_star", 12).size(1.5f).impact(3).shake(3f).boss("hurt_top")
+                        .snd(d("critic_punch2"), 1f, 0.9f).move(MoveKind.OFFSET, 0, 2.4, 0, 0.45f).n(2, 2);
+                b.ev(at + 36, BOSS).move(MoveKind.OFFSET, 0, -2.4, 0, 0.35f).n(2, 2);
+                home(b, at + 38, a, melee);
+                home(b, at + 38, o, melee);
+            }
+        }
     }
 
     private static void home(Beat b, int t, int who, boolean melee) {

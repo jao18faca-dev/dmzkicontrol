@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scipy.spatial.transform import Rotation as Rot  # noqa: E402
 from retarget import load, to_anim, anim_json, _euler_near  # noqa: E402
 from fix_flips import fix_channel, zero_ends  # noqa: E402
+from anime_timing import warp  # noqa: E402
 from mocap_strikes import GUARD, blend_to_guard, contact_time  # noqa: E402
 
 FPS = 40
@@ -102,6 +103,7 @@ def build(root, out_path):
         for b in ("right_arm", "left_arm", "right_leg", "left_leg"):
             anim["bones"][b]["rotation"], _ = fix_channel(anim["bones"][b]["rotation"])
         anim["bones"]["root"]["rotation"] = zero_ends(anim["bones"]["root"]["rotation"])
+        warp(anim, None if name.startswith("rx_") else (hit - t0) / speed)  # tempo de anime (anime_timing)
         data["animations"]["dmzkicontrol.cs." + name] = anim
         rows.append((name, anim["animation_length"], (hit - t0) / speed, speed))
     json.dump(data, open(out_path, "w"), separators=(",", ":"))

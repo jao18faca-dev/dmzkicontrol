@@ -39,6 +39,8 @@ minecraft {
             // O DMZ usa mixins: deixa o ambiente de dev remapear o refmap dele
             property("mixin.env.remapRefMap", "true")
             property("mixin.env.refMapRemappingFile", "${projectDir}/build/createSrgToMcp/output.srg")
+            // no dev o MixinConfigs do manifesto nao e lido: sem isto nenhum mixin nosso roda (chefes sem golpe, etc.)
+            args("--mixin.config", "dmzkicontrol.mixins.json")
             mods {
                 create("dmzkicontrol") {
                     source(sourceSets.main.get())

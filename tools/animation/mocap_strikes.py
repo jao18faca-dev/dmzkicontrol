@@ -19,6 +19,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.signal import find_peaks
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from anime_timing import warp  # noqa: E402
 from retarget import load, to_anim, anim_json  # noqa: E402
 
 FPS = 40
@@ -151,8 +152,9 @@ def build(root, out_path):
             o[k] = arr.tolist()
         blend_to_guard(times, o, tail=min(0.2, after * 0.6 / speed))
         anim = anim_json(times, o)
-        data["animations"]["dmzkicontrol.cs." + name] = anim
         contact = (hit - t0) / speed
+        warp(anim, contact)  # tempo de anime: preparacao acelerando, pausa no impacto, volta macia
+        data["animations"]["dmzkicontrol.cs." + name] = anim
         rows.append((name, anim["animation_length"], contact))
     json.dump(data, open(out_path, "w"), separators=(",", ":"))
     print("golpe                 duracao  contato(s)  contato(ticks, +2 de transicao)")
