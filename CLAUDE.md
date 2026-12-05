@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.16.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.17.0** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -310,7 +310,10 @@ Recursos:
   - `EncHud.mood`: carga de ataque grande (`fxDur` ≥ 20) escurece 30% e põe vinheta na cor do ki (Kamehameha azul, Makankosappo amarelo, Hakai roxo, carga do chefe vermelha, choque branco), até 140 ticks. `EncCamera.keepBoss`: gira o olhar o mínimo para o chefe ficar a ≤ 27°×fov do centro (fora planos no chefe e close do próprio dono). Close do rosto do jogador com |ox| ≥ 0,9.
   - Testado no cliente de dev (`gradlew runClient`, JDK 17 em `~/.gradle/gradle.properties`) com `/dmzluta cell 3` e `/dmzdemo`: Cell na pose do Kamehameha, choque de raios, cena escurecendo.
 
+- **5.17.0 — mortal e chute giratório do Mixamo.** `tools/animation/to_bvh.py` (Blender 5.3 em `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`, sem janela: FBX/GLB → BVH) e `mixamo_moves.py` (pasta dos BVH → `cutscene.animation.json`). `retarget.to_anim(full_root=True)`: root gira em todos os eixos pela bacia (linha dos quadris + `Spine1`), posição compensada porque o pivô do root fica nos pés (quadril a 12 px), ângulos contínuos (`_euler_near`); mapa `mixamo` tira o prefixo `mixamorig:`. Trocados mantendo nome e contato: `sx_flip_kick` (Flip Kick, pé esquerdo, contato 0,92 s) e `sx_spin_heel` (Mma Spinning Back Kick, pé direito, 0,26 s, ×1,54). FBX baixados (sem skin, 30 fps) em `C:/Users/Simpson gamer/dmz-mocap/mixamo` (fora do repo: a Adobe não deixa redistribuir o arquivo): também Hurricane Kick, Roundhouse Kick, Spin Flip Kick, Flying Bicycle Kick, Drop Kick (lento demais para o contato 6 do `sx_dropkick`), Punch Combo, Uppercut, Big Hit To Head, Receive Uppercut To The Face, Male Action Pose (2 quadros). Quaternius UAL 2 grátis (CC0) em `Downloads` sem uso ainda: só 42 animações, poucas de luta.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.17.0: mortal chutando (`sx_flip_kick`: Freeza forma final, combos e lances do grupo) e chute giratório (`sx_spin_heel`: lances de dupla e finalizações) com o corpo girando no ar, golpe no tempo da tecla.
 - 5.16.0: chefes com a animação de ki deles (Vegeta, Freeza, Broly, Jiren, Bills, Boo; com o Sparking), Makankosappo/Final Flash do jogador, poses que não somem no impacto, câmera mantendo o chefe em quadro.
 - Missão 11 do Granolah (`dmzkicontrol_11_monaito_will_not_leave`): recompensa `dragonminez:cereal_dball_radar` não existe no DMZ 2.2.1 (aviso no chat ao entrar).
 - 5.15.0: luta em dupla (parceiro no lugar certo, câmera sem tranco, um bate e o outro cobre nas trocas); sem voar, dash ou andar na cena (nem carregando o ki); voo voltando no fim para quem voava.

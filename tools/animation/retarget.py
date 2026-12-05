@@ -18,6 +18,10 @@ MAPS = {
     "cmu": dict(hips="Hips", lhip="LeftUpLeg", rhip="RightUpLeg", lknee="LeftLeg", rknee="RightLeg", lfoot="LeftFoot",
                 rfoot="RightFoot", neck="Neck", head=["Neck", "Neck1", "Head"], lsho="LeftArm", rsho="RightArm",
                 lhand="LeftHand", rhand="RightHand"),
+    # Mixamo (Adobe): mesmos nomes da CMU depois de tirar o prefixo "mixamorig:"; cabeca = Neck > Head
+    "mixamo": dict(hips="Hips", lhip="LeftUpLeg", rhip="RightUpLeg", lknee="LeftLeg", rknee="RightLeg", lfoot="LeftFoot",
+                   rfoot="RightFoot", neck="Neck", head=["Neck", "Head"], lsho="LeftArm", rsho="RightArm",
+                   lhand="LeftHand", rhand="RightHand", spine="Spine1"),
     "bandai": dict(hips="Hips", lhip="UpperLeg_L", rhip="UpperLeg_R", lknee="LowerLeg_L", rknee="LowerLeg_R", lfoot="Foot_L",
                    rfoot="Foot_R", neck="Neck", head=["Neck", "Head"], lsho="UpperArm_L", rsho="UpperArm_R",
                    lhand="Hand_L", rhand="Hand_R"),
@@ -44,7 +48,8 @@ def parse(path):
     while i < len(tokens):
         t = tokens[i]
         if t in ("ROOT", "JOINT"):
-            cur = Joint(tokens[i + 1], stack[-1] if stack else None)
+            # Mixamo exporta "mixamorig:Hips" (ou "mixamorig1:"): fica so o nome do osso
+            cur = Joint(re.sub(r"^mixamorig\d*[:_]", "", tokens[i + 1]), stack[-1] if stack else None)
             if cur.parent:
                 cur.parent.children.append(cur)
             joints[cur.name] = cur
@@ -145,7 +150,24 @@ def _unwrap(seq):
     return out
 
 
-def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_limit=50, step_scale=1.0, exag=1.0, speed=1.0, yaw_scale=1.0):
+def _euler_near(R, prev):
+    """Angulos do GeckoLib (x, y, z em graus, R = Rz Ry Rx) mais perto do quadro anterior: as duas solucoes do
+    ZYX e voltas de 360, para giro e mortal nao pularem 180 graus no meio."""
+    z, y, x = np.degrees(Rot.from_matrix(R).as_euler("ZYX"))
+    best = None
+    for a in ((x, y, z), (x + 180, 180 - y, z + 180)):
+        a = np.array(a)
+        if prev is not None:
+            a = a - 360 * np.round((a - prev) / 360)
+        if best is None or (prev is not None and np.abs(a - prev).sum() < np.abs(best - prev).sum()):
+            best = a
+    return best
+
+
+def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_limit=50, step_scale=1.0, exag=1.0, speed=1.0, yaw_scale=1.0,
+            full_root=False):
+    """full_root: o quadril gira em todos os eixos (mortal, giro no ar, deitar), com o root corrigido em posicao
+    porque o pivo dele fica nos pes; a frente de referencia e a do primeiro quadro."""
     i0 = max(0, int(t0 / clip.dt))
     i1 = min(clip.n - 1, int(t1 / clip.dt))
     idx = np.arange(i0, i1 + 1)
@@ -159,6 +181,8 @@ def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_l
     hips, lhip, rhip = S("hips"), S(L + "hip"), S(R + "hip")
     lsho, rsho, lhand, rhand = S(L + "sho"), S(R + "sho"), S(L + "hand"), S(R + "hand")
     lfoot, rfoot, neck = S(L + "foot"), S(R + "foot"), S("neck")
+    spine = S("spine") if "spine" in clip.m and clip.m["spine"] in clip.pos else neck
+    prev_root = None
     up = np.array([0, 1.0, 0])
 
     def horiz(v):
@@ -169,7 +193,7 @@ def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_l
     # referencia: para onde o lutador esta virado na media do trecho
     hr = horiz(rhip - lhip)
     sr = horiz(rsho - lsho)
-    r0 = _unit(np.mean(hr + sr, axis=0))
+    r0 = _unit((hr + sr)[0] if full_root else np.mean(hr + sr, axis=0))
     r0[1] = 0
     r0 = _unit(r0)
     f0 = np.cross(up, r0)
@@ -193,11 +217,26 @@ def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_l
         h[1] = 0
         yaw = math.atan2(-h[2], h[0])
         yaw = max(-math.radians(yaw_limit), min(math.radians(yaw_limit), yaw))
-        Rr = Rot.from_euler("y", yaw).as_matrix()
-        out["root_rot"].append([0, -math.degrees(yaw), 0])
+        if full_root:
+            # bacia: linha dos quadris + coluna (quadril -> lombar, ou pescoco), em coordenadas do modelo
+            pr = _unit(model((rhip[k] - lhip[k])[None])[0])
+            pu = model((spine[k] - hips[k])[None])[0]
+            pu = _unit(pu - pr * (pu @ pr))
+            Rr = np.stack([pr, pu, np.cross(pr, pu)], axis=1)
+            e = _euler_near(Rr, prev_root)
+            prev_root = e
+            out["root_rot"].append([-e[0], -e[1], e[2]])
+        else:
+            Rr = Rot.from_euler("y", yaw).as_matrix()
+            out["root_rot"].append([0, -math.degrees(yaw), 0])
         if root_pos:
             d = (model(hips[k:k + 1])[0] - base_h) * s_px
-            out["root_pos"].append([-d[0] * step_scale, d[1], d[2] * step_scale])
+            d = np.array([d[0] * step_scale, d[1], d[2] * step_scale])
+            if full_root:
+                # o root gira nos pes: devolve o quadril (12 px acima) para onde a captura manda
+                h0 = np.array([0, 12.0, 0])
+                d = d + h0 - Rr @ h0
+            out["root_pos"].append([-d[0], d[1], d[2]])
         # tronco
         up_t = _unit(model((neck[k] - hips[k])[None])[0])
         rt = model((rsho[k] - lsho[k])[None])[0]
@@ -234,7 +273,8 @@ def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_l
         if out[kname]:
             arr = _unwrap(out[kname])
             if kname == "root_rot":
-                arr = arr * yaw_scale
+                if not full_root:
+                    arr = arr * yaw_scale
             elif exag != 1.0:
                 arr = arr * exag
             out[kname] = arr.tolist()
