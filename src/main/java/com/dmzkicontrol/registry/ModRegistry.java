@@ -77,6 +77,7 @@ public final class ModRegistry {
         RegistryObject<Item> item = ITEMS.register(id, () -> new net.minecraft.world.item.RecordItem(15, sound,
                 new Item.Properties().stacksTo(1).rarity(Rarity.RARE), seconds * 20));
         DISCS.add(item);
+        DiscKeys.add(KiControlMod.MODID + ":" + id);
         return item;
     }
 

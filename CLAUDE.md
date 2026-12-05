@@ -1,7 +1,7 @@
 # DragonMineZ Evolution (mod id `dmzkicontrol`)
 
 Addon do **DragonMineZ 2.2.1** para **Forge 1.20.1** (Forge 47.4.x, Java 17). O objetivo é publicar e monetizar.
-Versão atual: **5.14.1** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
+Versão atual: **5.14.2** (`gradle.properties` → `mod_version`). A lista de recursos para o jogador está no `README.md`.
 
 ## Como o dono trabalha (respeitar sempre)
 - Fala português. Textos curtos e diretos, sem cara de "texto de IA".
@@ -293,9 +293,11 @@ Recursos:
 
 - **5.14.1 — árvore de formas do Instinto/Ego.** O dono viu "egoforms"/"instinctforms" crus na árvore do menu do Sparking e Sinal/Completo/Ego ainda no stack. Nome: o `SkillsPage.shown` do Sparking usa `I18n.exists` (o `I18n` guarda a língua num campo estático próprio, separado do `Language.inject`) e, sem a chave, mostra o grupo cru; `LangPatch` agora põe a língua corrigida também no `I18n` (campo achado pelo tipo). Stack: `compat/DivineFormsHide` tira da árvore as formas com `unlockOnSkillLevel` 99 (as trancadas pelo `DivineFormsInstaller`) e o grupo que fica vazio, com `divineForms.normalForms`: `mixin/client/SparkingFormTreeMixin` (HEAD de `SkillsForms.nodes`, filtra o mapa grupo → formas) e `DmzFormTreeMixin` (redirect do único `Map.values()` de `SkillsMenuScreen.buildFormsTree`).
 
+- **5.14.2 — discos sempre no minigame de ritmo.** Os discos não apareciam: com `requireDiscInInventory` (padrão do DMZ, `config/dragonminez/training.json`) o `RythmGameScreen.buildTracks` só lista disco no inventário ou música em `Character.getLearnedSongs`, e o `MinigameSessionManager.start` recusa (`reject.no_disc`) pelo `isSongLearned` + inventário. `mixin/RhythmDiscMixin` (RETURN dos dois no `Character`) conta os ids de `registry/DiscKeys` como aprendidos; nada é salvo no personagem.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.14.1: árvore de formas com "Instinto Superior"/"Ultra Ego" traduzidos nos grupos normais e o stack só com o Instinto Verdadeiro (sem a linha do Ultra Ego), no menu do Sparking e no do DMZ.
-- 5.14.0: os 4 discos no minigame de ritmo (aparecem na lista, notas geradas, música toca até o fim) e na jukebox.
+- 5.14.0/5.14.2: os 4 discos no minigame de ritmo (aparecem na lista sem o disco no inventário, notas geradas, música toca até o fim) e na jukebox.
 - 5.13.0: vencer o "Transformado o tempo todo" (Goku) subindo o domínio da forma (+2 no nível 1 até +6 no 5, ×1,5 na Sala do Tempo) e o aviso no chat.
 - 5.12.0: grupos Instinto Superior e Ultra Ego no menu de formas do Saiyajin e do Saiyajin do Futuro (nomes, visual, multiplicadores), Sinal/Completo/Ego sumidos do stack, Instinto Verdadeiro liberando pelo Completo normal, domínio antigo passado no login, desvio do Instinto e raiva do Ultra Ego do Sparking nas formas normais, treinos do Whis e do Beerus subindo a habilidade.
 - 5.11.0: habilidades chegando nas missões até o Kid Boo (aviso no chat), mestre recusando qualquer nível antes da missão (mensagem com o nome da missão), Proteção/Infusão de Ki mais fortes, técnicas de golpe fracas com mais dano.

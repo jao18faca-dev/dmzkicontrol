@@ -538,7 +538,7 @@ Licença: GPL-3.0-or-later, a mesma família do DragonMineZ.
 
 ## Discos de música (5.14)
 
-Quatro discos novos, que aparecem sozinhos no minigame de ritmo do DragonMineZ (o DMZ monta as notas de cada música pelo áudio) e tocam na jukebox. Ficam na aba de Ferramentas do criativo:
+Quatro discos novos, que aparecem sempre no minigame de ritmo do DragonMineZ, sem precisar ter o disco no inventário (o DMZ monta as notas de cada música pelo áudio) e tocam na jukebox. Ficam na aba de Ferramentas do criativo:
 
 - Iku the Kid — Romance da 0
 - Iku the Kid — Set 002 Rádio Meia Noite
