@@ -56,13 +56,48 @@ public final class LangPatch {
     /** Poe a correcao por cima da lingua atual (se ainda nao estiver). */
     public static void apply() {
         Language cur = Language.getInstance();
-        if (cur instanceof Patched) return;
+        if (cur instanceof Patched) {
+            // o I18n guarda a lingua dele a parte (o menu do Sparking pergunta por ela se a chave existe)
+            if (!(i18n() instanceof Patched)) setI18n(cur);
+            return;
+        }
         String code = "en_us";
         try {
             code = Minecraft.getInstance().getLanguageManager().getSelected().toLowerCase(Locale.ROOT);
         } catch (Throwable ignored) {
         }
-        Language.inject(new Patched(cur, code.startsWith("pt") ? PT : EN));
+        Patched p = new Patched(cur, code.startsWith("pt") ? PT : EN);
+        Language.inject(p);
+        setI18n(p);
+    }
+
+    /** {@code I18n.language} (5.14.1): o {@code I18n.exists} do menu do Sparking lia a lingua sem a correcao e mostrava
+     *  o grupo cru ("egoforms"). O campo e estatico e privado (nome ofuscado): achado pelo tipo. */
+    private static java.lang.reflect.Field i18nField() {
+        for (java.lang.reflect.Field f : net.minecraft.client.resources.language.I18n.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && Language.class.isAssignableFrom(f.getType())) {
+                f.setAccessible(true);
+                return f;
+            }
+        }
+        return null;
+    }
+
+    private static Object i18n() {
+        try {
+            java.lang.reflect.Field f = i18nField();
+            return f == null ? null : f.get(null);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static void setI18n(Language l) {
+        try {
+            java.lang.reflect.Field f = i18nField();
+            if (f != null) f.set(null, l);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static final class Patched extends Language {

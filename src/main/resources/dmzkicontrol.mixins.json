@@ -34,7 +34,9 @@
     "client.DmzChildModelMixin",
     "client.StatsAgeMixin",
     "client.DmzKaioTrainingTabMixin",
-    "client.DmzTrialTabMixin"
+    "client.DmzTrialTabMixin",
+    "client.SparkingFormTreeMixin",
+    "client.DmzFormTreeMixin"
   ],
   "plugin": "com.dmzkicontrol.compat.KiControlMixinPlugin"
 }
