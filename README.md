@@ -226,16 +226,30 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Água Ultra Divina (treino do Karin ou derrota para o Piccolo Daimaoh) | Poder Oculto 1 |
 | Treino no Templo de Kami | Voo, Sentir o Ki, Meditação |
 | Acertar o Gregory / treino da Genki Dama (ou a volta do Senhor Kaio) | Kaioken / Genki Dama, Sentir o Ki 2 |
-| Luta com o Vegeta | Kaioken x3 e x4 |
+| Luta com o Vegeta | Kaioken x3 e x4, Ataque Kaioken, Voo 2 (ou o treino de voo do Gohan) |
 | Freeza forma final | Kaioken x10 e x20 |
 | Grande Patriarca | Poder Oculto 3 |
-| Rei Cold (volta de Yardrat) | Teletransporte |
-| Aulas de voo da Videl | Voo 2 |
+| Rei Cold (volta de Yardrat) | Teletransporte (3 no Cell Super Perfeito, 5 no Super Saiyajin 3, 7 no Kid Boo, 10 no fim dele) |
 | Dança da Fusão | Fusão |
 | Ida ao Mundo Sagrado (Velho Kaioshin) | Poder Oculto 10 |
 | Fim do Kid Boo | Genki Dama Gigante |
 
-Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele ao pegar a primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não ensina essas habilidades antes da hora (subir de nível continua à venda) (`story.sagaSkillsOnlyStory`; o Controle de Ki, que libera as técnicas, sempre está à venda; sem o modo história do DMZ a loja fica como era); os níveis acima continuam com ele. Desliga tudo com `story.sagaSkills`.
+Habilidades de treino sobem até o nível 10 no fim do Kid Boo (5.11):
+
+| Habilidade | Sobe em |
+|---|---|
+| Corrida e Salto | leite, casco, Templo de Kami, Senhor Kaio, nave, 3 anos de preparo, Sala do Tempo, 7 anos depois, Super Saiyajin 3, Kid Boo |
+| Meditação | Templo de Kami, Senhor Kaio, nave, Grande Patriarca, preparo, Sala do Tempo, depois do Cell, 7 anos depois, Super Saiyajin 3, Kid Boo |
+| Sentir o Ki | Templo de Kami, Senhor Kaio, Cui, Grande Patriarca, Cell aparece, Sala do Tempo, nave do Babidi, Boo desperta, Mundo Sagrado, Kid Boo |
+| Voo | Templo de Kami, Vegeta, nave, Freeza 100%, preparo, Sala do Tempo, Jogos do Cell, 7 anos depois, Super Saiyajin 3, aulas da Videl |
+| Manipulação de Ki | Senhor Kaio até o Kid Boo |
+| Recuperação de Ki (4) | nave, preparo, 7 anos depois, Super Saiyajin 3 |
+| Proteção de Ki, Infusão de Ki, Penetração de Defesa, Redução de Cura | lutas grandes do Nappa/Vegeta até o Kid Boo |
+
+Quem já passou dessas missões recebe ao entrar no mundo (pulou o Clássico? recebe as dele ao pegar a primeira missão Saiyajin). Nível comprado nunca baixa. O mestre não vende nenhum nível que a história dá antes da missão dele e diz em que missão ele vem (`story.sagaSkillsOnlyStory`; o Controle de Ki, que libera as técnicas, sempre está à venda; sem o modo história do DMZ a loja fica como era); os níveis acima do que a história dá continuam com ele. Desliga tudo com `story.sagaSkills`.
+
+
+Habilidades fracas do DMZ melhoradas (5.11, `story.skillRebalance`, só valores ainda no padrão do DMZ): Proteção de Ki 4,5% por nível (era 2,5%) gastando menos ki, Infusão de Ki 5% por nível (era 2,5%) gastando 1,5–4% do ki por golpe (era 2,5–7,5%), Penetração de Defesa 4% por nível (era 2,5%), Redução de Cura 3,5% por nível (era 2%). Técnicas de golpe com pouco dano pela recarga ganham dano: Meteoro Explosivo (+20% e recarga 21 s em vez de 30), Soco de Goma +30%, Olho das Trevas e Combo Androide +20%, Punho de Deus, Furacão Azul e Canhão Quebra-Espírito +15%, Espada Dimensional +10%.
 
 ## Templo de Kami antes dos Jogos do Cell (5.7)
 

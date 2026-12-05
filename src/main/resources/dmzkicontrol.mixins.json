@@ -15,7 +15,8 @@
     "BattlePowerDisplayMixin",
     "CharacterAgeMixin",
     "SkillShopStoryLockMixin",
-    "FusionRaceMixin"
+    "FusionRaceMixin",
+    "SkillBalanceMixin"
   ],
   "injectors": {
     "defaultRequire": 0

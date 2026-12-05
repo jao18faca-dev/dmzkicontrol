@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 17;
+    public int configVersion = 18;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -289,6 +289,16 @@ public class KiControlConfig {
     }
 
     public FutureSaiyan futureSaiyan = new FutureSaiyan();
+
+    /** Instinto Superior e Ultra Ego (5.10.0, pedido do dono). */
+    public static class DivineForms {
+        /** Instinto Pressagio, Instinto Completo, Ego Pressagio e Ultra Ego viram formas normais do Saiyajin e do
+         *  Saiyajin do Futuro (grupos "instinctforms" e "egoforms"); so o Instinto Verdadeiro fica somado (stack).
+         *  Desligar devolve as quatro ao stack. */
+        public boolean normalForms = true;
+    }
+
+    public DivineForms divineForms = new DivineForms();
     public Burst burst = new Burst();
 
     public Tier defaultTier = new Tier(0.35, 0.04, 0.02, 1.0);
@@ -567,6 +577,9 @@ public class KiControlConfig {
         public boolean sagaSkills = true;
         /** Os niveis que a historia da nao sao vendidos no mestre antes da missao. */
         public boolean sagaSkillsOnlyStory = true;
+        /** Habilidades fracas do DMZ melhoradas: Protecao e Infusao de Ki, Penetracao de Defesa, Reducao de Cura e as
+         *  tecnicas de golpe com pouco dano pela recarga (so valores ainda no padrao do DMZ). */
+        public boolean skillRebalance = true;
         /** Gravidade da nave rumo a Namekusei: 10x no comeco, subindo ate 100x no fim da viagem, como o Goku. */
         public boolean shipGravity = true;
         /** O ano no Senhor Kaio comeca no palacio do Enma, correndo o Caminho da Serpente (como o Goku). */
@@ -733,6 +746,8 @@ public class KiControlConfig {
         r.addAll(noeaRules());
         r.add(new Rule("blue", 0.80, 0.10, 0.05, 2.0, 4));
         r.add(new Rule("god", 0.60, 0.08, 0.04, 1.5, 3));
+        r.add(new Rule("instinctforms", 0.30, 0.06, 0.08, 2.5, 5));
+        r.add(new Rule("egoforms", 0.30, 0.10, 0.02, 2.5, 5));
         r.add(new Rule("ultrainstinct", 0.30, 0.06, 0.08, 2.5, 5));
         r.add(new Rule("ultraego", 0.30, 0.10, 0.02, 2.5, 5));
         r.add(new Rule("kaioken", 0.15, 0.03, 0.01, 1.5, 2));
@@ -917,6 +932,23 @@ public class KiControlConfig {
             }
             configVersion = 17;
         }
+        if (configVersion < 18) {
+            // 5.10: Instinto e Ultra Ego como formas normais ("instinctforms", "egoforms"): mesmas regras do selo,
+            // antes da regra generica "mastered"
+            if (rules != null) {
+                int at = 0;
+                for (int i = 0; i < rules.size(); i++) {
+                    Rule r = rules.get(i);
+                    if (r != null && "ultrainstinct".equalsIgnoreCase(r.contains)) { at = i; break; }
+                }
+                for (Rule n : List.of(new Rule("egoforms", 0.30, 0.10, 0.02, 2.5, 5), new Rule("instinctforms", 0.30, 0.06, 0.08, 2.5, 5))) {
+                    boolean has = false;
+                    for (Rule r : rules) if (r != null && n.contains.equalsIgnoreCase(r.contains)) has = true;
+                    if (!has) rules.add(at, n);
+                }
+            }
+            configVersion = 18;
+        }
     }
 
     private void fillMissing() {
@@ -934,6 +966,7 @@ public class KiControlConfig {
         if (story.trainingBoostCap == null) story.trainingBoostCap = Story.defaultTrainingBoostCap();
         for (java.util.Map.Entry<String, Double> e : Story.defaultTrainingBoostCap().entrySet()) story.trainingBoostCap.putIfAbsent(e.getKey(), e.getValue());
         if (combat == null) combat = new Combat();
+        if (divineForms == null) divineForms = new DivineForms();
         if (textures == null) textures = new Textures();
         if (cities == null) cities = new Cities();
         if (trials == null) trials = new Trials();
