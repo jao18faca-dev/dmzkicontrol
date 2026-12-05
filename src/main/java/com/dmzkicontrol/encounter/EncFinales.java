@@ -875,6 +875,42 @@ final class EncFinales {
     }
 
     /**
+     * Super Boo preso na Sala do Espirito e do Tempo (o Piccolo destruiu a saida): ele grita tanto que a dimensao
+     * racha. O branco da sala se abre num rasgo escuro, ele atravessa e o rasgo fecha atras dele. Sem fala: so o
+     * grito, o tremor e o rasgo. No fim ele sai da luta de vez (a missao do DMZ conta).
+     */
+    static void buuChamberScream(EncScript s) {
+        Phase p = s.phase(0.12f, "enc.dmzkicontrol.title.superbuu_rift").distance(9).lift(2.0).story();
+        Beat b = p.beat(Kind.CINE, 156).killAtEnd();
+        // ele para, olha em volta (sem saida) e comeca a tremer de raiva
+        b.shot(0, 0, "group", 0, 2.4, 6.5, "boss", 0, 1.6, 0, 1.0f);
+        b.ev(0, ALL).pose("dbz_guard", 20);
+        b.ev(4, BOSS).boss("charge_on").fx("rage", 44).snd(d("aura_start"), 1f, 0.6f);
+        b.shot(12, 0, "boss", 0.9, 2.0, 2.6, "boss", 0, 1.9, 0, 0.6f, -6f);
+        // o grito: tres ondas, cada uma mais forte; o grupo e empurrado para tras
+        b.ev(16, BOSS).boss("attack:bx_roar").fx("shockwave", 16).size(1.4f).shake(2.2f).snd(d("ki_explosion_charge"), 1.2f, 0.45f);
+        b.shot(24, 0, "group", -2.0, 0.6, 3.0, "boss", 0, 2.2, 0, 1.15f, 8f);
+        b.ev(24, ALL).pose("tremble", 30).move(MoveKind.OFFSET, 0, 0, 1.2, 0.12f);
+        b.ev(30, BOSS).fx("shockwave", 16).size(1.8f).shake(3f).impact(1).snd(d("aura_start"), 1.2f, 0.4f);
+        // o branco da sala racha atras dele
+        b.ev(34, BOSS).fx("rift", 104).size(1f).snd(d("ki_explosion_impact"), 1.4f, 0.35f);
+        b.shot(40, 10, "boss", 2.8, 0.6, -1.6, "boss", 0, 1.4, -3.4, 1.05f, -4f);
+        b.ev(44, BOSS).boss("attack:bx_roar").fx("shockwave", 18).size(2.4f).shake(4f).impact(2).snd(d("ki_explosion_impact"), 1.5f, 0.3f);
+        b.ev(46, ALL).move(MoveKind.OFFSET, 0, 0, 1.0, 0.12f);
+        b.ev(62, BOSS).fx("shockwave", 20).size(3f).shake(3f).snd(d("ki_explosion_charge"), 1f, 0.35f);
+        // o rasgo aberto: o grupo olha, ele vira as costas e entra
+        b.shot(70, 0, "group", 0.6, 1.4, 4.4, "boss", 0, 1.4, -3.4, 0.9f, 2f);
+        b.ev(70, BOSS).boss("charge_off");
+        b.ev(80, ALL).pose("dbz_guard", 30);
+        b.ev(84, BOSS).move(MoveKind.ABS, 0, 2.6, -3.4, 0.22f).fx("afterimage", 10).snd(ZANZOKEN, 0.7f, 0.7f);
+        b.shot(98, 0, "group", -1.6, 1.0, 3.0, "boss", 0, 1.2, 0, 1.0f, 3f);
+        // o rasgo fecha; o branco volta e a sala fica em silencio
+        b.ev(118, BOSS).shake(1.5f).snd(d("ki_explosion_impact"), 0.8f, 0.5f);
+        b.shot(128, 12, "group", 0, 2.0, 6.0, "boss", 0, 1.2, 0, 1.05f);
+        b.ev(134, ALL).move(MoveKind.LANE, 0, 0, 0, 0.2f);
+    }
+
+    /**
      * Kid Boo: ricocheteia de um lado para o outro como uma bola, cada passagem um desvio; no fim o chute de
      * machado acerta e ele se espalha e se refaz.
      */

@@ -58,6 +58,11 @@ public final class EncScript {
     public final String id;
     public final String bossType;
     public final List<Phase> phases = new ArrayList<>();
+    /** Dimensao em que este roteiro vale no lugar do roteiro comum do chefe (null = em qualquer lugar). */
+    public String place;
+
+    /** So nesta dimensao (o Super Boo na Sala do Espirito e do Tempo tem a cena do grito). */
+    public EncScript at(String dimension) { this.place = dimension; return this; }
 
     public EncScript(String id, String bossType) {
         this.id = id;
@@ -92,6 +97,11 @@ public final class EncScript {
 
         public Phase chained() { this.chained = true; return this; }
 
+        /** Fase que e so cena da historia (sem teclas): os lances de dupla e de fusao nao entram nela. */
+        public boolean story;
+
+        public Phase story() { this.story = true; return this; }
+
         public Beat beat(Kind kind, int len) {
             Beat b = new Beat(kind, len);
             beats.add(b);
@@ -120,6 +130,10 @@ public final class EncScript {
         public float startProgress = 0.5f;
         /** Vencer este cabo de guerra derrota o chefe de vez (golpe final). */
         public boolean killOnWin;
+        /** Cena que termina com o chefe saindo de vez (rasgo, fuga): no fim dela o chefe cai e a missao conta. */
+        public boolean killAtEnd;
+
+        public Beat killAtEnd() { this.killAtEnd = true; return this; }
         /** Perder aqui encerra a cena (o chefe fica com pouca vida e a finalizacao pode voltar depois). */
         public boolean endOnLose;
         private int turns;

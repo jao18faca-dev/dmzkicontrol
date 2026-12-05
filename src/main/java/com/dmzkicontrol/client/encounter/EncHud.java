@@ -26,7 +26,9 @@ import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -49,6 +51,17 @@ public final class EncHud implements IGuiOverlay {
     private static final List<Line> LINES = new ArrayList<>();
     private static final List<Sfx> SFX = new ArrayList<>();
     private static final List<Stamp> STAMPS = new ArrayList<>();
+
+    /** Estouro na tecla respondida: anel que abre, raios e (no erro) a tecla tremendo. */
+    private record Pop(float x, float y, float scale, byte res, double at, int seed) {}
+
+    private static final List<Pop> POPS = new ArrayList<>();
+    /** Onde cada deixa foi desenhada no ultimo quadro (x, y, escala): o estouro sai dali. */
+    private static final Map<Integer, float[]> CUE_POS = new HashMap<>();
+    /** Acertos seguidos na luta inteira (passa pelas fases); erro zera. */
+    private static int streak, streakFight = -1;
+    private static double streakAt = -100, breakAt = -100;
+    private static int brokenAt;
     private static int impactLevel;
     /** Quando foi o ultimo quadro de impacto completo (invertido/preto). */
     private static double bigFrameAt = -1000;
@@ -75,6 +88,8 @@ public final class EncHud implements IGuiOverlay {
         LINES.clear();
         SFX.clear();
         STAMPS.clear();
+        POPS.clear();
+        CUE_POS.clear();
         impactLevel = 0;
         bigFrameAt = -1000;
         shownHp = -1;
@@ -154,6 +169,17 @@ public final class EncHud implements IGuiOverlay {
         // pequeno, embaixo da tecla: nao cobre a luta
         STAMPS.add(new Stamp(txt, col, now(0), 0.5f, 0.78f, res == EncounterDirector.RES_PERFECT ? 1.35f : 1.1f));
         if (res == EncounterDirector.RES_PERFECT) punchAt = now(0);
+        float[] at = CUE_POS.get(c.index);
+        if (at != null) POPS.add(new Pop(at[0], at[1], at[2], res, now(0), R.nextInt(1000)));
+        while (POPS.size() > 6) POPS.remove(0);
+        if (streakFight != s.id) { streakFight = s.id; streak = 0; }
+        if (res >= EncounterDirector.RES_HIT) {
+            streak++;
+            streakAt = now(0);
+        } else {
+            if (streak >= 3) { breakAt = now(0); brokenAt = streak; }
+            streak = 0;
+        }
     }
 
     public static void onCueResult(EncClient.State s, Cue c, byte[] res, byte sync) {
@@ -176,6 +202,12 @@ public final class EncHud implements IGuiOverlay {
         LINES.removeIf(l -> t - l.at > 80);
         SFX.removeIf(x -> t - x.at > 26);
         STAMPS.removeIf(x -> t - x.at > 22);
+        POPS.removeIf(x -> t - x.at > 14);
+    }
+
+    /** Acertos seguidos agora (o som do acerto sobe com eles). */
+    public static int streak() {
+        return streak;
     }
 
     // ------------------------------------------------------------------ tremor / zoom
@@ -279,6 +311,10 @@ public final class EncHud implements IGuiOverlay {
             case CHARGE -> { if (s.variant == 0) charge(g, s, beat, t, w, h); }
             default -> {}
         }
+        if (!EncClient.demo()) {
+            for (Pop p : POPS) pop(g, p, now);
+            streakMeter(g, s, now, w, h);
+        }
         if (s.n() > 1) party(g, s, beat, t, w, barH);
 
         // falas
@@ -364,7 +400,7 @@ public final class EncHud implements IGuiOverlay {
                 Key side = EncClient.need(c);
                 if (answered == null) senseEdge(g, side, t - (c.t - EncClient.SENSE_HINT), w, h);
                 if (t < c.t - EncClient.SENSE_HINT) continue;
-                if (answered != null && now(0) - s.mineAt.get(c.index) > 6) continue;
+                if (answered != null && now(0) - s.mineAt.get(c.index) > 10) continue;
                 float cx = side == Key.LEFT ? w * 0.12f : side == Key.RIGHT ? w * 0.88f : w * 0.5f;
                 float cy = side == Key.UP ? h * 0.2f : h * 0.5f;
                 drawCue(g, c, side, t, win, cx, cy, 0.9f, answered, ROLE_COLORS[s.myRole % 4]);
@@ -373,7 +409,7 @@ public final class EncHud implements IGuiOverlay {
             if (mine && c.chain >= 0) {
                 // combo em cadeia: as teclas todas em fila; a quebrada some
                 if (EncClient.chainBroken(c)) continue;
-                if (answered != null && now(0) - s.mineAt.get(c.index) > 6) continue;
+                if (answered != null && now(0) - s.mineAt.get(c.index) > 10) continue;
                 int len = 0;
                 for (Cue d : beat.cues) if (d.chain == c.chain) len++;
                 float cx = w / 2f + (c.chainPos - (len - 1) / 2f) * 50f, cy = h * 0.70f;
@@ -385,7 +421,7 @@ public final class EncHud implements IGuiOverlay {
                 continue;
             }
             if (mine) {
-                if (answered != null && now(0) - s.mineAt.get(c.index) > 6) continue;
+                if (answered != null && now(0) - s.mineAt.get(c.index) > 10) continue;
                 float cx = w / 2f + slot * 60f, cy = h * 0.68f;
                 drawCue(g, c, EncClient.need(c), t, win, cx, cy, 1f, answered, ROLE_COLORS[s.myRole % 4]);
                 slot++;
@@ -439,25 +475,110 @@ public final class EncHud implements IGuiOverlay {
         double dt = c.t - t;
         boolean inWin = Math.abs(dt) <= win;
         float base = 17f * scale;
-        float appear = (float) Mth.clamp((t - (c.t - c.lead)) / 4.0, 0, 1);
-        // anel que fecha
+        double born = t - (c.t - c.lead);
+        float appear = (float) Mth.clamp(born / 4.0, 0, 1);
+        // entra estalando: cresce um pouco alem e assenta, subindo de leve
+        float pu = (float) Mth.clamp(born / 6.0, 0, 1);
+        float popIn = 0.6f + 0.4f * pu + 0.12f * (float) Math.sin(pu * Math.PI);
+        cy += (1 - appear) * 6;
+        double age = 0;
+        float fade = 1f;
+        if (answered != null) {
+            Long at = EncClient.state() == null ? null : EncClient.state().mineAt.get(c.index);
+            age = at == null ? 0 : now(0) - at;
+            fade = (float) Mth.clamp(1 - (age - 4) / 6.0, 0, 1);
+            if (answered >= EncounterDirector.RES_HIT) popIn = (float) (1 + (answered >= EncounterDirector.RES_PERFECT ? 0.35 : 0.2) * Math.max(0, 1 - age / 5.0));
+            else cx += (float) (Math.sin(age * 4.2) * 4 * Math.max(0, 1 - age / 8.0)) * scale;
+        }
+        float k1 = appear * fade;
+        float b = base * popIn;
+        CUE_POS.put(c.index, new float[]{cx, cy, scale});
         if (answered == null) {
+            // alvo parado (onde o anel tem que chegar) e o anel que fecha, do branco para o dourado
             float k = (float) Mth.clamp(dt / c.lead, 0, 1);
-            float rr = base * (1f + 2.2f * k);
-            int ringCol = inWin ? DmzStyle.argb(0.95f * appear, GOLD) : DmzStyle.argb(0.75f * appear, 0xFFFFFF);
-            ring(g, cx, cy, rr, inWin ? 3.2f * scale : 2f * scale, ringCol);
+            float near = 1 - k;
+            ring(g, cx, cy, base * 1.18f, 1.2f * scale, DmzStyle.argb((0.25f + 0.45f * near) * appear, GOLD));
+            float rr = base * (1.18f + 2.0f * k);
+            int ringCol = DmzStyle.argb((inWin ? 0.95f : 0.55f + 0.3f * near) * appear, inWin ? GOLD : lerpColor(0xFFFFFF, 0xFFE9A0, near));
+            ring(g, cx, cy, rr, (inWin ? 3.2f : 1.6f + 1.2f * near) * scale, ringCol);
             if (c.mode == EncScript.Mode.ALL) ring(g, cx, cy, rr + 5 * scale, 1.2f * scale, DmzStyle.argb(0.5f * appear, GOLD));
+            // depois do instante certo: o que sobra da janela some num arco vermelho
+            if (dt < 0 && -dt <= win) {
+                float left = (float) (1 + dt / win);
+                arc(g, cx, cy, base * 1.42f, 2.4f * scale, -90f, 360f * left, DmzStyle.argb(0.85f * appear, 0xFF7A3A));
+            }
         }
         // tecla
-        int fill = answered == null ? 0x1A1A2A : answered >= EncounterDirector.RES_HIT ? 0x2B5A2B : 0x5A1E1E;
-        disc(g, cx, cy, base + 2 * scale, DmzStyle.argb(0.85f * appear, roleColor));
-        disc(g, cx, cy, base, DmzStyle.argb(0.92f * appear, fill));
-        if (inWin && answered == null) disc(g, cx, cy, base * 0.85f, DmzStyle.argb(0.25f * appear * (float) (0.6 + 0.4 * Math.sin(t * 2.5)), GOLD));
-        DmzStyle.text(g, Component.literal(glyph(key)), cx, cy - 5 * scale * 1.4f, 1.7f * scale, 0.5f, 0xFFFFFF, appear);
-        DmzStyle.text(g, keyName(key), cx, cy + base + 5, 1.15f * scale, 0.5f, 0xFFFFFF, appear);
+        int fill = answered == null ? 0x1A1A2A : answered >= EncounterDirector.RES_PERFECT ? 0x5A4A14 : answered >= EncounterDirector.RES_HIT ? 0x2B5A2B : 0x5A1E1E;
+        int rim = answered == null ? roleColor : answered >= EncounterDirector.RES_PERFECT ? GOLD : answered >= EncounterDirector.RES_HIT ? GREEN : RED;
+        disc(g, cx, cy, b + 2 * scale, DmzStyle.argb(0.85f * k1, rim));
+        disc(g, cx, cy, b, DmzStyle.argb(0.92f * k1, fill));
+        if (inWin && answered == null) disc(g, cx, cy, b * 0.85f, DmzStyle.argb(0.25f * k1 * (float) (0.6 + 0.4 * Math.sin(t * 2.5)), GOLD));
+        // brilho de cima (tecla com volume)
+        disc(g, cx - b * 0.25f, cy - b * 0.3f, b * 0.35f, DmzStyle.argb(0.10f * k1, 0xFFFFFF));
+        DmzStyle.text(g, Component.literal(glyph(key)), cx, cy - 5 * scale * 1.4f * popIn, 1.7f * scale * popIn, 0.5f, 0xFFFFFF, k1);
+        DmzStyle.text(g, keyName(key), cx, cy + b + 5, 1.15f * scale, 0.5f, 0xFFFFFF, k1);
         if (c.mode == EncScript.Mode.ALL && scale >= 1f) {
-            DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.together"), cx, cy - base * 3.4f, 1.0f, 0.5f, GOLD, appear);
+            DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.together"), cx, cy - base * 3.4f, 1.0f, 0.5f, GOLD, k1);
         }
+    }
+
+    /** Estouro na tecla: acerto abre um anel e solta raios (perfeito dourado, duplo); erro racha em vermelho. */
+    private static void pop(GuiGraphics g, Pop p, double now) {
+        double age = now - p.at;
+        if (age < 0 || age > 14) return;
+        float u = (float) (age / 14.0);
+        float base = 17f * p.scale;
+        boolean perfect = p.res >= EncounterDirector.RES_PERFECT, hit = p.res >= EncounterDirector.RES_HIT;
+        int col = perfect ? GOLD : hit ? GREEN : RED;
+        float a = (1 - u) * (1 - u);
+        if (hit) {
+            float ease = 1 - (1 - u) * (1 - u) * (1 - u);
+            ring(g, p.x, p.y, base * (1.1f + 1.6f * ease), (perfect ? 4f : 2.6f) * (1 - u) * p.scale + 0.5f, DmzStyle.argb(0.9f * a, col));
+            if (perfect) ring(g, p.x, p.y, base * (1.0f + 2.6f * ease), 1.5f * p.scale, DmzStyle.argb(0.6f * a, 0xFFFFFF));
+            int rays = perfect ? 12 : 7;
+            Random r = new Random(p.seed);
+            for (int i = 0; i < rays; i++) {
+                double ang = (i + r.nextFloat() * 0.6) * Math.PI * 2 / rays;
+                float r0 = base * (1.2f + 1.4f * ease), r1 = r0 + base * (perfect ? 0.9f : 0.6f) * (1 - u);
+                ray(g, p.x, p.y, (float) ang, r0, r1, (perfect ? 2.2f : 1.6f) * p.scale, DmzStyle.argb(a, i % 2 == 0 ? col : 0xFFFFFF));
+            }
+            if (perfect && age < 2) disc(g, p.x, p.y, base * 1.5f, DmzStyle.argb(0.45f * (float) (1 - age / 2), 0xFFFFFF));
+        } else {
+            // racha: tres riscos tortos saindo da tecla
+            Random r = new Random(p.seed);
+            for (int i = 0; i < 4; i++) {
+                double ang = r.nextFloat() * Math.PI * 2;
+                float len = base * (1.1f + 0.9f * Math.min(1, u * 4));
+                ray(g, p.x, p.y, (float) ang, base * 0.6f, len, 1.6f * p.scale, DmzStyle.argb(0.9f * a, RED));
+            }
+        }
+    }
+
+    /** Acertos seguidos: numero do lado das teclas que cresce e muda de cor; ao errar cai e some. */
+    private static void streakMeter(GuiGraphics g, EncClient.State s, double now, int w, int h) {
+        float x = w * 0.5f + 118f, y = h * 0.66f;
+        if (streak >= 3 && streakFight == s.id) {
+            double age = now - streakAt;
+            float pop = (float) (1 + 0.45 * Math.max(0, 1 - age / 5.0));
+            int col = streak >= 15 ? 0x8FE3FF : streak >= 8 ? GOLD : 0xFFFFFF;
+            if (streak >= 15) disc(g, x, y + 6, 20f * pop, DmzStyle.argb(0.18f + 0.08f * (float) Math.sin(now * 0.6), 0x8FE3FF));
+            else if (streak >= 8) disc(g, x, y + 6, 17f * pop, DmzStyle.argb(0.16f, GOLD));
+            DmzStyle.text(g, Component.literal("x" + streak), x, y, 2.0f * pop, 0.5f, col, 1f);
+            DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.streak"), x, y + 20, 0.8f, 0.5f, col, 0.85f);
+        }
+        double ba = now - breakAt;
+        if (ba >= 0 && ba < 16) {
+            float a = (float) (1 - ba / 16.0);
+            DmzStyle.text(g, Component.literal("x" + brokenAt), x + (float) Math.sin(ba * 3) * 2, y + (float) (ba * ba * 0.25), 2.0f, 0.5f, RED, a);
+        }
+    }
+
+    private static int lerpColor(int a, int b, float k) {
+        int r = Math.round(((a >> 16) & 0xFF) * (1 - k) + ((b >> 16) & 0xFF) * k);
+        int gg = Math.round(((a >> 8) & 0xFF) * (1 - k) + ((b >> 8) & 0xFF) * k);
+        int bb = Math.round((a & 0xFF) * (1 - k) + (b & 0xFF) * k);
+        return (r << 16) | (gg << 8) | bb;
     }
 
     private static String glyph(Key k) {
@@ -676,6 +797,49 @@ public final class EncHud implements IGuiOverlay {
             b.vertex(m, cx + c * (r + thick / 2), cy + sn * (r + thick / 2), 0).color(rr, gg, bb, a).endVertex();
             b.vertex(m, cx + c * (r - thick / 2), cy + sn * (r - thick / 2), 0).color(rr, gg, bb, a).endVertex();
         }
+        BufferUploader.drawWithShader(b.end());
+        RenderSystem.enableCull();
+    }
+
+    /** Pedaco de anel: de `from` graus (0 = direita, -90 = em cima), `sweep` graus no sentido do relogio. */
+    static void arc(GuiGraphics g, float cx, float cy, float r, float thick, float from, float sweep, int argb) {
+        if (sweep <= 0.5f) return;
+        g.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.disableCull();
+        Matrix4f m = g.pose().last().pose();
+        float a = ((argb >>> 24) & 0xFF) / 255f, rr = ((argb >> 16) & 0xFF) / 255f, gg = ((argb >> 8) & 0xFF) / 255f, bb = (argb & 0xFF) / 255f;
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        int seg = Math.max(2, Math.round(48 * sweep / 360f));
+        for (int i = 0; i <= seg; i++) {
+            double ang = Math.toRadians(from + sweep * i / seg);
+            float c = (float) Math.cos(ang), sn = (float) Math.sin(ang);
+            b.vertex(m, cx + c * (r + thick / 2), cy + sn * (r + thick / 2), 0).color(rr, gg, bb, a).endVertex();
+            b.vertex(m, cx + c * (r - thick / 2), cy + sn * (r - thick / 2), 0).color(rr, gg, bb, a).endVertex();
+        }
+        BufferUploader.drawWithShader(b.end());
+        RenderSystem.enableCull();
+    }
+
+    /** Risco reto saindo do centro, de r0 a r1, afinando na ponta. */
+    static void ray(GuiGraphics g, float cx, float cy, float ang, float r0, float r1, float thick, int argb) {
+        if (r1 <= r0) return;
+        g.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.disableCull();
+        Matrix4f m = g.pose().last().pose();
+        float a = ((argb >>> 24) & 0xFF) / 255f, rr = ((argb >> 16) & 0xFF) / 255f, gg = ((argb >> 8) & 0xFF) / 255f, bb = (argb & 0xFF) / 255f;
+        float c = (float) Math.cos(ang), sn = (float) Math.sin(ang), px = -sn * thick / 2, py = c * thick / 2;
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        b.vertex(m, cx + c * r0 + px, cy + sn * r0 + py, 0).color(rr, gg, bb, a).endVertex();
+        b.vertex(m, cx + c * r0 - px, cy + sn * r0 - py, 0).color(rr, gg, bb, a).endVertex();
+        b.vertex(m, cx + c * r1, cy + sn * r1, 0).color(rr, gg, bb, 0f).endVertex();
         BufferUploader.drawWithShader(b.end());
         RenderSystem.enableCull();
     }

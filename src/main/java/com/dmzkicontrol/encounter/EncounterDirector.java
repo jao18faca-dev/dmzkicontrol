@@ -216,7 +216,7 @@ public final class EncounterDirector {
         if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)) return;
         var key = ForgeRegistries.ENTITY_TYPES.getKey(boss.getType());
         if (key == null) return;
-        EncScript script = EncScripts.forBoss(key.toString());
+        EncScript script = EncScripts.forBoss(key.toString(), boss.level().dimension().location().toString());
         if (script == null || cfg.disabled.contains(script.id)) return;
         // com a historia do DMZ Sparking, a morte do Kuririn ja e contada pela cena dele (abertura da missao 15);
         // a nossa ("A Furia", no Freeza forma final) ficaria dobrada. /dmzluta freeza continua testando.
@@ -572,6 +572,9 @@ public final class EncounterDirector {
                 boolean transformed = false;
                 for (byte b : run.charged) if (b == 1) transformed = true;
                 if (run.allDoneAt >= 0 && now - run.allDoneAt > (transformed ? 56 : 30)) over = true;
+            }
+            case CINE -> {
+                if (over && beat.killAtEnd) run.killPending = true;
             }
             default -> {}
         }

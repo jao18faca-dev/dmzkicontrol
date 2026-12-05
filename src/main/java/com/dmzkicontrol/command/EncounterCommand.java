@@ -34,7 +34,7 @@ public final class EncounterCommand {
             Map.entry("cell", "cell_perfect"),
             Map.entry("cellsuper", "cell_superperfect"),
             Map.entry("vegetamajin", "vegeta_majin"), Map.entry("majinvegeta", "vegeta_majin"),
-            Map.entry("superbuu", "superbuu"), Map.entry("buu", "kidbuu"), Map.entry("kidbuu", "kidbuu"),
+            Map.entry("superbuu", "superbuu"), Map.entry("buusala", "superbuu_chamber"), Map.entry("buu", "kidbuu"), Map.entry("kidbuu", "kidbuu"),
             Map.entry("beerus", "beerus"), Map.entry("bills", "beerus"),
             Map.entry("raditz", "raditz"), Map.entry("nappa", "nappa"), Map.entry("vegeta", "vegeta_saiyan"),
             Map.entry("oozaru", "ozaru_vegeta"), Map.entry("ginyu", "ginyu"), Map.entry("freeza1", "frieza_first"),
@@ -49,7 +49,7 @@ public final class EncounterCommand {
             Map.entry("burter", "burter"), Map.entry("jeice", "jeice"), Map.entry("ginyugoku", "ginyu_goku"));
     private static final List<String> NAMES = List.of("raditz", "nappa", "vegeta", "oozaru", "ginyu", "freeza1", "freeza2",
             "freeza3", "freeza", "freeza100", "a19", "cellimperfeito", "cellsemi", "cell", "cellsuper", "dabura", "vegetamajin",
-            "boogordo", "superbuu", "kidbuu", "beerus", "freezadourado", "hit", "black", "zamasu", "jiren", "broly", "moro",
+            "boogordo", "superbuu", "buusala", "kidbuu", "beerus", "freezadourado", "hit", "black", "zamasu", "jiren", "broly", "moro",
             "gas", "granolah", "gamma", "cellmax", "cui", "dodoria", "zarbon", "zarbonmonstro", "guldo", "recoome", "burter",
             "jeice", "ginyugoku");
 

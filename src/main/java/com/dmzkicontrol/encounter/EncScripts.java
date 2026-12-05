@@ -710,7 +710,8 @@ public final class EncScripts {
         add(cellSuperPerfect());
         add(friezaSecond());
         add(vegetaMajin());
-        add(superBuu());
+        add(superBuu("superbuu"));
+        add(superBuu("superbuu_chamber").at("dragonminez:time_chamber"));
         add(kidBuu());
         add(beerus());
         for (EncScript x : EncSagaScripts.build()) add(x);
@@ -728,7 +729,7 @@ public final class EncScripts {
         s.widenClashes(18);
         s.slow(builtTempo);
         buildId.put(s.id, s);
-        buildBoss.put(s.bossType, s);
+        buildBoss.put(s.place == null ? s.bossType : s.bossType + "@" + s.place, s);
     }
 
     public static EncScript byId(String id) {
@@ -737,6 +738,12 @@ public final class EncScripts {
 
     public static EncScript forBoss(String entityType) {
         return BY_BOSS.get(entityType);
+    }
+
+    /** Roteiro do chefe neste lugar (o da dimensao, se existir; senao o comum). */
+    public static EncScript forBoss(String entityType, String dimension) {
+        EncScript s = BY_BOSS.get(entityType + "@" + dimension);
+        return s != null ? s : BY_BOSS.get(entityType);
     }
 
     public static Map<String, EncScript> all() {
@@ -1544,8 +1551,8 @@ public final class EncScripts {
 
     // ------------------------------------------------------------------ Super Boo: ataque de extincao humana
 
-    private static EncScript superBuu() {
-        EncScript s = new EncScript("superbuu", d("saga_superbuu"));
+    private static EncScript superBuu(String id) {
+        EncScript s = new EncScript(id, d("saga_superbuu"));
         Phase p = s.phase(0.50f, "enc.dmzkicontrol.title.superbuu").distance(9).lift(2.0);
         Beat b = p.beat(Kind.CINE, 56);
         b.shot(0, 0, "boss", 0.8, 1.8, 2.4, "boss", 0, 1.8, 0, 0.7f)
@@ -1590,6 +1597,7 @@ public final class EncScripts {
         a.shot(0, 0, "boss", 1.4, 0.5, 2.4, "boss", 0, 1.2, 0, 0.8f, 4f);
         a.ev(8, BOSS).fx("crater", 22).size(1f).shake(1.2f);
         a.ev(22, BOSS).move(MoveKind.ABS, 0, 2.0, 0, 0.12f);
+        if (id.equals("superbuu_chamber")) EncFinales.buuChamberScream(s);
         return s;
     }
 

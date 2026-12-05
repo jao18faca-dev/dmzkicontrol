@@ -441,6 +441,10 @@ public final class EncClient {
                 for (Cue c : beat.cues) {
                     // sentir o ki: um estalo do lado por onde o chefe vai aparecer (so quem responde ouve)
                     if (c.sense && tt == c.t - SENSE_HINT && c.involves(S.myRole, S.n())) senseSound(c);
+                    // tecla aparecendo: um estalo curto (so a primeira de uma cadeia; sentir o ki ja tem o dele)
+                    if (!demo && !c.sense && tt == c.t - c.lead && (c.chain < 0 || c.chainPos == 0)
+                            && c.active(S.n()) && c.involves(S.myRole, S.n()) && !S.watching && mc.player != null)
+                        mc.player.playSound(SoundEvents.NOTE_BLOCK_HAT.value(), 0.35f, 1.7f);
                     for (Ev ev : c.tell) {
                         if (c.t + ev.t != tt) continue;
                         int r = c.role(S.n());
@@ -571,9 +575,21 @@ public final class EncClient {
                 if (ev.t == 0) fire(ev, S.myRole);
                 else SCHEDULED.add(new Object[]{now + ev.t, ev, S.myRole});
             }
-            if (!demo) Minecraft.getInstance().player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.35f, res == EncounterDirector.RES_PERFECT ? 1.8f : 1.4f);
+            if (!demo) {
+                var p = Minecraft.getInstance().player;
+                // o tom sobe com os acertos seguidos (ate 8)
+                float up = 0.05f * Math.min(8, EncHud.streak());
+                if (res == EncounterDirector.RES_PERFECT) {
+                    p.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.4f, Math.min(2f, 1.5f + up));
+                    p.playSound(SoundEvents.AMETHYST_BLOCK_HIT, 0.7f, 1.5f + up);
+                } else {
+                    p.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.3f, 1.2f + up);
+                }
+            }
         } else {
-            Minecraft.getInstance().player.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f, 0.6f);
+            var p = Minecraft.getInstance().player;
+            p.playSound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f, 0.6f);
+            p.playSound(SoundEvents.SHIELD_BLOCK, 0.3f, 0.6f);
         }
     }
 

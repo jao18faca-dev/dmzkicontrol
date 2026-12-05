@@ -42,7 +42,8 @@ final class EncDuo {
         boolean giant = st != null && st.giant;
         int pick = Math.floorMod(s.id.hashCode(), 2);
         Phase first = s.phases.get(0);
-        Phase last = s.phases.get(s.phases.size() - 1);
+        Phase last = first;
+        for (Phase ph : s.phases) if (!ph.story) last = ph;
 
         insert(first, Math.min(1, first.beats.size()), p -> {
             if (giant) doubleBeam(p, 7.0);

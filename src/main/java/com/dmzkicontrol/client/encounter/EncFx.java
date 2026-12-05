@@ -377,11 +377,19 @@ public final class EncFx {
         PoseStack ps = event.getPoseStack();
         MultiBufferSource.BufferSource bs = mc.renderBuffers().bufferSource();
         Matrix4f m = ps.last().pose();
-        VertexConsumer vc = bs.getBuffer(RenderType.lightning());
         Vector3f[] cb = com.dmzkicontrol.client.encounter.EncCamera.basis(camera);
         Vector3f lv = cb[0], uv = cb[1];
         Vec3 L = new Vec3(lv.x(), lv.y(), lv.z()), U = new Vec3(uv.x(), uv.y(), uv.z());
         double now = mc.level.getGameTime() + partial;
+        // partes escuras (o rasgo na dimensao) primeiro, com mistura normal: brilho aditivo nao desenha preto
+        boolean dark = false;
+        for (Fx f : FX) if (f.kind.equals("rift")) dark = true;
+        if (dark) {
+            R rd = new R(bs.getBuffer(RenderType.debugQuads()), m, cam, L, U);
+            for (Fx f : FX) if (f.kind.equals("rift")) riftDark(rd, f, s, now);
+            bs.endBatch(RenderType.debugQuads());
+        }
+        VertexConsumer vc = bs.getBuffer(RenderType.lightning());
         R r = new R(vc, m, cam, L, U);
         for (Fx f : FX) {
             double age = now - f.start;
@@ -671,10 +679,93 @@ public final class EncFx {
                     bolts(r, p.subtract(0, 1.6, 0), 3.2, now, f.seed, bossColor(s), fade * 0.8f);
                     bolts(r, p.subtract(0, 1.6, 0), 3.2, now + 1, f.seed + 3, new float[]{1f, 0.9f, 0.45f}, fade * 0.8f);
                 }
+                case "rift" -> riftGlow(r, f, s, now);
                 default -> {}
             }
         }
         bs.endBatch(RenderType.lightning());
+    }
+
+    // ------------------------------------------------------------------ rasgo na dimensao (grito do Super Boo)
+
+    /** Quanto o rasgo esta aberto (0 a 1): racha fina, abre rapido, fica, e fecha no fim. */
+    private static double riftOpen(Fx f, double now) {
+        double u = Mth.clamp((now - f.start) / f.dur, 0, 1);
+        double k = easeOut(Math.min(1, u / 0.3));
+        if (u > 0.82) k *= Math.max(0, 1 - (u - 0.82) / 0.18);
+        return k;
+    }
+
+    /** Contorno do rasgo no plano virado para o grupo, atras de onde o chefe estava. */
+    private static Vec3[] riftShape(Fx f, EncClient.State s, double now, double k, double scale) {
+        Vec3 c = s.world(0, s.phase.lift + 1.4, -3.4);
+        Vec3 x = s.dir(1, 0, 0), y = new Vec3(0, 1, 0);
+        RandomSource rr = RandomSource.create(f.seed);
+        int n = 22;
+        Vec3[] pts = new Vec3[n];
+        double w = 1.35 * f.size * k * scale, h = 2.4 * f.size * (0.35 + 0.65 * k) * scale;
+        for (int i = 0; i < n; i++) {
+            double a = i * Math.PI * 2 / n;
+            // borda quebrada como vidro; treme um pouco com o grito
+            double j = 0.72 + 0.5 * rr.nextDouble() + 0.04 * Math.sin(now * 1.7 + i * 2.3);
+            double sx = Math.cos(a), sy = Math.sin(a);
+            // mais fino no alto e embaixo (fenda), mais largo no meio
+            pts[i] = c.add(x.scale(sx * w * j)).add(y.scale(sy * h * (0.9 + 0.2 * rr.nextDouble())));
+        }
+        return pts;
+    }
+
+    private static void riftDark(R r, Fx f, EncClient.State s, double now) {
+        double age = now - f.start;
+        if (age < 0 || age > f.dur + 2) return;
+        double k = riftOpen(f, now);
+        Vec3 c = s.world(0, s.phase.lift + 1.4, -3.4);
+        float[] deep = {0.03f, 0.0f, 0.06f};
+        Vec3[] pts = riftShape(f, s, now, k, 1);
+        float a = (float) Math.min(1, age / 3.0) * 0.97f;
+        if (k > 0.01) for (int i = 0; i < pts.length; i++) quad(r, c, c, pts[(i + 1) % pts.length], pts[i], deep, a, a, a, a);
+        // rachaduras no branco da sala, saindo da borda em zigue-zague (crescem ate o rasgo abrir)
+        RandomSource rr = RandomSource.create(f.seed + 11);
+        Vec3 x = s.dir(1, 0, 0), y = new Vec3(0, 1, 0);
+        double grow = Math.min(1, age / 18.0) * (k > 0.05 ? 1 : 0.6);
+        double fade = (1 - Math.max(0, (age - f.dur * 0.82) / (f.dur * 0.18)));
+        for (int i = 0; i < 9; i++) {
+            double ang = (i + rr.nextDouble() * 0.7) * Math.PI * 2 / 9;
+            Vec3 dir = x.scale(Math.cos(ang)).add(y.scale(Math.sin(ang) * 1.3));
+            Vec3 p = c.add(dir.scale(Math.max(0.2, k) * 1.1 * f.size));
+            double len = (1.6 + 2.8 * rr.nextDouble()) * f.size * grow;
+            for (int seg = 0; seg < 4; seg++) {
+                double turn = (rr.nextDouble() - 0.5) * 1.1;
+                Vec3 d = x.scale(Math.cos(ang + turn)).add(y.scale(Math.sin(ang + turn) * 1.3)).normalize();
+                Vec3 q = p.add(d.scale(len / 4));
+                double wd = 0.07 * f.size * (1 - seg * 0.2);
+                Vec3 side = d.cross(s.dir(0, 0, 1)).normalize().scale(wd);
+                quad(r, p.add(side), p.subtract(side), q.subtract(side.scale(0.6)), q.add(side.scale(0.6)), deep, (float) (0.9 * fade), (float) (0.9 * fade), (float) (0.8 * fade), (float) (0.8 * fade));
+                p = q;
+            }
+        }
+        // ele entrou: some dentro do rasgo
+        Entity be = s.boss();
+        if (be != null && age > f.dur * 0.66) be.setInvisible(true);
+    }
+
+    private static void riftGlow(R r, Fx f, EncClient.State s, double now) {
+        double age = now - f.start;
+        if (age < 0 || age > f.dur + 2) return;
+        double k = riftOpen(f, now);
+        Vec3 c = s.world(0, s.phase.lift + 1.4, -3.4);
+        // clarao no estalo da abertura
+        if (age < 6) glow(r, c, (1.5 + age) * f.size, new float[]{1f, 1f, 1f}, (float) (1 - age / 6.0));
+        if (k <= 0.01) return;
+        Vec3[] in = riftShape(f, s, now, k, 1), out = riftShape(f, s, now, k, 1.18);
+        float flick = (float) (0.75 + 0.25 * Math.sin(now * 2.7));
+        float[] edge = {0.85f, 0.6f, 1f};
+        for (int i = 0; i < in.length; i++) {
+            int j = (i + 1) % in.length;
+            quad(r, in[i], in[j], out[j], out[i], edge, flick, flick, 0f, 0f);
+        }
+        // fundo do rasgo: um brilho roxo bem fraco, como outra dimensao do outro lado
+        glow(r, c, 0.9 * k * f.size, new float[]{0.45f, 0.15f, 0.7f}, (float) (0.35 * k));
     }
 
     /** Cor da aura de quem e jogador (a do DMZ, da forma atual); o resto usa a cor padrao do efeito. */
