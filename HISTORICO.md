@@ -369,7 +369,10 @@
   - HUD de luta: poder de luta embaixo das barras (jogadores), contando em escala de log e brilhando dourado no salto da transformação; com ponto de milhar em português.
   - Não visto no dev (o PC estava em uso).
 
+- **5.30.1 — Acabamento da HUD de luta.** Vida e rastro vermelho andam pelo tempo do jogo (`1 − e^(−dt·k)`), não por quadro: antes, em 144 FPS o rastro sumia em 0,2 s e em 30 FPS levava 1 s. O dano é visto contra a vida real anterior (antes o tremor reiniciava em vários quadros seguidos). Nome do alvo cortado na largura da barra. Selo com forma e Kaioken juntos ("SSJ · x20"). `HudPlayerState` do DMZ calculado uma vez por tick por jogador (antes 3 a 4 vezes por quadro). Não visto no dev (o PC estava em uso).
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.30.1: rastro vermelho da vida descendo no mesmo tempo com FPS alto e baixo, selo "forma · Kaioken", nome comprido de alvo.
 - 5.30.0: nave nova (entrar pela viagem a Namekusei; a máquina de gravidade deve aceitar a sala; caber duas pessoas; ver no log se apareceu "fresta(s) tampada(s)"); poder de luta no menu do DMZ, no rastreador e na HUD subindo ×50 no SSJ e voltando ao destransformar, com os status iguais.
 - 5.29.1: entrada e saída da moldura do alvo, tremor ao apanhar, vida baixa pulsando, brilho no ki carregando, vida do jogador igual à das barras do DMZ.
 - 5.29.0: HUD de luta inteira — retrato do seu personagem e do chefe dentro do círculo (enquadramento do rosto em modelos grandes e pequenos; se der erro, o log mostra "[HUD] retrato desligado"), barras e selo da forma, troca de alvo com a trava do DMZ, contador de golpes com dano, anel do QTE no chão nas lutas, `/dmzhud luta` e, com o DMZ Ultra, a moldura dele sumindo.
