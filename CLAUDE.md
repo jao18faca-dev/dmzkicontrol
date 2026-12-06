@@ -14,6 +14,7 @@ Detalhe técnico e histórico por versão, "Ainda não testado", limitações e 
 - Antes de mexer numa área, leia o código atual dela e a entrada do `HISTORICO.md`. Quase toda armadilha deste projeto já foi paga uma vez.
 - Nome que você não conferiu (classe, método, evento, osso, animação, efeito, chave de lang) se confere no código, nos `.animation.json`/`.geo.json` ou no jar (`libs/dragonminez-2.2.1.jar`, `unzip -p`). Se não der para conferir, pergunte uma coisa só.
 - O projeto é maduro. Não refaça auditoria geral: audite só a área tocada. Não reimplemente o que o histórico dá como feito sem ler o código de hoje.
+- **Trabalho com Claude e Copilot:** use worktrees/branches separadas, confira `git status` e o diff antes de editar, e não trabalhe nos mesmos arquivos ao mesmo tempo. Faça o handoff por commit ou diff; quem recebe lê as mudanças e não presume que o outro agente compilou, testou ou recebeu aprovação. O dono escolhe uma frente por vez.
 
 ## 1. Dono e comunicação
 
@@ -185,7 +186,7 @@ Detalhe técnico e histórico por versão, "Ainda não testado", limitações e 
 
 ## 11. Rodada das animações (plano pedido pelo dono em 05/12/2026)
 
-O dono vai rodar uma sessão de esforço máximo para arrumar as animações dos QTEs e das cenas. O pedido dele vale como aprovação da lista inteira. Trabalhe nesta ordem, uma versão por bloco, e marque aqui o que ficar pronto (com a versão).
+O dono vai rodar uma sessão para arrumar as animações dos QTEs e das cenas. Esta lista é um roadmap, não uma autorização automática para implementar tudo. Trabalhe apenas na frente que o dono escolher em cada rodada; o plano mestre de execução mais recente define a fila e suas dependências. Marque aqui o que ficar pronto (com a versão).
 
 1. **Ferramentas (antes de tudo).** — pronto na 5.24.0 (`ci/ScriptCheck.java`, `client/DevTools`, `/dmzcena`).
    - Validador de roteiros no CI, que pega:

@@ -4,14 +4,13 @@ import com.dmzkicontrol.client.DmzStyle;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 /**
  * Tela da cutscene de transformacao (so de quem se transforma): faixas de cinema, clarao, tingimento das bordas,
- * escurecer, linhas de foco de manga, onomatopeias em pe, nome da forma e frase. O resto do HUD some.
+ * escurecer e linhas de foco de manga. O resto do HUD some.
  */
 public final class SceneOverlay implements IGuiOverlay {
     public static final SceneOverlay INSTANCE = new SceneOverlay();
@@ -53,29 +52,6 @@ public final class SceneOverlay implements IGuiOverlay {
             g.fill(0, 0, w, barH, 0xFF000000);
             g.fill(0, h - barH, w, h, 0xFF000000);
         }
-
-        // nome da forma e frase
-        if (t >= s.titleT && t <= s.titleT + s.titleD) {
-            float k = t - s.titleT;
-            float a = Math.min(Mth.clamp(k / 6f, 0f, 1f), Mth.clamp((s.titleD - k) / 6f, 0f, 1f));
-            float slide = (1f - Mth.clamp(k / 6f, 0f, 1f)) * 10f;
-            int col = titleColor(s);
-            DmzStyle.text(g, Component.translatable(s.titleKey), w / 2f, h * 0.72f + slide, 2.4f, 0.5f, col, a);
-        }
-        if (t >= s.subT && t <= s.subT + s.subD) {
-            float k = t - s.subT;
-            float a = Math.min(Mth.clamp(k / 6f, 0f, 1f), Mth.clamp((s.subD - k) / 6f, 0f, 1f));
-            DmzStyle.text(g, Component.translatable(s.subKey), w / 2f, h * 0.72f + 26, 1.0f, 0.5f, 0xFFFFFF, a * 0.9f);
-        }
-        if (barH > 4) {
-            Component key = SceneKeys.SKIP.getTranslatedKeyMessage();
-            DmzStyle.text(g, Component.translatable("scene.dmzkicontrol.skip", key), w - 6f, h - barH / 2f - 3f, 0.75f, 1f, 0xA0A0A0, bars * 0.8f);
-        }
-    }
-
-    private static int titleColor(Scene s) {
-        for (Scene.Fx f : s.fx) if (f.p().has("c")) return Scene.rgb(f.p(), "c", 0xFFFFFF);
-        return 0xFFFFFF;
     }
 
     public static void vignette(GuiGraphics g, int w, int h, int rgb, float a) {

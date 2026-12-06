@@ -314,9 +314,9 @@ Toda transformação toca uma cutscene própria, uma diferente para cada forma d
 
 - **Câmera de cinema:** passeia em volta do personagem com cortes, close no rosto, zoom e tremor, e cresce junto com formas gigantes (Oozaru, Namekuseijin Gigante, Cell Max). Funciona no chão e voando.
 - **Efeitos no mundo**, vistos por todos por perto (de frente e de costas): pilares de luz, anéis de choque, cúpulas de energia, raios, espirais, halos, fragmentos de casca, pedras que sobem do chão (só se houver chão perto), cratera e partículas.
-- **Tela:** faixas de cinema, clarão, bordas tingidas, linhas de foco e onomatopeias de mangá, nome da forma e uma frase.
+- **Tela:** faixas de cinema, clarão, bordas tingidas e linhas de foco, sem falas, letreiros ou onomatopeias.
 - **Poses** sincronizadas com a câmera (21 poses: grito, punhos cerrados, braços abertos, meditando, garras, guarda...).
-- **Durante a cena** quem se transforma fica parado e não leva dano nem empurrão. **Enter** pula a cena (dá para trocar a tecla nos controles).
+- **Durante a cena** quem se transforma fica parado e não leva dano nem empurrão. **Enter** pula a cena (dá para trocar a tecla nos controles); não há aviso escrito na tela.
 - Formas criadas pelo jogador e formas de outros add-ons ganham uma cena genérica.
 - Configuração em `config/dmzkicontrol.json`, seção `formScenes`: `enabled`, `invulnerable`, `freeze`, `stackForms` (Kaioken, Instinto...) e `disabledForms` (ex.: `"kaioken.x2"`).
 
@@ -605,13 +605,12 @@ Todos os valores ficam no próprio JSON, no formato de [Custom Forms](https://wi
 ## Como gerar o .jar
 
 **Opção A: GitHub (sem instalar nada)**
-1. Crie um repositório no GitHub e envie esta pasta.
-2. Abra a aba **Actions**, escolha **Build add-on jar** e clique em **Run workflow**.
-3. O workflow baixa o DragonMineZ do Modrinth sozinho, compila e publica o `dmzkicontrol-2.0.0.jar` em **Artifacts**.
+1. Abra a aba **Actions**, escolha **Build add-on jar** e clique em **Run workflow**. Um push para `main` ou `master` também inicia o build.
+2. Baixe o artefato `dragonminez-evolution-jar` no fim da execução. O workflow também publica a release `v<versão>` com `DragonMineZ-Evolution-<versão>.jar`.
 
 **Opção B: no PC (Java 17)**
 1. Coloque o jar do DMZ em `libs/` com o nome `dragonminez-2.2.1.jar`. Use o jar normal, **não** o `-slim`. Se a sua versão for outra, ajuste `dmz_version` em `gradle.properties`.
-2. Rode `gradlew build` (Windows: `gradlew.bat build`). O jar sai em `build/libs/`.
+2. Rode `gradlew build` (Windows: `gradlew.bat build`). O jar `DragonMineZ-Evolution-<mod_version>.jar` sai em `build/libs/`.
 3. Para testar: `gradlew runClient`. O usuário de dev "Dev" está na whitelist das versões alfa do DMZ.
 
 O add-on precisa estar no cliente e no servidor, junto com a mesma versão do DMZ.
