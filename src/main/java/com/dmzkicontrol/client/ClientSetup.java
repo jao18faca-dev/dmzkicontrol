@@ -270,6 +270,10 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onGeoRenderJoltEnd(software.bernie.geckolib.event.GeoRenderEvent.Entity.Post event) {
             com.dmzkicontrol.client.anime.AnimeFx.geoPost(event);
+            try {
+                com.dmzkicontrol.client.body.Hands.capture(event.getEntity());
+            } catch (Throwable ignored) {
+            }
         }
 
         @SubscribeEvent

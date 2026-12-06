@@ -406,6 +406,13 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
   - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
+- **Ki com a cara da técnica (5.25):**
+  - No cabo de guerra e nos feixes das cenas, o raio de cada jogador é a técnica de onda dele no DMZ (a selecionada, senão a equipada): Kamehameha azul, Galick Gun roxo, Masenko e Final Flash amarelos (o Final Flash mais grosso), Makankosappo fino com a espiral girando em volta. Técnica criada pelo jogador sai com as cores escolhidas. Sem técnica de onda, Kamehameha.
+  - A pose e o som acompanham: quem tem o Galick Gun faz a pose do Galick Gun e ouve o som do raio do DMZ.
+  - As rajadas de ki do jogador usam a técnica de esfera dele (Big Bang, Burning Attack, Sokidan) na cor e no tamanho.
+  - A carga e a saída do feixe ficam presas nas mãos do personagem, mesmo com o corpo girando.
+  - Cabo de guerra vivo: quem está empurrando tem o feixe inchando, e o feixe de quem está perdendo treme.
+  - Oozaru e Cell Max rugem na carga e abrem a boca no disparo (antes ficavam parados).
 - **Animações dos chefes mais fiéis (5.24):**
   - Os golpes de ki, os golpes especiais e o corpo dos chefes usam a animação do DMZ inteira: o corpo baixa e se inclina, o que vibra ou balança no DMZ vibra aqui também, as curvas suaves ficam suaves e a carga se repete enquanto o chefe segura.
   - Cauda e asas do Cell acompanham os golpes.

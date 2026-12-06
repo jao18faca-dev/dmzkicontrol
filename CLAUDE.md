@@ -208,7 +208,7 @@ O dono vai rodar uma sessão de esforço máximo para arrumar as animações dos
    - `disintegrate` só esconde o chefe se a cena mata.
    - Cena nova limpa nocaute, inchaço, objeto na mão, invisível e escuridão.
    - `/dmzluta parar`, morte e desconexão restauram tudo.
-4. **Ki com cara certa (`EncFx`, `EncBeams`).**
+4. **Ki com cara certa (`EncFx`, `EncBeams`).** — feito na 5.25.0 sem teste no dev (`EncTech` lê a técnica do DMZ, `Hands`); falta Esfera da Morte com visual próprio.
    - Tabela técnica → cor, espessura, ponta e som: Kamehameha azul, Galick roxo, Masenko e Final Flash amarelos, Makankosappo espiral. Hoje o feixe do jogador é sempre azul.
    - Esferas próprias: Genki Dama, Esfera da Morte, Supernova, Big Bang.
    - Carga presa no osso da mão.

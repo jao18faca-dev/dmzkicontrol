@@ -347,6 +347,11 @@ public final class EncFx {
                 }
                 case "clash" -> {
                     Vec3 p = clashPoint(s, 0);
+                    // Makankosappo: a espiral girando em volta do raio fino
+                    for (int i = 0; i < s.n(); i++) {
+                        Entity pe = s.player(i);
+                        if (pe != null && EncTech.of(pe).spiral()) spiral(level, hands(pe, p, 0), p, age, EncTech.of(pe).col()[2]);
+                    }
                     if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, r.nextGaussian() * 0.6, r.nextGaussian() * 0.6, r.nextGaussian() * 0.6);
                     if (age % 9 == 0) level.addParticle(ParticleTypes.FLASH, p.x, p.y, p.z, 0, 0, 0);
                     if (age % 3 == 0) level.addParticle(ParticleTypes.CLOUD, p.x, p.y - 2.5, p.z, r.nextGaussian() * 0.3, 0.1, r.nextGaussian() * 0.3);
@@ -481,7 +486,7 @@ public final class EncFx {
                     if (bp == null) continue;
                     Vec3 p = bp[0], dir = bp[1];
                     float a = (float) Math.min(1, (f.dur * 1.4 - age) / 3.0);
-                    float[] kc = f.src == s.bossId ? bossColor(s) : new float[]{1f, 0.85f, 0.3f};
+                    float[] kc = f.src == s.bossId ? bossColor(s) : rgb(EncTech.blast(ent(f.src)).col()[1]);
                     glow(r, p, 0.45 * sz, kc, a);
                     glow(r, p, 0.22 * sz, new float[]{1f, 1f, 0.9f}, a);
                     streak(r, p, p.subtract(dir.normalize().scale(1.8)), 0.25 * sz, kc, a * 0.6f, 0f);
@@ -599,7 +604,7 @@ public final class EncFx {
                     Vec3 p = ballPos(f, partial);
                     double grow = Math.min(1, u * 1.8);
                     double rad = (0.18 + 0.32 * grow) * sz * (1 + 0.08 * Math.sin(now * 4));
-                    float[] col = f.kind.equals("boss_charge") ? new float[]{0.95f, 0.3f, 0.6f} : bossOrBlue(f.src);
+                    float[] col = f.kind.equals("boss_charge") ? new float[]{0.95f, 0.3f, 0.6f} : chargeColor(f.src);
                     glow(r, p, rad * 2.2, col, fade * 0.6f);
                     glow(r, p, rad, new float[]{0.9f, 0.97f, 1f}, fade);
                 }
@@ -888,19 +893,71 @@ public final class EncFx {
         return bossBeam(s);
     }
 
-    private static float[] bossOrBlue(int id) {
+    /** Carga do jogador na cor da tecnica dele (borda); a do chefe na cor do chefe. */
+    private static float[] chargeColor(int id) {
         EncClient.State s = EncClient.state();
         if (s != null && id == s.bossId) return bossColor(s);
+        Entity e = ent(id);
+        if (e instanceof net.minecraft.world.entity.player.Player) {
+            int c = EncTech.of(e).col()[1];
+            return new float[]{(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f};
+        }
         return new float[]{0.35f, 0.7f, 1f};
     }
+
+    /** Espiral do Makankosappo: duas linhas de faisca girando em volta do raio, andando para a frente. */
+    private static void spiral(net.minecraft.client.multiplayer.ClientLevel level, Vec3 from, Vec3 to, double age, int rgb) {
+        Vec3 d = to.subtract(from);
+        double len = d.length();
+        if (len < 0.5) return;
+        Vec3 f = d.scale(1 / len);
+        Vec3 up = Math.abs(f.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        Vec3 a = f.cross(up).normalize(), b = f.cross(a).normalize();
+        org.joml.Vector3f col = new org.joml.Vector3f((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
+        var dust = new net.minecraft.core.particles.DustParticleOptions(col, 0.7f);
+        for (double x = 0; x < len; x += 0.35) {
+            double ang = x * 2.4 - age * 0.9;
+            for (int h = 0; h < 2; h++) {
+                double t = ang + h * Math.PI;
+                Vec3 q = from.add(f.scale(x)).add(a.scale(Math.cos(t) * 0.28)).add(b.scale(Math.sin(t) * 0.28));
+                level.addParticle(dust, q.x, q.y, q.z, 0, 0, 0);
+            }
+        }
+    }
+
+    private static float[] rgb(int c) {
+        return new float[]{(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f};
+    }
+
+    /** Quem esta empurrando no cabo de guerra agora: -1 (chefe) a 1 (grupo), suavizado. */
+    private static double trendPr = -1, trendAt, trend;
+
+    private static float clashTrend(float pr, double now) {
+        if (trendPr < 0 || now - trendAt > 5 || now < trendAt) {
+            trendPr = pr;
+            trendAt = now;
+            trend = 0;
+            return 0;
+        }
+        double dt = now - trendAt;
+        if (dt <= 0) return (float) trend;
+        double v = (pr - trendPr) / dt * 25;
+        trend += (Mth.clamp(v, -1, 1) - trend) * Math.min(1, dt / 4);
+        trendPr = pr;
+        trendAt = now;
+        return (float) trend;
+    }
+
 
     private static Vec3 ballPos(Fx f, float partial) {
         EncClient.State s = EncClient.state();
         Vec3 c = chest(f.src, f.srcSnap, partial);
         if (f.kind.equals("boss_charge")) return feet(f.src, f.srcSnap, partial).add(0, height(f.src) * 1.15 + 0.6, 0);
         if (s == null) return c;
-        // maos em concha do lado do quadril (direita de quem segura)
+        // maos em concha do lado do quadril (direita de quem segura): a mao de verdade, se der para ler
         boolean boss = f.src == s.bossId;
+        Vec3 real = boss ? null : com.dmzkicontrol.client.body.Hands.between(ent(f.src));
+        if (real != null) return real;
         Vec3 right = boss ? s.dir(-1, 0, 0) : s.dir(1, 0, 0);
         return c.add(0, -0.25, 0).add(right.scale(0.45)).add(forward(f.src).scale(-0.1));
     }
@@ -1045,14 +1102,18 @@ public final class EncFx {
                 case "clash" -> {
                     Vec3 p = clashPoint(s, partial);
                     float pr = Mth.clamp(s.progressShown, 0f, 1f);
-                    // quem esta ganhando tem o feixe mais grosso; o tamanho do efeito (pai e filho) engrossa o do grupo
-                    float mine = (0.5f + 0.35f * pr) * f.size * k;
-                    float theirs = (0.9f - 0.35f * pr) * k;
+                    // quem esta ganhando tem o feixe mais grosso; o tamanho do efeito (pai e filho) engrossa o do grupo.
+                    // empurrando agora: o feixe do grupo incha e o do chefe treme; perdendo, o contrario
+                    float w = clashTrend(pr, now);
+                    float shake = (float) Math.sin(now * 7.3) * 0.08f;
+                    float mine = (0.5f + 0.35f * pr) * f.size * k * (1f + 0.22f * Math.max(0, w) + (w < 0 ? shake * -w : 0));
+                    float theirs = (0.9f - 0.35f * pr) * k * (1f + 0.22f * Math.max(0, -w) + (w > 0 ? shake * w : 0));
                     for (int i = 0; i < s.n(); i++) {
                         Entity e = s.player(i);
                         if (e == null) continue;
+                        EncTech.Tech t = EncTech.of(e);
                         Vec3 from = hands(e, p, partial);
-                        EncBeams.beam("p" + i, from, p, mine / (float) Math.sqrt(s.n()), EncBeams.KAME);
+                        EncBeams.beam("p" + i, from, p, mine * t.thick() / (float) Math.sqrt(s.n()), t.col());
                     }
                     Entity b = s.boss();
                     if (b != null) EncBeams.beam("boss", hands(b, p, partial), p, theirs, bossBeam(s));
@@ -1065,7 +1126,8 @@ public final class EncFx {
                         if (e == null) continue;
                         Vec3 from = hands(e, c, partial);
                         Vec3 to = c.add(c.subtract(from).normalize().scale(30));
-                        EncBeams.beam("p" + i, from, to, 0.95f * f.size * k / (float) Math.sqrt(s.n()), EncBeams.KAME);
+                        EncTech.Tech t = EncTech.of(e);
+                        EncBeams.beam("p" + i, from, to, 0.95f * f.size * k * t.thick() / (float) Math.sqrt(s.n()), t.col());
                     }
                 }
                 case "beam_lose" -> {
@@ -1100,7 +1162,8 @@ public final class EncFx {
                             if (e == null) continue;
                             Vec3 from = hands(e, hp, partial);
                             Vec3 to = hp.add(from.subtract(hp).normalize().scale(hakaiRad(f, u) * 0.85));
-                            EncBeams.beam("p" + i, from, to, (0.8f + 0.6f * pr) * k / (float) Math.sqrt(s.n()), EncBeams.KAME);
+                            EncTech.Tech t = EncTech.of(e);
+                            EncBeams.beam("p" + i, from, to, (0.8f + 0.6f * pr) * k * t.thick() / (float) Math.sqrt(s.n()), t.col());
                         }
                     }
                 }
@@ -1110,7 +1173,10 @@ public final class EncFx {
                     Vec3[] bp = blastPath(f, c, age, partial);
                     if (bp == null) continue;
                     Vec3 p = bp[0], dir = bp[1];
-                    EncBeams.proj("kb" + f.seed, EncBeams.BLAST, p, dir, 0.55f * f.size, f.src == s.bossId ? bossBeam(s) : EncBeams.YELLOW, 0, (int) age);
+                    // rajada do jogador com a cor e o tamanho da tecnica de esfera dele (Big Bang, Burning Attack...)
+                    EncTech.Blast bl = f.src == s.bossId ? null : EncTech.blast(ent(f.src));
+                    EncBeams.proj("kb" + f.seed, EncBeams.BLAST, p, dir, 0.55f * f.size * (bl == null ? 1f : bl.size()),
+                            bl == null ? bossBeam(s) : bl.col(), 0, (int) age);
                 }
                 case "dragon_fist", "ozaru_fist" -> {
                     // o dragao (ou o punho) sai de quem bate e atravessa o alvo
@@ -1201,7 +1267,7 @@ public final class EncFx {
                     if (target == null) continue;
                     Vec3 from = hands(src, target, partial);
                     Vec3 to = from.lerp(target, Mth.clamp(age / 6.0, 0.05, 1.0));
-                    EncBeams.beam("solo" + f.src, from, to, 0.7f * f.size * k, src == s.boss() ? bossBeam(s) : EncBeams.KAME);
+                    EncBeams.beam("solo" + f.src, from, to, 0.7f * f.size * k, src == s.boss() ? bossBeam(s) : EncTech.of(src).col());
                 }
                 default -> {}
             }
@@ -1210,6 +1276,9 @@ public final class EncFx {
 
     /** Ponto das maos de quem dispara (na altura do peito, um pouco a frente, virado para o alvo). */
     private static Vec3 hands(Entity e, Vec3 target, float partial) {
+        // a mao de verdade (osso do antebraco), quando o boneco foi desenhado agora
+        Vec3 real = com.dmzkicontrol.client.body.Hands.between(e);
+        if (real != null) return real;
         Vec3 base = e.getPosition(partial).add(0, e.getBbHeight() * 0.6, 0);
         Vec3 d = target.subtract(base);
         Vec3 h = new Vec3(d.x, 0, d.z);

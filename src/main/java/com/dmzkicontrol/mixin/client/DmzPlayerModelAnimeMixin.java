@@ -18,6 +18,7 @@ public abstract class DmzPlayerModelAnimeMixin {
         try {
             Object self = this;
             com.dmzkicontrol.client.anime.AnimeFx.apply(player, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor(), state.getPartialTick());
+            com.dmzkicontrol.client.body.Hands.track(player, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor());
         } catch (Throwable ignored) {
         }
     }

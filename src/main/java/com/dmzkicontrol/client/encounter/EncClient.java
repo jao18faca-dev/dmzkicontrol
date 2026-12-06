@@ -384,6 +384,8 @@ public final class EncClient {
         EncTransformCine.reset();
         EncBeams.clear();
         EncProps.clear();
+        EncTech.clear();
+        com.dmzkicontrol.client.body.Hands.clear();
         com.dmzkicontrol.client.body.BodyDent.clear();
         com.dmzkicontrol.client.body.BossPose.clear();
         com.dmzkicontrol.client.body.BossMoves.clear();
@@ -625,7 +627,8 @@ public final class EncClient {
         for (int role : tg) {
             Entity e = role < 0 ? S.boss() : S.player(role);
             if (ev.pose != null && e instanceof AbstractClientPlayer acp) {
-                String pose = ev.pose;
+                // Kamehameha do roteiro vira a tecnica de onda do jogador (Galick Gun, Masenko, Final Flash...)
+                String pose = EncTech.pose(acp, ev.pose);
                 if ("dodge".equals(pose)) {
                     Body bd = S.body(role);
                     double x = bd != null && bd.anchor != null ? bd.anchor.x : S.local(acp.position()).x;
@@ -637,7 +640,7 @@ public final class EncClient {
                     com.dmzkicontrol.client.body.BossMoves.whoosh(acp);
             }
             if (ev.snd != null && e != null && !(once && soundDone)) {
-                playAt(e, ev.snd, ev.vol, ev.pitch);
+                playAt(e, role >= 0 ? EncTech.sound(e, ev.snd) : ev.snd, ev.vol, ev.pitch);
                 soundDone = true;
             }
             if (ev.fx != null) {

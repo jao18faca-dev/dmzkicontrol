@@ -234,6 +234,11 @@ public final class BossMoves {
         if (pl != null && pl.hold > pl.clip.length() * 20.0) PLAYS.remove(boss.getId());
     }
 
+    /** A animacao existe (nossa mc_/rx_/bx_/sx_ ou do DMZ/Sparking ki./skp./combat./base./evs.). */
+    public static boolean has(String name) {
+        return name != null && clip(name) != null;
+    }
+
     /** Teste: golpe tocando agora no chefe e o tick (do mundo) em que ele encosta, ou null. */
     public static Object[] contactNow(Entity boss) {
         Play pl = boss == null ? null : PLAYS.get(boss.getId());
@@ -255,8 +260,12 @@ public final class BossMoves {
     private static boolean kiMove(Entity boss, int which, int ticks) {
         if (boss == null) return false;
         String[][] k = com.dmzkicontrol.encounter.BossStyle.ki(net.minecraft.world.entity.EntityType.getKey(boss.getType()).toString());
-        if (k == null) return false;
-        for (String name : k[which]) {
+        // gigante (Oozaru, Cell Max): ruge na carga e abre a boca no disparo
+        if (k == null) k = new String[][]{{"bx_roar"}, {"bx_mouth_beam"}};
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.Arrays.asList(k[which]));
+        // nenhuma da lista existe (mod ausente): a esfera comum do DMZ
+        names.add(which == 0 ? "ki.large_ball_cast" : "ki.large_ball_fire");
+        for (String name : names) {
             if (clip(name) == null) continue;
             if (!play(boss, name, 0)) return false;
             Play pl = PLAYS.get(boss.getId());
