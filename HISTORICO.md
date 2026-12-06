@@ -325,6 +325,12 @@
   - `cutAllowed`: no máximo dois cortes secos em 30 ticks; o terceiro vira deslize de 8 ticks.
   - Não visto no dev: o PC estava em uso. Só compilou e o validador passou.
 
+- **5.26.1 — Ombro do jogador também no plano do grupo de um.** Teste das 5.25/5.26 no dev (`/dmzdemo`, `/dmzprints 10`), no meio dos morros (arena em y=103):
+  - Cell fase 3 inteira: cabo de guerra com o feixe saindo da altura das mãos e o do jogador mais grosso quando ele empurra (t=151 contra t=51); planos de longe com morros mirando os lutadores; soco no estômago com contato no tick da tecla (`[Contato]` +0,0).
+  - O plano dos 56 ticks do inchaço (`group` 0,8/1,0/3,6 olhando o chefe) ficava com o cabelo do jogador colado na lente e o Cell fora do quadro (também na 5.24.0, no plano). Com um jogador só o `group` é ele: a regra de ombro do `eye()` (de lado ≥ 1,4, altura ≤ 1,5, atrás ≥ 2,2) agora vale para `group` com `n == 1`. Não deu para rever no dev (o PC voltou a ser usado).
+  - Cell Jr. (arena do Cell, de noite): planos do Gohan; o Cell Jr. aparece pequeno ao fundo na altura certa.
+  - Técnica do jogador não testada: o jogador de dev não tem técnica de onda (saiu Kamehameha). Oozaru não testado.
+
 ## Ainda não testado no jogo (o dono vai testar)
 - 5.26.0: câmera — close de chefe pequeno (Cell Jr., Kid Boo) e gigante (Oozaru), luta perto de morro e paredão (a câmera deve girar ou subir, sem pular), planos de longe no mundo com morros, sequência de cortes (nada de cortes demais em fila), dupla e grupo grande cabendo na tela, o plano do inchaço do Cell que ficava quase no chão.
 - 5.25.0: tudo do bloco 4 — feixe com a técnica do jogador (cor, pose, som; testar com Galick Gun, Masenko, Final Flash, Makankosappo e uma técnica criada), carga e feixe saindo das mãos (inclusive de outros jogadores e no chefe), cabo de guerra inchando e tremendo conforme quem empurra, rajada com Big Bang equipado, Oozaru rugindo e abrindo a boca no raio. Risco: se o renderizador do DMZ não calcular a matriz do osso, a mão cai na conta antiga (sem erro).

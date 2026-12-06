@@ -138,7 +138,8 @@ public final class EncCamera {
             ox = ox == 0 ? 2.2 : Math.copySign(Math.max(Math.abs(ox), 2.2), ox);
             oy = Math.min(oy, 1.4);
             oz = Math.min(oz, -2.8);
-        } else if (looksPast && (f.equals("me") || f.startsWith("p")) && f.length() <= 2 && oz > 0) {
+        } else if (looksPast && ((f.equals("me") || f.startsWith("p")) && f.length() <= 2 || f.equals("group") && s.n() == 1) && oz > 0) {
+            // (grupo de um so e o proprio jogador: o mesmo ombro, senao o cabelo dele tapava a lente)
             ox = ox == 0 ? 1.4 : Math.copySign(Math.max(Math.abs(ox), 1.4), ox);
             oy = Math.min(oy, 1.5);
             oz = Math.max(oz, 2.2);
