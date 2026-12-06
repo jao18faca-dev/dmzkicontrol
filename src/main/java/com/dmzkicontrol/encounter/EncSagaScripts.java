@@ -540,13 +540,15 @@ final class EncSagaScripts {
         b.ev(16, 0).swing(radius, turns, 30).fx("speedlines", 30);
         b.ev(30, 0).snd(d("tp_short"), 0.8f, 0.7f);
         b.ev(44, BOSS).boss("attack:dmz").shake(2f);
+        // grupo: igual ao do Cell (um jogado no outro)
         b.ev(46, 0).pose("base.flyback", 30).moveTo(1, 0, 0, 0, 0.5f).snd(d("knockback_character")).n(2, 4);
         b.ev(52, 1).impact(3).shake(3.5f).fx("impact_star", 10).size(1.4f).snd(d("critic_punch1")).n(2, 4);
         b.ev(53, 0).move(MoveKind.OFFSET, 0.8, 0.6, 7, 0.32f).hurt(0.06f).n(2, 4);
         b.ev(53, 1).move(MoveKind.OFFSET, -0.8, 0.6, 7, 0.32f).pose("base.flyback", 26).hurt(0.06f).n(2, 4);
         b.ev(53, OTHERS).fx("shockwave", 16).move(MoveKind.OFFSET, 0, 0.5, 6, 0.3f).pose("base.flyback", 22).hurt(0.04f).n(3, 4);
-        b.ev(46, 0).pose("base.flyback", 40).move(MoveKind.OFFSET, 0, -4, 6, 0.45f).snd(d("knockback_character")).n(1, 1);
-        b.ev(52, 0).impact(3).shake(4f).fx("crater", 30).hurt(0.07f).snd(d("ki_explosion_impact")).n(1, 1);
+        // sozinho: voa longe, atravessa o que tiver no caminho, chega com pancada
+        b.ev(46, 0).pose("dbz_thrown_loop", 30).fling(16, -6, 12).snd(d("knockback_character")).n(1, 1);
+        b.ev(58, 0).impact(3).shake(4f).fx("crater", 30).hurt(0.07f).snd(d("ki_explosion_impact")).n(1, 1);
         b.ev(66, BOSS).move(MoveKind.ABS, 0, p.lift, 0, 0.3f);
         b.ev(80, ALL).move(MoveKind.LANE, 0, 0, 0, 0.25f).pose("base.fly_idle", 16);
         return b;

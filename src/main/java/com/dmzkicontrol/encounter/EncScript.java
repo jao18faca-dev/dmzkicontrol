@@ -52,7 +52,12 @@ public final class EncScript {
         /** Girado pelo chefe (pego pela perna): voltas em torno dele. x = raio, y = voltas, z = duracao em ticks. */
         SWING,
         /** Sentir o ki: o chefe reaparece do lado sorteado de quem responde a deixa {@code ref}. */
-        SENSE
+        SENSE,
+        /**
+         * Arremessado: voa {@code x} blocos para longe de quem jogou (default: o chefe), em {@code z} ticks.
+         * {@code y < 0}: termina no chao, no maximo |y| abaixo do ponto de partida. {@code y >= 0}: termina no ar.
+         */
+        FLING
     }
 
     public final String id;
@@ -286,6 +291,13 @@ public final class EncScript {
 
         /** O chefe segura pela perna e gira: {@code turns} voltas de raio {@code radius} em {@code ticks}, acelerando. */
         public Ev swing(double radius, double turns, int ticks) { this.move = new Move(MoveKind.SWING, radius, turns, ticks, 1f, 0); return this; }
+
+        /** Arremesso de nocaute: voa {@code dist} blocos para longe do chefe em {@code ticks}, terminando no chao. */
+        public Ev fling(double dist, double drop, int ticks) { this.move = new Move(MoveKind.FLING, dist, drop, ticks, 1f, BOSS); return this; }
+
+        /** Mesma coisa, fugindo de um jogador especifico (ref = papel 0..3). */
+        public Ev flingFrom(int ref, double dist, double drop, int ticks) { this.move = new Move(MoveKind.FLING, dist, drop, ticks, 1f, ref); return this; }
+
         /** Sentir o ki: o chefe reaparece colado em quem responde a deixa, do lado sorteado. */
         public Ev senseMove(int cueIndex) { this.move = new Move(MoveKind.SENSE, 0, 0, 0, 1f, cueIndex); return this; }
         public Ev moveTo(int role, double x, double y, double z, float speed) { this.move = new Move(MoveKind.TO_ROLE, x, y, z, speed, role); return this; }
@@ -306,7 +318,7 @@ public final class EncScript {
         /** Mesmo movimento, mais lento por {@code k}: a fracao por tick vira 1-(1-s)^(1/k); passo fixo divide. */
         Move slow(double k) {
             float sp = speed;
-            if (kind == MoveKind.SWING) return new Move(kind, x, y, Math.round(z * k), speed, ref);
+            if (kind == MoveKind.SWING || kind == MoveKind.FLING) return new Move(kind, x, y, Math.round(z * k), speed, ref);
             if (sp < 0) sp = (float) (sp / k);
             else if (sp > 0 && sp < 1) sp = (float) (1 - Math.pow(1 - sp, 1 / k));
             return new Move(kind, x, y, z, sp, ref);

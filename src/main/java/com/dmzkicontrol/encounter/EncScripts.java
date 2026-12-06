@@ -1184,9 +1184,9 @@ public final class EncScripts {
         b.ev(53, 0).move(MoveKind.OFFSET, 0.8, 0.6, 7, 0.32f).hurt(0.07f).n(2, 4);
         b.ev(53, 1).move(MoveKind.OFFSET, -0.8, 0.6, 7, 0.32f).pose("base.flyback", 26).hurt(0.07f).n(2, 4);
         b.ev(53, OTHERS).fx("shockwave", 16).move(MoveKind.OFFSET, 0, 0.5, 6, 0.3f).pose("base.flyback", 22).hurt(0.04f).n(3, 4);
-        // sozinho: arremessado no chao
-        b.ev(46, 0).pose("base.flyback", 40).move(MoveKind.OFFSET, 0, -4, 6, 0.45f).snd(d("knockback_character")).n(1, 1);
-        b.ev(52, 0).impact(3).shake(4f).fx("crater", 30).hurt(0.08f).snd(d("ki_explosion_impact")).n(1, 1);
+        // sozinho: voa longe, atravessa o que tiver no caminho, chega com pancada
+        b.ev(46, 0).pose("dbz_thrown_loop", 30).fling(18, -6, 12).snd(d("knockback_character")).n(1, 1);
+        b.ev(58, 0).impact(3).shake(4f).fx("crater", 30).hurt(0.08f).snd(d("ki_explosion_impact")).n(1, 1);
         b.ev(66, BOSS).move(MoveKind.ABS, 0, 1.0, 0, 0.3f);
         b.ev(98, ALL).pose("base.ki_charge", 24);
 

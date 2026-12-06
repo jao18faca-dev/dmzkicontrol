@@ -6,7 +6,7 @@
 
 ## Motor das lutas (encounter)
 - Estrutura de um roteiro (`EncScript`): Phase → Beat (`CINE` / `PROMPT` / `MASH` / `CHARGE`; `groups(SOLO|DUO|GROUP|FUSED)` faz a batida tocar só para aquele grupo, as outras pulam) → Cue (modo `EACH` / `TURN` / `ALL`; tecla `LEFT` / `RIGHT` / `UP` / `DOWN` / `JUMP` / `ATTACK` / `DODGE`) → Ev.
-- Uma `Ev` pode ter: `fx`, `pose`, anim do chefe, `move` (`ABS` / `OFFSET` / `LANE` / `CLOSE` / `MIRROR` / `HOP` / `SWING` / `TO_ROLE`), `shake`, `impact`, `snd`, e `n(min,max)` para filtrar pelo número de jogadores.
+- Uma `Ev` pode ter: `fx`, `pose`, anim do chefe, `move` (`ABS` / `OFFSET` / `LANE` / `CLOSE` / `MIRROR` / `HOP` / `SWING` / `FLING` / `TO_ROLE`), `shake`, `impact`, `snd`, e `n(min,max)` para filtrar pelo número de jogadores.
 - **Uma Ev guarda só um fx e uma anim de chefe.** Encadear dois `.fx()` faz o segundo sobrescrever o primeiro, então use duas evs.
 - Câmera: `Shot(t, blend, from, r, u, f, at, ar, au, af, fov[, roll])`, com âncoras `boss` / `group` / `mid` / `me` / `p0` / `arena` (parada).
 - Golpe que mataria o chefe é limitado em `tryStart`, para a cena da fase seguinte sempre tocar.
@@ -377,8 +377,10 @@
 
 - **5.30.4 — QTE do Raditz com mais impacto.** O duelo de velocidade passa a usar as ondas de choque e o impacto forte já existentes; depois do primeiro choque, a câmera desliza para um perfil baixo e inclinado que mantém os dois lutadores no quadro. Teclas, dano e tempo do contato permanecem iguais. Não visto no cliente de dev.
 - **5.30.5 — Cutscenes de transformação sem texto na tela.** Removidos nome da forma, frase e aviso de pular cena; a tecla configurada continua pulando normalmente. As faixas e os efeitos visuais permanecem. Não visto no cliente de dev.
+- **5.30.6 — Arremesso com voo e derrapagem.** `MoveKind.FLING` calcula o voo no cliente, procura o chão de chegada e, ao pousar, gera partículas e derrapa por 1,5 bloco. `SWING` usa contador que pausa no hitstop. O arremesso solo do Cell e o helper `grabThrow` usam a pose `dbz_thrown_loop`; no JSON ela tem a chave `dmzkicontrol.cs.dbz_thrown_loop`. Build e `ScriptCheck` passaram; falta ver no cliente.
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.30.6: `/dmzluta cell` solo — confirmar voo de 18 blocos, pose de costas, pouso, partículas e derrapagem; `/dmzluta broly` solo — confirmar a versão de 16 blocos e que a ramificação para 2–4 jogadores permanece igual.
 - 5.30.5: conferir que as cutscenes de transformação continuam com faixas e efeitos, sem texto; testar a tecla configurada para pular.
 - 5.30.4: no duelo de velocidade do Raditz (`/dmzluta raditz`), conferir o plano lateral após o primeiro choque, se os dois lutadores continuam enquadrados durante o segundo lance e se a onda e o tremor não escondem a tecla.
 - 5.30.3: Ultra Ego + Místico no menu de atributos deve mostrar uns ×14,5 (não ×195); Místico sem forma igual a antes; Beast sem mudança.

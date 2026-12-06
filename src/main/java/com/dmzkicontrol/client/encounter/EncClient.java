@@ -175,6 +175,25 @@ public final class EncClient {
         /** Posicao simulada (mundo) de um colega. */
         Vec3 pos;
 
+        // --- voo de nocaute (FLING): contador proprio que NAO avanca no hitstop ---
+        long flingStart = -1;
+        int flingTick;
+        int flingDur;
+        Vec3 flingFrom;
+        Vec3 flingTo;
+        double flingArc;
+        boolean flingGround;
+
+        // --- derrapagem (slide) ---
+        long slideStart = -1;
+        int slideTick;
+        int slideDur;
+        Vec3 slideFrom;
+        Vec3 slideDir;
+
+        // --- giro com contador proprio ---
+        int swingTick;
+
         Body(int role) {
             this.role = role;
         }
@@ -378,7 +397,14 @@ public final class EncClient {
         previousCamera = null;
         if (previousSlot >= 0 && mc.player != null) mc.player.getInventory().selected = previousSlot;
         previousSlot = -1;
-        if (S != null) for (int i = 0; i < S.n(); i++) ArmAnimDriver.stop(S.player(i), -1);
+        if (S != null) {
+            for (int i = 0; i < S.n(); i++) ArmAnimDriver.stop(S.player(i), -1);
+            for (Body bd : S.bodies) {
+                bd.flingStart = -1;
+                bd.swingStart = -1;
+                bd.slideStart = -1;
+            }
+        }
         S = null;
         SCHEDULED.clear();
         EncTransformCine.reset();
@@ -781,10 +807,42 @@ public final class EncClient {
                 Entity b = S.boss();
                 Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, a.y, 0);
                 bd.swingStart = mc.level == null ? -1 : mc.level.getGameTime();
+                bd.swingTick = 0;
                 bd.swingDur = Math.max(4, (int) m.z());
                 bd.swingTurns = m.y();
                 bd.swingR = reach(m.x(), b);
                 bd.swingAng0 = Math.atan2(a.x - bl.x, a.z - bl.z);
+            }
+            case FLING -> {
+                Vec3 fromWorld = placeOf(role);
+                if (fromWorld == null) fromWorld = S.world(a.x, a.y, a.z);
+                Vec3 fromLocal = S.local(fromWorld);
+                Entity src = m.ref() == EncScript.BOSS ? S.boss() : (m.ref() >= 0 ? S.player(m.ref()) : null);
+                Vec3 srcLocal = src != null ? S.local(src.position()) : new Vec3(0, fromLocal.y, 0);
+                Vec3 dir = new Vec3(fromLocal.x - srcLocal.x, 0, fromLocal.z - srcLocal.z);
+                if (dir.lengthSqr() < 0.04) dir = new Vec3(0, 0, 1);
+                else dir = dir.normalize();
+                Vec3 toH = fromLocal.add(dir.scale(m.x()));
+                double drop = m.y();
+                double toY;
+                boolean onGround = false;
+                if (drop < 0) {
+                    toY = scanGround(S, toH.x, fromLocal.y, toH.z, Math.abs(drop) + 2);
+                    onGround = toY > Double.NEGATIVE_INFINITY;
+                    if (!onGround) toY = fromLocal.y + drop;
+                } else {
+                    toY = fromLocal.y + drop;
+                }
+                Vec3 toLocal = new Vec3(toH.x, toY, toH.z);
+                bd.flingStart = mc.level == null ? -1 : mc.level.getGameTime();
+                bd.flingTick = 0;
+                bd.flingDur = Math.max(4, (int) m.z());
+                bd.flingFrom = fromLocal;
+                bd.flingTo = toLocal;
+                bd.flingArc = 0.6 + Math.min(0.4, m.x() * 0.02);
+                bd.flingGround = onGround;
+                bd.swingStart = -1;
+                a = toLocal;
             }
             case CLOSE -> {
                 Entity b = S.boss();
@@ -818,7 +876,9 @@ public final class EncClient {
      * circula devagar em volta do lugar, sobe e desce no ar (guarda de luta). Perto do chefe o giro e menor.
      */
     private static Vec3 sway(Body bd, long now) {
-        if (S.variant != 0 || S.beat().kind != com.dmzkicontrol.encounter.EncScript.Kind.PROMPT) return Vec3.ZERO;
+        if (S.variant != 0) return Vec3.ZERO;
+        var _k = S.beat().kind;
+        if (_k != com.dmzkicontrol.encounter.EncScript.Kind.PROMPT && _k != com.dmzkicontrol.encounter.EncScript.Kind.CINE) return Vec3.ZERO;
         double k = Mth.clamp((now - bd.lastMoveAt - 14) / 20.0, 0, 1);
         if (k <= 0) return Vec3.ZERO;
         Entity b = S.boss();
@@ -833,9 +893,54 @@ public final class EncClient {
     /** Quanto este corpo anda neste tick, de "from" ate a marca do roteiro. */
     private static Vec3 step(Body bd, Vec3 from, long now) {
         if (EncHud.hitstop(0)) return Vec3.ZERO; // hitstop: o corpo para junto com o quadro
+        if (bd.slideStart >= 0) {
+            bd.slideTick++;
+            if (bd.slideTick >= bd.slideDur) {
+                bd.slideStart = -1;
+            } else {
+                double t = bd.slideTick / (double) bd.slideDur;
+                double ease = 1 - (1 - t) * (1 - t);
+                Vec3 at = bd.slideFrom.add(bd.slideDir.scale(1.5 * ease));
+                if (bd.slideTick % 2 == 0) {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.level != null) {
+                        Vec3 w = S.world(at.x, at.y, at.z);
+                        net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(w.x, w.y - 0.3, w.z);
+                        var state = mc.level.getBlockState(pos);
+                        if (!state.isAir()) {
+                            mc.level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                                    w.x + (Math.random() - 0.5) * 0.6, w.y + 0.1, w.z + (Math.random() - 0.5) * 0.6, 0, 0.1, 0);
+                        }
+                    }
+                }
+                return S.world(at.x, at.y, at.z).subtract(from);
+            }
+        }
+
+        if (bd.flingStart >= 0) {
+            if (bd.flingTick >= bd.flingDur) {
+                bd.flingStart = -1;
+            } else {
+                bd.flingTick++;
+                double u = bd.flingTick / (double) bd.flingDur;
+                double K = 1.4;
+                double s = (1 - Math.exp(-K * u)) / (1 - Math.exp(-K));
+                double y = bd.flingGround
+                        ? bd.flingFrom.y + (bd.flingTo.y - bd.flingFrom.y) * s * s
+                        : bd.flingFrom.y + (bd.flingTo.y - bd.flingFrom.y) * s;
+                y += bd.flingArc * 4 * s * (1 - s);
+                Vec3 at = new Vec3(Mth.lerp(s, bd.flingFrom.x, bd.flingTo.x), y, Mth.lerp(s, bd.flingFrom.z, bd.flingTo.z));
+                if (bd.flingTick >= bd.flingDur) {
+                    onFlightLanding(bd, at);
+                    bd.flingStart = -1;
+                }
+                return S.world(at.x, at.y, at.z).subtract(from);
+            }
+        }
+
         if (bd.swingStart >= 0) {
-            // pego pela perna: roda em volta do chefe, cada vez mais rapido, na altura da mao dele
-            double u = Mth.clamp((now - bd.swingStart) / (double) bd.swingDur, 0, 1);
+            bd.swingTick++;
+            double u = Mth.clamp(bd.swingTick / (double) bd.swingDur, 0, 1);
             Entity b = S.boss();
             Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
             double hand = b != null ? b.getBbHeight() * 0.55 : 1.2;
@@ -856,6 +961,41 @@ public final class EncClient {
         }
         if (v.length() > 3.0) v = v.normalize().scale(3.0);
         return v;
+    }
+
+    private static void onFlightLanding(Body bd, Vec3 localAt) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        Vec3 w = S.world(localAt.x, localAt.y, localAt.z);
+        net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(w.x, w.y - 0.2, w.z);
+        var state = mc.level.getBlockState(pos);
+        if (!state.isAir()) {
+            mc.level.playLocalSound(w.x, w.y, w.z, state.getSoundType().getBreakSound(), SoundSource.PLAYERS, 0.8f, 0.9f, false);
+            for (int i = 0; i < 12; i++) {
+                double ang = i * Math.PI * 2 / 12;
+                double px = w.x + Math.cos(ang) * 1.5;
+                double pz = w.z + Math.sin(ang) * 1.5;
+                mc.level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                        px, w.y + 0.2, pz, 0, 0.2, 0);
+            }
+        }
+        for (int i = 0; i < 6; i++) {
+            mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                    w.x + (Math.random() - 0.5) * 2, w.y + 0.3 + Math.random() * 0.5, w.z + (Math.random() - 0.5) * 2,
+                    0, 0.05 + Math.random() * 0.05, 0);
+        }
+        if (bd.flingGround) {
+            Vec3 dirLocal = new Vec3(bd.flingTo.x - bd.flingFrom.x, 0, bd.flingTo.z - bd.flingFrom.z);
+            if (dirLocal.lengthSqr() > 0.1) {
+                dirLocal = dirLocal.normalize();
+                bd.slideStart = 1L;
+                bd.slideTick = 0;
+                bd.slideDur = 5;
+                bd.slideFrom = bd.flingTo;
+                bd.slideDir = dirLocal;
+                bd.anchor = bd.flingTo.add(dirLocal.scale(1.5));
+            }
+        }
     }
 
     /**
@@ -919,6 +1059,23 @@ public final class EncClient {
 
     private static double bossScale(Entity b) {
         return b == null ? 1.0 : Math.max(1.0, b.getBbWidth() / 0.8);
+    }
+
+    private static double scanGround(State s, double x, double y, double z, double maxDrop) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return Double.NEGATIVE_INFINITY;
+        Vec3 w = s.world(x, y, z);
+        int bx = Mth.floor(w.x);
+        int bz = Mth.floor(w.z);
+        int startY = Mth.floor(w.y) + 2;
+        int endY = Mth.floor(w.y - maxDrop - 2);
+        for (int by = startY; by >= endY; by--) {
+            if (by < mc.level.getMinBuildHeight()) break;
+            net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(bx, by, bz);
+            var shape = mc.level.getBlockState(pos).getCollisionShape(mc.level, pos);
+            if (!shape.isEmpty()) return (by + 1.0) - s.origin.y;
+        }
+        return Double.NEGATIVE_INFINITY;
     }
 
     public static void faceBoss(LocalPlayer lp) {
