@@ -18,7 +18,18 @@ public final class AnimClock {
     /** entidade -> {ultimo tempo cru, tempo parado acumulado}. */
     private static final Map<Integer, double[]> CLOCKS = new HashMap<>();
 
+    /** Teste (/dmzlento): fator do tempo das animacoes (1 = normal). So o desenho fica lento; o jogo nao. */
+    private static double slow = 1.0;
+
     private AnimClock() {}
+
+    public static double slow() {
+        return slow;
+    }
+
+    public static void slow(double k) {
+        slow = Math.max(0.02, Math.min(1.0, k));
+    }
 
     /** Tempo que os controladores do GeckoLib devem ver para este boneco agora. */
     public static double adjust(Object animatable, double raw) {
@@ -31,7 +42,7 @@ public final class AnimClock {
         }
         double[] c = CLOCKS.get(e.getId());
         if (c == null) {
-            if (!stop) return raw;
+            if (!stop && slow >= 1.0) return raw;
             c = new double[]{raw, 0};
             CLOCKS.put(e.getId(), c);
         }
@@ -39,6 +50,7 @@ public final class AnimClock {
         // o tempo do GeckoLib e por modelo: saltos grandes (outro boneco saiu da tela) nao contam como pausa
         if (dt < 0 || dt > 10) dt = 0;
         if (stop) c[1] += dt;
+        else if (slow < 1.0) c[1] += dt * (1 - slow);
         c[0] = raw;
         return raw - c[1];
     }

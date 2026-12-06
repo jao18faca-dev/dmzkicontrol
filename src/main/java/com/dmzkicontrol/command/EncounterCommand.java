@@ -66,9 +66,22 @@ public final class EncounterCommand {
                         .executes(c -> start(c, 1))
                         .then(Commands.argument("fase", IntegerArgumentType.integer(1, 9))
                                 .executes(c -> start(c, IntegerArgumentType.getInteger(c, "fase"))))));
+        // so no cliente de teste (runClient): pula direto para uma batida
+        if (!net.minecraftforge.fml.loading.FMLEnvironment.production)
+            event.getDispatcher().register(Commands.literal("dmzcena")
+                    .requires(s -> s.hasPermission(2))
+                    .then(Commands.argument("chefe", StringArgumentType.word())
+                            .suggests((c, b) -> SharedSuggestionProvider.suggest(NAMES, b))
+                            .then(Commands.argument("fase", IntegerArgumentType.integer(1, 9))
+                                    .then(Commands.argument("batida", IntegerArgumentType.integer(1, 99))
+                                            .executes(c -> start(c, IntegerArgumentType.getInteger(c, "fase"), IntegerArgumentType.getInteger(c, "batida")))))));
     }
 
     private static int start(CommandContext<CommandSourceStack> c, int phase) {
+        return start(c, phase, 1);
+    }
+
+    private static int start(CommandContext<CommandSourceStack> c, int phase, int beat) {
         CommandSourceStack src = c.getSource();
         if (!(src.getEntity() instanceof ServerPlayer sp)) {
             src.sendFailure(Component.literal("Use dentro do jogo."));
@@ -85,12 +98,16 @@ public final class EncounterCommand {
             src.sendFailure(Component.literal("Esse chefe tem " + script.phases.size() + " fase(s)."));
             return 0;
         }
-        String err = EncounterDirector.debugStart(sp, script, phase - 1);
+        if (beat > script.phases.get(phase - 1).beats.size()) {
+            src.sendFailure(Component.literal("Essa fase tem " + script.phases.get(phase - 1).beats.size() + " batida(s)."));
+            return 0;
+        }
+        String err = EncounterDirector.debugStart(sp, script, phase - 1, beat - 1);
         if (err != null) {
             src.sendFailure(Component.literal(err));
             return 0;
         }
-        src.sendSuccess(() -> Component.literal("Cena " + script.id + ", fase " + phase + " de " + script.phases.size() + "."), false);
+        src.sendSuccess(() -> Component.literal("Cena " + script.id + ", fase " + phase + " de " + script.phases.size() + (beat > 1 ? ", batida " + beat : "") + "."), false);
         return 1;
     }
 

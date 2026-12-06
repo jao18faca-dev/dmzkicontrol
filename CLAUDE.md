@@ -168,7 +168,8 @@ Detalhe técnico e histórico por versão, "Ainda não testado", limitações e 
 
 - `/dmzluta <chefe> [fase]` testa qualquer luta (apelidos em `command/EncounterCommand`) e leva ao cenário certo antes; `/dmzluta parar` encerra. `/dmzdemo` (liga e desliga) ganha os cabos de guerra e responde as teclas sozinho: serve para ver o caminho da vitória e gravar trailer, não para sentir o QTE.
 - `/dmzviagem <cena>`, `/dmzprazo <id>`, `/dmzidade`, `/dmzcidade`, `/dmzbarriga`, `/dmzhud`, `/dmzpronto`, `/dmzkicontrol reload|setform|mastery`. Do DMZ: `/dmzquest finishsaga`.
-- `/dmzpose` e `/dmzlento` **não estão no jar** (ficaram fora na 5.18.1; o patch está no scratchpad). Não presuma que existem.
+- Só no cliente de dev (5.24.0; no jar do jogador não são registrados): `/dmzcena <chefe> <fase> <batida>`, `/dmzpose <anim> [ticks]`, `/dmzpose chefe <anim>`, `/dmzlento <fator>` (só animação), `/dmzprints <N>` (`run/screenshots/cena/`). O log mostra `[Contato]`: tick do golpe do chefe contra a deixa.
+- Validador: `ci/ScriptCheck.java` (roda no CI). Local: compile com gson no classpath e rode `ScriptCheck . libs/dragonminez-2.2.1.jar [jar do Sparking]`.
 - Cliente de dev: `cd "/c/Users/Simpson gamer/dmzkicontrol" && ./gradlew runClient > run/runN.log 2>&1` em segundo plano (sem o `cd` junto, o Bash em segundo plano sai com 127). JDK 17 em `~/.gradle/gradle.properties`. Pronto quando o log mostra o aviso do `z_sword.geo.json`.
   - Feche o cliente anterior antes (procure `java.exe` com `enableGameTest` na linha de comando); senão o mundo fica travado ("Locked by another running instance").
   - Menu sem mouse: Tab + Enter abre Um Jogador; Tab, ↓, Enter abre o mundo. Se o shell estiver na frente, traga a janela com `SetForegroundWindow` (precedido de um ALT por `keybd_event`).
@@ -186,7 +187,7 @@ Detalhe técnico e histórico por versão, "Ainda não testado", limitações e 
 
 O dono vai rodar uma sessão de esforço máximo para arrumar as animações dos QTEs e das cenas. O pedido dele vale como aprovação da lista inteira. Trabalhe nesta ordem, uma versão por bloco, e marque aqui o que ficar pronto (com a versão).
 
-1. **Ferramentas (antes de tudo).**
+1. **Ferramentas (antes de tudo).** — pronto na 5.24.0 (`ci/ScriptCheck.java`, `client/DevTools`, `/dmzcena`).
    - Validador de roteiros no CI, que pega:
      - pose ou efeito passando do fim da batida;
      - animação que não existe (DMZ, Sparking, `cutscene.animation.json`);
@@ -196,13 +197,13 @@ O dono vai rodar uma sessão de esforço máximo para arrumar as animações dos
    - `/dmzpose`, `/dmzlento` e `/dmzcena <luta> <fase> <batida>` (pula direto para uma batida), só no dev.
    - Prints automáticos da cena a cada N ticks numa pasta.
    - Log do tick de contato contra o tick da tecla.
-2. **Animações do DMZ no chefe (`BossMoves`).**
+2. **Animações do DMZ no chefe (`BossMoves`).** — pronto na 5.24.0 (`Track`, `Molang`); falta conferir chefe a chefe no jogo.
    - `ki.*`/`skp.*`/`combat.*` hoje só põem rotação (`base.*` já põe posição e escala, `whole`). Estender posição e escala a todas, conferindo chefe a chefe.
    - Molang calculado por tick (`math.sin/cos`, `query.anim_time`); hoje `num` pega só a parte fixa.
    - Curvas `catmullrom`/`step`; duração pelo último quadro quando falta `animation_length` (hoje vira 0,5 s); laço enquanto a pose é segurada.
    - Ossos extras (`cola`, `alas`).
    - Aviso no log para animação inexistente (hoje cai num soco do rodízio).
-3. **Poses e efeitos presos.**
+3. **Poses e efeitos presos.** — pronto na 5.24.0; os 239 avisos de pose passando da batida ficam como ponte, revisar se o dono reclamar.
    - Pose longa do jogador volta à guarda no fim de todo cabo de guerra e batida cortada (só o Cell tem `fly_idle` no vencer).
    - `disintegrate` só esconde o chefe se a cena mata.
    - Cena nova limpa nocaute, inchaço, objeto na mão, invisível e escuridão.

@@ -333,7 +333,11 @@ public final class EncounterDirector {
         }
         KiControlMod.LOGGER.info("[Lutas] {} fase {} com {} jogador(es). Chefe id {} em {} (vivo={}, rastreado={}).", script.id, phaseIdx + 1, ps.size(),
                 boss.getId(), boss.blockPosition(), boss.isAlive(), boss.level().getEntity(boss.getId()) == boss);
-        beginBeat(run, 0, 0);
+        // levanta o chefe de um nocaute que tenha sobrado de outra cena
+        bossAnim(run, "reset");
+        int first = Math.max(0, Math.min(DEBUG_BEAT, run.phase.beats.size() - 1));
+        DEBUG_BEAT = 0;
+        beginBeat(run, first, 0);
     }
 
     // ------------------------------------------------------------------ comando de teste
@@ -341,6 +345,15 @@ public final class EncounterDirector {
     /** /dmzluta: usa o chefe mais perto (32 blocos) ou invoca um na frente do jogador, e comeca a fase. */
     public static String debugStart(ServerPlayer sp, EncScript script, int phase) {
         return debugStart(sp, script, phase, false);
+    }
+
+    /** Teste (/dmzcena): a proxima cena comeca nesta batida da fase. */
+    private static int DEBUG_BEAT;
+
+    public static String debugStart(ServerPlayer sp, EncScript script, int phase, int beat) {
+        String err = debugStart(sp, script, phase, false);
+        if (err == null) DEBUG_BEAT = beat;
+        return err;
     }
 
     private static String debugStart(ServerPlayer sp, EncScript script, int phase, boolean travelled) {
@@ -709,6 +722,7 @@ public final class EncounterDirector {
         CompoundTag lock = boss.getPersistentData().getCompound(LOCK);
         restoreBoss(boss, lock);
         bossAnim(run, "charge_off");
+        if (!run.killPending || aborted) bossAnim(run, "reset");
         boss.getPersistentData().putLong(LAST, run.level.getGameTime());
         for (ServerPlayer p : run.players) restorePlayer(p);
         sendState(run, true);

@@ -176,7 +176,7 @@ final class EncSagaScripts {
         e.ev(52, BOSS).fx("cut", 16).size(2.4f).impact(3).shake(4f).snd(d("critic_punch2"), 1.2f, 1.2f);
         e.ev(66, ALL).fx("afterimage", 8).snd(ZANZOKEN, 0.8f, 1f).move(MoveKind.ABS, 0, f.lift, -2.6, 1f).pose("combat.pose_two_handed_sword", 30);
         e.shot(66, 0, "boss", 2.4, 1.0, 2.4, "boss", 0, 1.3, 0, 0.9f, -4f);
-        e.ev(68, BOSS).boss("tremble");
+        e.ev(68, BOSS).boss("attack:rx_stagger");
         for (int i = 0; i < 7; i++) e.ev(80 + i, BOSS).fx("cut", 12).size(1.2f + 0.15f * i).snd(d("sword_slash"), 0.7f, 1.5f + i * 0.06f);
         e.ev(84, BOSS).fx("dmz_slash", 16).size(2.2f);
         e.ev(88, BOSS).boss("knocked_out").impact(3).shake(3.5f).snd(d("critic_punch2"), 1f, 0.6f);
@@ -357,7 +357,7 @@ final class EncSagaScripts {
         win.shot(0, 0, "group", 0, 2.0, 6.0, "boss", 0, 1.6, 0, 1.05f);
         win.ev(0, BOSS).fx("swell", 26).size(1.95f).snd(d("ki_explosion_charge"), 1.2f, 1.6f);
         win.ev(0, BOSS).fx("boss_charge", 26).size(1.6f);
-        win.ev(12, BOSS).boss("tremble").shake(2f);
+        win.ev(12, BOSS).boss("attack:rx_stagger").shake(2f);
         win.ev(26, BOSS).fx("burst", 24).size(3.6f).impact(3).shake(5f).snd(d("ki_explosion_impact"), 1.6f, 0.8f);
         win.ev(26, BOSS).fx("disintegrate", 30).size(2f);
         win.ev(27, BOSS).fx("shockwave", 22).size(3f);

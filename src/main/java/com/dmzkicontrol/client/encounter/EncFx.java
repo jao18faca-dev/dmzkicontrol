@@ -529,7 +529,8 @@ public final class EncFx {
                     glow(r, c, (1.2 + 4 * easeOut(u)) * sz, new float[]{0.85f, 0.95f, 1f}, fade * 0.8f);
                     glow(r, c, (0.6 + 2 * easeOut(u)) * sz, new float[]{1f, 1f, 1f}, fade);
                     Entity be = Minecraft.getInstance().level.getEntity(f.src);
-                    if (be != null && u > 0.55) be.setInvisible(true);
+                    // some ate o fim da cena (EncProps devolve no fim, na interrupcao ou se a cena nao matar)
+                    if (be != null && u > 0.55 && !be.isInvisible()) EncProps.vanish(be, 4000);
                 }
                 case "impact_star" -> {
                     // estouro de anime: clarao branco no contato, estrela que abre rapido e some, onda virada para

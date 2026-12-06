@@ -56,12 +56,14 @@ public final class BossMoves {
             Map.entry("bx_finger_stop", 1), Map.entry("bx_glare", 2));
     /** Ossos da cauda (Freeza, Cell, Beerus, Oozaru) e a boca do Oozaru (boca1 em cima, boca2 embaixo). */
     private static final String[] TAIL = {"tail1bio", "tail2bio", "tail3bio", "tail4bio", "tail5bio", "tail6bio",
-            "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "tail8", "tail9"};
+            "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "tail8", "tail9", "cola"};
+    /** Animacao pedida que nao existe: avisa uma vez no log (antes caia calada num soco do rodizio). */
+    private static final java.util.Set<String> MISSING = new java.util.HashSet<>();
     private static final Map<Integer, com.dmzkicontrol.encounter.BossStyle> STYLE = new HashMap<>();
 
     /** Quadros: por osso, {tempo (s), x, y, z} em graus como no arquivo; e o passo do root (pixels). */
-    private record Clip(float length, Map<String, float[][]> rot, float[][] rootPos,
-                        Map<String, float[][]> pos, Map<String, float[][]> scale) {}
+    private record Clip(float length, boolean loop, Map<String, Track> rot, Track rootPos,
+                        Map<String, Track> pos, Map<String, Track> scale) {}
 
     private static final class Play {
         final String name;
@@ -150,6 +152,8 @@ public final class BossMoves {
         // golpe com preparo mais longo que a deixa: comeca adiantado, o contato cai no tick pedido
         Integer c = CONTACT.get(strike);
         int skip = lead >= 0 && c != null ? Math.max(0, c - lead) : 0;
+        if (clip(strike) == null && MISSING.add(strike))
+            com.dmzkicontrol.KiControlMod.LOGGER.warn("[Lutas] animacao de chefe '{}' nao existe; vai um golpe do rodizio no lugar.", strike);
         if (!play(boss, strike, skip)) attack(boss, false);
         else if (hold > 0) {
             Play pl = PLAYS.get(boss.getId());
@@ -224,6 +228,20 @@ public final class BossMoves {
         return play(boss, name, 0);
     }
 
+    /** Fim do cabo de guerra: a pose de ki segurada (raio, carga) acaba agora em vez de esperar o prazo. */
+    public static void release(Entity boss) {
+        Play pl = boss == null ? null : PLAYS.get(boss.getId());
+        if (pl != null && pl.hold > pl.clip.length() * 20.0) PLAYS.remove(boss.getId());
+    }
+
+    /** Teste: golpe tocando agora no chefe e o tick (do mundo) em que ele encosta, ou null. */
+    public static Object[] contactNow(Entity boss) {
+        Play pl = boss == null ? null : PLAYS.get(boss.getId());
+        if (pl == null) return null;
+        Integer c = CONTACT.get(pl.name);
+        return new Object[]{pl.name, c == null ? Double.NaN : pl.start + c};
+    }
+
     /** Carga do ataque de ki do chefe (Kamehameha do Cell, Galick Gun do Vegeta, Death Ball do Freeza...). */
     public static boolean cast(Entity boss, int ticks) {
         return kiMove(boss, 0, ticks);
@@ -295,6 +313,7 @@ public final class BossMoves {
             stop = false;
         }
         if (pl.last >= 0 && stop) pl.paused += Math.max(0, raw - pl.last);
+        else if (pl.last >= 0) pl.paused += Math.max(0, raw - pl.last) * (1 - com.dmzkicontrol.client.anime.AnimClock.slow());
         pl.last = raw;
         double age = raw - pl.start - pl.paused;
         double clipLen = pl.clip.length() * 20.0;
@@ -306,13 +325,15 @@ public final class BossMoves {
         if (age < 0) age = 0;
         double in = Math.max(0, Math.min(age, raw - pl.born));
         float k = (float) Math.min(Mth.clamp(in / (pl.snap ? 1.0 : 2.0), 0, 1), Mth.clamp((total - age) / 3.0, 0, 1));
-        // depois do fim do clipe segura o ultimo quadro (o braco do Kamehameha continua esticado no raio)
-        double t = Math.min(age, clipLen) / 20.0;
+        // depois do fim do clipe segura o ultimo quadro (o braco do Kamehameha continua esticado no raio);
+        // clipe em laco (carga, voo parado) repete enquanto a pose e segurada
+        // (pose parada so com formula, como o Cell inchando: o tempo corre livre para a formula balancar)
+        double t = (pl.clip.loop() && clipLen < 2 ? age : pl.clip.loop() ? age % clipLen : Math.min(age, clipLen)) / 20.0;
         for (String name : BONES) {
             CoreGeoBone b = processor.getBone(name);
-            float[][] keys = pl.clip.rot().get(name);
+            Track keys = pl.clip.rot().get(name);
             if (b == null || keys == null) continue;
-            float[] v = sample(keys, t);
+            float[] v = keys.sample(t);
             BoneSnapshot init = b.getInitialSnapshot();
             // mesma conversao do GeckoLib: graus para radianos, X e Y invertidos
             float rx = init.getRotX() + (float) Math.toRadians(-v[0]);
@@ -323,10 +344,10 @@ public final class BossMoves {
             b.setRotZ(Mth.lerp(k, b.getRotZ(), rz));
         }
         // o passo do golpe (o corpo vai junto com o soco): posicao do root, sem conversao, como o GeckoLib faz
-        float[][] rp = pl.clip.rootPos();
+        Track rp = pl.clip.rootPos();
         CoreGeoBone root = processor.getBone("root");
         if (rp != null && root != null) {
-            float[] v = sample(rp, t);
+            float[] v = rp.sample(t);
             // o arquivo e do boneco do jogador (cintura a 12 px): no gigante o passo e o giro crescem junto
             CoreGeoBone waist = processor.getBone("waist");
             float sc = waist != null ? Mth.clamp(waist.getPivotY() / 12f, 1f, 5f) : 1f;
@@ -337,8 +358,12 @@ public final class BossMoves {
             root.setPosZ(Mth.lerp(k, root.getPosZ(), init.getOffsetZ() + v[2]));
             root.markPositionAsChanged();
         }
-        // o corpo vai inchando aos poucos (cerca de 3 s), nao de uma vez
-        if (pl.name.startsWith("base.")) whole(processor, pl.clip, t, k * (float) Mth.clamp(age / 60.0, 0, 1));
+        // posicao e escala dos outros ossos (inclinar o corpo, encolher, inchar); no gigante o passo cresce junto.
+        // o corpo do DMZ (base.) vai inchando aos poucos (cerca de 3 s), nao de uma vez
+        CoreGeoBone wst = processor.getBone("waist");
+        float giant = wst != null ? Mth.clamp(wst.getPivotY() / 12f, 1f, 5f) : 1f;
+        whole(processor, pl.clip, t, pl.name.startsWith("base.") ? k * (float) Mth.clamp(age / 60.0, 0, 1) : k, giant);
+        wings(processor, t, clipLen / 20.0, k);
         tail(processor, pl.name, t, clipLen / 20.0, k);
         jaw(processor, pl.name, t, clipLen / 20.0, k);
         for (String name : STRAIGHT) {
@@ -388,36 +413,32 @@ public final class BossMoves {
         if (up != null) up.setRotX(Mth.lerp(k, up.getRotX(), up.getInitialSnapshot().getRotX() + (float) Math.toRadians(10 * o)));
     }
 
-    private static float[] sample(float[][] keys, double t) {
-        if (t <= keys[0][0]) return new float[]{keys[0][1], keys[0][2], keys[0][3]};
-        for (int i = 1; i < keys.length; i++) {
-            if (keys[i][0] >= t) {
-                float[] a = keys[i - 1], b = keys[i];
-                float u = (float) ((t - a[0]) / Math.max(1e-4, b[0] - a[0]));
-                return new float[]{Mth.lerp(u, a[1], b[1]), Mth.lerp(u, a[2], b[2]), Mth.lerp(u, a[3], b[3])};
-            }
-        }
-        float[] l = keys[keys.length - 1];
-        return new float[]{l[1], l[2], l[3]};
+    /** Asas do Cell (alas): abrem um pouco no meio do golpe e voltam. */
+    private static void wings(AnimationProcessor<?> processor, double t, double len, float k) {
+        CoreGeoBone b = processor.getBone("alas");
+        if (b == null || len <= 0) return;
+        float o = (float) Math.sin(Math.PI * Mth.clamp(t / len, 0, 1));
+        b.setRotX(Mth.lerp(k, b.getRotX(), b.getInitialSnapshot().getRotX() + (float) Math.toRadians(-12 * o)));
     }
 
     /** Animacao de corpo do DMZ (o Cell virando balao): posicao e escala de cada osso, como o GeckoLib faria. */
-    private static void whole(AnimationProcessor<?> processor, Clip clip, double t, float k) {
-        for (Map.Entry<String, float[][]> en : clip.pos().entrySet()) {
+    private static void whole(AnimationProcessor<?> processor, Clip clip, double t, float k, float giant) {
+        for (Map.Entry<String, Track> en : clip.pos().entrySet()) {
             if (en.getKey().equals("root")) continue;
             CoreGeoBone b = processor.getBone(en.getKey());
             if (b == null) continue;
-            float[] v = sample(en.getValue(), t);
+            float[] v = en.getValue().sample(t);
+            v = new float[]{v[0] * giant, v[1] * giant, v[2] * giant};
             BoneSnapshot init = b.getInitialSnapshot();
             b.setPosX(Mth.lerp(k, b.getPosX(), init.getOffsetX() + v[0]));
             b.setPosY(Mth.lerp(k, b.getPosY(), init.getOffsetY() + v[1]));
             b.setPosZ(Mth.lerp(k, b.getPosZ(), init.getOffsetZ() + v[2]));
             b.markPositionAsChanged();
         }
-        for (Map.Entry<String, float[][]> en : clip.scale().entrySet()) {
+        for (Map.Entry<String, Track> en : clip.scale().entrySet()) {
             CoreGeoBone b = processor.getBone(en.getKey());
             if (b == null) continue;
-            float[] v = sample(en.getValue(), t);
+            float[] v = en.getValue().sample(t);
             BoneSnapshot init = b.getInitialSnapshot();
             b.setScaleX(Mth.lerp(k, b.getScaleX(), init.getScaleX() * v[0]));
             b.setScaleY(Mth.lerp(k, b.getScaleY(), init.getScaleY() * v[1]));
@@ -470,78 +491,38 @@ public final class BossMoves {
     }
 
     private static Clip parse(JsonObject o) {
-        float len = o.has("animation_length") ? o.get("animation_length").getAsFloat() : 0.5f;
-        Map<String, float[][]> rot = new HashMap<>();
+        Map<String, Track> rot = new HashMap<>();
         JsonObject bones = o.getAsJsonObject("bones");
         for (String bone : BONES) {
-            if (!bones.has(bone)) continue;
+            if (!bones.has(bone) || !bones.get(bone).isJsonObject()) continue;
             JsonObject bo = bones.getAsJsonObject(bone);
-            if (!bo.has("rotation") || !bo.get("rotation").isJsonObject()) continue;
-            float[][] keys = keys(bo.getAsJsonObject("rotation"));
-            if (keys != null) rot.put(bone, keys);
+            Track k = bo.has("rotation") ? Track.read(bo.get("rotation")) : null;
+            if (k != null) rot.put(bone, k);
         }
-        float[][] rootPos = null;
-        if (bones.has("root") && bones.getAsJsonObject("root").has("position") && bones.getAsJsonObject("root").get("position").isJsonObject())
-            rootPos = keys(bones.getAsJsonObject("root").getAsJsonObject("position"));
-        // posicao e escala de todos os ossos (so usadas nas animacoes de corpo do DMZ, "base.": o Cell inchando)
-        Map<String, float[][]> pos = new HashMap<>(), scale = new HashMap<>();
+        Track rootPos = null;
+        if (bones.has("root") && bones.get("root").isJsonObject() && bones.getAsJsonObject("root").has("position"))
+            rootPos = Track.read(bones.getAsJsonObject("root").get("position"));
+        // posicao e escala de todos os ossos (o Cell inchando, o corpo baixando no golpe de ki)
+        Map<String, Track> pos = new HashMap<>(), scale = new HashMap<>();
+        float last = 0;
         for (Map.Entry<String, JsonElement> be : bones.entrySet()) {
             if (!be.getValue().isJsonObject()) continue;
             JsonObject bo = be.getValue().getAsJsonObject();
-            if (bo.has("position") && bo.get("position").isJsonObject()) {
-                float[][] k = keys(bo.getAsJsonObject("position"));
+            if (bo.has("position")) {
+                Track k = Track.read(bo.get("position"));
                 if (k != null) pos.put(be.getKey(), k);
             }
-            if (bo.has("scale") && bo.get("scale").isJsonObject()) {
-                float[][] k = keys(bo.getAsJsonObject("scale"));
+            if (bo.has("scale")) {
+                Track k = Track.read(bo.get("scale"));
                 if (k != null) scale.put(be.getKey(), k);
             }
         }
-        return new Clip(len, rot, rootPos, pos, scale);
-    }
-
-    private static float[][] keys(JsonObject frames) {
-        List<float[]> keys = new ArrayList<>();
-        // pose parada (sem quadros): {"vector": [x, y, z]}
-        JsonArray still = vec(frames);
-        if (still != null && still.size() >= 3)
-            return new float[][]{{0f, num(still.get(0)), num(still.get(1)), num(still.get(2))}};
-        for (Map.Entry<String, JsonElement> k : frames.entrySet()) {
-            JsonElement v = k.getValue();
-            JsonArray arr = vec(v);
-            if (arr == null && v.isJsonObject() && v.getAsJsonObject().has("post")) arr = vec(v.getAsJsonObject().get("post"));
-            if (arr == null || arr.size() < 3) continue;
-            float time;
-            try {
-                time = Float.parseFloat(k.getKey());
-            } catch (NumberFormatException ex) {
-                continue;
-            }
-            keys.add(new float[]{time, num(arr.get(0)), num(arr.get(1)), num(arr.get(2))});
-        }
-        if (keys.isEmpty()) return null;
-        keys.sort((p, q) -> Float.compare(p[0], q[0]));
-        return keys.toArray(new float[0][]);
-    }
-
-    private static JsonArray vec(JsonElement v) {
-        if (v.isJsonArray()) return v.getAsJsonArray();
-        if (v.isJsonObject() && v.getAsJsonObject().has("vector") && v.getAsJsonObject().get("vector").isJsonArray())
-            return v.getAsJsonObject().getAsJsonArray("vector");
-        return null;
-    }
-
-    /** Numero do quadro; nas formulas do Blockbench ("42+math.sin(query.anim_time*600)*1.2") fica a parte fixa. */
-    private static float num(JsonElement e) {
-        if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber()) return e.getAsFloat();
-        String s = e.getAsString().trim();
-        int i = 0;
-        if (i < s.length() && (s.charAt(i) == '-' || s.charAt(i) == '+')) i++;
-        while (i < s.length() && (Character.isDigit(s.charAt(i)) || s.charAt(i) == '.')) i++;
-        try {
-            return i == 0 ? 0f : Float.parseFloat(s.substring(0, i));
-        } catch (NumberFormatException ex) {
-            return 0f;
-        }
+        for (Track tr : rot.values()) last = Math.max(last, tr.last());
+        for (Track tr : pos.values()) last = Math.max(last, tr.last());
+        for (Track tr : scale.values()) last = Math.max(last, tr.last());
+        // sem animation_length, o fim e o ultimo quadro (antes virava meio segundo)
+        float len = o.has("animation_length") ? o.get("animation_length").getAsFloat() : Math.max(0.05f, last);
+        boolean loop = o.has("loop") && o.get("loop").isJsonPrimitive() && "true".equals(o.get("loop").getAsString());
+        return new Clip(len, loop, rot, rootPos, pos, scale);
     }
 }

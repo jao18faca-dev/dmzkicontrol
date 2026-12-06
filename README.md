@@ -406,6 +406,12 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
   - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
+- **Animações dos chefes mais fiéis (5.24):**
+  - Os golpes de ki, os golpes especiais e o corpo dos chefes usam a animação do DMZ inteira: o corpo baixa e se inclina, o que vibra ou balança no DMZ vibra aqui também, as curvas suaves ficam suaves e a carga se repete enquanto o chefe segura.
+  - Cauda e asas do Cell acompanham os golpes.
+  - Depois de todo cabo de guerra a pose longa (carga, raio) solta na hora; o chefe levanta do nocaute quando a cena acaba ou recomeça.
+  - Cena nova começa limpa: nada de chefe sumido, inchado, com objeto na mão ou tela escura sobrando da anterior.
+  - Freeza Mecha cortado e Yakon cheio de luz cambaleiam antes de cair (antes ficavam parados).
 - **Vida do chefe em destaque (4.22):** barra grossa no topo da tela, com o nome, a porcentagem, o pedaço perdido descendo em vermelho e marcas onde a luta muda de fase.
 - **Golpes mais rápidos (4.21.1):** o golpe sai logo depois do botão e não fica parado na pose; a câmera não entra mais no cabelo dos personagens nem no chão.
 - **Efeitos:** impact frames (tela invertida, quadro preto com linhas de impacto, clarão), câmera que congela um instante nos golpes fortes (hitstop) e entorta de leve, tela tremendo, faixas de cinema e sons do próprio DMZ.

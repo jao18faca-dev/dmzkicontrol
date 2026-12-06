@@ -226,7 +226,8 @@ public final class EncClient {
         if (script == null || m.phase() < 0 || m.phase() >= script.phases.size()) return;
         boolean fresh = S == null || S.id != m.id();
         if (fresh) {
-            if (S != null) stop();
+            // cena nova comeca limpa (nocaute, inchaco, objeto na mao, sumido, escuridao, pose presa)
+            stop();
             S = new State();
             EncTransformCine.reset();
             S.id = m.id();
@@ -348,6 +349,9 @@ public final class EncClient {
                 S.progress = m.f();
                 S.mashResult = m.a();
                 EncFx.endHeld();
+                // a disputa acabou: pose longa (carga, raio, segurar) solta; a batida seguinte poe a dela
+                for (int i = 0; i < S.n(); i++) ArmAnimDriver.stop(S.player(i), 4);
+                com.dmzkicontrol.client.body.BossMoves.release(S.boss());
             }
             case EncEventS2C.CHARGED -> {
                 if (m.a() >= 0 && m.a() < 4) S.charged[m.a()] = m.b();
@@ -374,6 +378,7 @@ public final class EncClient {
         previousCamera = null;
         if (previousSlot >= 0 && mc.player != null) mc.player.getInventory().selected = previousSlot;
         previousSlot = -1;
+        if (S != null) for (int i = 0; i < S.n(); i++) ArmAnimDriver.stop(S.player(i), -1);
         S = null;
         SCHEDULED.clear();
         EncTransformCine.reset();
@@ -654,6 +659,7 @@ public final class EncClient {
                 int c = ev.bossAnim.indexOf(':');
                 if (c > 0) com.dmzkicontrol.client.body.BossMoves.attack(e, ev.bossAnim.substring(c + 1));
                 else com.dmzkicontrol.client.body.BossMoves.attack(e, ev.fx != null);
+                com.dmzkicontrol.client.DevTools.contact(e);
             }
             // ataque de ki do chefe com a animacao do ataque dele (Kamehameha do Cell, Galick Gun do Vegeta...):
             // carrega na carga e solta no disparo, segurando o braco esticado enquanto o raio dura

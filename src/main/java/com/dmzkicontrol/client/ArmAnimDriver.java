@@ -74,6 +74,13 @@ public final class ArmAnimDriver {
         REQUESTS.clear();
     }
 
+    /** Solta a pose pedida deste jogador (volta a guarda/idle) se ainda faltarem mais de {@code minLeft} ticks. */
+    public static void stop(Entity e, int minLeft) {
+        if (e == null || e.level() == null) return;
+        Object[] r = REQUESTS.get(e.getId());
+        if (r != null && (long) r[1] - e.level().getGameTime() > minLeft) REQUESTS.remove(e.getId());
+    }
+
     /** Numero do pedido em andamento (o mesmo golpe duas vezes seguidas recomeca a animacao). */
     private static int currentSerial(AbstractClientPlayer p) {
         Object[] req = REQUESTS.get(p.getId());
