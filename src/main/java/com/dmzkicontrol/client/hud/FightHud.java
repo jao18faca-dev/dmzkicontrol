@@ -216,6 +216,7 @@ public final class FightHud implements IGuiOverlay {
             float yS = yK + 7;
             slant(g, sx + dir * 7, yS, len * 0.62f, 2.5f, 1f, dir, DmzStyle.argb(0.7f, 0x0E0E16), DmzStyle.argb(0.7f, 0x0E0E16));
             slant(g, sx + dir * 7, yS, len * 0.62f, 2.5f, ki[1], dir, DmzStyle.argb(1f, 0xFFE9A0), DmzStyle.argb(1f, GOLD));
+            power(g, e, right ? sx - 8 : sx + 8, yS + 5, right, now);
         }
         // selo da forma, embaixo do retrato
         Component form = form(e);
@@ -274,6 +275,43 @@ public final class FightHud implements IGuiOverlay {
             e.yHeadRotO = yho;
             g.disableScissor();
         }
+    }
+
+    /** Poder de luta mostrado por entidade: {mostrado, alvo, tick do ultimo salto grande}. */
+    private static final Map<Integer, double[]> POWER = new HashMap<>();
+
+    /**
+     * Poder de luta embaixo das barras (o mesmo numero do menu e do rastreador do DMZ, com a forma do anime): sobe ou
+     * desce contando e, num salto grande (transformacao), brilha em dourado.
+     */
+    private static void power(GuiGraphics g, LivingEntity e, float x, float y, boolean right, double now) {
+        var s = stats(e);
+        if (s == null) return;
+        double bp;
+        try {
+            bp = s.getBattlePowerExact();
+        } catch (Throwable t) {
+            return;
+        }
+        if (!Double.isFinite(bp) || bp <= 0 || bp >= Float.MAX_VALUE) return;
+        double[] st = POWER.computeIfAbsent(e.getId(), k -> new double[]{bp, bp, -100});
+        if (bp > st[1] * 3 || bp < st[1] / 3) st[2] = now;
+        st[1] = bp;
+        // conta em escala de log: o salto de 50 vezes leva o mesmo tempo que o de 2
+        double a = Math.log(Math.max(1, st[0])), b = Math.log(bp);
+        st[0] = Math.abs(b - a) < 1e-3 ? bp : Math.exp(a + (b - a) * 0.18);
+        double since = now - st[2];
+        float glow = since >= 0 && since < 30 ? (float) (1 - since / 30.0) : 0f;
+        int col = DmzStyle.mix(0xFFE9A0, 0xFFFFFF, glow);
+        float sc = 0.75f + 0.15f * glow;
+        String num = format(Math.round(st[0]));
+        DmzStyle.text(g, Component.literal(num), x, y, sc, right ? 1f : 0f, col, 1f);
+    }
+
+    private static String format(long v) {
+        boolean pt = Minecraft.getInstance().getLanguageManager().getSelected().startsWith("pt");
+        String s = String.format(Locale.ROOT, "%,d", v);
+        return pt ? s.replace(',', '.') : s;
     }
 
     // ------------------------------------------------------------------ dados do DMZ
@@ -446,6 +484,7 @@ public final class FightHud implements IGuiOverlay {
         partner = -1;
         SHOWN.clear();
         shownTarget = -1;
+        POWER.clear();
         lastTarget = null;
         lostAt = -1;
     }

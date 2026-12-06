@@ -58,9 +58,96 @@ final class CapsuleShip {
         exterior = simple(false);
     }
 
-    static Shape interior() {
-        load();
-        return interior;
+    /** Raio da sala por dentro (o casco vai ate RADIUS + 0,3). */
+    static final double RADIUS = 9.0;
+    private static Shape room;
+
+    /**
+     * A sala de dentro e nossa (o desenho do Sparking e so por fora): esfera de raio 9 fechada por construcao, com
+     * piso em y -4, porta de ferro a oeste, faixa de janelas, luzes no teto, painel e o aparelho de gravidade no meio.
+     * 15 x 11 x 15 de ar: o DMZ aceita (5 a 25 de lado) e cabem 2 a 4 pessoas treinando.
+     */
+    static synchronized Shape interior() {
+        if (room != null) return room;
+        Map<BlockPos, BlockState> m = new LinkedHashMap<>();
+        BlockState hull = Blocks.WHITE_CONCRETE.defaultBlockState();
+        BlockState band = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+        BlockState glass = Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
+        BlockState floor = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+        BlockState ring = Blocks.GRAY_CONCRETE.defaultBlockState();
+        int R = (int) Math.ceil(RADIUS + 0.5);
+        for (int x = -R; x <= R; x++)
+            for (int y = -R; y <= R; y++)
+                for (int z = -R; z <= R; z++) {
+                    double d = Math.sqrt(x * x + y * y + z * z);
+                    BlockPos p = new BlockPos(x, y, z);
+                    // casco grosso (1,5 bloco): sem fresta entre vizinhos
+                    if (d > RADIUS - 1.2 && d <= RADIUS + 0.3) {
+                        boolean window = (y == 1 || y == 2) && Math.abs(z) > 1 && Math.abs(x) > 1;
+                        m.put(p, y <= -5 ? band : window ? glass : hull);
+                    } else if (d <= RADIUS + 0.3 && y <= -4) {
+                        // piso e o fundo cheio: o anel cinza em volta do aparelho
+                        double h = Math.sqrt(x * x + z * z);
+                        m.put(p, y == -4 && h >= 2 && h < 3 ? ring : floor);
+                    }
+                }
+        Block dev = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("dragonminez", "gravity_device"));
+        if (dev != null && dev != Blocks.AIR) m.put(new BlockPos(0, -3, 0), dev.defaultBlockState());
+        // luzes no teto
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            m.put(new BlockPos((int) Math.round(Math.cos(a) * 4), 7, (int) Math.round(Math.sin(a) * 4)), Blocks.SEA_LANTERN.defaultBlockState());
+        }
+        // painel de controle na frente da janela leste
+        for (int z = -1; z <= 1; z++) m.put(new BlockPos(6, -3, z), Blocks.POLISHED_ANDESITE.defaultBlockState());
+        BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST);
+        m.put(new BlockPos(-8, -3, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+        m.put(new BlockPos(-8, -2, 0), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        room = new Shape(m, new BlockPos(-6, -3, 0), 0);
+        return room;
+    }
+
+    /**
+     * Confere a sala como o aparelho de gravidade do DMZ confere (enche a partir dele pelo que nao tem colisao; porta
+     * e alcapao fecham) e tampa com casco qualquer fresta por onde o ar escapa para fora da esfera. Devolve quantos
+     * blocos tampou.
+     */
+    static int seal(ServerLevel lvl, BlockPos c, Shape s) {
+        BlockPos dev = device(s);
+        if (dev == null) return 0;
+        BlockPos start = c.offset(dev);
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>();
+        java.util.Set<BlockPos> holes = new java.util.LinkedHashSet<>();
+        q.add(start);
+        seen.add(start);
+        double limit = RADIUS + 0.3;
+        while (!q.isEmpty() && seen.size() < 20000) {
+            BlockPos p = q.poll();
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                if (seen.contains(n) || !passable(lvl, n)) continue;
+                double dist = Math.sqrt(n.distSqr(c));
+                // ar na altura do casco: fresta; tampa e nao segue por ela
+                if (dist > RADIUS - 1.2) {
+                    holes.add(n);
+                    continue;
+                }
+                seen.add(n);
+                q.add(n);
+            }
+        }
+        BlockState hull = Blocks.WHITE_CONCRETE.defaultBlockState();
+        for (BlockPos h : holes) if (Math.sqrt(h.distSqr(c)) <= limit + 1) lvl.setBlock(h, hull, Block.UPDATE_ALL);
+        return holes.size();
+    }
+
+    private static boolean passable(ServerLevel lvl, BlockPos p) {
+        BlockState st = lvl.getBlockState(p);
+        Block dev = ForgeRegistries.BLOCKS.getValue(new ResourceLocation("dragonminez", "gravity_device"));
+        if (dev != null && st.is(dev)) return false;
+        if (st.getBlock() instanceof DoorBlock || st.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock) return false;
+        return st.getCollisionShape(lvl, p).isEmpty();
     }
 
     static Shape exterior() {

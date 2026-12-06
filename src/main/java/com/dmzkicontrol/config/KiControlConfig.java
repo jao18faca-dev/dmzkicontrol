@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 18;
+    public int configVersion = 19;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -736,6 +736,63 @@ public class KiControlConfig {
      *  as contas do jogo usam o numero original. 1 = como o DragonMineZ calcula. */
     public double playerBattlePowerMultiplier = 100.0;
 
+    /** Poder de luta na tela sobe com a transformacao como no anime (SSJ x50 do poder base), sem mexer nos status. */
+    public boolean formBattlePower = true;
+    /**
+     * Quanto cada forma multiplica o poder de luta mostrado ("grupo.forma" do DMZ; Kaioken e as outras de pilha
+     * multiplicam por cima). Forma fora da lista fica com o aumento que o DMZ ja da. Numeros do anime onde ele
+     * mostra (SSJ 50, SSJ2 100, SSJ3 400, Kaioken, Oozaru 10, SSJ4 4000); o resto e estimativa na mesma escada.
+     */
+    public java.util.Map<String, Double> formBattlePowerMultipliers = defaultFormBattlePower();
+
+    public static java.util.Map<String, Double> defaultFormBattlePower() {
+        java.util.Map<String, Double> m = new java.util.LinkedHashMap<>();
+        // Saiyajin
+        m.put("oozaru.oozaru", 10.0);
+        m.put("oozaru.goldenoozaru", 500.0);
+        m.put("oozaru.supersaiyan4", 4000.0);
+        m.put("falseform.falsesupersaiyan", 20.0);
+        m.put("ssgrades.supersaiyan", 50.0);
+        m.put("ssgrades.supersaiyangrade2", 60.0);
+        m.put("ssgrades.supersaiyangrade3", 75.0);
+        m.put("supersaiyan.supersaiyanmastered", 55.0);
+        m.put("supersaiyan.supersaiyan2", 100.0);
+        m.put("supersaiyan.supersaiyan3", 400.0);
+        m.put("supersaiyan.supersaiyan4", 4000.0);
+        m.put("godritual.supersaiyangodritual", 2000.0);
+        m.put("legendaryforms.ikari", 50.0);
+        m.put("legendaryforms.ssjhybrid", 75.0);
+        m.put("legendaryforms.ssjfullpower", 150.0);
+        // Freeza: 530 mil na primeira forma, mais de 1 milhao na segunda, 120 milhoes no 100%
+        m.put("evolutionforms.second", 2.0);
+        m.put("evolutionforms.third", 4.0);
+        m.put("evolutionforms.final", 100.0);
+        m.put("evolutionforms.fullpower", 225.0);
+        m.put("evolutionforms.fifth", 300.0);
+        // Cell
+        m.put("bioevolution.semiperfect", 4.0);
+        m.put("bioevolution.perfect", 20.0);
+        m.put("bioevolution.superperfect", 40.0);
+        // Namekuseijin
+        m.put("superforms.giant", 2.0);
+        m.put("superforms.supernamekian", 50.0);
+        // pilha: Kaioken exato; Supremo, Instinto e Ultra Ego por cima da forma
+        m.put("kaioken.x2", 2.0);
+        m.put("kaioken.x3", 3.0);
+        m.put("kaioken.x4", 4.0);
+        m.put("kaioken.x10", 10.0);
+        m.put("kaioken.x20", 20.0);
+        m.put("kaioken.x100", 100.0);
+        m.put("ultimate.ultimate", 150.0);
+        m.put("ultrainstinct.sign", 5000.0);
+        m.put("ultrainstinct.mastered", 10000.0);
+        m.put("instinctforms.sign", 5000.0);
+        m.put("instinctforms.mastered", 10000.0);
+        m.put("ultraego.sign", 5000.0);
+        m.put("ultraego.mastered", 10000.0);
+        return m;
+    }
+
     private static List<Rule> defaultRules() {
         List<Rule> r = new ArrayList<>();
         // A ordem importa: a primeira regra que casar vence.
@@ -949,6 +1006,8 @@ public class KiControlConfig {
             }
             configVersion = 18;
         }
+        // 5.30: poder de luta pela forma (campos novos; o fillMissing poe os padroes)
+        if (configVersion < 19) configVersion = 19;
     }
 
     private void fillMissing() {
@@ -958,6 +1017,8 @@ public class KiControlConfig {
         if (auraControlTeachers == null) auraControlTeachers = new ArrayList<>();
         if (auraLevelStoryRequirements == null) auraLevelStoryRequirements = new LinkedHashMap<>();
         if (integrations == null) integrations = new Integrations();
+        if (formBattlePowerMultipliers == null) formBattlePowerMultipliers = defaultFormBattlePower();
+        for (java.util.Map.Entry<String, Double> e : defaultFormBattlePower().entrySet()) formBattlePowerMultipliers.putIfAbsent(e.getKey(), e.getValue());
         if (story == null) story = new Story();
         if (story.deadlineDays == null) story.deadlineDays = Story.defaultDeadlineDays();
         for (java.util.Map.Entry<String, Double> e : Story.defaultDeadlineDays().entrySet()) story.deadlineDays.putIfAbsent(e.getKey(), e.getValue());

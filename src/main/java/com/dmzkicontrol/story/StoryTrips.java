@@ -255,11 +255,13 @@ public final class StoryTrips {
         shipDevice = dev == null ? null : SHIP.offset(dev);
         Block device = gravityDevice();
         lvl.getChunk(SHIP.getX() >> 4, SHIP.getZ() >> 4);
+        // a sala grande da 5.30 tem o painel na frente da janela leste: sem ele, e a nave antiga (desmonta e monta)
         boolean built = shipDevice != null && device != null && lvl.getBlockState(shipDevice).is(device)
-                && !lvl.getBlockState(SHIP.offset(s.entrance()).below()).isAir();
+                && !lvl.getBlockState(SHIP.offset(s.entrance()).below()).isAir()
+                && lvl.getBlockState(SHIP.offset(6, -3, 0)).is(Blocks.POLISHED_ANDESITE);
         if (!built) {
-            // a sala da 4.29 (piso em y 296, raio 8) fica toda dentro da limpeza
-            CapsuleShip.place(lvl, SHIP, s, 9.5);
+            // limpa a nave antiga inteira (a do Sparking ia ate raio 7,3; a 4.29 ate 8)
+            CapsuleShip.place(lvl, SHIP, s, CapsuleShip.RADIUS + 1.6);
             // comida para a viagem
             BlockPos barrel = SHIP.offset(s.entrance()).offset(0, 0, 2);
             if (lvl.getBlockState(barrel).isAir()) {
@@ -270,6 +272,9 @@ public final class StoryTrips {
                 }
             }
         }
+        // o aparelho do DMZ so liga em sala fechada: confere e tampa fresta (porta caida, bloco quebrado)
+        int sealed = CapsuleShip.seal(lvl, SHIP, s);
+        if (sealed > 0) KiControlMod.LOGGER.info("[Viagem] nave: {} fresta(s) tampada(s) para a sala de gravidade valer.", sealed);
         return SHIP.offset(s.entrance());
     }
 
@@ -336,7 +341,7 @@ public final class StoryTrips {
     /** Esta dentro da sala da nave (viagem a Namekusei). */
     public static boolean aboardShip(ServerPlayer sp) {
         return sp.level().dimension().equals(Level.OVERWORLD)
-                && sp.position().distanceToSqr(SHIP.getX() + 0.5, SHIP.getY() + 0.5, SHIP.getZ() + 0.5) < 7.5 * 7.5;
+                && sp.position().distanceToSqr(SHIP.getX() + 0.5, SHIP.getY() + 0.5, SHIP.getZ() + 0.5) < 9.2 * 9.2;
     }
 
     /**
@@ -372,7 +377,7 @@ public final class StoryTrips {
     private static void shipGravity(ServerLevel lvl) {
         List<ServerPlayer> aboard = new java.util.ArrayList<>();
         for (ServerPlayer p : lvl.players())
-            if (!p.isSpectator() && p.position().distanceToSqr(SHIP.getX() + 0.5, SHIP.getY() + 0.5, SHIP.getZ() + 0.5) < 7.5 * 7.5) aboard.add(p);
+            if (!p.isSpectator() && p.position().distanceToSqr(SHIP.getX() + 0.5, SHIP.getY() + 0.5, SHIP.getZ() + 0.5) < 9.2 * 9.2) aboard.add(p);
         if (aboard.isEmpty() || !cfg().shipGravity) {
             if (shipG != 0) {
                 com.dragonminez.server.util.GravityDeviceManager.unregister(lvl, SHIP);
@@ -396,7 +401,7 @@ public final class StoryTrips {
             if (ready) shipG += 10;
             shipCalm = 0;
         }
-        net.minecraft.world.phys.AABB room = new net.minecraft.world.phys.AABB(SHIP).inflate(7);
+        net.minecraft.world.phys.AABB room = new net.minecraft.world.phys.AABB(SHIP).inflate(8);
         com.dragonminez.server.util.GravityDeviceManager.register(lvl, SHIP, room, shipG);
         if (shipG != was) {
             for (ServerPlayer p : aboard)

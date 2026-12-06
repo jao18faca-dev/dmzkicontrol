@@ -406,8 +406,11 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
   - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
+- **Poder de luta do anime (5.30):** transformar sobe o poder de luta mostrado como no anime. Super Saiyajin é 50 vezes o poder base (50 milhões viram 2,5 bilhões), SSJ2 100, SSJ3 400, Kaioken x2 a x100, Oozaru 10. Só o número muda; os status continuam os do DMZ. A tabela fica na config (`formBattlePowerMultipliers`).
+- **Nave para Namekusei (5.30):** a sala de dentro ficou maior (cabem 2 a 4 pessoas) e fechada, então a máquina de gravidade do DMZ funciona nela.
 - **HUD de luta (5.29):**
   - Você numa moldura redonda à esquerda e o alvo à direita, com o modelo de verdade dentro, vida em gomos com o pedaço perdido descendo devagar, ki na cor da aura, stamina e o nome da forma.
+  - O poder de luta aparece embaixo das barras e sobe contando quando você transforma.
   - A moldura treme quando você apanha, a vida pisca em vermelho quando está no fim, um brilho corre no ki enquanto você carrega e o alvo entra e sai deslizando.
   - O alvo é o chefe da cena, quem você travou na mira do DMZ ou com quem você acabou de trocar golpes.
   - Contador de golpes com o dano da sequência embaixo da sua moldura.

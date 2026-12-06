@@ -19,9 +19,10 @@ public abstract class BattlePowerDisplayMixin {
         try {
             if (!"Render thread".equals(Thread.currentThread().getName())) return;
             double m = com.dmzkicontrol.config.KiControlConfig.get().playerBattlePowerMultiplier;
-            if (m == 1.0 || m <= 0) return;
+            if (m <= 0) m = 1.0;
             double v = cir.getReturnValue();
             if (v >= Float.MAX_VALUE) return;
+            v *= com.dmzkicontrol.control.FormPower.displayFactor((com.dragonminez.common.stats.StatsData) (Object) this);
             cir.setReturnValue(Math.min((double) Float.MAX_VALUE, v * m));
         } catch (Throwable ignored) {
         }
