@@ -411,6 +411,7 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - O golpe chega na distância certa: chefe grande não bate mais do outro lado da arena, e a câmera de perto mira o tronco dele.
   - Oozaru e Cell Max ganham a martelada com as duas mãos, além da varrida e da pisada.
   - O chefe não repete o mesmo golpe duas vezes seguidas.
+  - A Esfera da Morte do Freeza tem cara própria: vermelha com borda carmim, nascendo na ponta do dedo levantado (a do Beerus continua o sol laranja).
   - O chefe reage pelo peso do golpe: no leve vira a cabeça, no médio dobra ou cambaleia, no forte dobra inteiro em volta do punho, afunda com a martelada ou voa.
 - **Câmera das lutas (5.26):**
   - O enquadramento segue o tamanho real do chefe, para cima e para baixo: close do Cell Jr. e do Kid Boo na altura certa, gigante inteiro no plano.

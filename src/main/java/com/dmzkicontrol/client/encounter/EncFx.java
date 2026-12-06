@@ -383,7 +383,10 @@ public final class EncFx {
                         Vec3 p = hakaiPos(f, s, 0, age / f.dur);
                         double rad = hakaiRad(f, age / f.dur);
                         Vec3 o = new Vec3(r.nextGaussian(), r.nextGaussian(), r.nextGaussian()).normalize().scale(rad);
-                        level.addParticle(ParticleTypes.FLAME, p.x + o.x, p.y + o.y, p.z + o.z, o.x * 0.02, o.y * 0.02, o.z * 0.02);
+                        if (deathBall(s))
+                            level.addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.75f, 0.05f, 0.15f), 2.2f),
+                                    p.x + o.x, p.y + o.y, p.z + o.z, o.x * 0.03, o.y * 0.03, o.z * 0.03);
+                        else level.addParticle(ParticleTypes.FLAME, p.x + o.x, p.y + o.y, p.z + o.z, o.x * 0.02, o.y * 0.02, o.z * 0.02);
                     }
                 }
                 case "fist_clash" -> {
@@ -697,8 +700,10 @@ public final class EncFx {
                         glow(r, p, rad, new float[]{1f, 0.72f, 0.3f}, a * 0.9f);
                         glow(r, p, rad * 0.55, new float[]{1f, 0.97f, 0.85f}, a);
                     }
-                    // estalos vermelhos correndo pela superficie
-                    if (!EncBeams.available()) bolts(r, p.subtract(0, rad * 0.9, 0), rad * 1.8, now, f.seed, new float[]{1f, 0.35f, 0.2f}, a * 0.8f);
+                    // estalos vermelhos correndo pela superficie (na Esfera da Morte sempre, carmim, por cima do shader)
+                    if (deathBall(s) && !f.kind.equals("hakai_win"))
+                        bolts(r, p.subtract(0, rad * 0.9, 0), rad * 1.9, now, f.seed, new float[]{0.85f, 0.08f, 0.2f}, a * 0.7f);
+                    else if (!EncBeams.available()) bolts(r, p.subtract(0, rad * 0.9, 0), rad * 1.8, now, f.seed, new float[]{1f, 0.35f, 0.2f}, a * 0.8f);
                     if (f.kind.equals("hakai_win") && u > 0.35) {
                         double k = (u - 0.35) / 0.65;
                         glow(r, p, rad * (1.5 + 4 * easeOut(k)), new float[]{1f, 0.9f, 0.7f}, a * (float) (1 - k));
@@ -889,8 +894,15 @@ public final class EncFx {
     /** Esferas gigantes acima do chefe (Esfera da Morte, Power Impact, Gigantic Meteor): laranja, ou a cor dele. */
     static int[] bossBall(EncClient.State s) {
         String id = s == null || s.script == null ? "" : s.script.id;
-        if (id.startsWith("beerus") || id.startsWith("frieza") || id.startsWith("golden")) return EncBeams.HAKAI;
+        if (deathBall(s)) return EncBeams.DEATH_BALL;
+        if (id.startsWith("beerus")) return EncBeams.HAKAI;
         return bossBeam(s);
+    }
+
+    /** A esfera grande e a Esfera da Morte do Freeza (nasce na ponta do dedo levantado, vermelha, com estalos carmim). */
+    static boolean deathBall(EncClient.State s) {
+        String id = s == null || s.script == null ? "" : s.script.id;
+        return id.startsWith("frieza") || id.startsWith("golden");
     }
 
     /** Carga do jogador na cor da tecnica dele (borda); a do chefe na cor do chefe. */
@@ -1064,6 +1076,11 @@ public final class EncFx {
                 return over.lerp(bf.add(0, h * 0.6, 0), easeOut(Math.min(1, u / 0.35)));
             }
             default -> {
+                // Esfera da Morte: fica apoiada na ponta do dedo levantado e cresce dali (a mao real, se vista)
+                if (deathBall(s) && b != null) {
+                    Vec3 hand = com.dmzkicontrol.client.body.Hands.hand(b, true);
+                    if (hand != null && hand.y > bf.y + h * 0.7) return hand.add(0, hakaiRad(f, u) * 0.95, 0);
+                }
                 return over;
             }
         }

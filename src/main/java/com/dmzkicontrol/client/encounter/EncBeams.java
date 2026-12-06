@@ -96,6 +96,8 @@ public final class EncBeams {
     public static final int[] RED = {0xFFF0EC, 0xFF6A50, 0xC01810};
     public static final int[] GOLD = {0xFFFFF0, 0xFFE070, 0xFFA000};
     public static final int[] HAKAI = {0xFFF6D8, 0xFFB43C, 0xE0301C};
+    /** Esfera da Morte do Freeza: vermelho-alaranjada com a borda carmim (a do Beerus e o sol laranja do HAKAI). */
+    public static final int[] DEATH_BALL = {0xFFE6D0, 0xFF5A1E, 0x9A0A2A};
     /** Render do DMZ: 5 = Genki Dama, 2 = esfera grande. */
     public static final int GENKI_TYPE = 5, LARGE_TYPE = 2;
 
