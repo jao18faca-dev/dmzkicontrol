@@ -21,6 +21,7 @@ public abstract class DmzSagaBodyMixin {
                 com.dmzkicontrol.client.body.BossPose.apply(e, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor(), state.getPartialTick());
                 com.dmzkicontrol.client.body.BossMoves.apply(e, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor(), state.getPartialTick());
                 com.dmzkicontrol.client.anime.AnimeFx.apply(e, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor(), state.getPartialTick());
+                com.dmzkicontrol.client.body.Maim.apply(e, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor());
                 com.dmzkicontrol.client.body.Hands.track(e, ((software.bernie.geckolib.model.GeoModel) self).getAnimationProcessor());
             }
         } catch (Throwable ignored) {

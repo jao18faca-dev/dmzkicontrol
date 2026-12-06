@@ -121,6 +121,8 @@ public final class EncounterDirector {
         // cabo de guerra / janela
         float progress = 0.5f;
         int[] mash;
+        /** Toques que ainda cabem por jogador (18 por segundo no maximo, com folga de 4 para o atraso da rede). */
+        float[] mashBudget;
         boolean mashDone;
         String[] formAtStart;
         int[] charge;
@@ -702,6 +704,7 @@ public final class EncounterDirector {
         run.resolved = new boolean[b.cues.size()];
         run.broken.clear();
         run.mash = new int[n];
+        run.mashBudget = null;
         run.progress = b.kind == Kind.MASH ? b.startProgress : 0.5f;
         run.mashDone = false;
         run.charge = new int[n];
@@ -749,6 +752,36 @@ public final class EncounterDirector {
             for (var en : run.answers.entrySet()) sb.append(en.getKey()).append(": ").append(en.getValue()[0]).append(" acertos, ")
                     .append(en.getValue()[1]).append(" erros, ").append(en.getValue()[2]).append(" sem resposta; ");
             KiControlMod.LOGGER.info("[Lutas] teclas por jogador - {}", sb);
+        }
+        if (!aborted) summary(run);
+    }
+
+    /**
+     * Resumo da fase no chat, depois que a cena acabou (nada de texto no meio dela): acertos, perfeitos, erros e
+     * deixas sem resposta de cada jogador, e se o cabo de guerra foi vencido.
+     */
+    private static void summary(Run run) {
+        if (run.answers.isEmpty()) return;
+        try {
+            var title = net.minecraft.network.chat.Component.translatable(run.script.phases.get(run.phaseIdx).title);
+            var head = net.minecraft.network.chat.Component.translatable("enc.dmzkicontrol.summary.head", title,
+                    net.minecraft.network.chat.Component.translatable(run.lost ? "enc.dmzkicontrol.summary.lost" : "enc.dmzkicontrol.summary.won"))
+                    .withStyle(net.minecraft.ChatFormatting.GOLD);
+            java.util.List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
+            for (var en : run.answers.entrySet()) {
+                int[] a = en.getValue();
+                int total = a[0] + a[1] + a[2];
+                int pct = total == 0 ? 0 : Math.round(100f * a[0] / total);
+                lines.add(net.minecraft.network.chat.Component.translatable("enc.dmzkicontrol.summary.line", en.getKey(), a[0], a[3], a[1] + a[2], pct)
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+            for (ServerPlayer p : run.players) {
+                if (p.hasDisconnected()) continue;
+                p.sendSystemMessage(head);
+                for (var l : lines) p.sendSystemMessage(l);
+            }
+        } catch (Throwable t) {
+            KiControlMod.LOGGER.debug("[Lutas] resumo: {}", t.toString());
         }
     }
 
@@ -1007,7 +1040,7 @@ public final class EncounterDirector {
             }
             if (res[r] == RES_NONE) {
                 res[r] = RES_MISS;
-                if (r < run.n()) run.answers.computeIfAbsent(run.players.get(r).getGameProfile().getName(), k -> new int[3])[2]++;
+                if (r < run.n()) run.answers.computeIfAbsent(run.players.get(r).getGameProfile().getName(), k -> new int[4])[2]++;
             }
             boolean hit = res[r] >= RES_HIT;
             if (!hit && c.chain >= 0) run.broken.add(r * 10000 + c.chain);
@@ -1049,7 +1082,9 @@ public final class EncounterDirector {
         if (role < 0 || !b.cues.get(cue).involves(role, run.n())) return;
         if (run.res[cue][role] != RES_NONE) return;
         run.res[cue][role] = (byte) Mth.clamp(result, RES_MISS, RES_PERFECT);
-        run.answers.computeIfAbsent(sp.getGameProfile().getName(), k -> new int[3])[run.res[cue][role] >= RES_HIT ? 0 : 1]++;
+        int[] ans = run.answers.computeIfAbsent(sp.getGameProfile().getName(), k -> new int[4]);
+        ans[run.res[cue][role] >= RES_HIT ? 0 : 1]++;
+        if (run.res[cue][role] >= RES_PERFECT) ans[3]++;
         run.off[cue][role] = offset;
     }
 
@@ -1069,9 +1104,19 @@ public final class EncounterDirector {
     private static void tickMash(Run run, Beat beat, int t, long now) {
         int n = run.n();
         int total = 0;
-        for (int i = 0; i < n; i++) total += run.mash[i];
+        if (run.mashBudget == null || run.mashBudget.length != run.mash.length) {
+            run.mashBudget = new float[run.mash.length];
+            Arrays.fill(run.mashBudget, 4f);
+        }
+        for (int i = 0; i < n; i++) {
+            // autoclicker nao ganha sozinho: acima de ~18 toques por segundo o resto nao conta
+            run.mashBudget[i] = Math.min(4f, run.mashBudget[i] + 0.9f);
+            int used = Math.min(run.mash[i], (int) run.mashBudget[i]);
+            run.mashBudget[i] -= used;
+            total += used;
+        }
         float share = 0.5f + 0.5f * n;
-        run.progress += total * beat.gain / share - beat.pushAt(t);
+        run.progress += total * beat.gain / share - beat.pushAt(t, run.progress);
         run.progress = Mth.clamp(run.progress, 0f, 1f);
         byte[] recent = new byte[n];
         for (int i = 0; i < n; i++) recent[i] = (byte) Math.min(127, run.mash[i]);

@@ -406,6 +406,12 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
   - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
+- **QTE (5.28):**
+  - Cabo de guerra mais disputado: o chefe empurra mais forte e junta o resto da força quando você está quase vencendo. Autoclicker não ganha sozinho.
+  - Teclas com ícone da técnica (dois dedos do Teletransporte, alvo do Sentir o ki, raio da transformação) e som diferente para cada tipo.
+  - No fim de cada fase, um resumo no chat: acertos, perfeitos e erros de cada um.
+  - No Sentir o ki a resposta varia: bloqueio, braços cruzados, direto, gancho, chute giratório, uppercut.
+  - Androide 19: ele agarra seus braços para sugar a energia e você arranca as mãos dele, como o Vegeta no anime.
 - **Golpes e reações (5.27):**
   - Chefes com cotovelo e joelho (Cell, Freeza, Boo e os outros das sagas) dobram o braço no preparo do soco e a perna no chute, e esticam no contato.
   - O golpe chega na distância certa: chefe grande não bate mais do outro lado da arena, e a câmera de perto mira o tronco dele.

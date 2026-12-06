@@ -192,9 +192,22 @@ public final class EncScript {
 
         public Beat mustWin() { this.endOnLose = true; return this; }
 
+        /**
+         * Forca do chefe no tick t. Desde a 5.23.0 todo toque conta: o cabo de guerra que se segurava com 4-5
+         * toques por segundo sobe ate ~6,5 por segundo (os que ja eram mais duros ficam como estao).
+         */
         public float pushAt(int t) {
-            float p = push * (1f + 0.35f * (float) Math.sin(t / 9.0));
+            float rate = 20f * push / Math.max(1e-4f, gain);
+            float k = Math.max(1f, Math.min(1.35f, 6.5f / Math.max(0.1f, rate)));
+            float p = push * k * (1f + 0.35f * (float) Math.sin(t / 9.0));
             for (int[] s : surges) if (t >= s[0] && t < s[1]) p *= 2.3f;
+            return p;
+        }
+
+        /** Perto de vencer, o chefe junta o resto da forca (o feixe dele volta um pouco antes do ultimo empurrao). */
+        public float pushAt(int t, float progress) {
+            float p = pushAt(t);
+            if (progress > 0.8f) p *= 1f + (progress - 0.8f) * 2.5f;
             return p;
         }
 

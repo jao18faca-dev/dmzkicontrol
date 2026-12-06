@@ -431,8 +431,8 @@ public final class EncHud implements IGuiOverlay {
             if (mine && c.sense) {
                 // sentir o ki: o estalo na borda do lado por onde ele vem, com a tecla ali mesmo
                 Key side = EncClient.need(c);
-                if (answered == null) senseEdge(g, side, t - (c.t - EncClient.SENSE_HINT), w, h);
-                if (t < c.t - EncClient.SENSE_HINT) continue;
+                if (answered == null) senseEdge(g, side, t - (c.t - EncClient.senseHint()), w, h);
+                if (t < c.t - EncClient.senseHint()) continue;
                 if (answered != null && now(0) - s.mineAt.get(c.index) > 10) continue;
                 float cx = side == Key.LEFT ? w * 0.12f : side == Key.RIGHT ? w * 0.88f : w * 0.5f;
                 float cy = side == Key.UP ? h * 0.2f : h * 0.5f;
@@ -479,10 +479,10 @@ public final class EncHud implements IGuiOverlay {
      * (esquerda, direita ou em cima), mais forte no instante de apertar.
      */
     private static void senseEdge(GuiGraphics g, Key side, double age, int w, int h) {
-        if (age < 0 || age > EncClient.SENSE_HINT + 10) return;
-        float k = (float) Mth.clamp(age / EncClient.SENSE_HINT, 0, 1);
+        if (age < 0 || age > EncClient.senseHint() + 10) return;
+        float k = (float) Mth.clamp(age / EncClient.senseHint(), 0, 1);
         float flick = (float) (0.75 + 0.25 * Math.sin(age * 3.1));
-        float a = (0.25f + 0.6f * k) * flick * (float) Mth.clamp((EncClient.SENSE_HINT + 10 - age) / 4.0, 0, 1);
+        float a = (0.25f + 0.6f * k) * flick * (float) Mth.clamp((EncClient.senseHint() + 10 - age) / 4.0, 0, 1);
         int depth = Math.round((side == Key.UP ? h : w) * (0.05f + 0.07f * k));
         int strips = 10;
         for (int i = 0; i < strips; i++) {
@@ -549,7 +549,7 @@ public final class EncHud implements IGuiOverlay {
         if (inWin && answered == null) disc(g, cx, cy, b * 0.85f, DmzStyle.argb(0.25f * k1 * (float) (0.6 + 0.4 * Math.sin(t * 2.5)), GOLD));
         // brilho de cima (tecla com volume)
         disc(g, cx - b * 0.25f, cy - b * 0.3f, b * 0.35f, DmzStyle.argb(0.10f * k1, 0xFFFFFF));
-        DmzStyle.text(g, Component.literal(glyph(key)), cx, cy - 5 * scale * 1.4f * popIn, 1.7f * scale * popIn, 0.5f, 0xFFFFFF, k1);
+        DmzStyle.text(g, Component.literal(glyph(key, c)), cx, cy - 5 * scale * 1.4f * popIn, 1.7f * scale * popIn, 0.5f, 0xFFFFFF, k1);
         DmzStyle.text(g, keyName(key), cx, cy + b + 5, 1.15f * scale, 0.5f, 0xFFFFFF, k1);
         if (c.mode == EncScript.Mode.ALL && scale >= 1f) {
             DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.together"), cx, cy - base * 3.4f, 1.0f, 0.5f, GOLD, k1);
@@ -612,6 +612,18 @@ public final class EncHud implements IGuiOverlay {
         int gg = Math.round(((a >> 8) & 0xFF) * (1 - k) + ((b >> 8) & 0xFF) * k);
         int bb = Math.round((a & 0xFF) * (1 - k) + (b & 0xFF) * k);
         return (r << 16) | (gg << 8) | bb;
+    }
+
+    /**
+     * Desenho dentro da tecla: o da acao quando a deixa e uma tecnica (dois dedos do Teletransporte, o alvo do
+     * Sentir o ki); senao a seta ou o golpe.
+     */
+    private static String glyph(Key k, Cue c) {
+        if (c != null && c.sense) return "◎";
+        EncClient.State s = EncClient.state();
+        String cap = s == null || s.beat() == null ? null : s.beat().caption;
+        if (cap != null && cap.endsWith(".teleport")) return "✌";
+        return glyph(k);
     }
 
     private static String glyph(Key k) {
@@ -716,8 +728,9 @@ public final class EncHud implements IGuiOverlay {
         Component kiName = ki != null ? ki.getTranslatedKeyMessage() : keyName(Key.ATTACK);
         float y = h * 0.80f;
         if (s.charged[s.myRole] == 0) {
-            chip(g, act, Component.translatable("enc.dmzkicontrol.window_transform"), w / 2f - 70, y, a, GOLD);
-            chip(g, kiName, Component.translatable("enc.dmzkicontrol.window_charge"), w / 2f + 70, y, a, 0xBFE8FF);
+            // raio da transformacao e a chama da carga na frente do nome
+            chip(g, act, Component.literal("⚡ ").append(Component.translatable("enc.dmzkicontrol.window_transform")), w / 2f - 70, y, a, GOLD);
+            chip(g, kiName, Component.literal("✷ ").append(Component.translatable("enc.dmzkicontrol.window_charge")), w / 2f + 70, y, a, 0xBFE8FF);
         }
         float left = (float) Mth.clamp(1 - t / beat.len, 0, 1);
         float bw = w * 0.22f;

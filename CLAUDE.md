@@ -228,7 +228,7 @@ O dono vai rodar uma sessão de esforço máximo para arrumar as animações dos
    - Rodízio sem repetir; mais golpes de gigante.
    - Reações novas da CMU (queda, lançado, dobrar); trocar o `hurt_down` do DMZ.
    - Reação pelo peso do golpe.
-7. **QTE e coreografia.**
+7. **QTE e coreografia.** — feito na 5.28.0 sem teste no dev (`pushAt`, `mashBudget`, `senseHint`, ícones, `summary`, `GUARDS`/`COUNTERS`, mãos do 19); "mais lances por chefe" segue aberto: um por vez, conferido no anime.
    - Força do chefe no cabo de guerra refeita (cada toque conta desde a 5.23.0).
    - Espaço mínimo nas cadeias.
    - Dica do Sentir o ki com ping.

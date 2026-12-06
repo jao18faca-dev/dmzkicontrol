@@ -387,6 +387,7 @@ public final class EncClient {
         EncTech.clear();
         com.dmzkicontrol.client.body.Hands.clear();
         com.dmzkicontrol.client.body.BodyDent.clear();
+        com.dmzkicontrol.client.body.Maim.clear();
         com.dmzkicontrol.client.body.BossPose.clear();
         com.dmzkicontrol.client.body.BossMoves.clear();
         com.dmzkicontrol.client.anime.AnimeFx.clear();
@@ -455,11 +456,11 @@ public final class EncClient {
             if (beat.kind == Kind.PROMPT && S.variant == 0) {
                 for (Cue c : beat.cues) {
                     // sentir o ki: um estalo do lado por onde o chefe vai aparecer (so quem responde ouve)
-                    if (c.sense && tt == c.t - SENSE_HINT && c.involves(S.myRole, S.n())) senseSound(c);
+                    if (c.sense && tt == c.t - senseHint() && c.involves(S.myRole, S.n())) senseSound(c);
                     // tecla aparecendo: um estalo curto (so a primeira de uma cadeia; sentir o ki ja tem o dele)
                     if (!demo && !c.sense && tt == c.t - c.lead && (c.chain < 0 || c.chainPos == 0)
                             && c.active(S.n()) && c.involves(S.myRole, S.n()) && !S.watching && mc.player != null)
-                        mc.player.playSound(SoundEvents.NOTE_BLOCK_HAT.value(), 0.35f, 1.7f);
+                        keySound(mc, need(c));
                     for (Ev ev : c.tell) {
                         if (c.t + ev.t != tt) continue;
                         int r = c.role(S.n());
@@ -943,6 +944,34 @@ public final class EncClient {
 
     /** Quanto antes da deixa o lado do chefe se denuncia (estalo na borda da tela e no som). */
     public static final int SENSE_HINT = 10;
+
+    /**
+     * Aviso do Sentir o ki com o ping de quem joga: o chefe que reaparece vem do servidor e chega atrasado na tela,
+     * entao o estalo vem antes (ate 6 ticks a mais).
+     */
+    public static int senseHint() {
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            var info = mc.getConnection() == null || mc.player == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
+            return SENSE_HINT + (info == null ? 0 : Math.min(6, Math.max(0, info.getLatency()) / 50));
+        } catch (Throwable t) {
+            return SENSE_HINT;
+        }
+    }
+
+    /**
+     * Estalo da tecla aparecendo, um por tipo: golpe agudo e seco, desvio de lado mais grave, cima e baixo no meio,
+     * salto com o bumbo (da para saber o que vem sem olhar).
+     */
+    private static void keySound(Minecraft mc, Key k) {
+        if (mc.player == null) return;
+        switch (k == null ? Key.ATTACK : k) {
+            case ATTACK -> mc.player.playSound(SoundEvents.NOTE_BLOCK_HAT.value(), 0.4f, 1.8f);
+            case LEFT, RIGHT, DODGE -> mc.player.playSound(SoundEvents.NOTE_BLOCK_HAT.value(), 0.4f, 1.15f);
+            case UP, DOWN -> mc.player.playSound(SoundEvents.NOTE_BLOCK_SNARE.value(), 0.3f, 1.5f);
+            case JUMP -> mc.player.playSound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 0.45f, 1.2f);
+        }
+    }
 
     private static void senseSound(Cue c) {
         Minecraft mc = Minecraft.getInstance();

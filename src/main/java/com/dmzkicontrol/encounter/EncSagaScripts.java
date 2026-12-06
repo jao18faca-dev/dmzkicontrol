@@ -461,6 +461,12 @@ final class EncSagaScripts {
      * Duelo de velocidade: o chefe some e aparece colado em cada um; defende ou devolve na hora. Com
      * {@code wave}, cada choque solta uma onda de choque (os golpes que tremem o ceu).
      */
+    /** Defesas do duelo de velocidade: {pose, tick do choque, som}. */
+    private static final String[][] GUARDS = {{"base.block", "3", "block1"}, {"dbz_cross_block", "3", "block2"}, {"deflect", "2", "block1"}};
+    /** Contra-ataques: {pose, tick do contato (o do golpe no jogador), som}. */
+    private static final String[][] COUNTERS = {{"mc_cross", "5", "punch3"}, {"mc_hook", "4", "punch3"}, {"mc_roundhouse", "7", "punch3"},
+            {"mc_uppercut2", "6", "punch3"}, {"sx_spin_backfist", "7", "punch3"}};
+
     static Beat speedDuel(Phase p, int len, Key[] keys, float dmg, boolean wave) {
         // Sentir o ki: o chefe some num zanzoken e reaparece colado de um lado sorteado (esquerda, direita ou em
         // cima). Nenhuma tecla na tela: um estalo na borda e o som entregam o lado, e e para la que se aperta.
@@ -476,10 +482,13 @@ final class EncSagaScripts {
             c.tell(-21, BOSS).move(MoveKind.ABS, 0, p.lift + 30, -30, 1f);
             c.tell(-5, BOSS).senseMove(c.index);
             c.tell(-1, BOSS).boss("attack:in1");
+            // a troca varia como no anime: defesas diferentes e o contra-ataque com soco, gancho ou chute
+            // (cada duelo comeca num ponto diferente da lista, pelo tamanho dele)
             boolean block = i % 2 == 0;
-            EncScript.Ev ans = c.onHit(0, SELF).pose(block ? "base.block" : "mc_cross", 10).snd(d(block ? "block1" : "punch3"));
+            String[] mv = block ? GUARDS[(i / 2 + len) % GUARDS.length] : COUNTERS[(i / 2 + len) % COUNTERS.length];
+            EncScript.Ev ans = c.onHit(0, SELF).pose(mv[0], 10).snd(d(mv[2]));
             if (!block) ans.move(MoveKind.CLOSE, 1.34, 0, 0, 0.9f);
-            c.onHit(block ? 3 : 5, BOSS).fx(block ? "deflect_spark" : "impact_star", 7).size(wave ? 1.2f : 1f).impact(wave ? 2 : 1)
+            c.onHit(Integer.parseInt(mv[1]), BOSS).fx(block ? "deflect_spark" : "impact_star", 7).size(wave ? 1.2f : 1f).impact(wave ? 2 : 1)
                     .shake(wave ? 1.6f : 1f).boss(HURTS[i % HURTS.length]).shove(0.7f);
             if (wave) c.onHit(4, SELF).fx("shockwave", 10).size(0.7f);
             c.onMiss(0, SELF).pose("hit_recoil", 12).fx("impact_star", 7).impact(1).shake(1.6f).snd(d("critic_punch1"));
@@ -1116,6 +1125,7 @@ final class EncSagaScripts {
         speedDuel(p, 100, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK, Key.RIGHT}, 0.006f, false);
         drain(p, 180);
         volley(p, 100, cap("dodge"), new int[]{26, 52, 76}, new Key[]{Key.DODGE, Key.DODGE, Key.UP}, "boss_laser", 1.0f, d("laserbeam"));
+        a19Hands(p);
 
         p = s.phase(0.20f, t("big_bang")).distance(9).lift(1.0);
         Beat b = p.beat(Kind.CINE, 50);
@@ -1134,6 +1144,38 @@ final class EncSagaScripts {
         c.onMiss(0, SELF).pose("hit_recoil", 10);
         q.ev(64, ALL).pose("base.fly_idle", 10);
         return s;
+    }
+
+    /**
+     * O Super Vegeta e o 19 (Dragon Ball Z 130 / Kai 61): o androide agarra os bracos dele para sugar a energia, o
+     * Vegeta puxa e as maos do 19 saem pelos pulsos, ainda presas nos bracos dele. O 19 olha os tocos com medo.
+     */
+    private static void a19Hands(Phase p) {
+        Beat b = p.beat(Kind.CINE, 34);
+        b.shot(0, 0, "mid", 4.2, 1.2, 1.0, "mid", 0, 1.4, 0, 0.9f, 4f)
+                .shot(16, 0, "p0", -0.6, 1.5, 1.4, "boss", 0, 1.3, 0, 0.6f, -5f);
+        b.ev(0, BOSS).fx("afterimage", 10).snd(ZANZOKEN, 1f, 0.8f).moveTo(0, 0, 0, -1.0, 1f);
+        b.ev(8, BOSS).boss("attack:dmz").fx("grab", 54, 0);
+        b.ev(10, BOSS).fx("boss_charge", 60).boss("charge_on").snd(d("ki_charge_loop"), 0.7f, 0.6f);
+        b.ev(12, 0).pose("clench", 60);
+        b.ev(12, OTHERS).pose("dbz_guard", 34).n(2, 4);
+
+        Beat q = p.beat(Kind.PROMPT, 64).caption(cap("break_free"));
+        q.shot(0, 0, "boss", 0.7, 1.5, 1.6, "p0", 0, 1.3, 0, 0.6f, 5f)
+                .shot(34, 0, "mid", 3.8, 0.8, 0.4, "mid", 0, 1.4, 0, 0.95f, -8f);
+        Cue c = together(q, 26, Key.ATTACK, 0.08f);
+        c.onHit(0, SELF).pose("arms_wide", 20).fx("aura_burst", 14).snd(d("aura_start"), 1f, 1.3f);
+        c.onSync(2, BOSS).fx("lose_hand_r", 4).impact(3).shake(3.5f).boss("charge_off").snd(d("critic_punch2"), 1.2f, 0.6f);
+        c.onSync(2, BOSS).fx("lose_hand_l", 4).snd(d("block3"), 1f, 0.5f);
+        c.onSync(3, BOSS).boss("attack:rx_stagger").move(MoveKind.ABS, 0, p.lift, 2.0, 0.4f);
+        c.onPartial(2, BOSS).fx("lose_hand_r", 4).impact(2).shake(2.5f).boss("charge_off").snd(d("critic_punch1"), 1f, 0.7f);
+        c.onPartial(3, BOSS).boss("attack:rx_stagger").move(MoveKind.ABS, 0, p.lift, 1.6, 0.4f);
+        c.onMiss(0, SELF).pose("tremble", 20).hurt(0.06f).fx("burst", 8).size(0.5f).impact(1);
+        c.onMiss(0, BOSS).boss("charge_off");
+        c.onMiss(10, BOSS).move(MoveKind.ABS, 0, p.lift, 0, 0.4f);
+        // o 19 encara os tocos e recua: o androide sente medo
+        q.ev(40, BOSS).boss("attack:rx_block_push").move(MoveKind.ABS, 0, p.lift, 3.0, 0.3f);
+        q.ev(56, ALL).move(MoveKind.LANE, 0, 0, 0, 0.3f).pose("dbz_guard", 8);
     }
 
     /** Cell Imperfeito: o ferrao do rabo sugando, o Taiyoken e o Kamehameha copiado. */

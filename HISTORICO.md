@@ -342,7 +342,18 @@
 
 - **5.27.1 — Esfera da Morte com cara própria (sobra do bloco 4).** Freeza e Freeza Dourado (`EncFx.deathBall`): cores `EncBeams.DEATH_BALL` (vermelho-alaranjada, borda carmim; o Beerus fica com o sol laranja do `HAKAI`), a esfera apoiada na ponta do dedo levantado enquanto cresce (`Hands.hand`, só se a mão estiver acima de 70% da altura; senão fica sobre a cabeça como antes), pó carmim no lugar das chamas e estalos carmim por cima do shader. Sobra do bloco 3 conferida: só 3 avisos passam de 20 ticks (a arrancada do Cell, que é ponte de propósito para a batida da arrancada, e duas crateras que ficam no chão). Não visto no dev.
 
+- **5.28.0 — Rodada das animações, bloco 7 (QTE e coreografia) e um lance novo.**
+  - Cabo de guerra (`Beat.pushAt`): com todo toque contando (5.23.0), a maioria se segurava com 4–5 toques/s. A força do chefe sobe até o equilíbrio dar ~6,5 toques/s (fator até 1,35; os que já eram mais duros não mudam). Acima de 80% de progresso o chefe empurra até 1,5× (o último empurrão do anime). Teto de ~18 toques/s por jogador (`Run.mashBudget`, folga de 4 para o atraso da rede): autoclicker não vence sozinho. `/dmzdemo` manda 20/s e continua vencendo.
+  - Sentir o ki: o aviso vem `10 + min(6, ping/50)` ticks antes (`EncClient.senseHint`), porque o chefe que reaparece vem do servidor.
+  - Teclas: dois dedos (✌) na deixa de Teletransporte, alvo (◎) no Sentir o ki, raio (⚡) em Transformar e estrela (✷) em Carregar ki. Som por tipo de tecla ao aparecer (golpe agudo, lado grave, cima/baixo caixa, salto bumbo).
+  - Resumo no chat depois da fase (nunca durante): acertos, perfeitos, erros e porcentagem por jogador (`EncounterDirector.summary`; `answers` ganhou a contagem de perfeitos).
+  - Duelo de velocidade: as respostas variam (`GUARDS`: bloqueio, braços cruzados, desvio de mão; `COUNTERS`: direto, gancho, chute giratório, uppercut, backfist giratório), começando num ponto diferente a cada duelo. Antes era sempre bloqueio e direto.
+  - Lance novo 1:1 (DBZ 130 / Kai 61): o 19 agarra os braços do jogador para sugar; no aperto juntos as duas mãos dele saem pelo pulso (`fx lose_hand_r/l`, `client/body/Maim` esconde o `*_forearm` até o fim da cena) e ele recua. Acerto parcial arranca uma só.
+  - Erro corrigido: 4 chaves de tradução repetidas (guia das sagas do Moro e do Granolah) no `pt_br` e no `en_us`; ficou a versão que já valia.
+  - Não visto no dev.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.28.0: força do chefe nos cabos de guerra (deve pedir mais toques, e virar contra perto do fim), ícones e sons das teclas, resumo no chat no fim da fase, respostas variadas no Sentir o ki, Androide 19 perdendo as mãos (`/dmzluta a19`; conferir se o antebraço some no modelo dele e volta no fim da cena).
 - 5.27.1: Esfera da Morte do Freeza (fase final do Freeza Dourado, `/dmzluta freezadourado 1`): vermelha com borda carmim, nascendo no dedo levantado e crescendo dali.
 - 5.27.0: golpes com cotovelo e joelho dobrando nos chefes de saga (Cell, Freeza, Boo…), distância do golpe em chefe grande e pequeno, martelada do Oozaru e do Cell Max, golpes sem repetir em sequência, chefe dobrando e afundando nos golpes fortes (antes caía de lado com o `hurt_down` do DMZ).
 - 5.26.0: câmera — close de chefe pequeno (Cell Jr., Kid Boo) e gigante (Oozaru), luta perto de morro e paredão (a câmera deve girar ou subir, sem pular), planos de longe no mundo com morros, sequência de cortes (nada de cortes demais em fila), dupla e grupo grande cabendo na tela, o plano do inchaço do Cell que ficava quase no chão.

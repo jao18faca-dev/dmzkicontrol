@@ -241,6 +241,16 @@ public final class EncFx {
         switch (f.kind) {
             case "gut_dent" -> com.dmzkicontrol.client.body.BodyDent.hit(ent(f.src), f.size, f.dur);
             case "grab" -> com.dmzkicontrol.client.body.BossPose.grab(ent(f.src), ent(f.dst), f.dur);
+            case "lose_hand_r", "lose_hand_l" -> {
+                // a mao arrancada (o Androide 19 sem os absorvedores): o antebraco some e solta faisca e oleo
+                boolean right = f.kind.endsWith("_r");
+                Entity be = ent(f.src);
+                Vec3 h = be == null ? null : com.dmzkicontrol.client.body.Hands.hand(be, right);
+                Vec3 at = h != null ? h : c;
+                com.dmzkicontrol.client.body.Maim.cut(be, right ? "right_forearm" : "left_forearm");
+                for (int i = 0; i < 14; i++) level.addParticle(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, r.nextGaussian() * 0.35, r.nextGaussian() * 0.35 + 0.1, r.nextGaussian() * 0.35);
+                for (int i = 0; i < 6; i++) level.addParticle(ParticleTypes.SMOKE, at.x, at.y, at.z, r.nextGaussian() * 0.05, 0.04, r.nextGaussian() * 0.05);
+            }
             case "afterimage" -> {
                 // zanzoken limpo: so as faixas desenhadas e duas faiscas; nuvem e clarao do Minecraft sujavam a tela
                 for (int i = 0; i < 2; i++) level.addParticle(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, r.nextGaussian() * 0.2, r.nextGaussian() * 0.2, r.nextGaussian() * 0.2);
