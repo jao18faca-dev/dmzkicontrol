@@ -2,7 +2,8 @@
 alguns quadros de cada animacao, de lado e de frente, numa folha PNG. Serve para conferir golpes e reacoes
 antes de testar no jogo (braco para tras, perna torta, giro errado).
 
-Uso: py tools/animation/preview.py cutscene.animation.json saida.png nome1 nome2 ...
+Uso: py tools/animation/preview.py cutscene.animation.json saida.png nome1 nome2 ... [--chefe]
+     (--chefe: esqueleto de chefe de saga, com cotovelo e joelho)
      (nomes sem o prefixo dmzkicontrol.cs.; quadros = --frames 8)
 
 Convencao do GeckoLib: geometria com x espelhado, giro = Rz(z) * Ry(-y) * Rx(-x) no pivo, frente em -Z.
@@ -28,7 +29,23 @@ RIG = {
     "right_leg": dict(parent="root", pivot=(-1.9, 12, 0), cubes=[((-3.9, 0, -2), (4, 12, 4))]),
     "left_leg": dict(parent="root", pivot=(1.9, 12, 0), cubes=[((-0.1, 0, -2), (4, 12, 4))]),
 }
-COLORS = {"body": "#3b6fb6", "head": "#e8c39e", "right_arm": "#d9534f", "left_arm": "#5cb85c",
+# chefe de saga do DMZ (saga_cell_perfect.geo.json): braco e perna em dois cubos, com cotovelo e joelho
+RIG_BOSS = {
+    "root": dict(parent=None, pivot=(0, 0, 0), cubes=[]),
+    "waist": dict(parent="root", pivot=(0, 12, 0), cubes=[]),
+    "body": dict(parent="waist", pivot=(0, 24, 0), cubes=[((-4, 12, -2), (8, 12, 4))]),
+    "head": dict(parent="waist", pivot=(0, 24, 0), cubes=[((-4, 24, -4), (8, 8, 8))]),
+    "right_arm": dict(parent="waist", pivot=(-5, 22, 0), cubes=[((-8, 18, -2), (4, 6, 4))], chan="right_arm_e"),
+    "right_forearm": dict(parent="right_arm", pivot=(-6, 19, 0), cubes=[((-8, 12, -2), (4, 6, 4))]),
+    "left_arm": dict(parent="waist", pivot=(5, 22, 0), cubes=[((4, 18, -2), (4, 6, 4))], chan="left_arm_e"),
+    "left_forearm": dict(parent="left_arm", pivot=(6, 19, 0), cubes=[((4, 12, -2), (4, 6, 4))]),
+    "right_leg": dict(parent="root", pivot=(-1.9, 12, 0), cubes=[((-3.9, 6, -2), (4, 6, 4))], chan="right_leg_e"),
+    "right_knee": dict(parent="right_leg", pivot=(-1.9, 6, 0), cubes=[((-3.9, 0, -2), (4, 6, 4))]),
+    "left_leg": dict(parent="root", pivot=(1.9, 12, 0), cubes=[((-0.1, 6, -2), (4, 6, 4))], chan="left_leg_e"),
+    "left_knee": dict(parent="left_leg", pivot=(1.9, 6, 0), cubes=[((-0.1, 0, -2), (4, 6, 4))]),
+}
+COLORS = {"right_forearm": "#f08a87", "left_forearm": "#8fd98f", "right_knee": "#c95a57", "left_knee": "#5aa85a",
+          "body": "#3b6fb6", "head": "#e8c39e", "right_arm": "#d9534f", "left_arm": "#5cb85c",
           "right_leg": "#a33b38", "left_leg": "#3d8b3d"}
 
 
@@ -69,11 +86,13 @@ def flip(v):
     return np.array([-v[0], v[1], v[2]])
 
 
-def pose(anim, t):
+def pose(anim, t, rig=None):
     """Matriz 4x4 de cada osso no espaco do modelo (pixels)."""
+    rig = rig or RIG
     world = {}
-    for name, b in RIG.items():
-        rot = channel(anim, name if name != "body" else "__none__", "rotation", t)
+    for name, b in rig.items():
+        ch = b.get("chan") if b.get("chan") in anim.get("bones", {}) else name
+        rot = channel(anim, ch if name != "body" else "__none__", "rotation", t)
         pos = channel(anim, name if name != "body" else "__none__", "position", t)
         R = rz(math.radians(rot[2])) @ ry(math.radians(-rot[1])) @ rx(math.radians(-rot[0]))
         piv = flip(np.array(b["pivot"], dtype=float))
@@ -86,9 +105,9 @@ def pose(anim, t):
     return world
 
 
-def boxes(world):
+def boxes(world, rig=None):
     out = []
-    for name, b in RIG.items():
+    for name, b in (rig or RIG).items():
         for (o, s) in b["cubes"]:
             o = np.array(o, dtype=float); s = np.array(s, dtype=float)
             x0, x1 = -(o[0] + s[0]), -o[0]
@@ -101,8 +120,8 @@ def boxes(world):
     return out
 
 
-def draw(ax, world, elev, azim, title):
-    for name, faces in boxes(world):
+def draw(ax, world, elev, azim, title, rig=None):
+    for name, faces in boxes(world, rig):
         # matplotlib: x, z(profundidade), y(cima)
         fs = [[(v[0], v[2], v[1]) for v in face] for face in faces]
         ax.add_collection3d(Poly3DCollection(fs, facecolor=COLORS.get(name, "#999"), edgecolor="k", linewidths=0.3, alpha=0.95))
@@ -116,6 +135,10 @@ def draw(ax, world, elev, azim, title):
 def main():
     args = sys.argv[1:]
     frames = 8
+    rig = None
+    if "--chefe" in args:
+        args.remove("--chefe")
+        rig = RIG_BOSS
     if "--frames" in args:
         i = args.index("--frames"); frames = int(args[i + 1]); del args[i:i + 2]
     src, out, names = args[0], args[1], args[2:]
@@ -127,12 +150,12 @@ def main():
         L = float(a["animation_length"])
         for f in range(frames):
             t = L * f / (frames - 1)
-            w = pose(a, t)
+            w = pose(a, t, rig)
             # lado: camera a direita do boneco (frente dele = -Z = para a esquerda da imagem)
             ax = fig.add_subplot(rows, frames, (2 * r) * frames + f + 1, projection="3d")
-            draw(ax, w, 8, 0, f"{n} {t:.2f}s lado")
+            draw(ax, w, 8, 0, f"{n} {t:.2f}s lado", rig)
             ax = fig.add_subplot(rows, frames, (2 * r + 1) * frames + f + 1, projection="3d")
-            draw(ax, w, 12, -90, "frente")
+            draw(ax, w, 12, -90, "frente", rig)
     plt.tight_layout()
     plt.savefig(out)
     print("ok", out)

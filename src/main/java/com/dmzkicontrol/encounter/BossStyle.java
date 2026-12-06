@@ -120,7 +120,7 @@ public final class BossStyle {
         String id = entityId.substring(entityId.indexOf(':') + 1);
         // gigantes: nada de soco; pisa, varre com a mao, raio pela boca, rugido
         if (id.contains("ozaru") || id.contains("cell_max"))
-            return new BossStyle(true, m("bx_swat", "bx_stomp"), "bx_mouth_beam", "boss_laser",
+            return new BossStyle(true, m("bx_swat", "bx_stomp", "bx_hammer"), "bx_mouth_beam", "boss_laser",
                     id.contains("cell_max") ? p(Piece.STOMP, Piece.MOUTH_BEAM, Piece.SWAT, Piece.BARRIER)
                             : p(Piece.STOMP, Piece.SWAT, Piece.MOUTH_BEAM, Piece.ROAR),
                     id.contains("cell_max") ? p(Piece.MOUTH_BEAM, Piece.STOMP, Piece.BARRIER) : p(Piece.MOUTH_BEAM, Piece.ROAR, Piece.STOMP));

@@ -672,7 +672,7 @@ public final class EncClient {
                     com.dmzkicontrol.client.body.BossMoves.fire(e, Math.max(20, ev.fxDur));
             }
             if (role < 0 && ev.bossAnim != null && localBossAnim(ev.bossAnim) && e instanceof software.bernie.geckolib.animatable.GeoEntity geo
-                    && !com.dmzkicontrol.client.body.BossMoves.hurt(e, ev.bossAnim)) {
+                    && !com.dmzkicontrol.client.body.BossMoves.hurt(e, ev.bossAnim, ev.impact)) {
                 try {
                     geo.triggerAnim("hurt_controller", ev.bossAnim);
                 } catch (Throwable ignored) {
@@ -782,16 +782,17 @@ public final class EncClient {
                 bd.swingStart = mc.level == null ? -1 : mc.level.getGameTime();
                 bd.swingDur = Math.max(4, (int) m.z());
                 bd.swingTurns = m.y();
-                bd.swingR = m.x() * bossScale(b);
+                bd.swingR = reach(m.x(), b);
                 bd.swingAng0 = Math.atan2(a.x - bl.x, a.z - bl.z);
             }
             case CLOSE -> {
                 Entity b = S.boss();
                 Vec3 bl = b != null ? S.local(b.position()) : new Vec3(0, S.phase.lift, 0);
                 // x > 0: distancia exata do golpe (centro a centro), medida para o membro encostar no chefe
-                double reach = m.x() > 0 ? m.x() * bossScale(b) : 0.8 + (b != null ? b.getBbWidth() * 0.5 : 0.3);
-                double ang = Math.toRadians(((S.n() - 1) / 2.0 - role) * 40.0);
-                a = bl.add(Math.sin(ang) * reach, m.y(), Math.cos(ang) * reach + m.z());
+                double reach = m.x() > 0 ? reach(m.x(), b) : 0.8 + (b != null ? b.getBbWidth() * 0.5 : 0.3);
+                // grupo grande no gigante: abre menos o leque (o arco ja e largo)
+                double ang = Math.toRadians(((S.n() - 1) / 2.0 - role) * 40.0 / Math.max(1.0, bossScale(b) * 0.6));
+                a = bl.add(Math.sin(ang) * reach, m.y() + torso(b), Math.cos(ang) * reach + m.z());
             }
             default -> {}
         }
@@ -901,6 +902,20 @@ public final class EncClient {
 
     /** O personagem sempre encara o chefe (durante a cena o mouse nao gira o corpo). */
     /** Chefes maiores que o Cell (hitbox 0.8) ficam proporcionalmente mais longe. */
+    /**
+     * Distancia de golpe centro a centro: a medida do roteiro foi feita num chefe da largura do jogador (0,6);
+     * no chefe mais largo soma a meia largura a mais (multiplicar mandava o soco no gigante para 12 blocos).
+     */
+    private static double reach(double x, Entity b) {
+        return b == null ? x : x + Math.max(0, (b.getBbWidth() - 0.6) * 0.5);
+    }
+
+    /** No gigante o golpe sobe ate o tronco dele (o jogador batia no tornozelo). */
+    private static double torso(Entity b) {
+        if (b == null || b.getBbHeight() <= 3.2) return 0;
+        return Math.min(b.getBbHeight() * 0.5 - 1.0, 6.0);
+    }
+
     private static double bossScale(Entity b) {
         return b == null ? 1.0 : Math.max(1.0, b.getBbWidth() / 0.8);
     }

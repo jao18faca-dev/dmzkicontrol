@@ -25,6 +25,10 @@ from retarget import load, to_anim, anim_json  # noqa: E402
 FPS = 40
 GUARD = {"root_rot": [0, 0, 0], "waist": [6, 12, 0], "head": [0, 0, 0],
          "right_arm": [-55, 10, 12], "left_arm": [-70, -18, -8], "right_leg": [14, 0, 3], "left_leg": [-16, 0, -3]}
+# chefe com cotovelo e joelho: a guarda e a mesma, com o membro reto (o canal _e e o membro ate o cotovelo)
+GUARD.update({"right_arm_e": GUARD["right_arm"], "left_arm_e": GUARD["left_arm"], "right_leg_e": GUARD["right_leg"],
+              "left_leg_e": GUARD["left_leg"], "right_forearm": [0, 0, 0], "left_forearm": [0, 0, 0],
+              "right_knee": [0, 0, 0], "left_knee": [0, 0, 0]})
 
 
 def unit(v):
@@ -132,7 +136,7 @@ def build(root, out_path):
         c = load(os.path.join(root, rel), "cmu")
         t0, t1 = peak - before, peak + after
         hit = contact_time(c, key, peak - 0.03, peak + 0.14)
-        o_opt = dict(fps=FPS, root_pos=True, step_scale=0.6, yaw_limit=60)
+        o_opt = dict(fps=FPS, root_pos=True, step_scale=0.6, yaw_limit=60, elbows=True)
         o_opt.update(opt)
         speed = o_opt.get("speed", 1.0)
         times, o = to_anim(c, t0, t1, **o_opt)

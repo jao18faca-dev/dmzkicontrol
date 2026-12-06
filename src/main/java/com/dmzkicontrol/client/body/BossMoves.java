@@ -37,6 +37,12 @@ public final class BossMoves {
             new ResourceLocation("dragonminez", "animations/entity/races/evs.animation.json"),
             new ResourceLocation("dmzsparking", "animations/entity/races/sparking.animation.json")};
     private static final String[] BONES = {"root", "waist", "head", "right_arm", "left_arm", "right_leg", "left_leg"};
+    /**
+     * Golpes de mocap com cotovelo e joelho (so chefes de saga tem esses ossos): o membro ate a junta (canal _e) e a
+     * dobra. Sem o osso da junta no modelo, fica o membro inteiro (ombro ate a mao), como no jogador.
+     */
+    private static final String[][] JOINTS = {{"right_arm", "right_arm_e", "right_forearm"}, {"left_arm", "left_arm_e", "left_forearm"},
+            {"right_leg", "right_leg_e", "right_knee"}, {"left_leg", "left_leg_e", "left_knee"}};
     /** Cotovelo e joelho do chefe ficam retos no golpe (a animacao do DMZ podia deixar dobrados no meio do soco). */
     private static final String[] STRAIGHT = {"right_forearm", "left_forearm", "right_knee", "left_knee"};
 
@@ -53,7 +59,7 @@ public final class BossMoves {
             Map.entry("bx_stomp", 8), Map.entry("bx_swat", 7), Map.entry("bx_roar", 4), Map.entry("bx_mouth_beam", 6),
             Map.entry("bx_finger_beam", 2), Map.entry("bx_palm", 3), Map.entry("bx_two_fingers", 5), Map.entry("bx_double_arms", 3),
             Map.entry("bx_tail_whip", 6), Map.entry("bx_blade", 4), Map.entry("bx_spit", 3), Map.entry("bx_hero_pose", 2),
-            Map.entry("bx_finger_stop", 1), Map.entry("bx_glare", 2));
+            Map.entry("bx_finger_stop", 1), Map.entry("bx_glare", 2), Map.entry("bx_hammer", 8));
     /** Ossos da cauda (Freeza, Cell, Beerus, Oozaru) e a boca do Oozaru (boca1 em cima, boca2 embaixo). */
     private static final String[] TAIL = {"tail1bio", "tail2bio", "tail3bio", "tail4bio", "tail5bio", "tail6bio",
             "tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "tail8", "tail9", "cola"};
@@ -91,8 +97,12 @@ public final class BossMoves {
     private static final Map<Integer, Play> PLAYS = new HashMap<>();
     /** Ultimo ataque de cada chefe (o balanco que o servidor manda depois nao repete o golpe). */
     private static final Map<Integer, Long> LAST_ATTACK = new HashMap<>();
+    private static final String[] HEAVY = {"rx_fold", "rx_slammed", "rx_big_hit"};
+    private static final String[] MEDIUM = {"rx_gut", "rx_stagger", "rx_ribs_right", "rx_chin", "rx_ribs_left"};
     private static final String[] LIGHT = {"rx_head_right", "rx_gut", "rx_big_hit", "rx_head_left", "rx_ribs_right", "rx_chin",
             "rx_head_left", "rx_uppercut_face", "rx_ribs_left"};
+    /** Ultimo golpe de cada chefe: o rodizio nao repete o mesmo duas vezes seguidas. */
+    private static final Map<Integer, String> LAST_STRIKE = new HashMap<>();
     private static boolean loaded;
     private static int turn, reactTurn;
 
@@ -106,6 +116,8 @@ public final class BossMoves {
         String[] set = ranged ? (st.shot != null ? new String[]{st.shot} : THRUSTS) : st.melee;
         LAST_ATTACK.put(boss.getId(), boss.level().getGameTime());
         String name = set[turn++ % set.length];
+        if (set.length > 1 && name.equals(LAST_STRIKE.get(boss.getId()))) name = set[turn++ % set.length];
+        LAST_STRIKE.put(boss.getId(), name);
         // o tiro sai na hora do evento: o gesto comeca adiantado para o dedo/boca ja estar no lugar em ~2 ticks
         Integer c = CONTACT.get(name);
         int skip = ranged && st.shot != null && c != null ? Math.max(0, c - 2) : 0;
@@ -142,16 +154,17 @@ public final class BossMoves {
             } catch (NumberFormatException ignored) {
                 lead = 3;
             }
-            strike = strikeIn(st.melee, lead);
+            strike = strikeIn(st.melee, lead, LAST_STRIKE.get(boss.getId()));
         } else if (st.giant && strike.startsWith("mc_")) {
             // gigante nao soca: o golpe pedido vira a varrida ou a pisada, encostando na mesma hora
             Integer c = CONTACT.get(strike);
             lead = c != null ? c : 3;
-            strike = strikeIn(st.melee, lead);
+            strike = strikeIn(st.melee, lead, LAST_STRIKE.get(boss.getId()));
         }
         // golpe com preparo mais longo que a deixa: comeca adiantado, o contato cai no tick pedido
         Integer c = CONTACT.get(strike);
         int skip = lead >= 0 && c != null ? Math.max(0, c - lead) : 0;
+        LAST_STRIKE.put(boss.getId(), strike);
         if (clip(strike) == null && MISSING.add(strike))
             com.dmzkicontrol.KiControlMod.LOGGER.warn("[Lutas] animacao de chefe '{}' nao existe; vai um golpe do rodizio no lugar.", strike);
         if (!play(boss, strike, skip)) attack(boss, false);
@@ -163,16 +176,21 @@ public final class BossMoves {
 
     /**
      * Do repertorio do chefe, um golpe que encosta em "lead" ticks: vale contato ate 1 antes ou ate 4 depois
-     * (esse comeca adiantado, pulando parte do preparo). Rodizio entre os que servem, para nao repetir o jab;
-     * sem nenhum, o mais perto.
+     * (esse comeca adiantado, pulando parte do preparo). Rodizio entre os que servem, sem repetir o ultimo golpe
+     * do chefe se houver outro; sem nenhum, o mais perto.
      */
-    private static String strikeIn(String[] set, int lead) {
+    private static String strikeIn(String[] set, int lead, String last) {
         String best = set[turn % set.length];
         int bestD = Integer.MAX_VALUE;
+        String again = null;
         for (int k = 0; k < set.length; k++) {
             String s = set[(turn + k) % set.length];
             Integer c = CONTACT.get(s);
             if (c == null) continue;
+            if (s.equals(last) && set.length > 1) {
+                if (c - lead >= -1 && c - lead <= 4) again = s;
+                continue;
+            }
             if (c - lead >= -1 && c - lead <= 4) {
                 turn += k + 1;
                 return s;
@@ -183,7 +201,8 @@ public final class BossMoves {
             }
         }
         turn++;
-        return best;
+        // so o ultimo servia: repete em vez de errar o tempo
+        return again != null ? again : best;
     }
 
     /** Vento do golpe saindo (nosso, sintetizado): o soco nao chega mudo ate o impacto (chefe e jogador). */
@@ -198,16 +217,23 @@ public final class BossMoves {
 
     /** Apanhou no combate aberto: reacao do rodizio (ou a pancada forte no golpe final). */
     public static void react(Entity e, boolean heavy) {
-        play(e, heavy ? "rx_stagger" : LIGHT[reactTurn++ % LIGHT.length]);
+        play(e, heavy ? HEAVY[reactTurn++ % HEAVY.length] : LIGHT[reactTurn++ % LIGHT.length]);
     }
 
-    /** Reacao do DMZ ("hurt_left", "hurt_right", "hurt_top"...) trocada pela nossa, mais viva. */
-    public static boolean hurt(Entity boss, String dmzAnim) {
+    /**
+     * Reacao do DMZ ("hurt_left", "hurt_right", "hurt_top", "hurt_down"...) trocada pela nossa, pelo peso do golpe
+     * (nivel do impacto da deixa): leve vira a cabeca, medio dobra ou cambaleia, forte dobra inteiro, afunda ou voa.
+     */
+    public static boolean hurt(Entity boss, String dmzAnim, int impact) {
+        boolean heavy = impact >= 3;
         String rx = switch (dmzAnim) {
-            case "hurt_left" -> "rx_head_left";
-            case "hurt_right" -> "rx_head_right";
-            case "hurt_top" -> (reactTurn++ & 1) == 0 ? "rx_chin" : "rx_uppercut_face";
-            case "hurt_top2" -> "rx_gut";
+            case "hurt_left" -> heavy ? "rx_big_hit" : "rx_head_left";
+            case "hurt_right" -> heavy ? "rx_big_hit" : "rx_head_right";
+            case "hurt_top" -> heavy ? "rx_launched" : (reactTurn++ & 1) == 0 ? "rx_chin" : "rx_uppercut_face";
+            case "hurt_top2" -> heavy ? "rx_fold" : "rx_gut";
+            // o hurt_down do DMZ (corpo largado de lado) trocado pela pancada do tamanho certo
+            case "hurt_down" -> heavy ? HEAVY[reactTurn++ % HEAVY.length]
+                    : impact == 2 ? MEDIUM[reactTurn++ % MEDIUM.length] : LIGHT[reactTurn++ % LIGHT.length];
             // defesa do chefe nas trocas: bracos cruzados e o corpo escorrega para tras
             case "block" -> "rx_block_push";
             default -> null;
@@ -298,6 +324,7 @@ public final class BossMoves {
         PLAYS.clear();
         LAST_ATTACK.clear();
         STYLE.clear();
+        LAST_STRIKE.clear();
     }
 
     /** Depois das animacoes do DMZ: poe o golpe nos ossos, misturando na entrada e na saida. */
@@ -338,19 +365,17 @@ public final class BossMoves {
         // clipe em laco (carga, voo parado) repete enquanto a pose e segurada
         // (pose parada so com formula, como o Cell inchando: o tempo corre livre para a formula balancar)
         double t = (pl.clip.loop() && clipLen < 2 ? age : pl.clip.loop() ? age % clipLen : Math.min(age, clipLen)) / 20.0;
+        java.util.Set<String> bent = new java.util.HashSet<>();
+        for (String[] j : JOINTS) {
+            if (processor.getBone(j[2]) == null || !pl.clip.rot().containsKey(j[1]) || !pl.clip.rot().containsKey(j[2])) continue;
+            bent.add(j[0]);
+            bent.add(j[2]);
+            rotate(processor.getBone(j[0]), pl.clip.rot().get(j[1]), t, k);
+            rotate(processor.getBone(j[2]), pl.clip.rot().get(j[2]), t, k);
+        }
         for (String name : BONES) {
-            CoreGeoBone b = processor.getBone(name);
-            Track keys = pl.clip.rot().get(name);
-            if (b == null || keys == null) continue;
-            float[] v = keys.sample(t);
-            BoneSnapshot init = b.getInitialSnapshot();
-            // mesma conversao do GeckoLib: graus para radianos, X e Y invertidos
-            float rx = init.getRotX() + (float) Math.toRadians(-v[0]);
-            float ry = init.getRotY() + (float) Math.toRadians(-v[1]);
-            float rz = init.getRotZ() + (float) Math.toRadians(v[2]);
-            b.setRotX(Mth.lerp(k, b.getRotX(), rx));
-            b.setRotY(Mth.lerp(k, b.getRotY(), ry));
-            b.setRotZ(Mth.lerp(k, b.getRotZ(), rz));
+            if (bent.contains(name)) continue;
+            rotate(processor.getBone(name), pl.clip.rot().get(name), t, k);
         }
         // o passo do golpe (o corpo vai junto com o soco): posicao do root, sem conversao, como o GeckoLib faz
         Track rp = pl.clip.rootPos();
@@ -377,7 +402,7 @@ public final class BossMoves {
         jaw(processor, pl.name, t, clipLen / 20.0, k);
         for (String name : STRAIGHT) {
             CoreGeoBone b = processor.getBone(name);
-            if (b == null) continue;
+            if (b == null || bent.contains(name)) continue;
             BoneSnapshot init = b.getInitialSnapshot();
             b.setRotX(Mth.lerp(k, b.getRotX(), init.getRotX()));
             b.setRotY(Mth.lerp(k, b.getRotY(), init.getRotY()));
@@ -420,6 +445,16 @@ public final class BossMoves {
         float o = (float) (Mth.clamp(t / 0.15, 0, 1) * Mth.clamp((len - 0.25 - t) / 0.15, 0, 1));
         if (lo != null) lo.setRotX(Mth.lerp(k, lo.getRotX(), lo.getInitialSnapshot().getRotX() + (float) Math.toRadians(-30 * o)));
         if (up != null) up.setRotX(Mth.lerp(k, up.getRotX(), up.getInitialSnapshot().getRotX() + (float) Math.toRadians(10 * o)));
+    }
+
+    /** Rotacao do canal no osso, como o GeckoLib faz (graus para radianos, X e Y invertidos), misturando por k. */
+    private static void rotate(CoreGeoBone b, Track keys, double t, float k) {
+        if (b == null || keys == null) return;
+        float[] v = keys.sample(t);
+        BoneSnapshot init = b.getInitialSnapshot();
+        b.setRotX(Mth.lerp(k, b.getRotX(), init.getRotX() + (float) Math.toRadians(-v[0])));
+        b.setRotY(Mth.lerp(k, b.getRotY(), init.getRotY() + (float) Math.toRadians(-v[1])));
+        b.setRotZ(Mth.lerp(k, b.getRotZ(), init.getRotZ() + (float) Math.toRadians(v[2])));
     }
 
     /** Asas do Cell (alas): abrem um pouco no meio do golpe e voltam. */
@@ -502,7 +537,12 @@ public final class BossMoves {
     private static Clip parse(JsonObject o) {
         Map<String, Track> rot = new HashMap<>();
         JsonObject bones = o.getAsJsonObject("bones");
-        for (String bone : BONES) {
+        java.util.List<String> wanted = new java.util.ArrayList<>(java.util.Arrays.asList(BONES));
+        for (String[] j : JOINTS) {
+            wanted.add(j[1]);
+            wanted.add(j[2]);
+        }
+        for (String bone : wanted) {
             if (!bones.has(bone) || !bones.get(bone).isJsonObject()) continue;
             JsonObject bo = bones.getAsJsonObject(bone);
             Track k = bo.has("rotation") ? Track.read(bo.get("rotation")) : null;

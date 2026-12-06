@@ -47,7 +47,7 @@ Detalhe técnico e histórico por versão, "Ainda não testado", limitações e 
 - **Criar animação nova é permitido e esperado** quando a cena pede e o resultado fica bom e coerente com Dragon Ball. Ferramentas em `tools/animation/`: `dbz_moves.py` (à mão, `merge_into`), `mocap_strikes.py build <cmu/data> <json>` (CMU, imprime o contato), `mixamo_moves.py` + `to_bvh.py` (Mixamo, Blender 5.3 sem janela), `reactions.py`, `signature_moves.py`, e os pós-processos `fix_flips.py` e `anime_timing.py`. Prévia: `preview.py <json> <png> nome...`. Python: `py -3.12 -I` (numpy, scipy, matplotlib). BVH da CMU em `C:/Users/Simpson gamer/dmz-mocap/cmu/data`; FBX do Mixamo em `.../dmz-mocap/mixamo` (fora do repo).
 - **Inventar referência é proibido**: usar nome de animação, osso, clipe, efeito, classe, método ou evento que ninguém conferiu. "Nunca invente" vale para o que você *refere*, não para o que você *cria*. Uma animação criada passa a existir quando entra no `cutscene.animation.json` e é conferida.
 - Antes de criar, procure se o DMZ, o Sparking ou o Noea já têm. No DMZ: `ki.*` (`races/ki`), `skp.*` (`races/skp`), `combat.*` (`races/combat`), `base.*` (`races/movement`), `evs.*` (`races/evs`), `transf.*`; no Sparking, `races/sparking`. O `BossMoves` toca qualquer uma no chefe por `boss("attack:<nome>")` (`@N` segura o último quadro N ticks). Se servem, use as deles (5.16, 5.22, 5.23). Não troque em silêncio a que falta por uma genérica: crie a certa ou avise.
-- **Ossos dos modelos** (conferidos): jogador e os 378 modelos de saga têm `root` > `waist` > `head`, `body`, braços (`right_arm` > `right_forearm`…); pernas no `root` (`right_leg` > `right_knee`…). Alguns têm extras (Cell: `cola`, `alas`). Não existe osso `torso`. Os 17 modelos `dmzk_saga_*` (Moro, Gas, Granolah e cia.) têm braço e perna de cubo único, sem cotovelo nem joelho.
+- **Ossos dos modelos** (conferidos): jogador e os 378 modelos de saga têm `root` > `waist` > `head`, `body`, braços (`right_arm`), pernas no `root` (`right_leg`). Os de saga têm também `right_forearm` e `right_knee` (cotovelo e joelho, canais `_e` + dobra nos `mc_*`); o jogador (`human.geo.json`) não tem. Alguns têm extras (Cell: `cola`, `alas`). Não existe osso `torso`. Os 17 modelos `dmzk_saga_*` (Moro, Gas, Granolah e cia.) têm braço e perna de cubo único, sem cotovelo nem joelho.
 - **Barra de qualidade.** O clipe só entra se passar em tudo:
   1. Prévia em PNG vista e descrita. Reprovou na prévia, descarta (precedente: o uppercut esquerdo 143_23).
   2. Tick de contato medido e registrado. O golpe encosta no tempo da tecla; o do chefe sai 2 ticks antes (`BossMoves.CONTACT`).
@@ -221,7 +221,7 @@ O dono vai rodar uma sessão de esforço máximo para arrumar as animações dos
    - Limite de cortes secos seguidos.
    - Plano de longe mirando acima do terreno.
    - Câmera em dupla e com 3–4 jogadores.
-6. **Golpes e reações.**
+6. **Golpes e reações.** — feito na 5.27.0 sem teste no dev (`EncClient.reach`, `BossMoves.JOINTS`, `bx_hammer`, `rx_fold`, `rx_slammed`, `hurt` pelo impacto); queda no chão ficou de fora.
    - Alcance pelo tamanho do chefe.
    - Contato medido em cada golpe (`BossMoves.CONTACT`).
    - Dobrar cotovelo e joelho onde o modelo tem.

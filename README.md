@@ -406,6 +406,12 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
   - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
+- **Golpes e reações (5.27):**
+  - Chefes com cotovelo e joelho (Cell, Freeza, Boo e os outros das sagas) dobram o braço no preparo do soco e a perna no chute, e esticam no contato.
+  - O golpe chega na distância certa: chefe grande não bate mais do outro lado da arena, e a câmera de perto mira o tronco dele.
+  - Oozaru e Cell Max ganham a martelada com as duas mãos, além da varrida e da pisada.
+  - O chefe não repete o mesmo golpe duas vezes seguidas.
+  - O chefe reage pelo peso do golpe: no leve vira a cabeça, no médio dobra ou cambaleia, no forte dobra inteiro em volta do punho, afunda com a martelada ou voa.
 - **Câmera das lutas (5.26):**
   - O enquadramento segue o tamanho real do chefe, para cima e para baixo: close do Cell Jr. e do Kid Boo na altura certa, gigante inteiro no plano.
   - O chefe não fica cortado na borda da tela: a folga conta o tamanho dele.

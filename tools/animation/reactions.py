@@ -235,6 +235,50 @@ R["rx_chin"] = (0.75, {
                        (0.45, [-20, 0, -3], "io"), (0.75, g("left_leg"), "lin")]},
 })
 
+# Soco muito forte no estomago (impacto 3, frame do Goku no Piccolo): o tronco dobra quase em angulo reto em volta
+# do punho, a cabeca projeta para a frente, os bracos ficam soltos para tras, os joelhos cedem; segura um instante
+# dobrado e volta devagar para a guarda.
+R["rx_fold"] = (1.0, {
+    "root": {"r": [(0, g("root"), "snap"), (0.04, [18, 0, 0], "out"), (0.14, [22, 0, 0], "io"),
+                   (0.48, [20, 0, 0], "io"), (1.0, g("root"), "lin")],
+             "p": [(0, g("root", "p"), "snap"), (0.04, [0, 0.6, 5], "out"), (0.16, [0, -1.4, 8], "io"),
+                   (0.50, [0, -1.8, 8], "io"), (1.0, g("root", "p"), "lin")]},
+    "waist": {"r": [(0, g("waist"), "snap"), (0.035, [38, 0, 0], "out"), (0.12, [44, 2, 0], "io"),
+                    (0.50, [38, 4, 0], "io"), (1.0, g("waist"), "lin")]},
+    "head": {"r": [(0, [0, 0, 0], "snap"), (0.035, [-26, 0, 0], "out"), (0.14, [-18, 0, 0], "io"),
+                   (0.50, [6, 0, 0], "io"), (1.0, [0, 0, 0], "lin")]},
+    "right_arm": {"r": [(0, g("right_arm"), "lin"), (0.04, g("right_arm"), "out"), (0.16, [24, 6, 18], "io"),
+                        (0.50, [-20, 6, 10], "io"), (1.0, g("right_arm"), "lin")]},
+    "left_arm": {"r": [(0, g("left_arm"), "lin"), (0.05, g("left_arm"), "out"), (0.17, [20, -6, -18], "io"),
+                       (0.50, [-24, -6, -10], "io"), (1.0, g("left_arm"), "lin")]},
+    "right_leg": {"r": [(0, g("right_leg"), "lin"), (0.05, g("right_leg"), "out"), (0.18, [-40, 0, 6], "io"),
+                        (0.50, [-34, 0, 5], "io"), (1.0, g("right_leg"), "lin")]},
+    "left_leg": {"r": [(0, g("left_leg"), "lin"), (0.05, g("left_leg"), "out"), (0.18, [-22, 0, -6], "io"),
+                       (0.50, [-18, 0, -5], "io"), (1.0, g("left_leg"), "lin")]},
+})
+
+# Martelada de cima (golpe que joga para baixo): a cabeca bate para baixo primeiro, o corpo afunda com os joelhos
+# dobrando, os bracos sobem soltos pelo tranco, e o corpo se levanta ate a guarda.
+R["rx_slammed"] = (0.90, {
+    "head": {"r": [(0, [0, 0, 0], "snap"), (0.03, [40, 0, 0], "out"), (0.12, [30, 0, 0], "io"),
+                   (0.45, [10, 0, 0], "io"), (0.90, [0, 0, 0], "lin")]},
+    "waist": {"r": [(0, g("waist"), "snap"), (0.04, [18, 0, 0], "out"), (0.14, [20, 0, 0], "io"),
+                    (0.45, [18, 6, 0], "io"), (0.90, g("waist"), "lin")]},
+    "root": {"r": [(0, g("root"), "snap"), (0.05, [8, 0, 0], "out"), (0.18, [10, 0, 0], "io"),
+                   (0.50, [8, 0, 0], "io"), (0.90, g("root"), "lin")],
+             "p": [(0, g("root", "p"), "snap"), (0.05, [0, -3.5, 1], "out"), (0.20, [0, -4.5, 1.5], "io"),
+                   (0.52, [0, -2, 1], "io"), (0.90, g("root", "p"), "lin")]},
+    "right_arm": {"r": [(0, g("right_arm"), "lin"), (0.04, g("right_arm"), "out"), (0.16, [-120, 8, 44], "io"),
+                        (0.48, [-60, 8, 24], "io"), (0.90, g("right_arm"), "lin")]},
+    "left_arm": {"r": [(0, g("left_arm"), "lin"), (0.05, g("left_arm"), "out"), (0.17, [-110, -8, -44], "io"),
+                       (0.48, [-64, -12, -20], "io"), (0.90, g("left_arm"), "lin")]},
+    "right_leg": {"r": [(0, g("right_leg"), "lin"), (0.05, g("right_leg"), "out"), (0.18, [-44, 0, 10], "io"),
+                        (0.50, [-20, 0, 6], "io"), (0.90, g("right_leg"), "lin")]},
+    "left_leg": {"r": [(0, g("left_leg"), "lin"), (0.05, g("left_leg"), "out"), (0.18, [-30, 0, -10], "io"),
+                       (0.50, [-26, 0, -6], "io"), (0.90, g("left_leg"), "lin")]},
+})
+
+
 def export():
     return {"dmzkicontrol.cs." + k: build(tr, ln) for k, (ln, tr) in R.items()}
 

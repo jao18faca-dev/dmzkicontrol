@@ -17,11 +17,11 @@ from scipy.spatial.transform import Rotation as Rot
 MAPS = {
     "cmu": dict(hips="Hips", lhip="LeftUpLeg", rhip="RightUpLeg", lknee="LeftLeg", rknee="RightLeg", lfoot="LeftFoot",
                 rfoot="RightFoot", neck="Neck", head=["Neck", "Neck1", "Head"], lsho="LeftArm", rsho="RightArm",
-                lhand="LeftHand", rhand="RightHand"),
+                lhand="LeftHand", rhand="RightHand", lelb="LeftForeArm", relb="RightForeArm"),
     # Mixamo (Adobe): mesmos nomes da CMU depois de tirar o prefixo "mixamorig:"; cabeca = Neck > Head
     "mixamo": dict(hips="Hips", lhip="LeftUpLeg", rhip="RightUpLeg", lknee="LeftLeg", rknee="RightLeg", lfoot="LeftFoot",
                    rfoot="RightFoot", neck="Neck", head=["Neck", "Head"], lsho="LeftArm", rsho="RightArm",
-                   lhand="LeftHand", rhand="RightHand", spine="Spine1"),
+                   lhand="LeftHand", rhand="RightHand", spine="Spine1", lelb="LeftForeArm", relb="RightForeArm"),
     "bandai": dict(hips="Hips", lhip="UpperLeg_L", rhip="UpperLeg_R", lknee="LowerLeg_L", rknee="LowerLeg_R", lfoot="Foot_L",
                    rfoot="Foot_R", neck="Neck", head=["Neck", "Head"], lsho="UpperArm_L", rsho="UpperArm_R",
                    lhand="Hand_L", rhand="Hand_R"),
@@ -164,8 +164,32 @@ def _euler_near(R, prev):
     return best
 
 
+def _bent(u, w, bend_back, prev_z):
+    """Membro com dobra (chefes com cotovelo e joelho): u = direcao ombro->cotovelo, w = cotovelo->mao (no espaco do
+    pai). Devolve (matriz do membro Rz Ry Rx com repouso para baixo e a dobra no plano local YZ, angulo da dobra em
+    graus, eixo z escolhido). A torcao do membro poe o antebraco na frente (bracos) ou atras (pernas) do plano."""
+    u = _unit(u)
+    w = _unit(w)
+    y = -u
+    p = w - (w @ u) * u
+    if np.linalg.norm(p) > 0.2:
+        z = (-1 if not bend_back else 1) * _unit(p)
+    elif prev_z is not None:
+        z = prev_z
+    else:
+        z = np.array([0, 0, 1.0])
+    z = z - (z @ y) * y
+    if np.linalg.norm(z) < 1e-6:
+        z = np.array([1.0, 0, 0]) - y[0] * y
+    z = _unit(z)
+    x = np.cross(y, z)
+    R = np.stack([x, y, z], axis=1)
+    ang = math.degrees(math.acos(max(-1.0, min(1.0, float(u @ w)))))
+    return R, ang, z
+
+
 def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_limit=50, step_scale=1.0, exag=1.0, speed=1.0, yaw_scale=1.0,
-            full_root=False):
+            full_root=False, elbows=False):
     """full_root: o quadril gira em todos os eixos (mortal, giro no ar, deitar), com o root corrigido em posicao
     porque o pivo dele fica nos pes; a frente de referencia e a do primeiro quadro."""
     i0 = max(0, int(t0 / clip.dt))
@@ -206,6 +230,14 @@ def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_l
         return np.stack([x * sx, y, z], axis=-1)
 
     out = {b: [] for b in ("root_rot", "root_pos", "waist", "head", "right_arm", "left_arm", "right_leg", "left_leg")}
+    # canais so dos chefes com cotovelo e joelho (o boneco do jogador nao tem esses ossos e ignora)
+    elbows = elbows and "lelb" in clip.m and "lknee" in clip.m
+    if elbows:
+        lelb, relb = S(L + "elb"), S(R + "elb")
+        lknee, rknee = S(L + "knee"), S(R + "knee")
+        for b in ("right_arm_e", "left_arm_e", "right_forearm", "left_forearm", "right_leg_e", "left_leg_e", "right_knee", "left_knee"):
+            out[b] = []
+        prev_e = {}
     times = np.arange(0, (i1 - i0) * clip.dt + 1e-9, speed / fps)
     base_h = model(hips[0:1])[0]
     s_px = 12.0 / clip.leg
@@ -257,6 +289,20 @@ def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_l
             d = Rr.T @ _unit(model((ft[k] - hp[k])[None])[0])
             a, c = _limb(d)
             out[side].append([-math.degrees(a), 0, math.degrees(c)])
+        if elbows:
+            for side, sh, el, hd, M, back, low in (("right_arm", rsho, relb, rhand, Rup, False, "right_forearm"),
+                                                    ("left_arm", lsho, lelb, lhand, Rup, False, "left_forearm"),
+                                                    ("right_leg", rhip, rknee, rfoot, Rr, True, "right_knee"),
+                                                    ("left_leg", lhip, lknee, lfoot, Rr, True, "left_knee")):
+                u = M.T @ model((el[k] - sh[k])[None])[0]
+                w = M.T @ model((hd[k] - el[k])[None])[0]
+                Rb, ang, zz = _bent(u, w, back, prev_e.get(side + "z"))
+                prev_e[side + "z"] = zz
+                e = _euler_near(Rb, prev_e.get(side))
+                prev_e[side] = e
+                out[side + "_e"].append([-e[0], -e[1], e[2]])
+                # cotovelo dobra para a frente (x negativo no arquivo), joelho para tras (positivo)
+                out[low].append([ang if back else -ang, 0, 0])
         # cabeca: rotacoes locais do pescoco+cabeca (repouso de pe, olhando +Z no BVH)
         Rh = np.eye(3)
         for name in clip.m["head"]:
@@ -275,7 +321,7 @@ def to_anim(clip, t0, t1, fps=60, mirror=False, smooth=1.2, root_pos=True, yaw_l
             if kname == "root_rot":
                 if not full_root:
                     arr = arr * yaw_scale
-            elif exag != 1.0:
+            elif exag != 1.0 and not kname.endswith("_e") and kname not in ("right_forearm", "left_forearm", "right_knee", "left_knee"):
                 arr = arr * exag
             out[kname] = arr.tolist()
     return times / speed, out
@@ -291,6 +337,8 @@ def anim_json(times, out, loop=False, hold_end=0.0):
     chans = {"root": [("rotation", "root_rot"), ("position", "root_pos")], "waist": [("rotation", "waist")], "head": [("rotation", "head")],
              "right_arm": [("rotation", "right_arm")], "left_arm": [("rotation", "left_arm")],
              "right_leg": [("rotation", "right_leg")], "left_leg": [("rotation", "left_leg")]}
+    for extra in ("right_arm_e", "left_arm_e", "right_forearm", "left_forearm", "right_leg_e", "left_leg_e", "right_knee", "left_knee"):
+        chans[extra] = [("rotation", extra)]
     for bone, lst in chans.items():
         b = {}
         for ch, src in lst:
@@ -301,7 +349,7 @@ def anim_json(times, out, loop=False, hold_end=0.0):
             bones[bone] = b
     # bracos e pernas sem rodopio quando a escrita do angulo troca de um quadro para o outro (fix_flips)
     from fix_flips import fix_channel
-    for b in ("right_arm", "left_arm", "right_leg", "left_leg"):
+    for b in ("right_arm", "left_arm", "right_leg", "left_leg", "right_arm_e", "left_arm_e", "right_leg_e", "left_leg_e"):
         if b in bones and "rotation" in bones[b]:
             bones[b]["rotation"], _ = fix_channel(bones[b]["rotation"])
     a = {"animation_length": round(length, 4), "bones": bones}

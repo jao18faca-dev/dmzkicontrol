@@ -184,6 +184,23 @@ def swat():
         (0.80, N, "io")]
 
 
+def hammer():
+    """Martelo de duas maos de gigante (Oozaru contra o Goku): as duas maos sobem juntas acima da cabeca, o corpo
+    arqueia para tras e desce inteiro, socando o chao na frente. Contato em 0,40 s."""
+    return 0.90, [
+        (0.00, N, "out"),
+        (0.24, P(root=dict(r=[-10, 0, 0], p=[0, 1, 1]), waist=dict(r=[-14, 0, 0]), head=dict(r=[-12, 0, 0]),
+                 right_arm=dict(r=[-165, 0, 12]), left_arm=dict(r=[-165, 0, -12]),
+                 right_leg=dict(r=[-8, 0, 4]), left_leg=dict(r=[8, 0, -4])), "in"),
+        (0.40, P(root=dict(r=[18, 0, 0], p=[0, -2, -2]), waist=dict(r=[22, 0, 0]), head=dict(r=[-8, 0, 0]),
+                 right_arm=dict(r=[-50, 0, 8]), left_arm=dict(r=[-50, 0, -8]),
+                 right_leg=dict(r=[-14, 0, 4]), left_leg=dict(r=[14, 0, -4])), "lin"),
+        (0.58, P(root=dict(r=[19, 0, 0], p=[0, -2, -2]), waist=dict(r=[23, 0, 0]), head=dict(r=[-8, 0, 0]),
+                 right_arm=dict(r=[-46, 0, 10]), left_arm=dict(r=[-46, 0, -10]),
+                 right_leg=dict(r=[-14, 0, 4]), left_leg=dict(r=[14, 0, -4])), "io"),
+        (0.90, N, "io")]
+
+
 def roar():
     """Rugido: peito para fora, cabeca para tras, bracos abertos (Oozaru, Broly, fúria)."""
     pose = P(root=dict(r=[-6, 0, 0]), waist=dict(r=[-14, 0, 0]), head=dict(r=[-32, 0, 0]),
@@ -287,6 +304,7 @@ def glare():
 
 MOVES["bx_stomp"] = stomp()
 MOVES["bx_swat"] = swat()
+MOVES["bx_hammer"] = hammer()
 MOVES["bx_roar"] = roar()
 MOVES["bx_mouth_beam"] = mouth_beam()
 MOVES["bx_finger_beam"] = finger_beam()
@@ -299,7 +317,7 @@ MOVES["bx_spit"] = spit()
 MOVES["bx_hero_pose"] = hero_pose()
 MOVES["bx_finger_stop"] = finger_stop()
 MOVES["bx_glare"] = glare()
-CONTACT.update({"bx_stomp": 0.42, "bx_swat": 0.36, "bx_finger_beam": 0.12, "bx_palm": 0.14, "bx_two_fingers": 0.24,
+CONTACT.update({"bx_stomp": 0.42, "bx_swat": 0.36, "bx_hammer": 0.40, "bx_finger_beam": 0.12, "bx_palm": 0.14, "bx_two_fingers": 0.24,
                 "bx_double_arms": 0.16, "bx_tail_whip": 0.28, "bx_blade": 0.22, "bx_spit": 0.16, "bx_finger_stop": 0.06,
                 "bx_glare": 0.10, "bx_mouth_beam": 0.30, "bx_roar": 0.20, "bx_hero_pose": 0.12})
 
