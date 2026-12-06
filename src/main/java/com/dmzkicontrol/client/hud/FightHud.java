@@ -48,6 +48,9 @@ public final class FightHud implements IGuiOverlay {
     private static int partner = -1;
     private static long partnerAt = -1000;
     private static boolean portraitsOk = true;
+    private static int shownTarget = -1;
+    private static double targetSince, lostAt = -1;
+    private static LivingEntity lastTarget;
     /** Vida mostrada por entidade: {mostrada, rastro vermelho, tick em que caiu}. */
     private static final Map<Integer, float[]> SHOWN = new HashMap<>();
 
@@ -99,9 +102,32 @@ public final class FightHud implements IGuiOverlay {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         try {
-            frame(g, mc.player, false, top, w, partial, null);
+            frame(g, mc.player, false, top, w, partial, null, 0f);
             LivingEntity t = forced != null ? forced : target();
-            if (t != null && t.isAlive()) frame(g, t, true, top, w, partial, marks);
+            if (t != null && !t.isAlive()) t = null;
+            double now = mc.level.getGameTime() + partial;
+            // o alvo entra deslizando da borda e sai do mesmo jeito (o ultimo fica uns ticks saindo)
+            if (t != null) {
+                if (t.getId() != shownTarget) {
+                    shownTarget = t.getId();
+                    targetSince = now;
+                }
+                lastTarget = t;
+                lostAt = -1;
+            } else if (lastTarget != null) {
+                if (lostAt < 0) lostAt = now;
+                if (now - lostAt > 8 || mc.level.getEntity(lastTarget.getId()) == null) {
+                    lastTarget = null;
+                    shownTarget = -1;
+                }
+            }
+            LivingEntity show = t != null ? t : lastTarget;
+            if (show != null) {
+                float in = (float) Mth.clamp((now - targetSince) / 6.0, 0, 1);
+                float out = lostAt < 0 ? 0f : (float) Mth.clamp((now - lostAt) / 6.0, 0, 1);
+                float slide = (1 - easeOut(in)) * 90f + out * out * 120f;
+                frame(g, show, true, top, w, partial, marks, slide);
+            }
         } catch (Throwable ex) {
             KiControlMod.LOGGER.debug("[HUD] moldura: {}", ex.toString());
         }
@@ -120,8 +146,22 @@ public final class FightHud implements IGuiOverlay {
 
     // ------------------------------------------------------------------ moldura
 
-    private static void frame(GuiGraphics g, LivingEntity e, boolean right, float top, int w, float partial, float[] marks) {
+    private static float easeOut(float u) {
+        return 1 - (1 - u) * (1 - u) * (1 - u);
+    }
+
+    private static void frame(GuiGraphics g, LivingEntity e, boolean right, float top, int w, float partial, float[] marks, float slide) {
         Minecraft mc = Minecraft.getInstance();
+        double now = mc.level.getGameTime() + partial;
+        float[] hpRaw = health(e);
+        float hp = Mth.clamp(hpRaw[0] / Math.max(1f, hpRaw[1]), 0f, 1f);
+        float[] st = SHOWN.computeIfAbsent(e.getId(), k -> new float[]{hp, hp, -100});
+        if (hp < st[0] - 1e-4f) st[2] = (float) now;
+        // apanhou: a moldura treme e o retrato pisca em vermelho
+        double hurt = now - st[2];
+        float shake = hurt >= 0 && hurt < 8 ? (float) (Math.sin(hurt * 2.6) * 3.0 * (1 - hurt / 8.0)) : 0f;
+        g.pose().pushPose();
+        g.pose().translate((right ? slide : -slide) + shake, 0, 0);
         float cx = right ? w - 8 - R : 8 + R, cy = top + R + 2;
         int aura = aura(e);
         // retrato
@@ -132,6 +172,7 @@ public final class FightHud implements IGuiOverlay {
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         if (drew) ring(g, cx, cy, R + 4.6f, 9.4f, DmzStyle.argb(1f, 0x0B0B14));
+        if (hurt >= 0 && hurt < 6) disc(g, cx, cy, R, DmzStyle.argb(0.45f * (float) (1 - hurt / 6.0), 0xFF3A2A));
         ring(g, cx, cy, R + 1.5f, 3f, DmzStyle.argb(1f, aura));
         ring(g, cx, cy, R + 3.6f, 1f, DmzStyle.argb(0.6f, 0x000000));
         g.pose().popPose();
@@ -140,10 +181,6 @@ public final class FightHud implements IGuiOverlay {
         float len = Math.min(170f, w * 0.30f);
         float sx = right ? cx - R - 6 : cx + R + 6;
         float dir = right ? -1 : 1;
-        float hp = Mth.clamp(e.getHealth() / Math.max(1f, e.getMaxHealth()), 0f, 1f);
-        float[] st = SHOWN.computeIfAbsent(e.getId(), k -> new float[]{hp, hp, 0});
-        double now = mc.level.getGameTime() + partial;
-        if (hp < st[0] - 1e-4f) st[2] = (float) now;
         st[0] += (hp - st[0]) * 0.5f;
         if (now - st[2] > 12) st[1] += (st[0] - st[1]) * 0.12f;
         if (st[1] < st[0]) st[1] = st[0];
@@ -154,6 +191,11 @@ public final class FightHud implements IGuiOverlay {
         slant(g, sx, yH, len, 9f, st[1], dir, DmzStyle.argb(1f, TRAIL), DmzStyle.argb(1f, 0x9A1C14));
         int hc = healthColor(st[0]);
         slant(g, sx, yH, len, 9f, st[0], dir, DmzStyle.argb(1f, DmzStyle.mix(hc, 0xFFFFFF, 0.25f)), DmzStyle.argb(1f, hc));
+        // vida baixa: a barra pulsa em vermelho
+        if (st[0] < 0.25f) {
+            float pulse = (float) (0.5 + 0.5 * Math.sin(now * 0.45));
+            slant(g, sx, yH, len, 9f, st[0], dir, DmzStyle.argb(0.45f * pulse, 0xFF2020), DmzStyle.argb(0.25f * pulse, 0xFF2020));
+        }
         // gomos: um a cada 10%
         for (int i = 1; i < 10; i++) gap(g, sx + dir * len * i / 10f, yH, 9f, dir, DmzStyle.argb(0.75f, 0x0B0B14));
         if (marks != null) for (float m : marks) gap(g, sx + dir * len * m, yH - 2, 13f, dir, DmzStyle.argb(1f, 0xFFFFFF));
@@ -163,6 +205,14 @@ public final class FightHud implements IGuiOverlay {
             float yK = yH + 12;
             slant(g, sx + dir * 4, yK, len * 0.86f, 5f, 1f, dir, DmzStyle.argb(0.8f, 0x0E0E16), DmzStyle.argb(0.8f, 0x1C1C28));
             slant(g, sx + dir * 4, yK, len * 0.86f, 5f, ki[0], dir, DmzStyle.argb(1f, DmzStyle.mix(aura, 0xFFFFFF, 0.45f)), DmzStyle.argb(1f, aura));
+            // carregando ki: um brilho corre pela barra
+            if (ki[2] > 0.5f && ki[0] > 0.1f) {
+                float kl = len * 0.86f;
+                float pos = (float) ((now * 0.05) % 1.0) * ki[0];
+                float wdt = Math.min(0.1f, ki[0] - pos);
+                if (wdt > 0.01f) slant(g, sx + dir * (4 + kl * pos), yK, kl, 5f, wdt, dir,
+                        DmzStyle.argb(0.75f, 0xFFFFFF), DmzStyle.argb(0.3f, 0xFFFFFF));
+            }
             float yS = yK + 7;
             slant(g, sx + dir * 7, yS, len * 0.62f, 2.5f, 1f, dir, DmzStyle.argb(0.7f, 0x0E0E16), DmzStyle.argb(0.7f, 0x0E0E16));
             slant(g, sx + dir * 7, yS, len * 0.62f, 2.5f, ki[1], dir, DmzStyle.argb(1f, 0xFFE9A0), DmzStyle.argb(1f, GOLD));
@@ -177,6 +227,7 @@ public final class FightHud implements IGuiOverlay {
             g.fill(Math.round(cx - fw / 2), Math.round(fy + 7), Math.round(cx + fw / 2), Math.round(fy + 8), DmzStyle.argb(1f, aura));
             DmzStyle.text(g, form, cx, fy + 1, 0.7f, 0.5f, GOLD, 1f);
         }
+        g.pose().popPose();
     }
 
     /** Modelo de verdade dentro do circulo, do peito para cima, virado de tres quartos para o meio da tela. */
@@ -193,7 +244,10 @@ public final class FightHud implements IGuiOverlay {
         int fx = Math.round(cx), fy = Math.round(cy + e.getEyeHeight() * scale + R * 0.15f);
         float yb = e.yBodyRot, ybo = e.yBodyRotO, yr = e.getYRot(), xr = e.getXRot(), yh = e.yHeadRot, yho = e.yHeadRotO;
         float turn = right ? -28f : 28f;
-        g.enableScissor(Math.round(cx - R), Math.round(cy - R), Math.round(cx + R), Math.round(cy + R));
+        // o recorte nao segue a translacao da moldura (deslize e tremor): soma na mao
+        Matrix4f cur = g.pose().last().pose();
+        float tx = cur.m30(), ty = cur.m31();
+        g.enableScissor(Math.round(cx - R + tx), Math.round(cy - R + ty), Math.round(cx + R + tx), Math.round(cy + R + ty));
         try {
             e.yBodyRot = 180f + turn;
             e.yBodyRotO = e.yBodyRot;
@@ -233,13 +287,27 @@ public final class FightHud implements IGuiOverlay {
         }
     }
 
-    /** {ki, stamina} de 0 a 1 (so jogador). */
+    /** {vida, vida maxima}: a do DMZ no jogador (a mesma das barras dele), a do Minecraft no resto. */
+    private static float[] health(LivingEntity e) {
+        var s = stats(e);
+        if (s != null) {
+            try {
+                var st = com.dragonminez.client.gui.hud.HudPlayerState.of((Player) e, s);
+                if (st.maxHealth() > 0) return new float[]{st.health(), st.maxHealth()};
+            } catch (Throwable ignored) {
+            }
+        }
+        return new float[]{e.getHealth(), e.getMaxHealth()};
+    }
+
+    /** {ki, stamina, carregando (1/0)} de 0 a 1 (so jogador). */
     private static float[] ki(LivingEntity e) {
         var s = stats(e);
         if (s == null) return null;
         try {
             var st = com.dragonminez.client.gui.hud.HudPlayerState.of((Player) e, s);
-            return new float[]{Mth.clamp(st.energy() / Math.max(1f, st.maxEnergy()), 0, 1), Mth.clamp(st.stamina() / Math.max(1f, st.maxStamina()), 0, 1)};
+            return new float[]{Mth.clamp(st.energy() / Math.max(1f, st.maxEnergy()), 0, 1), Mth.clamp(st.stamina() / Math.max(1f, st.maxStamina()), 0, 1),
+                    st.chargingKi() ? 1f : 0f};
         } catch (Throwable t) {
             return null;
         }
@@ -377,5 +445,8 @@ public final class FightHud implements IGuiOverlay {
     public static void reset() {
         partner = -1;
         SHOWN.clear();
+        shownTarget = -1;
+        lastTarget = null;
+        lostAt = -1;
     }
 }

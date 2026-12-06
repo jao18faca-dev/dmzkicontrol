@@ -408,6 +408,7 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
 - **HUD de luta (5.29):**
   - Você numa moldura redonda à esquerda e o alvo à direita, com o modelo de verdade dentro, vida em gomos com o pedaço perdido descendo devagar, ki na cor da aura, stamina e o nome da forma.
+  - A moldura treme quando você apanha, a vida pisca em vermelho quando está no fim, um brilho corre no ki enquanto você carrega e o alvo entra e sai deslizando.
   - O alvo é o chefe da cena, quem você travou na mira do DMZ ou com quem você acabou de trocar golpes.
   - Contador de golpes com o dano da sequência embaixo da sua moldura.
   - Nas lutas com teclas, a tecla aparece num anel deitado no chão, entre você e o chefe, que fecha até a hora de apertar.

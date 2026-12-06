@@ -361,7 +361,10 @@
   - Config do cliente (`dmzkicontrol-client.toml`, seção `fight`): `fightHud`, `portraits`, `qteRing`, todas ligadas. No jogo: `/dmzhud luta`.
   - Não visto no dev (o PC estava em uso). Compilou e o validador passou.
 
+- **5.29.1 — HUD de luta mais viva.** Vida do jogador pela do DMZ (`HudPlayerState.health/maxHealth`; antes a do Minecraft, que podia não bater com a do DMZ). Alvo entra deslizando da borda em 6 ticks e, perdido, sai deslizando em 8. Apanhou: a moldura treme 8 ticks e o retrato pisca vermelho. Vida abaixo de 25% pulsa em vermelho. Carregando ki (`chargingKi`), um brilho corre pela barra de ki. Corrigido: o recorte do retrato não seguia o deslize e o tremor (o `enableScissor` não usa a translação; agora soma `m30/m31`). Não visto no dev (o PC estava em uso).
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.29.1: entrada e saída da moldura do alvo, tremor ao apanhar, vida baixa pulsando, brilho no ki carregando, vida do jogador igual à das barras do DMZ.
 - 5.29.0: HUD de luta inteira — retrato do seu personagem e do chefe dentro do círculo (enquadramento do rosto em modelos grandes e pequenos; se der erro, o log mostra "[HUD] retrato desligado"), barras e selo da forma, troca de alvo com a trava do DMZ, contador de golpes com dano, anel do QTE no chão nas lutas, `/dmzhud luta` e, com o DMZ Ultra, a moldura dele sumindo.
 - 5.28.0: força do chefe nos cabos de guerra (deve pedir mais toques, e virar contra perto do fim), ícones e sons das teclas, resumo no chat no fim da fase, respostas variadas no Sentir o ki, Androide 19 perdendo as mãos (`/dmzluta a19`; conferir se o antebraço some no modelo dele e volta no fim da cena).
 - 5.27.1: Esfera da Morte do Freeza (fase final do Freeza Dourado, `/dmzluta freezadourado 1`): vermelha com borda carmim, nascendo no dedo levantado e crescendo dali.
