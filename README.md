@@ -83,6 +83,8 @@ O Instinto Presságio, o Instinto Completo, o Ego Presságio e o Ultra Ego saír
 
 Para comparar: Blue Evolution ×6,8; Místico ×2 somado. As formas usam a mesma habilidade de antes (liberada nos treinos do Whis e do Beerus) e o mesmo visual. O Completo pede 25% de domínio no Presságio; o Ultra Ego, 25% no Ego Presságio.
 
+**Místico por cima de forma (5.30.3):** no DMZ o Místico vale a sua melhor forma + 1 e ainda multiplicava pela forma ativa (Ultra Ego + Místico dava ×195). Agora, por cima de uma forma, ele só soma o bônus dele: Ultra Ego + Místico fica igual ao Místico no corpo base (×14,5 com o Ultra Ego dominado). Formas que não aceitam stack (Beast etc.) deixam de ficar tão atrás. Volta ao jeito do DMZ com `mysticStackAdds: false`.
+
 O **Instinto Verdadeiro** continua somado (stack) e libera com 50% de domínio no Instinto Completo. O domínio que você já tinha nas formas somadas passa para as normais ao entrar no mundo. O desvio do Instinto e a raiva do Ultra Ego (DMZ Sparking) e o Instinto Verdadeiro do Noea continuam valendo nas formas normais.
 
 Os valores ficam em `config/dragonminez/races/<raça>/forms/instinctforms.json` e `egoforms.json`, criados uma vez. Desliga com `divineForms.normalForms = false` (as quatro voltam ao stack).

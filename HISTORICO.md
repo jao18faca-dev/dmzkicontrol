@@ -373,7 +373,10 @@
 
 - **5.30.2 — Poder Oculto até o 13.** Ia só até o 10 (1 Karin, 3 Patriarca, 10 na `buu_saga:23`). Agora `ladder` em 13 missões: c:40, c:46, s:10, f:18 (05b, Patriarca), f:15, a:4, a:12, a:14, b:18, b:23 (a b:24 do DMZ pede 10), b:40 (24b, Gohan Supremo; o nível 11 custa -1 no `skills.json`, o DMZ não vende), b:41 (28b, Vegetto), b:34. Ids conferidos no `QuestDefaults` do jar: as missões com letra têm id próprio (frieza 17–22, android 16–22, buu 36–42), então f:18, a:20, a:22, b:36 e b:39 da tabela são válidos.
 
+- **5.30.3 — Místico por cima de forma.** `StatsData.getStackFormMultiplier` do DMZ: grupo `ultimate` com `ultimateFormFixedValue` falso vale melhor forma (com domínio) + Místico − 1, e o `getTotalMultiplier` multiplica pela forma ativa: Ultra Ego dominado 9×1,5 = 13,5 → 13,5 × 14,5 = 195,75 (o print do dono). `mixin/MysticStackMixin` (RETURN): com forma ativa, total = max(original, forma + Místico − 1) e o stack devolvido é total/forma (ou total − forma + 1 no modo de soma do DMZ). Config `mysticStackAdds` (configVersion 20). Kaioken e os outros stacks continuam multiplicando.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.30.3: Ultra Ego + Místico no menu de atributos deve mostrar uns ×14,5 (não ×195); Místico sem forma igual a antes; Beast sem mudança.
 - 5.30.2: Poder Oculto subindo de 1 a 13 nas missões (num mundo já avançado, o nível chega sozinho em até 2 s); o 11 chega no Gohan Supremo (24b), que o DMZ não vende.
 - 5.30.1: rastro vermelho da vida descendo no mesmo tempo com FPS alto e baixo, selo "forma · Kaioken", nome comprido de alvo.
 - 5.30.0: nave nova (entrar pela viagem a Namekusei; a máquina de gravidade deve aceitar a sala; caber duas pessoas; ver no log se apareceu "fresta(s) tampada(s)"); poder de luta no menu do DMZ, no rastreador e na HUD subindo ×50 no SSJ e voltando ao destransformar, com os status iguais.

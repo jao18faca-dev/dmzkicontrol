@@ -230,7 +230,7 @@ public class KiControlConfig {
     /** Por nivel: multiplicador da tensao interna (quanto menor, mais tempo da para segurar). */
     public List<Double> auraLevelStrain = new ArrayList<>(List.of(1.00, 0.90, 0.80, 0.70, 0.60));
     /** Versao do formato do arquivo. */
-    public int configVersion = 19;
+    public int configVersion = 20;
     /** Escala do treino: com este tanto de segundos de pratica efetiva numa forma voce chega a ~95% (antes do trainTimeMultiplier). */
     public double trainSeconds = 900.0;
     /** Dominio inicial (0..1) numa forma que voce nunca treinou. */
@@ -736,6 +736,10 @@ public class KiControlConfig {
      *  as contas do jogo usam o numero original. 1 = como o DragonMineZ calcula. */
     public double playerBattlePowerMultiplier = 100.0;
 
+    /** Mistico (stack do DMZ) por cima de uma forma soma o bonus dele em vez de multiplicar a melhor forma pela
+     *  forma ativa (Ultra Ego + Mistico dava x195; fica x14,5, igual ao Mistico no corpo base). */
+    public boolean mysticStackAdds = true;
+
     /** Poder de luta na tela sobe com a transformacao como no anime (SSJ x50 do poder base), sem mexer nos status. */
     public boolean formBattlePower = true;
     /**
@@ -1008,6 +1012,10 @@ public class KiControlConfig {
         }
         // 5.30: poder de luta pela forma (campos novos; o fillMissing poe os padroes)
         if (configVersion < 19) configVersion = 19;
+        if (configVersion < 20) {
+            mysticStackAdds = true;
+            configVersion = 20;
+        }
     }
 
     private void fillMissing() {

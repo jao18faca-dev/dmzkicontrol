@@ -21,7 +21,8 @@
     "SparkingDivineFormsMixin",
     "NoeaDivineFormsMixin",
     "NoeaAbsorbedFormsMixin",
-    "SkillBalanceMixin"
+    "SkillBalanceMixin",
+    "MysticStackMixin"
   ],
   "injectors": {
     "defaultRequire": 0
