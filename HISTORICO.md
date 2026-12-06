@@ -371,7 +371,10 @@
 
 - **5.30.1 — Acabamento da HUD de luta.** Vida e rastro vermelho andam pelo tempo do jogo (`1 − e^(−dt·k)`), não por quadro: antes, em 144 FPS o rastro sumia em 0,2 s e em 30 FPS levava 1 s. O dano é visto contra a vida real anterior (antes o tremor reiniciava em vários quadros seguidos). Nome do alvo cortado na largura da barra. Selo com forma e Kaioken juntos ("SSJ · x20"). `HudPlayerState` do DMZ calculado uma vez por tick por jogador (antes 3 a 4 vezes por quadro). Não visto no dev (o PC estava em uso).
 
+- **5.30.2 — Poder Oculto até o 13.** Ia só até o 10 (1 Karin, 3 Patriarca, 10 na `buu_saga:23`). Agora `ladder` em 13 missões: c:40, c:46, s:10, f:18 (05b, Patriarca), f:15, a:4, a:12, a:14, b:18, b:23 (a b:24 do DMZ pede 10), b:40 (24b, Gohan Supremo; o nível 11 custa -1 no `skills.json`, o DMZ não vende), b:41 (28b, Vegetto), b:34. Ids conferidos no `QuestDefaults` do jar: as missões com letra têm id próprio (frieza 17–22, android 16–22, buu 36–42), então f:18, a:20, a:22, b:36 e b:39 da tabela são válidos.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.30.2: Poder Oculto subindo de 1 a 13 nas missões (num mundo já avançado, o nível chega sozinho em até 2 s); o 11 chega no Gohan Supremo (24b), que o DMZ não vende.
 - 5.30.1: rastro vermelho da vida descendo no mesmo tempo com FPS alto e baixo, selo "forma · Kaioken", nome comprido de alvo.
 - 5.30.0: nave nova (entrar pela viagem a Namekusei; a máquina de gravidade deve aceitar a sala; caber duas pessoas; ver no log se apareceu "fresta(s) tampada(s)"); poder de luta no menu do DMZ, no rastreador e na HUD subindo ×50 no SSJ e voltando ao destransformar, com os status iguais.
 - 5.29.1: entrada e saída da moldura do alvo, tremor ao apanhar, vida baixa pulsando, brilho no ki carregando, vida do jogador igual à das barras do DMZ.

@@ -59,11 +59,14 @@ public final class SagaSkills {
         one("c:6", "kicontrol", 1, null);
         // 22o Torneio: Zanzoken contra o Tenshinhan
         one("c:31", "afterimage", 1, null);
-        // Agua Ultra Divina do Karin desperta o poder oculto antes da revanche com o Piccolo Daimaoh; Grande Patriarca;
-        // Velho Kaioshin (a missao 24 do DMZ, Espada Z, pede o nivel 10 para comecar, entao vem no fim da 23)
+        // Poder oculto, nos 13 niveis do DMZ: Agua Ultra Divina do Karin (c:40), treino do Kami (c:46), Senhor Kaio
+        // (s:10), Grande Patriarca (f:18 = 05b), Super Saiyajin contra o Freeza (f:15), treino de 3 anos (a:4), Sala
+        // do Tempo (a:12), Gohan SSJ2 contra os Cell Jr. (a:14), SSJ3 (b:18), nivel 10 no fim da b:23 porque a b:24 do
+        // DMZ (Espada Z) pede 10 para comecar; o 11, que o DMZ nao vende (custo -1), e o ritual do Velho Kaioshin
+        // (b:40 = 24b, Gohan Supremo); Vegetto (b:41 = 28b) e o fim do Kid Boo (b:34) fecham no 13
+        ladder("potentialunlock", "c:40", "c:46", "s:10", "f:18", "f:15", "a:4", "a:12", "a:14", "b:18", "b:23",
+                "b:40", "b:41", "b:34");
         one("c:40", "potentialunlock", 1, "trial:karin_ultra");
-        one("f:18", "potentialunlock", 3, null);
-        one("b:23", "potentialunlock", 10, null);
         // Senhor Kaio: Kaioken depois de acertar o Gregory, Genki Dama depois do treino dela; quem nao fez os treinos
         // recebe quando o Goku chega com as sementes do Karin. Kaioken x3/x4 e o golpe do Kaioken contra o Vegeta;
         // x10/x20 contra o Freeza

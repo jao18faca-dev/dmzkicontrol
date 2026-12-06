@@ -239,16 +239,31 @@ As habilidades chegam na missão em que o Goku aprende no anime, sem comprar no 
 | Casco pesado | Corrida e Salto 2 |
 | 22º Torneio | Zanzoken |
 | Encontro com o Mestre Kame | Kamehameha, Controle de Ki |
-| Água Ultra Divina (treino do Karin ou derrota para o Piccolo Daimaoh) | Poder Oculto 1 |
 | Treino no Templo de Kami | Voo, Sentir o Ki, Meditação |
 | Acertar o Gregory / treino da Genki Dama (ou a volta do Senhor Kaio) | Kaioken / Genki Dama, Sentir o Ki 2 |
 | Luta com o Vegeta | Kaioken x3 e x4, Ataque Kaioken, Voo 2 (ou o treino de voo do Gohan) |
 | Freeza forma final | Kaioken x10 e x20 |
-| Grande Patriarca | Poder Oculto 3 |
 | Rei Cold (volta de Yardrat) | Teletransporte (3 no Cell Super Perfeito, 5 no Super Saiyajin 3, 7 no Kid Boo, 10 no fim dele) |
 | Dança da Fusão | Fusão |
-| Ida ao Mundo Sagrado (Velho Kaioshin) | Poder Oculto 10 |
 | Fim do Kid Boo | Genki Dama Gigante |
+
+Poder Oculto sobe pelos 13 níveis do DMZ (5.30.2):
+
+| Nível | Missão |
+|---|---|
+| 1 | Água Ultra Divina (treino do Karin ou derrota para o Piccolo Daimaoh) |
+| 2 | Treino no Templo de Kami |
+| 3 | Senhor Kaio |
+| 4 | Grande Patriarca |
+| 5 | Freeza com força total (Super Saiyajin) |
+| 6 | Treino de 3 anos |
+| 7 | Sala do Espírito e do Tempo |
+| 8 | Cell Jr. (Gohan SSJ2) |
+| 9 | Super Saiyajin 3 |
+| 10 | Gotenks no deserto (abre a Espada Z) |
+| 11 | Ritual do Velho Kaioshin (Gohan Supremo) |
+| 12 | Vegetto |
+| 13 | Fim do Kid Boo |
 
 Habilidades de treino sobem até o nível 10 no fim do Kid Boo (5.11):
 
