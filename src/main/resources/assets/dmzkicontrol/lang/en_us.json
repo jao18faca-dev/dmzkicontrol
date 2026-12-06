@@ -1078,5 +1078,7 @@
   "enc.dmzkicontrol.summary.head": "— %s: %s —",
   "enc.dmzkicontrol.summary.won": "won",
   "enc.dmzkicontrol.summary.lost": "the boss held on",
-  "enc.dmzkicontrol.summary.line": "%s: %s hits (%s perfect), %s misses, %s%%"
+  "enc.dmzkicontrol.summary.line": "%s: %s hits (%s perfect), %s misses, %s%%",
+  "gui.dmzkicontrol.fight_hud.on": "Fight HUD on (frames, segmented health and the QTE ring). /dmzhud luta turns it off.",
+  "gui.dmzkicontrol.fight_hud.off": "Fight HUD off: the DMZ bars are back. /dmzhud luta turns it on again."
 }

@@ -26,10 +26,11 @@ public final class UltraHudClient {
 
     @SubscribeEvent
     public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        com.dmzkicontrol.client.hud.FightHud.reset();
         if (!UltraCompat.present()) return;
         KiControlClientConfig.UltraHud mode = UltraHud.mode();
         if (mode == KiControlClientConfig.UltraHud.ASK) askIn = 60;
-        else UltraHud.apply(mode);
+        UltraHud.apply(mode);
     }
 
     @SubscribeEvent
@@ -50,7 +51,11 @@ public final class UltraHudClient {
 
     @SubscribeEvent
     public static void onClientCommands(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("dmzhud").executes(ctx -> {
+        event.getDispatcher().register(Commands.literal("dmzhud").then(Commands.literal("luta").executes(ctx -> {
+            boolean on = com.dmzkicontrol.client.hud.FightHud.toggle();
+            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable(on ? "gui.dmzkicontrol.fight_hud.on" : "gui.dmzkicontrol.fight_hud.off"), false);
+            return 1;
+        })).executes(ctx -> {
             if (!UltraHud.available()) {
                 ctx.getSource().sendFailure(net.minecraft.network.chat.Component.translatable("gui.dmzkicontrol.hud_choice.no_ultra"));
                 return 0;

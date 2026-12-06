@@ -34,6 +34,8 @@ public final class OpenCombat implements IGuiOverlay {
     private static int combo;
     private static long comboAt = -100;
     private static int finishers;
+    private static int comboVictim = -1;
+    private static float comboStartHp;
     /** Sequencia do jogador local: anda no clique (nao espera o servidor), assim o golpe sai na hora. */
     private static int localStep;
     private static long localAt = -100;
@@ -103,9 +105,16 @@ public final class OpenCombat implements IGuiOverlay {
             }
         }
         if (atk == mc.player && m.kind() != ComboHitS2C.CLASH && m.index() > 0) {
+            // dano da sequencia: vida do alvo quando ela comecou menos a de agora
+            if (m.index() == 1 || vic == null || vic.getId() != comboVictim) {
+                comboVictim = vic == null ? -1 : vic.getId();
+                comboStartHp = vic instanceof net.minecraft.world.entity.LivingEntity le ? le.getHealth() : 0f;
+            }
             combo = m.index();
             comboAt = now;
         }
+        if (atk == mc.player) com.dmzkicontrol.client.hud.FightHud.partner(vic);
+        else if (vic == mc.player) com.dmzkicontrol.client.hud.FightHud.partner(atk);
     }
 
     @Override
@@ -117,6 +126,18 @@ public final class OpenCombat implements IGuiOverlay {
         float a = (float) Mth.clamp((40 - age) / 10.0, 0, 1);
         // numero grande que "salta" a cada golpe, embaixo dele a palavra pequena
         float pop = (float) (1 + 0.35 * Math.max(0, 1 - age / 4.0));
+        if (com.dmzkicontrol.client.hud.FightHud.enabled()) {
+            // HUD de luta: embaixo da moldura do jogador, o numero e o dano somado da sequencia
+            float x = 14f, y = 78f;
+            DmzStyle.text(g, Component.literal(String.valueOf(combo)), x, y, 2.2f * pop, 0f, 0xFFD34A, a);
+            float nw = Minecraft.getInstance().font.width(String.valueOf(combo)) * 2.2f;
+            DmzStyle.text(g, Component.translatable("combat.dmzkicontrol.hits"), x + nw + 4, y + 7, 0.9f, 0f, 0xFFFFFF, a * 0.9f);
+            Entity v = mc.level.getEntity(comboVictim);
+            float now = v instanceof net.minecraft.world.entity.LivingEntity le && le.isAlive() ? le.getHealth() : 0f;
+            int dmg = Math.round(Math.max(0f, comboStartHp - now));
+            if (dmg > 0) DmzStyle.text(g, Component.literal(String.valueOf(dmg)), x + 2, y + 21, 1.1f, 0f, 0xFFFFFF, a * 0.85f);
+            return;
+        }
         float x = w * 0.84f, y = h * 0.42f;
         DmzStyle.text(g, Component.literal(String.valueOf(combo)), x, y, 2.6f * pop, 0.5f, 0xFFD34A, a);
         DmzStyle.text(g, Component.translatable("combat.dmzkicontrol.hits"), x, y + 24, 1f, 0.5f, 0xFFFFFF, a * 0.85f);

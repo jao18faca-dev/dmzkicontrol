@@ -60,16 +60,20 @@ public final class UltraHud {
 
     /** Aplica o modo salvo (ao entrar no mundo, caso o Ultra tenha voltado alguma chave). */
     public static void apply(KiControlClientConfig.UltraHud mode) {
-        if (mode == KiControlClientConfig.UltraHud.ASK) return;
         ForgeConfigSpec spec = spec();
         if (spec == null) return;
+        boolean fight = com.dmzkicontrol.client.hud.FightHud.enabled();
+        if (mode == KiControlClientConfig.UltraHud.ASK && !fight) return;
         int col = mode == KiControlClientConfig.UltraHud.DMZ ? 1 : 0;
         int changed = 0;
         for (Map.Entry<String, Object[]> e : switches().entrySet()) {
+            // HUD de luta ligada: a moldura e o painel do alvo do Ultra saem (o resto segue a escolha)
+            boolean frame = e.getKey().startsWith("frame.");
+            if (mode == KiControlClientConfig.UltraHud.ASK && !frame) continue;
             try {
                 Object value = spec.getValues().get(e.getKey());
                 if (!(value instanceof ForgeConfigSpec.ConfigValue<?> cv)) continue;
-                Object want = e.getValue()[col];
+                Object want = e.getValue()[fight && frame ? 1 : col];
                 if (want.equals(cv.get())) continue;
                 @SuppressWarnings("unchecked") ForgeConfigSpec.ConfigValue<Object> any = (ForgeConfigSpec.ConfigValue<Object>) cv;
                 any.set(want);

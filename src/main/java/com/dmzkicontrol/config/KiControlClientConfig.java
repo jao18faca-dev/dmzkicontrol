@@ -22,6 +22,9 @@ public final class KiControlClientConfig {
     public final ForgeConfigSpec.BooleanValue vignette;
     public final ForgeConfigSpec.EnumValue<UltraHud> ultraHud;
     public final ForgeConfigSpec.BooleanValue frostGodVisuals;
+    public final ForgeConfigSpec.BooleanValue fightHud;
+    public final ForgeConfigSpec.BooleanValue fightPortraits;
+    public final ForgeConfigSpec.BooleanValue qteRing;
 
     static {
         Pair<KiControlClientConfig, ForgeConfigSpec> pair = new ForgeConfigSpec.Builder().configure(KiControlClientConfig::new);
@@ -45,6 +48,18 @@ public final class KiControlClientConfig {
         scale = b.comment("Tamanho do medidor (1.0 = mesmo tamanho dos medidores do DMZ).").defineInRange("meterScale", 1.6, 0.5, 4.0);
         vignette = b.comment("Brilho suave nas bordas da tela enquanto selado (fica vermelho com a tensao alta).")
                 .define("vignette", true);
+        b.pop();
+
+        b.push("fight");
+        fightHud = b.comment("HUD de luta: moldura com o seu personagem a esquerda e o alvo a direita, vida em gomos, ki,",
+                        "stamina, selo da forma e contador de golpes embaixo (no lugar das barras do DMZ e da moldura do",
+                        "DMZ Ultra). false = HUD de sempre. No jogo: /dmzhud luta.")
+                .define("fightHud", true);
+        fightPortraits = b.comment("Modelo 3D dentro das molduras (false = so o circulo na cor da aura, mais leve).")
+                .define("portraits", true);
+        qteRing = b.comment("Nas lutas com teclas, a tecla aparece num anel no ponto do choque entre voce e o chefe",
+                        "(false = no meio da tela, como antes).")
+                .define("qteRing", true);
         b.pop();
 
         b.push("forms");

@@ -406,6 +406,12 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
   - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
+- **HUD de luta (5.29):**
+  - Você numa moldura redonda à esquerda e o alvo à direita, com o modelo de verdade dentro, vida em gomos com o pedaço perdido descendo devagar, ki na cor da aura, stamina e o nome da forma.
+  - O alvo é o chefe da cena, quem você travou na mira do DMZ ou com quem você acabou de trocar golpes.
+  - Contador de golpes com o dano da sequência embaixo da sua moldura.
+  - Nas lutas com teclas, a tecla aparece num anel deitado no chão, entre você e o chefe, que fecha até a hora de apertar.
+  - `/dmzhud luta` liga e desliga (desligada, voltam as barras do DMZ). Na config do cliente: `fightHud`, `portraits` e `qteRing`.
 - **QTE (5.28):**
   - Cabo de guerra mais disputado: o chefe empurra mais forte e junta o resto da força quando você está quase vencendo. Autoclicker não ganha sozinho.
   - Teclas com ícone da técnica (dois dedos do Teletransporte, alvo do Sentir o ki, raio da transformação) e som diferente para cada tipo.

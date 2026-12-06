@@ -165,6 +165,7 @@ public final class ClientSetup {
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_trial", com.dmzkicontrol.client.trial.TrialHud.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "story_deadline", PrepHud.OVERLAY);
             event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "open_combo", com.dmzkicontrol.client.combat.OpenCombat.OVERLAY);
+            event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "fight_hud", com.dmzkicontrol.client.hud.FightHud.INSTANCE);
             event.registerAboveAll("aura_cutscene", CutsceneOverlay.INSTANCE);
             event.registerAboveAll("form_scene", com.dmzkicontrol.client.scene.SceneOverlay.INSTANCE);
             event.registerAboveAll("encounter", com.dmzkicontrol.client.encounter.EncHud.INSTANCE);
@@ -352,6 +353,9 @@ public final class ClientSetup {
             if (CutsceneController.isActive() && !CUTSCENE_OVERLAY.equals(event.getOverlay().id())) event.setCanceled(true);
             if (com.dmzkicontrol.client.scene.ScenePlayback.isLocalActive() && !FORM_SCENE_OVERLAY.equals(event.getOverlay().id())) event.setCanceled(true);
             if (com.dmzkicontrol.client.encounter.EncClient.active() && !ENCOUNTER_OVERLAY.equals(event.getOverlay().id())) event.setCanceled(true);
+            // HUD de luta: as barras do DMZ saem (a moldura mostra vida, ki e stamina)
+            if (com.dmzkicontrol.client.hud.FightHud.REPLACES.contains(event.getOverlay().id()) && com.dmzkicontrol.client.hud.FightHud.enabled())
+                event.setCanceled(true);
         }
 
         /** Renascer/trocar de dimensao recria o jogador local com outro id: zera os estados por id. */
@@ -365,6 +369,7 @@ public final class ClientSetup {
             KiVision.reset();
             BubblesHud.reset();
             com.dmzkicontrol.client.trial.TrialHud.reset();
+            com.dmzkicontrol.client.hud.FightHud.reset();
         }
 
         @SubscribeEvent
@@ -378,6 +383,7 @@ public final class ClientSetup {
             KiVision.reset();
             BubblesHud.reset();
             com.dmzkicontrol.client.trial.TrialHud.reset();
+            com.dmzkicontrol.client.hud.FightHud.reset();
             PrepHud.reset();
         }
     }

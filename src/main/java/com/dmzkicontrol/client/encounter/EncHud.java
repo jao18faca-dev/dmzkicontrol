@@ -315,7 +315,14 @@ public final class EncHud implements IGuiOverlay {
         g.fill(0, 0, w, barH, 0xFF000000);
         g.fill(0, h - barH, w, h, 0xFF000000);
 
-        bossBar(g, s, partial, w, barH);
+        if (com.dmzkicontrol.client.hud.FightHud.enabled() && s.boss() instanceof net.minecraft.world.entity.LivingEntity lb) {
+            // HUD de luta: as duas molduras logo abaixo da faixa de cinema, com as marcas das fases na vida do chefe
+            java.util.List<Float> mk = new java.util.ArrayList<>();
+            for (var ph : s.script.phases) if (!ph.chained && ph.at > 0 && ph.at < 1) mk.add(ph.at);
+            float[] marks = new float[mk.size()];
+            for (int i = 0; i < marks.length; i++) marks[i] = mk.get(i);
+            com.dmzkicontrol.client.hud.FightHud.draw(g, partial, w, barH + 4, lb, marks);
+        } else bossBar(g, s, partial, w, barH);
 
         // titulo da fase
         double ps = now - phaseAt;
@@ -456,6 +463,12 @@ public final class EncHud implements IGuiOverlay {
             if (mine) {
                 if (answered != null && now(0) - s.mineAt.get(c.index) > 10) continue;
                 float cx = w / 2f + slot * 60f, cy = h * 0.68f;
+                // HUD de luta: a tecla vai para o anel no ponto do choque (entre voce e o chefe), deitado no chao
+                float[] at = slot == 0 ? clashRing(g, s, c, t, win, answered, w, h) : null;
+                if (at != null) {
+                    cx = at[0];
+                    cy = at[1];
+                }
                 drawCue(g, c, EncClient.need(c), t, win, cx, cy, 1f, answered, ROLE_COLORS[s.myRole % 4]);
                 slot++;
             } else if (c.mode == EncScript.Mode.TURN) {
@@ -472,6 +485,52 @@ public final class EncHud implements IGuiOverlay {
                 DmzStyle.text(g, Component.translatable("enc.dmzkicontrol.turn_of", EncClient.nameOf(r)), cx, cy + 26, 0.8f, 0.5f, ROLE_COLORS[r % 4], 0.9f);
             }
         }
+    }
+
+    /**
+     * Anel do QTE no chao do ponto do choque (60% do caminho ate o chefe, na altura dos pes): uma elipse deitada que
+     * fecha conforme o instante chega, do branco para o dourado, e a tecla flutuando em cima. Volta onde a tecla
+     * fica, ou null (anel desligado, chefe fora da tela): ai ela fica no meio, como antes.
+     */
+    private static float[] clashRing(GuiGraphics g, EncClient.State s, Cue c, double t, int win, Byte answered, int w, int h) {
+        if (!com.dmzkicontrol.client.hud.FightHud.ringEnabled()) return null;
+        Minecraft mc = Minecraft.getInstance();
+        net.minecraft.world.entity.Entity me = mc.player, boss = s.boss();
+        if (me == null || boss == null) return null;
+        float partial = mc.getFrameTime();
+        net.minecraft.world.phys.Vec3 a = me.getPosition(partial), b = boss.getPosition(partial);
+        net.minecraft.world.phys.Vec3 p = a.lerp(b, 0.6);
+        double gy = Math.min(a.y, b.y) + 0.05;
+        net.minecraft.world.phys.Vec3 ground = new net.minecraft.world.phys.Vec3(p.x, gy, p.z);
+        float[] o = com.dmzkicontrol.client.hud.WorldScreen.project(ground);
+        float[] ex = com.dmzkicontrol.client.hud.WorldScreen.project(ground.add(1.1, 0, 0));
+        float[] ez = com.dmzkicontrol.client.hud.WorldScreen.project(ground.add(0, 0, 1.1));
+        if (o == null || ex == null || ez == null) return null;
+        if (o[0] < w * 0.08f || o[0] > w * 0.92f || o[1] < h * 0.15f || o[1] > h * 0.88f) return null;
+        // eixos da elipse: o maior entre os dois vetores projetados vira o raio de lado, o menor o de profundidade
+        float ax = ex[0] - o[0], ay = ex[1] - o[1], bx = ez[0] - o[0], by = ez[1] - o[1];
+        float la = (float) Math.hypot(ax, ay), lb = (float) Math.hypot(bx, by);
+        float rx = Mth.clamp(Math.max(la, lb), 18f, 70f);
+        float ry = Mth.clamp(Math.abs(ax * by - ay * bx) / Math.max(1f, Math.max(la, lb)), 5f, rx);
+        float ang = (float) (la >= lb ? Math.atan2(ay, ax) : Math.atan2(by, bx));
+        double dt = c.t - t;
+        float k = (float) Mth.clamp(dt / Math.max(1, c.lead), 0, 1);
+        float appear = (float) Mth.clamp((t - (c.t - c.lead)) / 4.0, 0, 1);
+        float fade = answered == null ? 1f : (float) Mth.clamp(1 - (now(0) - s.mineAt.getOrDefault(c.index, (long) now(0))) / 8.0, 0, 1);
+        float al = appear * fade;
+        boolean inWin = Math.abs(dt) <= win;
+        int role = ROLE_COLORS[s.myRole % 4];
+        // alvo parado e o anel que fecha (comeca 2,4x maior)
+        com.dmzkicontrol.client.hud.FightHud.ellipse(g, o[0], o[1], rx, ry, ang, 2.5f, DmzStyle.argb(0.75f * al, GOLD), DmzStyle.argb(0.35f * al, role));
+        float grow = 1 + 1.4f * k;
+        int c0 = inWin ? GOLD : lerpColor(0xFFFFFF, 0xFFE9A0, 1 - k);
+        com.dmzkicontrol.client.hud.FightHud.ellipse(g, o[0], o[1], rx * grow, ry * grow, ang, inWin ? 4f : 2.2f,
+                DmzStyle.argb((inWin ? 1f : 0.7f) * al, c0), DmzStyle.argb(0.4f * al, role));
+        if (answered != null && answered >= EncounterDirector.RES_HIT)
+            com.dmzkicontrol.client.hud.FightHud.ellipse(g, o[0], o[1], rx * (1.2f + (1 - fade)), ry * (1.2f + (1 - fade)), ang, 3f,
+                    DmzStyle.argb(0.8f * fade, answered >= EncounterDirector.RES_PERFECT ? GOLD : GREEN), DmzStyle.argb(0.3f * fade, 0xFFFFFF));
+        // a tecla fica em cima do anel
+        return new float[]{o[0], o[1] - ry - 26f};
     }
 
     /**
@@ -653,7 +712,7 @@ public final class EncHud implements IGuiOverlay {
     // ------------------------------------------------------------------ painel do grupo
 
     private static void party(GuiGraphics g, EncClient.State s, Beat beat, double t, int w, int barH) {
-        float x = 8, y = barH + 8;
+        float x = 8, y = barH + 8 + (com.dmzkicontrol.client.hud.FightHud.enabled() ? 74 : 0);
         for (int r = 0; r < s.n(); r++) {
             int col = ROLE_COLORS[r % 4];
             g.fill((int) x, (int) y + 1, (int) x + 4, (int) y + 9, 0xFF000000 | col);

@@ -1219,5 +1219,7 @@
   "enc.dmzkicontrol.summary.head": "— %s: %s —",
   "enc.dmzkicontrol.summary.won": "vencida",
   "enc.dmzkicontrol.summary.lost": "o chefe resistiu",
-  "enc.dmzkicontrol.summary.line": "%s: %s acertos (%s perfeitos), %s erros, %s%%"
+  "enc.dmzkicontrol.summary.line": "%s: %s acertos (%s perfeitos), %s erros, %s%%",
+  "gui.dmzkicontrol.fight_hud.on": "HUD de luta ligada (molduras, vida em gomos e o anel do QTE). /dmzhud luta desliga.",
+  "gui.dmzkicontrol.fight_hud.off": "HUD de luta desligada: voltam as barras do DMZ. /dmzhud luta liga de novo."
 }

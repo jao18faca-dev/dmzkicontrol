@@ -352,7 +352,17 @@
   - Erro corrigido: 4 chaves de tradução repetidas (guia das sagas do Moro e do Granolah) no `pt_br` e no `en_us`; ficou a versão que já valia.
   - Não visto no dev.
 
+- **5.29.0 — HUD de luta (pedido do dono, com prints do Sparking Zero de referência de arranjo; desenho próprio, nada da arte da Bandai).**
+  - `client/hud/FightHud` (overlay `fight_hud`): moldura redonda à esquerda (jogador) e à direita (alvo: chefe da cena, senão `LockOnEvent.getLockedTarget()` do DMZ, senão quem trocou golpe com você nos últimos 8 s). Dentro, o modelo de verdade (`InventoryScreen.renderEntityInInventory`, rotações salvas e devolvidas, recorte quadrado arredondado por uma borda na frente; erro desliga só os retratos). Vida inclinada em gomos de 10% com o rastro vermelho, ki na cor da aura e stamina (`HudPlayerState.of` do DMZ, cor da vida de `HudPlayerState.healthColor`), selo da forma (`race.dragonminez.<raça>.form.<grupo>.<forma>` ou `stack.form`).
+  - Com a HUD ligada, as barras do DMZ (`xenoversehud`, `alternativehud`, `modernhud`, `minecrafthud`) não são desenhadas, e a moldura e o painel do alvo do DMZ Ultra são desligados na config dele (`UltraHud.apply`).
+  - Nas cenas a barra do chefe vira as duas molduras abaixo da faixa de cinema, com as marcas das fases na vida dele; a lista do grupo desce 74 px.
+  - Contador de golpes do combate aberto embaixo da moldura do jogador, com o dano somado da sequência (vida do alvo no começo menos a de agora).
+  - Anel do QTE (`EncHud.clashRing`): elipse deitada no chão a 60% do caminho até o chefe (`client/hud/WorldScreen` projeta o ponto com as matrizes do quadro), fechando até o instante, com a tecla em cima. Só a primeira tecla solta (não a de cadeia nem a do Sentir o ki, que ficam onde estavam); chefe fora da tela, tecla no meio como antes.
+  - Config do cliente (`dmzkicontrol-client.toml`, seção `fight`): `fightHud`, `portraits`, `qteRing`, todas ligadas. No jogo: `/dmzhud luta`.
+  - Não visto no dev (o PC estava em uso). Compilou e o validador passou.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.29.0: HUD de luta inteira — retrato do seu personagem e do chefe dentro do círculo (enquadramento do rosto em modelos grandes e pequenos; se der erro, o log mostra "[HUD] retrato desligado"), barras e selo da forma, troca de alvo com a trava do DMZ, contador de golpes com dano, anel do QTE no chão nas lutas, `/dmzhud luta` e, com o DMZ Ultra, a moldura dele sumindo.
 - 5.28.0: força do chefe nos cabos de guerra (deve pedir mais toques, e virar contra perto do fim), ícones e sons das teclas, resumo no chat no fim da fase, respostas variadas no Sentir o ki, Androide 19 perdendo as mãos (`/dmzluta a19`; conferir se o antebraço some no modelo dele e volta no fim da cena).
 - 5.27.1: Esfera da Morte do Freeza (fase final do Freeza Dourado, `/dmzluta freezadourado 1`): vermelha com borda carmim, nascendo no dedo levantado e crescendo dali.
 - 5.27.0: golpes com cotovelo e joelho dobrando nos chefes de saga (Cell, Freeza, Boo…), distância do golpe em chefe grande e pequeno, martelada do Oozaru e do Cell Max, golpes sem repetir em sequência, chefe dobrando e afundando nos golpes fortes (antes caía de lado com o `hurt_down` do DMZ).
