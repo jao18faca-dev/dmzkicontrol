@@ -406,6 +406,13 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - Cabo de guerra: cada toque do espaço conta (antes, quem apertava muito rápido perdia toques).
   - Pilares de pedra da arena não tapam mais a câmera: o que fica entre a câmera e quem ela mostra não é desenhado.
   - Teste: `/dmzluta cell 3`, `/dmzluta boogordo 2`, `/dmzluta superbuu` (Vegetto só em dupla).
+- **Câmera das lutas (5.26):**
+  - O enquadramento segue o tamanho real do chefe, para cima e para baixo: close do Cell Jr. e do Kid Boo na altura certa, gigante inteiro no plano.
+  - O chefe não fica cortado na borda da tela: a folga conta o tamanho dele.
+  - Morro ou paredão na frente do plano: a câmera gira um pouco em volta do alvo ou sobe até ver, em vez de grudar nele.
+  - Plano de longe não mira mais o chão entre os morros.
+  - No máximo dois cortes secos seguidos; o terceiro desliza rápido.
+  - Dupla espalhada e grupo de 3 ou 4: a câmera recua até caber todo mundo.
 - **Ki com a cara da técnica (5.25):**
   - No cabo de guerra e nos feixes das cenas, o raio de cada jogador é a técnica de onda dele no DMZ (a selecionada, senão a equipada): Kamehameha azul, Galick Gun roxo, Masenko e Final Flash amarelos (o Final Flash mais grosso), Makankosappo fino com a espiral girando em volta. Técnica criada pelo jogador sai com as cores escolhidas. Sem técnica de onda, Kamehameha.
   - A pose e o som acompanham: quem tem o Galick Gun faz a pose do Galick Gun e ouve o som do raio do DMZ.

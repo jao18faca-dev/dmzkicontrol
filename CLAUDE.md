@@ -214,7 +214,7 @@ O dono vai rodar uma sessão de esforço máximo para arrumar as animações dos
    - Carga presa no osso da mão.
    - Feixe do cabo de guerra reagindo a quem ganha.
    - Gesto de ki para chefe sem `BossStyle.ki`.
-5. **Câmera (`EncCamera`).**
+5. **Câmera (`EncCamera`).** — feito na 5.26.0 sem teste no dev.
    - Close pelo tamanho real da cabeça e da caixa do chefe.
    - Linha da câmera testada contra blocos de verdade (morro e paredão).
    - Margem do chefe na borda.

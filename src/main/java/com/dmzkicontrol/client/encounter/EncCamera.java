@@ -93,9 +93,37 @@ public final class EncCamera {
 
     /** Escala do deslocamento: grupo maior = camera mais longe; chefe grande = enquadramento maior. */
     private static double scale(EncClient.State s, String name) {
-        if (name.equals("boss")) return Math.max(1.0, EncClient.bossHeight() / 2.0);
-        if (name.equals("group") || name.equals("mid")) return 1.0 + 0.16 * (s.n() - 1);
+        if (name.equals("boss")) return bossScale(s);
+        if (name.equals("group") || name.equals("mid")) {
+            // grupo espalhado (dupla de lado, 3-4 jogadores): a camera recua ate caber todo mundo
+            double k = 1.0 + 0.16 * (s.n() - 1);
+            return Math.max(k, 1.0 + groupSpread(s) * 0.3);
+        }
         return 1.0;
+    }
+
+    /**
+     * Tamanho do chefe em relacao ao jogador (1,9 de altura): altura e largura reais da caixa. Chefe menor que o
+     * jogador (Cell Jr., Kid Boo) tambem encolhe o enquadramento: o close mirava acima da cabeca dele.
+     */
+    static double bossScale(EncClient.State s) {
+        Entity b = s.boss();
+        if (b == null) return Math.max(0.6, EncClient.bossHeight() / 1.9);
+        return Mth.clamp(Math.max(b.getBbHeight() / 1.9, b.getBbWidth() / 1.0), 0.6, 8.0);
+    }
+
+    /** Maior distancia horizontal de um jogador ao centro do grupo. */
+    private static double groupSpread(EncClient.State s) {
+        if (s.n() < 2) return 0;
+        Vec3 c = group(s, 1f);
+        double m = 0;
+        for (int i = 0; i < s.n(); i++) {
+            Entity p = s.player(i);
+            if (p == null) continue;
+            double dx = p.getX() - c.x, dz = p.getZ() - c.z;
+            m = Math.max(m, Math.sqrt(dx * dx + dz * dz));
+        }
+        return m;
     }
 
     private static Vec3 eye(EncClient.State s, Shot sh, float partial) {
@@ -124,11 +152,11 @@ public final class EncCamera {
                 if (hz < 1e-3) { oz = -1.8; } else { ox *= 1.8 / hz; oz *= 1.8 / hz; }
             }
         }
-        return anchor(s, f, partial).add(s.dir(ox * k, oy * Math.max(1, k * 0.8), oz * k));
+        return anchor(s, f, partial).add(s.dir(ox * k, oy * (k < 1 ? k : Math.max(1, k * 0.8)), oz * k));
     }
 
     private static Vec3 look(EncClient.State s, Shot sh, float partial) {
-        double k = sh.at().equals("boss") ? scale(s, "boss") : 1.0;
+        double k = sh.at().equals("boss") ? bossScale(s) : 1.0;
         return anchor(s, sh.at(), partial).add(s.dir(sh.atOff()[0], sh.atOff()[1] * k, sh.atOff()[2]));
     }
 
@@ -160,7 +188,7 @@ public final class EncCamera {
             int ck = key * 64 + i;
             if (ck != cutKey) {
                 cutKey = ck;
-                cutShot = cur.blend() == 0 && bigChange(pf[0], pf[1], eye, at);
+                cutShot = cur.blend() == 0 && bigChange(pf[0], pf[1], eye, at) && cutAllowed(mc);
                 if (cutShot) freshCut = true;
             }
             double u = cutShot ? 1 : Mth.clamp((t - cur.t()) / Math.max(cur.blend(), 8), 0, 1);
@@ -186,7 +214,7 @@ public final class EncCamera {
             carryEye = lastEye;
             carryAt = lastAt;
             carryFov = lastFov;
-            if (carryEye != null && i == 0 && cur.blend() == 0 && bigChange(carryEye, carryAt, eye, at)) {
+            if (carryEye != null && i == 0 && cur.blend() == 0 && bigChange(carryEye, carryAt, eye, at) && cutAllowed(mc)) {
                 carryEye = null;
                 freshCut = true;
             }
@@ -198,6 +226,11 @@ public final class EncCamera {
             at = carryAt.lerp(at, u);
             fov = Mth.lerp((float) u, carryFov, fov);
         }
+        // plano de longe: o alvo nunca abaixo do chao (o olhar mirava a terra entre os morros)
+        at = aboveTerrain(mc, eye, at);
+        // (antes da suavizacao: a troca de angulo desliza em vez de pular)
+        // morro ou paredao tapando o plano: procura outro angulo perto (lado ou mais alto) antes de encostar
+        eye = clearLine(mc, s, key * 64 + i, eye, at);
         // suaviza: seguir corpos que dao zanzoken e saltos fazia a camera tremer; corte seco continua seco
         long nowN = System.nanoTime();
         double dt = lastNanos == 0 ? 0.05 : Mth.clamp((nowN - lastNanos) / 1e9, 0.0, 0.1);
@@ -301,12 +334,82 @@ public final class EncCamera {
         if (dl < 1e-3 || wl < 1e-3) return at;
         Vec3 dn = d.scale(1 / dl), wn = w.scale(1 / wl);
         double ang = Math.toDegrees(Math.acos(Mth.clamp(dn.dot(wn), -1, 1)));
-        // meia largura da tela ~ 35 graus no fov normal; deixa 8 de folga
-        double limit = 27 * Math.max(0.5, sh.fov());
+        // meia largura da tela ~ 35 graus no fov normal; deixa 8 de folga, mais o tamanho do chefe na tela
+        // (o centro dentro e o ombro fora parecia cortado)
+        double half = Math.toDegrees(Math.atan2(Math.max(b.getBbWidth(), b.getBbHeight() * 0.5) * 0.5, wl));
+        double limit = Math.max(6, 27 * Math.max(0.5, sh.fov()) - Math.min(15, half));
         if (ang <= limit || ang > 150) return at;
         double u = (ang - limit) / ang;
         Vec3 nd = dn.scale(1 - u).add(wn.scale(u)).normalize();
         return eye.add(nd.scale(dl));
+    }
+
+    /** Cortes secos recentes (tick do mundo): tres em 30 ticks cansa; o terceiro desliza rapido. */
+    private static final java.util.ArrayDeque<Long> CUTS = new java.util.ArrayDeque<>();
+
+    private static boolean cutAllowed(Minecraft mc) {
+        long now = mc.level.getGameTime();
+        while (!CUTS.isEmpty() && (now - CUTS.peekFirst() > 30 || now < CUTS.peekFirst())) CUTS.pollFirst();
+        if (CUTS.size() >= 2) return false;
+        CUTS.addLast(now);
+        return true;
+    }
+
+    /** Alvo do olhar acima do chao: plano de mais de 10 blocos mira pelo menos 1,2 acima do terreno do alvo. */
+    private static Vec3 aboveTerrain(Minecraft mc, Vec3 eye, Vec3 at) {
+        if (eye.distanceTo(at) < 10) return at;
+        int top = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Mth.floor(at.x), Mth.floor(at.z));
+        double min = top + 1.2;
+        return at.y >= min || at.y < min - 6 ? at : new Vec3(at.x, min, at.z);
+    }
+
+    /** Desvio escolhido para o plano atual (graus em volta do alvo, blocos para cima); muda so se voltar a tapar. */
+    private static int altKey = Integer.MIN_VALUE;
+    private static double altYaw, altUp;
+    private static final double[][] ALTS = {{0, 0}, {20, 0}, {-20, 0}, {0, 2.5}, {35, 1.5}, {-35, 1.5}, {0, 5}, {55, 3}, {-55, 3}, {0, 8}};
+
+    private static Vec3 clearLine(Minecraft mc, EncClient.State s, int key, Vec3 eye, Vec3 at) {
+        if (key != altKey) {
+            altKey = key;
+            altYaw = 0;
+            altUp = 0;
+        }
+        double full = eye.distanceTo(at);
+        if (full < 2.5) return eye;
+        Vec3 cur = turn(eye, at, altYaw, altUp);
+        if (free(mc, cur, at) >= full * 0.8 - 0.3) return cur;
+        // procura o desvio mais perto do plano pedido que deixa a linha livre (ou a mais livre)
+        double best = -1;
+        double[] pick = {altYaw, altUp};
+        for (double[] a : ALTS) {
+            double f = free(mc, turn(eye, at, a[0], a[1]), at) / full;
+            if (f >= 0.95) {
+                pick = a;
+                best = 1;
+                break;
+            }
+            if (f > best + 0.15) {
+                best = f;
+                pick = a;
+            }
+        }
+        altYaw = pick[0];
+        altUp = pick[1];
+        return turn(eye, at, altYaw, altUp);
+    }
+
+    private static Vec3 turn(Vec3 eye, Vec3 at, double yawDeg, double up) {
+        if (yawDeg == 0 && up == 0) return eye;
+        Vec3 d = eye.subtract(at);
+        double a = Math.toRadians(yawDeg), c = Math.cos(a), sn = Math.sin(a);
+        return at.add(new Vec3(d.x * c - d.z * sn, d.y + up, d.x * sn + d.z * c));
+    }
+
+    /** Distancia livre do alvo ate o olho (blocos de verdade). */
+    private static double free(Minecraft mc, Vec3 eye, Vec3 at) {
+        BlockHitResult h = mc.level.clip(new ClipContext(at, eye, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+        return h.getType() == HitResult.Type.MISS ? eye.distanceTo(at) : h.getLocation().distanceTo(at);
     }
 
     /** Troca grande de enquadramento (angulo do olhar ou posicao da camera): vale um corte seco. */

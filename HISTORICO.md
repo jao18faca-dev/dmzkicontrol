@@ -316,7 +316,17 @@
   - Esferas: Genki Dama, Supernova e a esfera laranja do chefe (Esfera da Morte do Freeza, a do Beerus) já tinham efeito próprio; o Big Bang entra pela técnica de esfera do jogador. Esfera da Morte com visual separado do Hakai não foi feita.
   - Não visto no dev: o PC estava em uso (Spotify aberto e a janela da frente trocando); o cliente foi fechado sem mandar teclas. Só compilou e o validador passou.
 
+- **5.26.0 — Rodada das animações, bloco 5 (câmera).**
+  - `EncCamera.bossScale`: `max(altura / 1,9, largura / 1,0)`, entre 0,6 e 8 (antes `max(1, altura / 2)`: chefe pequeno nunca encolhia o plano). Vale no olho (`from boss`) e na mira (`at boss`); abaixo de 1 a altura do olho encolhe junto.
+  - `scale(group|mid)`: `max(1 + 0,16·(n−1), 1 + espalhamento·0,3)` (espalhamento = maior distância horizontal de um jogador ao centro).
+  - `keepBoss`: o limite (27°·fov) desconta o tamanho angular do chefe (até 15°, mínimo 6°).
+  - `clearLine` (antes da suavização, então a troca desliza): se a linha alvo→olho tem menos de 80% livre em blocos de verdade, tenta desvios em volta do alvo (0°, ±20°, +2,5 acima, ±35°/+1,5, +5, ±55°/+3, +8) e fica com o primeiro livre (≥ 95%) ou o mais livre; o desvio fica preso ao plano até tapar de novo. O encosto antigo (clip) continua depois para o resto.
+  - `aboveTerrain`: plano com mais de 10 blocos mira pelo menos 1,2 acima do topo do terreno sob o alvo (heightmap), salvo alvo mais de 6 abaixo (caverna).
+  - `cutAllowed`: no máximo dois cortes secos em 30 ticks; o terceiro vira deslize de 8 ticks.
+  - Não visto no dev: o PC estava em uso. Só compilou e o validador passou.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.26.0: câmera — close de chefe pequeno (Cell Jr., Kid Boo) e gigante (Oozaru), luta perto de morro e paredão (a câmera deve girar ou subir, sem pular), planos de longe no mundo com morros, sequência de cortes (nada de cortes demais em fila), dupla e grupo grande cabendo na tela, o plano do inchaço do Cell que ficava quase no chão.
 - 5.25.0: tudo do bloco 4 — feixe com a técnica do jogador (cor, pose, som; testar com Galick Gun, Masenko, Final Flash, Makankosappo e uma técnica criada), carga e feixe saindo das mãos (inclusive de outros jogadores e no chefe), cabo de guerra inchando e tremendo conforme quem empurra, rajada com Big Bang equipado, Oozaru rugindo e abrindo a boca no raio. Risco: se o renderizador do DMZ não calcular a matriz do osso, a mão cai na conta antiga (sem erro).
 - 5.24.0: chefes com as animações do DMZ completas (corpo inclinando, vibração das fórmulas, laço na carga) em todas as lutas, principalmente nos gigantes (posição dos ossos cresce com o tamanho); pose do jogador soltando no fim de todo cabo de guerra; chefe levantando do nocaute no fim de cena perdida ou interrompida; Freeza Mecha e Yakon cambaleando.
 - 5.23.1: Cell virando balão (tronco do DMZ crescendo, braços e pernas abertos) e o Kamehameha sumindo logo depois do cabo de guerra, em todas as lutas com cabo de guerra.
