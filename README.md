@@ -439,6 +439,7 @@ Quando a vida de um chefe final cai abaixo de certos pontos, a luta vira uma cen
   - No fim de cada fase, um resumo no chat: acertos, perfeitos e erros de cada um.
   - No Sentir o ki a resposta varia: bloqueio, braços cruzados, direto, gancho, chute giratório, uppercut.
   - Androide 19: ele agarra seus braços para sugar a energia e você arranca as mãos dele, como o Vegeta no anime.
+- **Duelo do Raditz (5.30.4):** depois do primeiro choque, a câmera abre num perfil baixo dos dois; os acertos soltam uma onda de impacto.
 - **Golpes e reações (5.27):**
   - Chefes com cotovelo e joelho (Cell, Freeza, Boo e os outros das sagas) dobram o braço no preparo do soco e a perna no chute, e esticam no contato.
   - O golpe chega na distância certa: chefe grande não bate mais do outro lado da arena, e a câmera de perto mira o tronco dele.

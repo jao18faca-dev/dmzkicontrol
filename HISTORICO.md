@@ -375,7 +375,10 @@
 
 - **5.30.3 — Místico por cima de forma.** `StatsData.getStackFormMultiplier` do DMZ: grupo `ultimate` com `ultimateFormFixedValue` falso vale melhor forma (com domínio) + Místico − 1, e o `getTotalMultiplier` multiplica pela forma ativa: Ultra Ego dominado 9×1,5 = 13,5 → 13,5 × 14,5 = 195,75 (o print do dono). `mixin/MysticStackMixin` (RETURN): com forma ativa, total = max(original, forma + Místico − 1) e o stack devolvido é total/forma (ou total − forma + 1 no modo de soma do DMZ). Config `mysticStackAdds` (configVersion 20). Kaioken e os outros stacks continuam multiplicando.
 
+- **5.30.4 — QTE do Raditz com mais impacto.** O duelo de velocidade passa a usar as ondas de choque e o impacto forte já existentes; depois do primeiro choque, a câmera desliza para um perfil baixo e inclinado que mantém os dois lutadores no quadro. Teclas, dano e tempo do contato permanecem iguais. Não visto no cliente de dev.
+
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.30.4: no duelo de velocidade do Raditz (`/dmzluta raditz`), conferir o plano lateral após o primeiro choque, se os dois lutadores continuam enquadrados durante o segundo lance e se a onda e o tremor não escondem a tecla.
 - 5.30.3: Ultra Ego + Místico no menu de atributos deve mostrar uns ×14,5 (não ×195); Místico sem forma igual a antes; Beast sem mudança.
 - 5.30.2: Poder Oculto subindo de 1 a 13 nas missões (num mundo já avançado, o nível chega sozinho em até 2 s); o 11 chega no Gohan Supremo (24b), que o DMZ não vende.
 - 5.30.1: rastro vermelho da vida descendo no mesmo tempo com FPS alto e baixo, selo "forma · Kaioken", nome comprido de alvo.

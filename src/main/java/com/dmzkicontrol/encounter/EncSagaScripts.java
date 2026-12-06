@@ -850,7 +850,9 @@ final class EncSagaScripts {
         Phase p = s.phase(0.50f, t("raditz")).distance(8).lift(1.0);
         intro(p, 60, 1.6, null);
         volley(p, 140, cap("dodge"), new int[]{30, 66, 100}, new Key[]{Key.DODGE, Key.DODGE, Key.UP}, "boss_laser", 0.9f, d("laserbeam"));
-        speedDuel(p, 110, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK, Key.RIGHT, Key.ATTACK}, 0.005f, false);
+        Beat duel = speedDuel(p, 110, new Key[]{Key.ATTACK, Key.LEFT, Key.ATTACK, Key.RIGHT, Key.ATTACK}, 0.005f, true);
+        // Depois do primeiro choque, um perfil baixo segura os dois lutadores no mesmo quadro.
+        duel.shot(36, 8, "mid", 3.8, 0.8, 1.0, "mid", 0, 1.3, 0, 0.9f, 6f);
         EncFinales.raditzHeadbutt(p);
 
         p = s.phase(0.20f, t("makankosappo")).distance(9).lift(1.0);
