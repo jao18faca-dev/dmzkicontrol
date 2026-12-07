@@ -16,6 +16,7 @@ import com.dmzkicontrol.network.EncStateS2C;
 import com.dmzkicontrol.network.KiControlNetwork;
 import com.dragonminez.common.stats.StatsData;
 import com.dragonminez.common.stats.character.Character;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +28,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -45,6 +48,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Servidor das lutas cinematograficas. Quando a vida de um chefe com roteiro cai abaixo de uma fase, a luta
@@ -96,6 +100,7 @@ public final class EncounterDirector {
         final ServerLevel level;
         final LivingEntity boss;
         final List<ServerPlayer> players;
+        final FakePlayer testPartner;
         final Vec3 origin;
         final double fx, fz;
         int beatIdx;
@@ -133,7 +138,8 @@ public final class EncounterDirector {
         /** Respostas recebidas por jogador (acertos, erros) e deixas que fecharam sem resposta dele. */
         final java.util.Map<String, int[]> answers = new java.util.LinkedHashMap<>();
 
-        Run(int id, EncScript script, int phaseIdx, ServerLevel level, LivingEntity boss, List<ServerPlayer> players, Vec3 origin, double fx, double fz) {
+        Run(int id, EncScript script, int phaseIdx, ServerLevel level, LivingEntity boss, List<ServerPlayer> players,
+            FakePlayer testPartner, Vec3 origin, double fx, double fz) {
             this.id = id;
             this.script = script;
             this.phaseIdx = phaseIdx;
@@ -142,6 +148,7 @@ public final class EncounterDirector {
             this.level = level;
             this.boss = boss;
             this.players = players;
+            this.testPartner = testPartner;
             this.origin = origin;
             this.fx = fx;
             this.fz = fz;
@@ -261,6 +268,10 @@ public final class EncounterDirector {
     }
 
     private static void start(EncScript script, int phaseIdx, LivingEntity boss, ServerPlayer attacker) {
+        start(script, phaseIdx, boss, attacker, false);
+    }
+
+    private static void start(EncScript script, int phaseIdx, LivingEntity boss, ServerPlayer attacker, boolean testDuo) {
         PROTECT.remove(boss);
         if (!(boss.level() instanceof ServerLevel level)) return;
         if (boss.isRemoved() || level.getEntity(boss.getId()) != boss) {
@@ -274,13 +285,19 @@ public final class EncounterDirector {
         KiControlConfig.Encounters cfg = KiControlConfig.get().encounters;
         List<ServerPlayer> ps = new ArrayList<>();
         ps.add(attacker);
-        List<ServerPlayer> near = new ArrayList<>();
-        for (ServerPlayer p : level.players()) {
-            if (p == attacker || !p.isAlive() || p.isSpectator() || isLocked(p)) continue;
-            if (p.distanceTo(boss) <= cfg.joinRadius) near.add(p);
+        FakePlayer testPartner = null;
+        if (testDuo) {
+            testPartner = createTestPartner(level, attacker);
+            ps.add(testPartner);
+        } else {
+            List<ServerPlayer> near = new ArrayList<>();
+            for (ServerPlayer p : level.players()) {
+                if (p == attacker || !p.isAlive() || p.isSpectator() || isLocked(p)) continue;
+                if (p.distanceTo(boss) <= cfg.joinRadius) near.add(p);
+            }
+            near.sort((a, b) -> Double.compare(a.distanceToSqr(boss), b.distanceToSqr(boss)));
+            for (ServerPlayer p : near) if (ps.size() < cfg.maxPlayers) ps.add(p);
         }
-        near.sort((a, b) -> Double.compare(a.distanceToSqr(boss), b.distanceToSqr(boss)));
-        for (ServerPlayer p : near) if (ps.size() < cfg.maxPlayers) ps.add(p);
 
         // arena: origem no chao embaixo do chefe, eixo do chefe para quem bateu
         Vec3 bp = boss.position();
@@ -302,7 +319,7 @@ public final class EncounterDirector {
             fx = to.x / len;
             fz = to.z / len;
         }
-        Run run = new Run(nextId++, script, phaseIdx, level, boss, ps, origin, fx, fz);
+        Run run = new Run(nextId++, script, phaseIdx, level, boss, ps, testPartner, origin, fx, fz);
         for (ServerPlayer p : ps) if (isFusion(p)) run.fused = true;
 
         // trava o chefe (e guarda como estava, para o caso do servidor cair no meio)
@@ -320,6 +337,7 @@ public final class EncounterDirector {
         boss.setInvulnerable(true);
         boss.setNoGravity(true);
         boss.setDeltaMovement(Vec3.ZERO);
+        if (testPartner != null) level.addNewPlayer(testPartner);
         for (ServerPlayer p : ps) {
             p.getPersistentData().putBoolean(PLAYER_LOCK, p.isNoGravity());
             p.setNoGravity(true);
@@ -358,7 +376,17 @@ public final class EncounterDirector {
         return err;
     }
 
+    public static String debugDuoStart(ServerPlayer sp, EncScript script, int phase, int beat) {
+        String err = debugStart(sp, script, phase, false, true);
+        if (err == null) DEBUG_BEAT = beat;
+        return err;
+    }
+
     private static String debugStart(ServerPlayer sp, EncScript script, int phase, boolean travelled) {
+        return debugStart(sp, script, phase, travelled, false);
+    }
+
+    private static String debugStart(ServerPlayer sp, EncScript script, int phase, boolean travelled, boolean testDuo) {
         if (isLocked(sp)) return "Voce ja esta numa cena (use /dmzluta parar).";
         var type = ForgeRegistries.ENTITY_TYPES.getValue(new net.minecraft.resources.ResourceLocation(script.bossType));
         if (type == null) return "Chefe nao encontrado no DragonMineZ: " + script.bossType;
@@ -370,7 +398,7 @@ public final class EncounterDirector {
             ServerLevel there = sp.serverLevel();
             DELAYED.add(new Object[]{there, there.getGameTime() + 40, (Runnable) () -> {
                 if (!sp.isAlive() || sp.hasDisconnected()) return;
-                String err = debugStart(sp, script, phase, true);
+                String err = debugStart(sp, script, phase, true, testDuo);
                 if (err != null) sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(err));
             }});
             return null;
@@ -393,8 +421,23 @@ public final class EncounterDirector {
         b.getPersistentData().remove(LAST);
         PROTECT.add(b);
         // espera meio segundo: o chefe recem-criado chega aos clientes antes da cena
-        DELAYED.add(new Object[]{level, level.getGameTime() + 10, (Runnable) () -> start(script, phase, b, sp)});
+        DELAYED.add(new Object[]{level, level.getGameTime() + 10, (Runnable) () -> start(script, phase, b, sp, testDuo)});
         return null;
+    }
+
+    private static FakePlayer createTestPartner(ServerLevel level, ServerPlayer attacker) {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "DMZ_QTE_Bot");
+        FakePlayer bot = FakePlayerFactory.get(level, profile);
+        Vec3 look = attacker.getLookAngle();
+        Vec3 side = new Vec3(look.z, 0, -look.x);
+        if (side.lengthSqr() < 1e-4) side = new Vec3(1, 0, 0);
+        else side = side.normalize();
+        bot.setPos(attacker.getX() + side.x * 1.5, attacker.getY(), attacker.getZ() + side.z * 1.5);
+        bot.setYRot(attacker.getYRot());
+        bot.setXRot(attacker.getXRot());
+        bot.setCustomName(net.minecraft.network.chat.Component.literal("Parceiro de teste"));
+        bot.setCustomNameVisible(true);
+        return bot;
     }
 
     /**
@@ -527,6 +570,7 @@ public final class EncounterDirector {
         long now = run.level.getGameTime();
         int t = (int) (now - run.beatStart);
         Beat beat = run.beat();
+        tickTestPartner(run, beat, t);
 
         // eventos do roteiro neste tick (a parte que e do servidor: chefe, dano)
         for (Ev ev : beat.evs) {
@@ -718,6 +762,15 @@ public final class EncounterDirector {
     }
 
     private static void finish(Run run, boolean aborted) {
+        try {
+            finishRun(run, aborted);
+        } finally {
+            if (run.testPartner != null)
+                run.level.removePlayerImmediately(run.testPartner, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        }
+    }
+
+    private static void finishRun(Run run, boolean aborted) {
         RUNS.remove(run.id);
         EncWreck.finish(run);
         EncFloor.touched(run);
@@ -776,7 +829,7 @@ public final class EncounterDirector {
                         .withStyle(net.minecraft.ChatFormatting.GRAY));
             }
             for (ServerPlayer p : run.players) {
-                if (p.hasDisconnected()) continue;
+                if (p == run.testPartner || p.hasDisconnected()) continue;
                 p.sendSystemMessage(head);
                 for (var l : lines) p.sendSystemMessage(l);
             }
@@ -996,7 +1049,7 @@ public final class EncounterDirector {
     private static void hurt(Run run, int role, float pct) {
         if (role < 0 || role >= run.n()) return;
         ServerPlayer p = run.players.get(role);
-        if (p.isCreative()) return;
+        if (p == run.testPartner || p.isCreative()) return;
         float max = p.getMaxHealth();
         float next = Math.max(1f, p.getHealth() - max * pct * (float) KiControlConfig.get().encounters.missDamageMultiplier);
         if (next < p.getHealth()) p.setHealth(next);
@@ -1101,6 +1154,29 @@ public final class EncounterDirector {
         else if (k == Kind.CHARGE) run.charge[role] += presses;
     }
 
+    private static void tickTestPartner(Run run, Beat beat, int t) {
+        if (run.testPartner == null) return;
+        int role = run.roleOf(run.testPartner);
+        if (role < 0) return;
+        switch (beat.kind) {
+            case PROMPT -> {
+                for (Cue cue : beat.cues) {
+                    if (run.resolved[cue.index] || !cue.active(run.n()) || !cue.involves(role, run.n())
+                            || t != cue.t || run.res[cue.index][role] != RES_NONE) continue;
+                    if (cue.chain >= 0 && run.broken.contains(role * 10000 + cue.chain)) continue;
+                    run.res[cue.index][role] = RES_PERFECT;
+                    run.off[cue.index][role] = 0f;
+                    int[] answers = run.answers.computeIfAbsent(run.testPartner.getGameProfile().getName(), k -> new int[4]);
+                    answers[0]++;
+                    answers[3]++;
+                }
+            }
+            case MASH -> run.mash[role] = 12;
+            case CHARGE -> run.charge[role] = Math.min(50, run.charge[role] + 1);
+            default -> {}
+        }
+    }
+
     private static void tickMash(Run run, Beat beat, int t, long now) {
         int n = run.n();
         int total = 0;
@@ -1200,6 +1276,7 @@ public final class EncounterDirector {
 
     private static void send(Run run, Object msg) {
         for (ServerPlayer p : run.level.players()) {
+            if (p == run.testPartner) continue;
             if (p.distanceToSqr(run.boss) > 128 * 128 && run.roleOf(p) < 0) continue;
             KiControlNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), msg);
         }

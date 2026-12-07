@@ -378,8 +378,10 @@
 - **5.30.4 — QTE do Raditz com mais impacto.** O duelo de velocidade passa a usar as ondas de choque e o impacto forte já existentes; depois do primeiro choque, a câmera desliza para um perfil baixo e inclinado que mantém os dois lutadores no quadro. Teclas, dano e tempo do contato permanecem iguais. Não visto no cliente de dev.
 - **5.30.5 — Cutscenes de transformação sem texto na tela.** Removidos nome da forma, frase e aviso de pular cena; a tecla configurada continua pulando normalmente. As faixas e os efeitos visuais permanecem. Não visto no cliente de dev.
 - **5.30.6 — Arremesso com voo e derrapagem.** `MoveKind.FLING` calcula o voo no cliente, procura o chão de chegada e, ao pousar, gera partículas e derrapa por 1,5 bloco. `SWING` usa contador que pausa no hitstop. O arremesso solo do Cell e o helper `grabThrow` usam a pose `dbz_thrown_loop`; no JSON ela tem a chave `dmzkicontrol.cs.dbz_thrown_loop`. Build e `ScriptCheck` passaram; falta ver no cliente.
+- **5.30.7 — Parceiro temporário para testar QTEs em dupla.** No cliente de desenvolvimento, `/dmzduo <chefe> [fase]` cria um `FakePlayer` visível como segundo papel. Ele acerta as deixas, carrega ki e aperta o cabo de guerra; ao terminar ou parar a luta, é removido. Não entra em partidas normais nem é registrado no jar de produção.
 
 ## Ainda não testado no jogo (o dono vai testar)
+- 5.30.7: `/dmzduo cell 1` — conferir se o parceiro aparece para o cliente, responde às deixas e ao cabo de guerra e desaparece ao concluir ou usar `/dmzluta parar`; repetir o comando depois e confirmar que não sobra entidade.
 - 5.30.6: `/dmzluta cell` solo — confirmar voo de 18 blocos, pose de costas, pouso, partículas e derrapagem; `/dmzluta broly` solo — confirmar a versão de 16 blocos e que a ramificação para 2–4 jogadores permanece igual.
 - 5.30.5: conferir que as cutscenes de transformação continuam com faixas e efeitos, sem texto; testar a tecla configurada para pular.
 - 5.30.4: no duelo de velocidade do Raditz (`/dmzluta raditz`), conferir o plano lateral após o primeiro choque, se os dois lutadores continuam enquadrados durante o segundo lance e se a onda e o tremor não escondem a tecla.
