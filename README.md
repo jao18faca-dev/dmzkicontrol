@@ -483,6 +483,7 @@ Cenas:
 
 **Comando de teste** (precisa de cheats ligados; no LAN, marque "Permitir comandos"):
 - `/dmzluta cell`: invoca o Cell Perfeito na sua frente e começa a finalização dele. Os chefes são `freeza`, `freeza100`, `cell` e `cellsuper` (Cell Super Perfeito); a fase é opcional (no Cell, 2 e 3 começam no meio da finalização).
+- `/dmzduo cell 1`: inicia a luta com um parceiro automático visível, para testar as cenas de dupla mesmo jogando sozinho. Troque `cell` pelo chefe e informe a fase se quiser; o parceiro acerta deixas, carrega ki e aperta o cabo de guerra. Requer permissão de operador.
 - Se o chefe já estiver por perto (32 blocos), a cena usa ele em vez de invocar outro.
 - `/dmzluta parar`: encerra a cena.
 
@@ -564,6 +565,7 @@ Com o DMZ Sparking e o Dragon Block Noea juntos, o espaço é o do Noea:
 | `/dmzviagem <cena>` | Vai para uma cena da história (teste, op): kaio, nave, namek, explosao, cratera, arena, torneio, palacio, terra |
 | `/dmztreino <treino>` | Começa um treino da história perto do mestre dele; `parar` encerra (op: qualquer lugar, nível, `lista`, `zerar`) |
 | `/dmzluta <chefe>` | Testa a luta cinematográfica: freeza2, freeza, freeza100, cell, cellsuper, vegetamajin, superbuu, kidbuu, beerus (op) |
+| `/dmzduo <chefe> [fase]` | Testa a luta com um parceiro automático para cenas de dupla (op) |
 | `/auracontrol list` | Domínio em todas as formas treinadas |
 | `/auracontrol reload` | Recarrega `config/dmzkicontrol.json` (op) |
 | `/auracontrol mastery set <alvos> <0-100>` | Define o domínio na forma atual (op) |

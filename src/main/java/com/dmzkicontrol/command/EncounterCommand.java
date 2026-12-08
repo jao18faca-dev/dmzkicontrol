@@ -75,14 +75,13 @@ public final class EncounterCommand {
                             .then(Commands.argument("fase", IntegerArgumentType.integer(1, 9))
                                     .then(Commands.argument("batida", IntegerArgumentType.integer(1, 99))
                                             .executes(c -> start(c, IntegerArgumentType.getInteger(c, "fase"), IntegerArgumentType.getInteger(c, "batida")))))));
-        if (!net.minecraftforge.fml.loading.FMLEnvironment.production)
-            event.getDispatcher().register(Commands.literal("dmzduo")
-                    .requires(s -> s.hasPermission(2))
-                    .then(Commands.argument("chefe", StringArgumentType.word())
-                            .suggests((c, b) -> SharedSuggestionProvider.suggest(NAMES, b))
-                            .executes(c -> startDuo(c, 1))
-                            .then(Commands.argument("fase", IntegerArgumentType.integer(1, 9))
-                                    .executes(c -> startDuo(c, IntegerArgumentType.getInteger(c, "fase"))))));
+        event.getDispatcher().register(Commands.literal("dmzduo")
+                .requires(s -> s.hasPermission(2))
+                .then(Commands.argument("chefe", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(NAMES, b))
+                        .executes(c -> startDuo(c, 1))
+                        .then(Commands.argument("fase", IntegerArgumentType.integer(1, 9))
+                                .executes(c -> startDuo(c, IntegerArgumentType.getInteger(c, "fase"))))));
     }
 
     private static int start(CommandContext<CommandSourceStack> c, int phase) {
